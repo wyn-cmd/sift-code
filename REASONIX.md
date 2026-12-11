@@ -6,6 +6,7 @@ agent. It is the Reasonix analog of Claude Code's CLAUDE.md.
 
 ## Conventions
 
+- **`sift-code` fork roadmap & invariants:** See `docs/SIFT_CODE_PLAN.md` for completed vs remaining phases, `internal/tools/sift/` tools, `builtin:sec-triage`/`builtin:net-diag` compositions, and the PR-before-merge workflow.
 - Go kernel under `internal/`; each package owns one concern. A package's long
   explanation belongs in its `doc.go`, not spread across implementation files.
 - One transport-agnostic `control.Controller` sits behind every frontend (chat
