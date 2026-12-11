@@ -27,7 +27,8 @@
         {"id": "code_index", "optional": true}, {"id": "bash"}, {"id": "bash_output"},
         {"id": "kill_shell"}, {"id": "wait"}, {"id": "context_budget"},
         {"id": "recall"}, {"id": "todo_write"}, {"id": "complete_step"},
-        {"id": "update_goal"}, {"id": "web_fetch", "optional": true}
+        {"id": "update_goal"}, {"id": "web_fetch", "optional": true},
+        {"id": "secret_scan"}, {"id": "log_triage"}, {"id": "config_audit"}, {"id": "sift_tool"}
       ]
     },
     "skills": {"mode":"inherit","members":[]}, "mcp": {"mode":"inherit","members":[]},
@@ -47,7 +48,8 @@
         {"id": "code_index", "optional": true}, {"id": "bash"}, {"id": "bash_output"},
         {"id": "kill_shell"}, {"id": "wait"}, {"id": "context_budget"},
         {"id": "recall"}, {"id": "todo_write"}, {"id": "complete_step"},
-        {"id": "update_goal"}, {"id": "web_fetch", "optional": true}
+        {"id": "update_goal"}, {"id": "web_fetch", "optional": true},
+        {"id": "secret_scan"}, {"id": "log_triage"}, {"id": "config_audit"}, {"id": "sift_tool"}
       ]
     },
     "skills": {"mode":"inherit","members":[]}, "mcp": {"mode":"inherit","members":[]},

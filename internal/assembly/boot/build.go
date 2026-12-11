@@ -38,6 +38,7 @@ import (
 	"reasonix/internal/safety/sandbox"
 	"reasonix/internal/session/control"
 	"reasonix/internal/tools/script"
+	"reasonix/internal/tools/sift"
 )
 
 // builder carries one build's state from stage to stage. Each stage reads
@@ -368,6 +369,9 @@ func (b *builder) wireTools() error {
 	addBuiltins(t.reg, cfg.Tools.Enabled, env.writeRoots, env.bash, env.bashTimeout, env.search, b.stderr, root, b.proxy, env.forbidReadRoots, env.readRoots, env.readPaths, env.sessionGuard, env.managedConfig, opts.FileOverlay, opts.TerminalRunner, env.sessionTemp, b.fileWriteReceipt)
 	addViewImage(t.reg, cfg, b.model.entry, env, root)
 	addPresentFiles(t.reg, cfg, env, root)
+	if b.isHardenedComposition() {
+		sift.Register(t.reg, root)
+	}
 	bindFileViews(t.reg, cfg.Tools.ChangedFilesProtected())
 	t.peerLink, t.peerTools = peerTools(t.reg, cfg)
 	t.settingLink = addSettingTool(t.reg, cfg)
@@ -541,6 +545,17 @@ func (b *builder) executor() *agent.Agent {
 	return ag
 }
 
+func (b *builder) activeCompositionID() string {
+	if b.opts.Composition != nil {
+		return b.opts.Composition.Version.Definition.ID
+	}
+	return b.opts.AgentComposition
+}
+
+func (b *builder) isHardenedComposition() bool {
+	return agentcomposition.IsHardenedBuiltin(b.activeCompositionID())
+}
+
 func (b *builder) egressRedactor() *secrets.EgressRedactor {
 	enabled := false
 	if b.opts.RedactOverride != nil {
@@ -552,11 +567,7 @@ func (b *builder) egressRedactor() *secrets.EgressRedactor {
 		case "off":
 			enabled = false
 		default: // "auto"
-			compID := b.opts.AgentComposition
-			if b.opts.Composition != nil {
-				compID = b.opts.Composition.Version.Definition.ID
-			}
-			enabled = agentcomposition.IsHardenedBuiltin(compID)
+			enabled = b.isHardenedComposition()
 		}
 	}
 	return secrets.NewEgressRedactor(enabled, secrets.EgressRedactionOptions{

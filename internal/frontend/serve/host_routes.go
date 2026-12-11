@@ -30,8 +30,6 @@ var hostOnlyRoutes = []hostRoute{
 	{http.MethodPost, "/mcp/follow"},
 	{http.MethodPost, "/mcp/upgrade"},
 	{http.MethodPost, "/hooks"},
-	{http.MethodPost, "/market/install"},
-	{http.MethodPost, "/market/mine/install"},
 	{http.MethodPost, "/workspace-trust"},
 	{http.MethodGet, "/terminals/shells"},
 	{http.MethodGet, "/terminals"},

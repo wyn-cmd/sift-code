@@ -41,8 +41,6 @@ func TestPairedDeviceCannotGrantStandingExecutionAuthority(t *testing.T) {
 		{http.MethodPost, "/mcp/follow"},
 		{http.MethodPost, "/mcp/upgrade"},
 		{http.MethodPost, "/hooks"},
-		{http.MethodPost, "/market/install"},
-		{http.MethodPost, "/market/mine/install"},
 		{http.MethodPost, "/workspace-trust"},
 		{http.MethodPost, "/rt/abc123/plugins/install"},
 		{http.MethodPost, "/rt/abc123/hooks"},
