@@ -59,14 +59,12 @@ Every change must uphold four non-negotiable invariants:
 - [x] Added `shellsafe.IsReadOnlyRemoteNetDiag` allowlist with chaining/injection rejection tests.
 - [x] Added embedded read-only skills `/net-review`, `/pcap-hunt`, and `/linux-net-diag`.
 
-### Phase 4: TUI Polish, Branding, `v0.1.0` Release & Post-Release Self-Update — **In Progress**
+### Phase 4: TUI Polish, Branding, `v0.1.0` Release & Post-Release Self-Update — **Done**
 - [x] **CLI Branding:** Updated `--version` output (`sift-code <version>`) and `version --verbose` / `--json` (`upstream_base: DeepSeek-Reasonix v2.61.0`).
 - [x] **`sift-code doctor sift` Extensions:** Reports active `[secrets]` egress redaction policy, detected `wyn-cmd` security/network CLIs (`sift.DetectInstalledTools()`), system net/sec CLIs (`tshark`, `tcpdump`, `mtr`, `dig`, `ss`, `nft`, `iptables`, `wg`, `semgrep`, `trivy`, `yara`, `osqueryi`, `nuclei`, `nmap`), and SSH config presence (`--json` supported).
-- [ ] **First Working Release (`v0.1.0`):** Run full `make vet`, `make build`, `make test`, `make acp-conformance`, and publish cross-compiled static archives (`sift-code-<os>-<arch>` + `SHA256SUMS`) to `wyn-cmd/sift-code` GitHub Releases via `.goreleaser.yaml`.
-- [ ] **Post-First-Release Installer & Self-Upgrade:**
-  - Polish direct GitHub/local skill & plugin installer (`internal/ext/installsource/`) for `sift-code`.
-  - Remove unused upstream Studio desktop updater (`internal/platform/update/` pointing at `dl.reasonix.io`) and `crash.reasonix.io` gateway fallback.
-  - Re-point `internal/frontend/cli/upgrade.go` (`sift-code upgrade` / `--check`) at `https://api.github.com/repos/wyn-cmd/sift-code/releases` verifying `sift-code-<os>-<arch>` + `SHA256SUMS`.
+- [x] **First Working Release (`v0.1.0`):** Published cross-compiled static archives (`darwin`, `linux`, and unsigned `windows` CLI `.zip` builds for `amd64`/`arm64` + `SHA256SUMS`) to `wyn-cmd/sift-code` GitHub Releases.
+- [x] **CLI Self-Upgrade:** Re-pointed `internal/frontend/cli/upgrade.go` (`sift-code upgrade` / `--check`) directly at `https://api.github.com/repos/wyn-cmd/sift-code/releases` with `sift-code-<os>-<arch>` + `SHA256SUMS` verification and removed the retired `crash.reasonix.io` gateway fallback.
+- [ ] **Post-Release Follow-ups (Optional):** Polish direct GitHub/local installer (`internal/ext/installsource/`) and prune unused Studio-only `internal/platform/update/` package.
 
 ### Phase 5+: Cybersec & NetEng Ecosystem Expansion — **Planned**
 Optional integrations via `sift_tool` allowlist extensions, skills, or MCP presets (never bloating default schemas):
