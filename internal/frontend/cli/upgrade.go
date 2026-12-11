@@ -30,11 +30,10 @@ import (
 )
 
 const (
-	ghOwner                = "esengine"
-	ghRepo                 = "DeepSeek-Reasonix"
+	ghOwner                = "wyn-cmd"
+	ghRepo                 = "sift-code"
 	ghAPIReleases          = "https://api.github.com/repos/" + ghOwner + "/" + ghRepo + "/releases?per_page=100"
 	ghDownloadBase         = "https://github.com/" + ghOwner + "/" + ghRepo + "/releases/download"
-	cliGatewayBase         = "https://crash.reasonix.io/v1/cli/releases"
 	upgradeTimeout         = 60 * time.Second
 	maxCLIReleaseAssetSize = int64(1 << 30)
 )
@@ -62,12 +61,12 @@ const (
 var (
 	stableCLITagPattern = regexp.MustCompile(`^v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)$`)
 	requiredCLIAssets   = [...]string{
-		"reasonix-darwin-amd64.tar.gz",
-		"reasonix-darwin-arm64.tar.gz",
-		"reasonix-linux-amd64.tar.gz",
-		"reasonix-linux-arm64.tar.gz",
-		"reasonix-windows-amd64.zip",
-		"reasonix-windows-arm64.zip",
+		"sift-code-darwin-amd64.tar.gz",
+		"sift-code-darwin-arm64.tar.gz",
+		"sift-code-linux-amd64.tar.gz",
+		"sift-code-linux-arm64.tar.gz",
+		"sift-code-windows-amd64.zip",
+		"sift-code-windows-arm64.zip",
 		"SHA256SUMS",
 	}
 )
@@ -280,7 +279,7 @@ func applyCLIRelease(c *http.Client, rel *ghRelease, cur, latest string) int {
 	}
 
 	// 5. Find the asset for the current platform.
-	base := fmt.Sprintf("reasonix-%s-%s", runtime.GOOS, runtime.GOARCH)
+	base := fmt.Sprintf("sift-code-%s-%s", runtime.GOOS, runtime.GOARCH)
 	asset := findCLIPlatformAsset(rel, runtime.GOOS, runtime.GOARCH)
 	if asset == nil {
 		fmt.Fprintf(os.Stderr, "%s "+i18n.M.UpgradeNoAssetFmt+"\n", i18n.M.ErrorPrefix, base)
@@ -317,9 +316,9 @@ func applyCLIRelease(c *http.Client, rel *ghRelease, cur, latest string) int {
 	}
 
 	// 9. Extract binary from archive.
-	binName := "reasonix"
+	binName := "sift-code"
 	if runtime.GOOS == "windows" {
-		binName = "reasonix.exe"
+		binName = "sift-code.exe"
 	}
 	binary, err := extractBinary(archiveData, asset.Name, binName)
 	if err != nil {
@@ -452,7 +451,7 @@ func cliPlatformAssetName(goos, goarch string) string {
 	if goos == "windows" {
 		suffix = ".zip"
 	}
-	return fmt.Sprintf("reasonix-%s-%s%s", goos, goarch, suffix)
+	return fmt.Sprintf("sift-code-%s-%s%s", goos, goarch, suffix)
 }
 
 func findCLIPlatformAsset(rel *ghRelease, goos, goarch string) *ghAsset {
@@ -523,18 +522,12 @@ func githubRateLimitHint(resp *http.Response) string {
 // fetchLatestRelease queries the GitHub Releases API and returns the newest
 // strict CLI release in the selected public channel.
 func fetchLatestRelease(c *http.Client, channel cliReleaseChannel) (*ghRelease, error) {
-	pointerURL := fmt.Sprintf("%s/%s/latest.json", cliGatewayBase, channel)
-	pointerRelease, pointerErr := fetchCLIReleasePointer(c, pointerURL, channel)
-	if pointerErr == nil {
-		return pointerRelease, nil
-	}
-
 	req, err := http.NewRequest(http.MethodGet, ghAPIReleases, nil)
 	if err != nil {
 		return nil, err
 	}
 	req.Header.Set("Accept", "application/vnd.github+json")
-	req.Header.Set("User-Agent", "reasonix-cli")
+	req.Header.Set("User-Agent", "sift-code-cli")
 	if token := githubAPIToken(); token != "" {
 		req.Header.Set("Authorization", "Bearer "+token)
 	}
@@ -545,7 +538,7 @@ func fetchLatestRelease(c *http.Client, channel cliReleaseChannel) (*ghRelease, 
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("release gateway: %w; GitHub API: %s%s", pointerErr, resp.Status, githubRateLimitHint(resp))
+		return nil, fmt.Errorf("GitHub API: %s%s", resp.Status, githubRateLimitHint(resp))
 	}
 
 	var rels []ghRelease
@@ -556,7 +549,7 @@ func fetchLatestRelease(c *http.Client, channel cliReleaseChannel) (*ghRelease, 
 	if rel := pickCLIRelease(rels, channel); rel != nil {
 		return rel, nil
 	}
-	return nil, fmt.Errorf("release gateway: %w; no %s CLI release found in recent GitHub releases", pointerErr, channel)
+	return nil, fmt.Errorf("no %s CLI release found in recent GitHub releases", channel)
 }
 
 func fetchCLIReleasePointer(c *http.Client, pointerURL string, channel cliReleaseChannel) (*ghRelease, error) {

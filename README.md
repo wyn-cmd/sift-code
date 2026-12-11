@@ -13,6 +13,32 @@
 - **Full 2.x BubbleTea TUI** — full-screen & `--inline` modes, mouse wheel & drag-select copy, in-flight steering & message queuing, plan mode, per-turn checkpoint rewind, and `-r` session picker.
 - **Drop-in compatibility** — continues reading `~/.reasonix` configs, `REASONIX.md` / `AGENTS.md` / `CLAUDE.md`, skills, hooks, MCP servers, and **VS Code / editor ACP** (`sift-code acp`).
 
+## Install
+
+Prebuilt static binaries (`darwin`, `linux`, and unsigned `windows` CLI builds for `amd64` and `arm64`) are published on [GitHub Releases](https://github.com/wyn-cmd/sift-code/releases).
+
+### Windows (PowerShell / Command Prompt — Unsigned CLI Build)
+
+```powershell
+$zip = "$env:TEMP\sift-code-windows-amd64.zip"
+Invoke-WebRequest "https://github.com/wyn-cmd/sift-code/releases/latest/download/sift-code-windows-amd64.zip" -OutFile $zip
+Expand-Archive $zip "$env:LOCALAPPDATA\sift-code" -Force
+# Add $env:LOCALAPPDATA\sift-code to your User PATH, then run:
+sift-code --version
+```
+
+> [!NOTE]
+> Windows builds are currently unsigned. You can verify downloads against `SHA256SUMS` on each release.
+
+### Linux / macOS
+
+Download `sift-code-<os>-<arch>.tar.gz` from [GitHub Releases](https://github.com/wyn-cmd/sift-code/releases), extract `sift-code` onto your `PATH`, and check updates anytime with:
+
+```sh
+sift-code upgrade --check
+sift-code upgrade
+```
+
 ## Build from source
 
 Requires **Go 1.26+** (no Node or Electron required).
