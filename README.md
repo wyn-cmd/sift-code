@@ -57,8 +57,7 @@ Planned directions for `sift-code` beyond general software engineering:
 
 ## Documentation
 
-Upstream 2.x architecture & usage docs are preserved in [`docs/`](./docs):
-
+- **[`sift-code` Architecture & Development Plan](./docs/SIFT_CODE_PLAN.md)** — current status, invariants, remaining phases, and contributor/agent verification checklist.
 - [Guide](./docs/GUIDE.md) · [CLI reference](./docs/CLI.md) · [Configuration paths](./docs/CONFIG_PATHS.md)
 - [ACP editor integration](./docs/ACP.md) · [Checkpoints & rewind](./docs/CHECKPOINTS.md)
 - [Skills](./docs/SKILLS.md) · [Extensions](./docs/EXTENSIONS.md) · [Subagent profiles](./docs/SUBAGENT_PROFILES.md)
