@@ -1,0 +1,91 @@
+package boot
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"sync"
+	"testing"
+)
+
+// The scanner adapters must reach the provider request for the compositions
+// that select them, and never for an ordinary session.
+func TestSiftScannerToolsReachProviderOnlyForHardenedCompositions(t *testing.T) {
+	var mu sync.Mutex
+	var bodies [][]byte
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var body bytes.Buffer
+		if _, err := body.ReadFrom(r.Body); err != nil {
+			t.Error(err)
+		}
+		mu.Lock()
+		bodies = append(bodies, body.Bytes())
+		mu.Unlock()
+		w.Header().Set("Content-Type", "text/event-stream")
+		fmt.Fprint(w, "data: {\"id\":\"fixture\",\"choices\":[{\"delta\":{\"content\":\"Hello.\"},\"finish_reason\":null}]}\n\ndata: {\"choices\":[{\"delta\":{},\"finish_reason\":\"stop\"}]}\n\ndata: [DONE]\n\n")
+	}))
+	defer server.Close()
+	home, root := compositionTestWorkspace(t, "openai")
+	writeFile(t, root, "reasonix.toml", fmt.Sprintf("default_model = \"test-model\"\n[[providers]]\nname=\"test-model\"\nkind=\"openai\"\nbase_url=%q\nmodel=\"x\"\n", server.URL+"/v1"))
+	approveWorkspaceAt(t, home, root)
+
+	all := []string{"semgrep_scan", "trivy_scan", "yara_scan", "tshark_inspect"}
+	cases := []struct {
+		selection string
+		want      []string
+	}{
+		{"", nil},
+		{"builtin:sec-triage", all},
+		{"builtin:net-diag", []string{"trivy_scan", "tshark_inspect"}},
+	}
+	for _, c := range cases {
+		ctrl, err := Build(t.Context(), Options{Home: home, WorkspaceRoot: root, AgentComposition: c.selection, resolvedShell: pinnedEffectShell()})
+		if err != nil {
+			t.Fatal(err)
+		}
+		mu.Lock()
+		start := len(bodies)
+		mu.Unlock()
+		ctrl.EnsureSessionPath()
+		err = ctrl.RunTurn(t.Context(), "Say hello.")
+		ctrl.Close()
+		if err != nil {
+			t.Fatal(err)
+		}
+		mu.Lock()
+		sent := bodies[start]
+		mu.Unlock()
+		if c.selection != "" {
+			t.Logf("%s provider tools: %s", c.selection, toolNamesOf(sent))
+		}
+		for _, name := range all {
+			has := bytes.Contains(sent, []byte(`"name":"`+name+`"`))
+			want := false
+			for _, w := range c.want {
+				want = want || w == name
+			}
+			if has != want {
+				t.Errorf("selection %q: tool %s in provider request = %t, want %t", c.selection, name, has, want)
+			}
+		}
+	}
+}
+
+func toolNamesOf(body []byte) string {
+	var req struct {
+		Tools []struct {
+			Function struct {
+				Name string
+			}
+		}
+	}
+	_ = json.Unmarshal(body, &req)
+	var names []string
+	for _, t := range req.Tools {
+		names = append(names, t.Function.Name)
+	}
+	return strings.Join(names, ",")
+}

@@ -76,6 +76,32 @@ func compositionAdmits(d agentcomposition.Definition) func(tool.Tool) bool {
 	}
 }
 
+func liveSelectedProviderTools(reg *tool.Registry, sel agentcomposition.Selection, goalTurnsUnreachable bool) []string {
+	var unreachable map[string]bool
+	if goalTurnsUnreachable {
+		unreachable = map[string]bool{}
+		for _, name := range GoalOnlyToolNames() {
+			unreachable[name] = true
+		}
+	}
+	seen := map[string]bool{}
+	var out []string
+	for _, s := range reg.Schemas() {
+		seen[s.Name] = true
+		out = append(out, s.Name)
+	}
+	for _, m := range sel.Members {
+		if seen[m.ID] || unreachable[m.ID] {
+			continue
+		}
+		if _, ok := reg.Get(m.ID); ok {
+			seen[m.ID] = true
+			out = append(out, m.ID)
+		}
+	}
+	return out
+}
+
 func member(s agentcomposition.Selection, id string) bool {
 	if s.Mode == agentcomposition.Inherit {
 		return true

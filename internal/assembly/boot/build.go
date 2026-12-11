@@ -370,7 +370,7 @@ func (b *builder) wireTools() error {
 	addViewImage(t.reg, cfg, b.model.entry, env, root)
 	addPresentFiles(t.reg, cfg, env, root)
 	if b.isHardenedComposition() {
-		sift.Register(t.reg, root)
+		sift.Register(t.reg, root, env.bash)
 	}
 	bindFileViews(t.reg, cfg.Tools.ChangedFilesProtected())
 	t.peerLink, t.peerTools = peerTools(t.reg, cfg)
@@ -496,8 +496,12 @@ func (b *builder) controller() (*control.Controller, error) {
 	if binding := b.opts.Composition; binding != nil {
 		if binding.Digest != "" {
 			t.reg.SetProviderVisibleTools(binding.ToolSurface)
-		} else if !binding.Live() && binding.Version.Definition.Tools.Mode == "select" {
-			t.reg.SetProviderVisibleTools(nil)
+		} else if binding.Version.Definition.Tools.Mode == agentcomposition.Select {
+			if !binding.Live() {
+				t.reg.SetProviderVisibleTools(nil)
+			} else if b.opts.Observe == nil {
+				t.reg.SetProviderVisibleTools(liveSelectedProviderTools(t.reg, binding.Resolved.Tools, b.opts.GoalTurnsUnreachable))
+			}
 		}
 	}
 	return ctrl, nil
