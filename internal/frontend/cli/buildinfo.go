@@ -75,18 +75,20 @@ func versionCommand(args []string, info BuildInfo, allowFlags bool) int {
 
 func versionUsage(w *os.File) {
 	fmt.Fprintln(w, `Usage:
-  reasonix version
-  reasonix version --verbose
-  reasonix version --json
-  reasonix --version
-  reasonix -v
+  sift-code version
+  sift-code version --verbose
+  sift-code version --json
+  sift-code --version
+  sift-code -v
 
---version / -v always print a single line (reasonix <version>).
+--version / -v always print a single line (sift-code <version>).
 version --verbose prints build metadata; version --json prints the same as JSON.`)
 }
 
+const upstreamBaseVersion = "DeepSeek-Reasonix v2.61.0"
+
 func (b BuildInfo) singleLine() string {
-	return "reasonix " + strings.TrimSpace(b.withDefaults().Version)
+	return "sift-code " + strings.TrimSpace(b.withDefaults().Version)
 }
 
 func (b BuildInfo) verboseText() string {
@@ -99,6 +101,7 @@ func (b BuildInfo) verboseText() string {
 		}
 	}
 	lines = append(lines, b.singleLine())
+	appendField("upstream_base", upstreamBaseVersion)
 	appendField("git_commit", b.GitCommit)
 	appendField("build_time_utc", b.BuildTimeUTC)
 	appendField("build_target", b.BuildTarget)
@@ -108,6 +111,7 @@ func (b BuildInfo) verboseText() string {
 
 type versionJSON struct {
 	Version      string `json:"version"`
+	UpstreamBase string `json:"upstream_base"`
 	GitCommit    string `json:"git_commit,omitempty"`
 	BuildTimeUTC string `json:"build_time_utc,omitempty"`
 	BuildTarget  string `json:"build_target,omitempty"`
@@ -118,6 +122,7 @@ func (b BuildInfo) jsonPayload() versionJSON {
 	b = b.withDefaults()
 	return versionJSON{
 		Version:      b.Version,
+		UpstreamBase: upstreamBaseVersion,
 		GitCommit:    omitUnknown(b.GitCommit),
 		BuildTimeUTC: omitUnknown(b.BuildTimeUTC),
 		BuildTarget:  b.BuildTarget,

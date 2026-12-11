@@ -12,6 +12,31 @@ import (
 	"reasonix/internal/platform/repair"
 )
 
+func doctorSiftCommand(args []string) int {
+	fs := flag.NewFlagSet("doctor sift", flag.ContinueOnError)
+	jsonOut := fs.Bool("json", false, "print sift-code diagnostics as JSON")
+	root := fs.String("root", ".", "project root for config resolution")
+	if code, ok := parseCommandFlags(fs, args); !ok {
+		return code
+	}
+	cfg, err := config.LoadForRoot(*root)
+	if err != nil {
+		cfg = config.Default()
+	}
+	report := doctor.CollectSift(cfg)
+	if *jsonOut {
+		enc := json.NewEncoder(os.Stdout)
+		enc.SetIndent("", "  ")
+		if err := enc.Encode(report); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			return 1
+		}
+		return 0
+	}
+	fmt.Print(doctor.RenderSiftText(report))
+	return 0
+}
+
 func doctorBillingCommand(args []string) int {
 	fs := flag.NewFlagSet("doctor billing", flag.ContinueOnError)
 	jsonOut := fs.Bool("json", false, "print billing diagnostics as JSON")
@@ -59,6 +84,9 @@ func doctorCommand(args []string, version string) int {
 	}
 	if len(args) > 0 && args[0] == "billing" {
 		return doctorBillingCommand(args[1:])
+	}
+	if len(args) > 0 && args[0] == "sift" {
+		return doctorSiftCommand(args[1:])
 	}
 	if len(args) > 0 && args[0] == "repair" {
 		return doctorRepairCommand(args[1:])
