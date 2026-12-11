@@ -59,9 +59,9 @@ Every change must uphold four non-negotiable invariants:
 - [x] Added `shellsafe.IsReadOnlyRemoteNetDiag` allowlist with chaining/injection rejection tests.
 - [x] Added embedded read-only skills `/net-review`, `/pcap-hunt`, and `/linux-net-diag`.
 
-### Phase 4: TUI Polish, Branding, `v0.1.0` Release & Post-Release Self-Update — **Next**
-- [ ] **CLI & TUI Branding:** Update `--version` output (`sift-code v... (based on Reasonix 2.61.0)`), TUI banner/header, and status bar badges (`[sec-triage]` / `[net-diag]`, `[REDACTED: N]`).
-- [ ] **`sift-code doctor` Extensions:** Report detected `wyn-cmd` security/network CLIs (`sift.DetectInstalledTools()`), `tshark`/`tcpdump`, SSH config hosts, and active redaction policy.
+### Phase 4: TUI Polish, Branding, `v0.1.0` Release & Post-Release Self-Update — **In Progress**
+- [x] **CLI Branding:** Updated `--version` output (`sift-code <version>`) and `version --verbose` / `--json` (`upstream_base: DeepSeek-Reasonix v2.61.0`).
+- [x] **`sift-code doctor sift` Extensions:** Reports active `[secrets]` egress redaction policy, detected `wyn-cmd` security/network CLIs (`sift.DetectInstalledTools()`), system net/sec CLIs (`tshark`, `tcpdump`, `mtr`, `dig`, `ss`, `nft`, `iptables`, `wg`, `semgrep`, `trivy`, `yara`, `osqueryi`, `nuclei`, `nmap`), and SSH config presence (`--json` supported).
 - [ ] **First Working Release (`v0.1.0`):** Run full `make vet`, `make build`, `make test`, `make acp-conformance`, and publish cross-compiled static archives (`sift-code-<os>-<arch>` + `SHA256SUMS`) to `wyn-cmd/sift-code` GitHub Releases via `.goreleaser.yaml`.
 - [ ] **Post-First-Release Installer & Self-Upgrade:**
   - Polish direct GitHub/local skill & plugin installer (`internal/ext/installsource/`) for `sift-code`.
