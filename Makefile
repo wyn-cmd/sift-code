@@ -9,20 +9,14 @@ GOEXE := $(shell go env GOEXE)
 # One pin for the Makefile and the CI lint job; see .github/workflows/ci.yml.
 GOLANGCI_VERSION := $(shell cat .golangci-version)
 
-.PHONY: build vet fmt lint lint-go lint-install lint-cross lint-update coverage-gate coverage-gate-update pricecheck acp-conformance check test studio-test sdk-test sdk-test-race hooks cross clean studio
+.PHONY: build vet fmt lint lint-go lint-install lint-cross lint-update coverage-gate coverage-gate-update pricecheck acp-conformance check test sdk-test sdk-test-race hooks cross clean
 
 build:
-	CGO_ENABLED=0 go build -ldflags "$(LDFLAGS)" -o bin/reasonix$(GOEXE) ./cmd/reasonix
-	CGO_ENABLED=0 go build -ldflags "$(LDFLAGS)" -o bin/reasonix-plugin-example$(GOEXE) ./cmd/reasonix-plugin-example
+	CGO_ENABLED=0 go build -ldflags "$(LDFLAGS)" -o bin/sift-code$(GOEXE) ./cmd/reasonix
+	CGO_ENABLED=0 go build -ldflags "$(LDFLAGS)" -o bin/sift-code-plugin-example$(GOEXE) ./cmd/reasonix-plugin-example
 
 vet:
 	go vet ./...
-
-# Build Studio and launch it. The Electron shell is the one this runs: it is a
-# real GUI app on every platform without being bundled first, so there is one
-# launch path rather than a macOS one and an everywhere-else one.
-studio:
-	bash desktop/electron/run-studio.sh
 
 
 fmt:
@@ -75,28 +69,21 @@ pricecheck:
 
 # Linting one GOOS leaves every //go:build windows and darwin file unchecked.
 lint-cross:
-	@for t in "linux ." "darwin ." "windows ." "linux desktop" "windows desktop"; do \
+	@for t in "linux ." "darwin ." "windows ."; do \
 		set -- $$t; \
 		echo "== golangci-lint GOOS=$$1 ($$2)"; \
 		(cd $$2 && GOOS=$$1 golangci-lint run --timeout=5m ./...) || exit 1; \
 	done
 
-# Every module, because a nested one is where a red test hides longest: the
-# shell's route allowlist sat broken through a release, and `go test ./...` from
-# the root cannot see it.
-test: studio-test sdk-test
+test: sdk-test
 	go test ./...
 
-# Drives `reasonix acp` with the official ACP TypeScript SDK and holds every
+# Drives `sift-code acp` with the official ACP TypeScript SDK and holds every
 # message it writes to the schema that SDK ships. Needs node and network for
 # `npm ci`, which runs without install scripts against a lockfile.
 acp-conformance: build
 	cd tools/acp-conformance && npm ci --ignore-scripts --no-audit --no-fund
-	cd tools/acp-conformance && REASONIX_BIN=$(CURDIR)/bin/reasonix$(GOEXE) npm test
-
-# The shell is a nested module, so the root `test` target never reaches it.
-studio-test:
-	cd desktop && go test ./...
+	cd tools/acp-conformance && REASONIX_BIN=$(CURDIR)/bin/sift-code$(GOEXE) npm test
 
 sdk-test:
 	cd sdk/go && go test ./...
@@ -113,7 +100,7 @@ cross:
 	@for p in darwin/amd64 darwin/arm64 linux/amd64 linux/arm64 windows/amd64 windows/arm64; do \
 		os=$${p%/*}; arch=$${p#*/}; ext=; [ $$os = windows ] && ext=.exe; \
 		echo "build $$os/$$arch"; \
-		CGO_ENABLED=0 GOOS=$$os GOARCH=$$arch go build -ldflags "$(LDFLAGS)" -o dist/reasonix-$$os-$$arch$$ext ./cmd/reasonix; \
+		CGO_ENABLED=0 GOOS=$$os GOARCH=$$arch go build -ldflags "$(LDFLAGS)" -o dist/sift-code-$$os-$$arch$$ext ./cmd/reasonix; \
 	done
 
 clean:

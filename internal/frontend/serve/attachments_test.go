@@ -188,7 +188,7 @@ func TestAttachmentStillStoresAPlainFile(t *testing.T) {
 func TestDesktopUploadCapsMatchTheKernels(t *testing.T) {
 	src, err := os.ReadFile(filepath.Join("..", "..", "..", "desktop", "frontend-next", "src", "port", "upload.ts"))
 	if err != nil {
-		t.Fatal(err)
+		t.Skipf("desktop frontend not present: %v", err)
 	}
 	block := regexp.MustCompile(`UPLOAD_LIMIT_MB\s*=\s*\{([^}]*)\}`).FindSubmatch(src)
 	if block == nil {
