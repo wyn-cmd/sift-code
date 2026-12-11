@@ -1,6 +1,6 @@
 {
   "builtin:general": "90d6a645648f1767371fedc2c01a487428dc847417c77bddd82a365520a65dfb",
   "builtin:minimal": "b25962a98543abdb021332dcb2216d66a59ad90a3395c3d2f7d9cc30186a7a5b",
-  "builtin:sec-triage": "326a7b1dd8a7f07dc339fbaeb50cf2a03800c796cc8ed931643ff0b85ee922c3",
-  "builtin:net-diag": "4fc9d4d9ccaff527e5cbf0a9aa318c0a1d2c4edaf646106cc8ff302c729ebfa8"
+  "builtin:sec-triage": "f4fb778e3eaae31e2dccbe313e4d48b742859d3b4b045b0a6e7bd609c044f2a3",
+  "builtin:net-diag": "d8713b1a9fdda058a2c1f96ee498136950b63737cc015243b8b4fc5f6ba05775"
 }
