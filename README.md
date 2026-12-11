@@ -15,24 +15,52 @@
 
 ## Install
 
-Prebuilt static binaries (`darwin`, `linux`, and unsigned `windows` CLI builds for `amd64` and `arm64`) are published on [GitHub Releases](https://github.com/wyn-cmd/sift-code/releases).
+Prebuilt static binaries (`darwin`, `linux`, and unsigned `windows` CLI builds for `amd64` and `arm64`) are published on [GitHub Releases](https://github.com/wyn-cmd/sift-code/releases) with `SHA256SUMS`.
+
+### macOS & Linux (One-Line Installer)
+
+Installs the latest release to `~/.local/bin/sift-code` with automatic `SHA256SUMS` verification (and clears macOS quarantine):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.sh | bash
+```
+
+Install a specific release version (e.g., `v0.1.0`) or custom directory:
+
+```sh
+VERSION=v0.1.0 INSTALL_DIR=/usr/local/bin \
+  curl -fsSL https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.sh | bash
+```
+
+Or install manually from [GitHub Releases](https://github.com/wyn-cmd/sift-code/releases):
+
+```sh
+# Example: Linux amd64 (swap linux/amd64 for darwin/arm64, darwin/amd64, linux/arm64)
+curl -fsSLO https://github.com/wyn-cmd/sift-code/releases/download/v0.1.0/sift-code-linux-amd64.tar.gz
+tar -xzf sift-code-linux-amd64.tar.gz sift-code
+install -m 0755 sift-code ~/.local/bin/sift-code
+```
 
 ### Windows (PowerShell / Command Prompt — Unsigned CLI Build)
 
+Installs `sift-code.exe` to `%LOCALAPPDATA%\sift-code`, verifies `SHA256SUMS`, and adds it to your User `PATH`:
+
 ```powershell
-$zip = "$env:TEMP\sift-code-windows-amd64.zip"
-Invoke-WebRequest "https://github.com/wyn-cmd/sift-code/releases/latest/download/sift-code-windows-amd64.zip" -OutFile $zip
-Expand-Archive $zip "$env:LOCALAPPDATA\sift-code" -Force
-# Add $env:LOCALAPPDATA\sift-code to your User PATH, then run:
-sift-code --version
+irm https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.ps1 | iex
+```
+
+Install a specific release version (e.g., `v0.1.0`):
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.ps1))) -Version v0.1.0
 ```
 
 > [!NOTE]
-> Windows builds are currently unsigned. You can verify downloads against `SHA256SUMS` on each release.
+> Windows builds are currently unsigned. Both installers verify downloads against `SHA256SUMS` before extracting.
 
-### Linux / macOS
+### Upgrading
 
-Download `sift-code-<os>-<arch>.tar.gz` from [GitHub Releases](https://github.com/wyn-cmd/sift-code/releases), extract `sift-code` onto your `PATH`, and check updates anytime with:
+Once installed on any OS, check for or install updates directly from `wyn-cmd/sift-code` GitHub Releases:
 
 ```sh
 sift-code upgrade --check
