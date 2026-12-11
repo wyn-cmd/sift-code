@@ -17,6 +17,9 @@ func Register(reg *tool.Registry, workspaceRoot string) {
 	reg.Add(newLogTriageTool(root))
 	reg.Add(newConfigAuditTool(root))
 	reg.Add(newCLIBridgeTool(root))
+	reg.Add(newNetCalcTool())
+	reg.Add(newNetConfigLintTool(root))
+	reg.Add(newPcapInspectTool(root))
 }
 
 // resolveConfinedPath resolves rel (or abs) inside workspaceRoot and rejects traversal outside it.

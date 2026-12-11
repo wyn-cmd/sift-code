@@ -13,7 +13,7 @@ import (
 	"reasonix/internal/base/frontmatter"
 )
 
-//go:embed reasonix-guide/SKILL.md sec-audit/SKILL.md incident-triage/SKILL.md
+//go:embed reasonix-guide/SKILL.md sec-audit/SKILL.md incident-triage/SKILL.md net-review/SKILL.md pcap-hunt/SKILL.md linux-net-diag/SKILL.md
 var files embed.FS
 
 // SkillMarkdown is one embedded skill file after frontmatter split.
