@@ -58,6 +58,9 @@ type Options struct {
 	// EffortOverride is a session-local reasoning effort override. Nil means use
 	// the resolved provider config; a non-nil empty string means provider default.
 	EffortOverride *string
+	// RedactOverride forces LLM-egress secret redaction on or off for this
+	// session when non-nil (e.g. CLI --redact). Nil follows [secrets] egress_redaction.
+	RedactOverride *bool
 	// PermissionAllow adds process-local allow rules (for example CLI
 	// --allowed-tools). They override configured ask rules but never deny rules
 	// and are not persisted.

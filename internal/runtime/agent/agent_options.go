@@ -2,6 +2,7 @@
 package agent
 
 import (
+	"reasonix/internal/base/secrets"
 	"reasonix/internal/contract/ablation"
 	"reasonix/internal/contract/provider"
 	"reasonix/internal/contract/tool"
@@ -61,6 +62,9 @@ type Options struct {
 	// ScreenExternalContent sends external tool results past TriageProvider for
 	// an advisory prompt-injection verdict. Without a triage provider it is off.
 	ScreenExternalContent bool
+	// EgressRedactor deterministically redacts secrets (and optional PII/private
+	// IPs) from tool output before it enters the model-visible conversation.
+	EgressRedactor *secrets.EgressRedactor
 	// ModelRef names the canonical "provider/model" ref backing this agent's
 	// provider instance. It is attached to emitted Usage events so downstream
 	// usage accounting can attribute tokens to the exact model.

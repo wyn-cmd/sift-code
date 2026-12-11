@@ -93,7 +93,7 @@ func runTUI(args []string, version string) int {
 	ctrl, err := setupProfileWithOverrides(ctx, *f.model, *f.maxSteps, false, tuiSink(withNotifications(bc, cfg), reporter), profile, cliBuildOverrides{
 		AgentComposition: freshCompositionName(*f.agentComposition, resumed), Composition: resumedComposition(resumed),
 		Version: version, WorkspaceRoot: workspaceRoot, OnSessionRecovered: cliSessionRecoveredHandler(leases),
-		Effort: f.effortOverride(), PermissionAllow: allowed, AdditionalDirs: f.addDirs,
+		Effort: f.effortOverride(), RedactOverride: f.redactOverride(), PermissionAllow: allowed, AdditionalDirs: f.addDirs,
 		NewConversation: resumePath == "",
 		DiagnosticSink:  bc,
 	})

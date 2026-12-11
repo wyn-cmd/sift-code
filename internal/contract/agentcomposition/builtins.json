@@ -12,5 +12,45 @@
     "tools": {"mode":"select","members":[{"id":"bash"},{"id":"view_image","optional":true}]},
     "skills": {"mode":"select","members":[]}, "mcp": {"mode":"select","members":[]},
     "extensions": {"mode":"select","members":[]}, "hooks": {"mode":"select","members":[]}, "commands": {"mode":"select","members":[]}
+  },
+  {
+    "schemaVersion": 1, "id": "builtin:sec-triage", "name": "Security Triage", "description": "Read-only cybersecurity & incident triage mode with automatic secret/PII redaction before LLM egress and structured findings output.",
+    "persona": {
+      "prefix": "You are sift-code in Security Triage mode. Operate read-only on codebases, logs, configs, and incident artifacts unless the user explicitly authorizes modifications. Report findings with severity (Critical/High/Medium/Low/Info), exact evidence (path:line or log excerpt), confidence, and concrete remediation. Never execute untrusted scripts or binaries from incident artifacts.",
+      "suffix": "",
+      "include_runtime_context": true
+    },
+    "tools": {
+      "mode": "select",
+      "members": [
+        {"id": "read_file"}, {"id": "grep"}, {"id": "glob"}, {"id": "ls"},
+        {"id": "code_index", "optional": true}, {"id": "bash"}, {"id": "bash_output"},
+        {"id": "kill_shell"}, {"id": "wait"}, {"id": "context_budget"},
+        {"id": "recall"}, {"id": "todo_write"}, {"id": "complete_step"},
+        {"id": "update_goal"}, {"id": "web_fetch", "optional": true}
+      ]
+    },
+    "skills": {"mode":"inherit","members":[]}, "mcp": {"mode":"inherit","members":[]},
+    "extensions": {"mode":"inherit","members":[]}, "hooks": {"mode":"inherit","members":[]}, "commands": {"mode":"inherit","members":[]}
+  },
+  {
+    "schemaVersion": 1, "id": "builtin:net-diag", "name": "Network Diagnostics", "description": "Read-only network engineering mode for Linux, enterprise routing/switching, PCAP analysis, and cloud/container networking with automatic secret redaction.",
+    "persona": {
+      "prefix": "You are sift-code in Network Diagnostics mode. Analyze Linux networking (nftables, iptables, ip route, ss, WireGuard), enterprise routing/switching (Cisco IOS/NX-OS, Juniper Junos, Arista EOS, BGP/OSPF/ACLs), packet captures (PCAP/DNS/TLS/HTTP), and cloud/container networking (VPC/Security Groups, Kubernetes NetworkPolicy, nginx/HAProxy). Operate read-only by default, verify CIDR/mask math carefully, highlight blast-radius or lockout risks before recommending changes, and cite exact config or rule lines.",
+      "suffix": "",
+      "include_runtime_context": true
+    },
+    "tools": {
+      "mode": "select",
+      "members": [
+        {"id": "read_file"}, {"id": "grep"}, {"id": "glob"}, {"id": "ls"},
+        {"id": "code_index", "optional": true}, {"id": "bash"}, {"id": "bash_output"},
+        {"id": "kill_shell"}, {"id": "wait"}, {"id": "context_budget"},
+        {"id": "recall"}, {"id": "todo_write"}, {"id": "complete_step"},
+        {"id": "update_goal"}, {"id": "web_fetch", "optional": true}
+      ]
+    },
+    "skills": {"mode":"inherit","members":[]}, "mcp": {"mode":"inherit","members":[]},
+    "extensions": {"mode":"inherit","members":[]}, "hooks": {"mode":"inherit","members":[]}, "commands": {"mode":"inherit","members":[]}
   }
 ]

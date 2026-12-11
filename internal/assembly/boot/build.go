@@ -511,6 +511,7 @@ func (b *builder) executor() *agent.Agent {
 		ModelRef:       b.model.ref,
 		TriageProvider: triageProv, TriageModelRef: triageRef, TriagePricing: triagePrice,
 		ScreenExternalContent:   cfg.Agent.ScreenExternalContent,
+		EgressRedactor:          b.egressRedactor(),
 		MaxPerseverationRetries: perseverationRetries(cfg, entry),
 		Gate:                    t.gate,
 		CheckTargetAccess:       t.roles.checkTargetAccess,
@@ -538,6 +539,30 @@ func (b *builder) executor() *agent.Agent {
 	}, b.sink)
 	ag.SetNativeVideo(nativeVideoSource(entry, cfg))
 	return ag
+}
+
+func (b *builder) egressRedactor() *secrets.EgressRedactor {
+	enabled := false
+	if b.opts.RedactOverride != nil {
+		enabled = *b.opts.RedactOverride
+	} else {
+		switch b.cfg.Secrets.NormalizedEgressRedaction() {
+		case "always":
+			enabled = true
+		case "off":
+			enabled = false
+		default: // "auto"
+			compID := b.opts.AgentComposition
+			if b.opts.Composition != nil {
+				compID = b.opts.Composition.Version.Definition.ID
+			}
+			enabled = agentcomposition.IsHardenedBuiltin(compID)
+		}
+	}
+	return secrets.NewEgressRedactor(enabled, secrets.EgressRedactionOptions{
+		MaskPrivateIPs: b.cfg.Secrets.RedactPrivateIPs,
+		MaskEmails:     b.cfg.Secrets.RedactEmails,
+	})
 }
 
 // perseverationRetries resolves the degenerate-generation-loop budget for the

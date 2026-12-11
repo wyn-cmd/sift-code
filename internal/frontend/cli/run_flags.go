@@ -17,6 +17,7 @@ type runFlags struct {
 	takeover                          *bool
 	autoApprove, yolo                 *bool
 	printOnly, eventsJSONL            *bool
+	redact                            *bool
 	additionalDirs, allowedToolValues []string
 }
 
@@ -45,6 +46,7 @@ func newRunFlags() *runFlags {
 	f.autoApprove, f.yolo = registerRunApprovalFlags(fs)
 	f.printOnly = fs.BoolP("print", "p", false, "print only the final response")
 	f.eventsJSONL = fs.Bool("events-jsonl", false, "emit a redacted structured event stream as JSONL")
+	f.redact = fs.Bool("redact", false, "enable deterministic secret/PII redaction on tool output before LLM egress")
 	f.outputFormat = fs.String("output-format", "text", "output format: text | json | stream-json")
 	fs.StringArrayVar(&f.additionalDirs, "add-dir", nil, "allow tool access to an additional directory (repeatable)")
 	fs.StringArrayVar(&f.allowedToolValues, "allowed-tools", nil, "comma or space-separated permission rules to allow")

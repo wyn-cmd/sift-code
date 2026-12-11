@@ -25,6 +25,7 @@ type cliBuildOverrides struct {
 	// rebuild paths leave it empty; the snapshot is recorded once per process.
 	Version              string
 	Effort               *string
+	RedactOverride       *bool
 	PermissionAllow      []string
 	AdditionalDirs       []string
 	WorkspaceRoot        string
@@ -74,6 +75,7 @@ func cliProfileBuildOptions(modelName string, maxStepsOverride int, requireKey b
 		SessionDir:           resolveCLISessionDirFor(overrides.WorkspaceRoot),
 		WorkspaceRoot:        overrides.WorkspaceRoot,
 		EffortOverride:       overrides.Effort,
+		RedactOverride:       overrides.RedactOverride,
 		PermissionAllow:      overrides.PermissionAllow,
 		AdditionalDirs:       overrides.AdditionalDirs,
 		HeadlessApprovalMode: overrides.HeadlessApprovalMode,

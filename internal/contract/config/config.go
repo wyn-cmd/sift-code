@@ -247,6 +247,27 @@ type SecretsConfig struct {
 	// private keys, ~/.aws/credentials, ~/.netrc) to the read tools and the OS
 	// bash sandbox alike. Default on; those files hold no settings a tool needs.
 	ProtectCredentialFiles bool `toml:"protect_credential_files"`
+	// EgressRedaction controls deterministic redaction of secrets before tool
+	// output enters the LLM context: "auto" (default: active in sec-triage,
+	// net-diag, and untrusted workspaces), "always", or "off".
+	EgressRedaction string `toml:"egress_redaction"`
+	// RedactPrivateIPs masks RFC1918 IPv4 addresses when egress redaction is active.
+	RedactPrivateIPs bool `toml:"redact_private_ips"`
+	// RedactEmails masks email addresses when egress redaction is active.
+	RedactEmails bool `toml:"redact_emails"`
+}
+
+// NormalizedEgressRedaction returns the canonical egress redaction mode:
+// "auto" (default), "always", or "off".
+func (s SecretsConfig) NormalizedEgressRedaction() string {
+	switch strings.ToLower(strings.TrimSpace(s.EgressRedaction)) {
+	case "always", "on", "true":
+		return "always"
+	case "off", "false", "never":
+		return "off"
+	default:
+		return "auto"
+	}
 }
 
 // DesktopExternalOpener returns the selected opener id; unavailable ids fall

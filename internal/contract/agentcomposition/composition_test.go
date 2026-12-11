@@ -38,18 +38,43 @@ func TestRevisionCanonicalizesParameterObjects(t *testing.T) {
 
 func TestMinimalTemplateHasNoAutomationOrDelegation(t *testing.T) {
 	definitions := Builtins()
-	if len(definitions) != 2 || definitions[0].Name != "日常搭档" || definitions[1].Name != "轻装搭档" {
+	if len(definitions) != 4 || definitions[0].ID != BuiltinGeneral || definitions[1].ID != BuiltinMinimal || definitions[2].ID != BuiltinSecTriage || definitions[3].ID != BuiltinNetDiag {
 		t.Fatalf("built-in modes = %+v", definitions)
 	}
-	for _, d := range Builtins()[1:] {
-		for _, s := range []Selection{d.Skills, d.MCP, d.Extensions, d.Hooks, d.Commands} {
-			if s.Mode != Select || len(s.Members) != 0 {
-				t.Fatalf("%s inherits modules", d.ID)
+	minimal := definitions[1]
+	for _, s := range []Selection{minimal.Skills, minimal.MCP, minimal.Extensions, minimal.Hooks, minimal.Commands} {
+		if s.Mode != Select || len(s.Members) != 0 {
+			t.Fatalf("%s inherits modules", minimal.ID)
+		}
+	}
+	if minimal.Tools.Mode != Select || len(minimal.Tools.Members) != 2 || minimal.Tools.Members[0].ID != "bash" || minimal.Tools.Members[0].Optional || minimal.Tools.Members[1].ID != "view_image" || !minimal.Tools.Members[1].Optional {
+		t.Fatalf("minimal tools = %+v", minimal.Tools)
+	}
+}
+
+func TestHardenedBuiltinsExcludeWriteTools(t *testing.T) {
+	forbidden := map[string]bool{
+		"write_file": true, "edit_file": true, "multi_edit": true,
+		"delete_range": true, "delete_symbol": true, "move_file": true,
+		"notebook_edit": true,
+	}
+	found := 0
+	for _, d := range Builtins() {
+		if !IsHardenedBuiltin(d.ID) {
+			continue
+		}
+		found++
+		if d.Tools.Mode != Select {
+			t.Fatalf("%s must use Select tools mode", d.ID)
+		}
+		for _, m := range d.Tools.Members {
+			if forbidden[m.ID] {
+				t.Errorf("%s must not include mutating tool %q", d.ID, m.ID)
 			}
 		}
-		if d.Tools.Mode != Select || len(d.Tools.Members) != 2 || d.Tools.Members[0].ID != "bash" || d.Tools.Members[0].Optional || d.Tools.Members[1].ID != "view_image" || !d.Tools.Members[1].Optional {
-			t.Fatalf("minimal tools = %+v", d.Tools)
-		}
+	}
+	if found != 2 {
+		t.Fatalf("expected 2 hardened builtins, got %d", found)
 	}
 }
 

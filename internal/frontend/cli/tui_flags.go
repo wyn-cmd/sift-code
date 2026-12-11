@@ -22,6 +22,7 @@ type tuiFlags struct {
 	permissionMode   *string
 	inline, cont     *bool
 	yolo, copy       *bool
+	redact           *bool
 	maxSteps         *int
 	addDirs          []string
 	allowedValues    []string
@@ -44,6 +45,7 @@ func newTUIFlags() *tuiFlags {
 	f.permissionMode = fs.String("permission-mode", "", "permission mode: read-only | manual | ask | auto | acceptEdits | dontAsk | plan | bypassPermissions (default: auto where the OS sandbox confines writes and the folder is trusted, otherwise ask)")
 	f.yolo = fs.Bool("yolo", false, "skip approval prompts; the sandbox, network policy and deny rules still apply (alias for --permission-mode bypassPermissions)")
 	fs.BoolVar(f.yolo, "dangerously-skip-permissions", false, "alias for --yolo")
+	f.redact = fs.Bool("redact", false, "enable deterministic secret/PII redaction on tool output before LLM egress")
 	f.maxSteps = fs.Int("max-steps", 0, "one-off max tool-call rounds (0 = automatic)")
 	fs.StringArrayVar(&f.addDirs, "add-dir", nil, "allow tool access to an additional directory (repeatable)")
 	fs.StringArrayVar(&f.allowedValues, "allowed-tools", nil, "comma or space-separated permission rules to allow")
@@ -88,6 +90,14 @@ func (f *tuiFlags) effortOverride() *string {
 		return nil
 	}
 	return f.effort
+}
+
+func (f *tuiFlags) redactOverride() *bool {
+	if !f.fs.Changed("redact") {
+		return nil
+	}
+	v := *f.redact
+	return &v
 }
 
 func tuiUsageError(err error) int {

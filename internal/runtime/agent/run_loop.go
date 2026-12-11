@@ -543,6 +543,12 @@ func (a *Agent) handleToolRound(ctx context.Context, state *turnRuntime, step in
 				msg.ToolFailure = &provider.ToolFailure{RefusalCode: o.refusalCode, Blocked: o.blocked}
 			}
 		}
+		if a.egressRedactor != nil && a.egressRedactor.Enabled() {
+			msg.Content, _ = a.egressRedactor.Redact(msg.Content)
+			if msg.RawContent != "" {
+				msg.RawContent, _ = a.egressRedactor.Redact(msg.RawContent)
+			}
+		}
 		a.sess.conversation.Add(msg)
 	}
 	// If the context was cancelled during tool execution, return after storing

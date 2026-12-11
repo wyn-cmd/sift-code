@@ -18,6 +18,7 @@ import (
 
 	"reasonix/internal/base/diff"
 	"reasonix/internal/base/nilutil"
+	"reasonix/internal/base/secrets"
 	"reasonix/internal/contract/ablation"
 	"reasonix/internal/contract/agentpreset"
 	"reasonix/internal/contract/event"
@@ -276,7 +277,8 @@ type Agent struct {
 	// role is what this agent is; see agent_role.go.
 	role agentRole
 	// eventSource names this agent as the producer of its own frames.
-	eventSource string
+	eventSource    string
+	egressRedactor *secrets.EgressRedactor
 	// sess is the state one conversation owns; SetSession restarts it. See
 	// sessionstate.go.
 	sess              sessionRuntime
@@ -705,8 +707,9 @@ func New(prov provider.Provider, tools *tool.Registry, session *sessionstore.Ses
 			win:          windowState{cacheState: CacheStateUnknown},
 		},
 		task:        newTaskRuntime(opts.TaskBudget),
-		role:        newAgentRole(opts),
-		eventSource: opts.EventSource,
+		role:           newAgentRole(opts),
+		eventSource:    opts.EventSource,
+		egressRedactor: opts.EgressRedactor,
 		recovery: recoveryIdentity{
 			agentID: strings.TrimSpace(opts.RecoveryAgentID),
 			taskID:  strings.TrimSpace(opts.RecoveryTaskID),
@@ -1367,6 +1370,14 @@ func (a *Agent) recordInterruptedDisplay(text, reasoning string, calls []provide
 			DroppedPartialReasoning: strings.TrimSpace(reasoning) != "",
 		},
 	})
+}
+
+// EgressRedactor returns the session's LLM-egress redactor, or nil if unset.
+func (a *Agent) EgressRedactor() *secrets.EgressRedactor {
+	if a == nil {
+		return nil
+	}
+	return a.egressRedactor
 }
 
 func (a *Agent) capturePrefixShape(schemas []provider.ToolSchema) PrefixShape {

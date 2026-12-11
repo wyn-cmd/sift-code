@@ -38,10 +38,38 @@ func (c *Controller) settingsNotice(fields []string, trimmed string) bool {
 		c.currencyNotice(fields)
 	case "/ask-timeout":
 		c.askTimeoutNotice(fields)
+	case "/redact":
+		c.redactNotice(fields)
 	default:
 		return false
 	}
 	return true
+}
+
+func (c *Controller) redactNotice(fields []string) {
+	r := c.executor.EgressRedactor()
+	if r == nil {
+		c.notice("LLM egress redaction is unavailable in this session.")
+		return
+	}
+	if len(fields) == 1 {
+		state := "off"
+		if r.Enabled() {
+			state = "on"
+		}
+		c.notice(fmt.Sprintf("LLM egress redaction: %s (redacted %d item(s) this session). Usage: /redact on|off", state, r.Count()))
+		return
+	}
+	switch strings.ToLower(strings.TrimSpace(fields[1])) {
+	case "on", "true", "enable", "enabled":
+		r.SetEnabled(true)
+		c.notice(fmt.Sprintf("LLM egress redaction enabled (redacted %d item(s) so far).", r.Count()))
+	case "off", "false", "disable", "disabled":
+		r.SetEnabled(false)
+		c.notice(fmt.Sprintf("LLM egress redaction disabled (redacted %d item(s) so far).", r.Count()))
+	default:
+		c.notice("Usage: /redact [on|off]")
+	}
 }
 
 func (c *Controller) effortStatusText() string {

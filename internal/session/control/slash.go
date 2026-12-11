@@ -110,6 +110,13 @@ func SlashArgItems(line string, d ArgData) ([]SlashItem, int) {
 		raw = memoryArgItems(prior, d)
 	case "/feedback":
 		raw = feedbackArgItems(prior)
+	case "/redact":
+		if len(prior) <= 1 {
+			raw = []SlashItem{
+				{Label: "on", Insert: "on", Hint: "Enable secret/PII redaction before LLM egress"},
+				{Label: "off", Insert: "off", Hint: "Disable secret/PII redaction before LLM egress"},
+			}
+		}
 	default:
 		return nil, from
 	}

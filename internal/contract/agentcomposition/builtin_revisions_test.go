@@ -16,8 +16,8 @@ func TestStudioMockBuiltinRevisionsMatchKernel(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, d := range Builtins() {
-		if revisions[d.ID] != Revision(d) {
-			t.Fatalf("refresh Studio Mock revision for %s", d.ID)
+		if want := Revision(d); revisions[d.ID] != want {
+			t.Errorf("refresh builtin revision for %s: got %q, want %q", d.ID, revisions[d.ID], want)
 		}
 	}
 }
