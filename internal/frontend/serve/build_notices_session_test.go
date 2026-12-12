@@ -10,7 +10,6 @@ import (
 
 	"reasonix/internal/assembly/boot"
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/contract/event"
 	"reasonix/internal/contract/provider"
 	"reasonix/internal/runtime/agent/testutil"
@@ -65,7 +64,7 @@ model = "b"
 	if err != nil {
 		t.Fatal(err)
 	}
-	s := New(initial.Controller, bc, config.ServeConfig{})
+	s := New(initial.Controller, bc)
 	s.AdoptRuntime(initial)
 	s.SetPaneSink(countSink{bc, &dormant})
 	leases := control.NewSessionLeaseKeeper()

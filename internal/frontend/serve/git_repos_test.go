@@ -11,7 +11,6 @@ import (
 	"testing"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/platform/gitcmd"
 	"reasonix/internal/runtime/commitmsg"
 	"reasonix/internal/session/control"
@@ -44,7 +43,7 @@ func projectsFolder(t *testing.T) (*httptest.Server, string) {
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Runner: fakeRunner{}, Sink: bc, WorkspaceRoot: root, WorkspaceRepo: gitcmd.Repo{Dir: root}, CommitMessenger: commitmsg.New(refineProvider{answer: "add things"}, nil, "fake/m", nil)})
 	t.Cleanup(func() { ctrl.Close() })
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	t.Cleanup(srv.Close)
 	return srv, root
 }

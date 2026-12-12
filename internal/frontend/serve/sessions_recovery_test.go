@@ -7,7 +7,6 @@ import (
 	"testing"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/contract/provider"
 	"reasonix/internal/session/control"
 )
@@ -48,7 +47,7 @@ func TestSweepRecoveryBranchesTrashesCoveredForks(t *testing.T) {
 	ctrl := control.New(control.Options{SessionDir: dir})
 	defer ctrl.Close()
 	ctrl.SetSessionPath(open)
-	srv := New(ctrl, NewBroadcaster(), config.ServeConfig{})
+	srv := New(ctrl, NewBroadcaster())
 
 	if got := srv.sweepRecoveryBranches(0); got != 1 {
 		t.Fatalf("swept %d branches, want only the idle covered fork", got)
@@ -84,7 +83,7 @@ func TestSweepRecoveryBranchesKeepsContinuedFork(t *testing.T) {
 	ctrl := control.New(control.Options{SessionDir: dir})
 	defer ctrl.Close()
 	ctrl.SetSessionPath(root)
-	srv := New(ctrl, NewBroadcaster(), config.ServeConfig{})
+	srv := New(ctrl, NewBroadcaster())
 
 	if got := srv.sweepRecoveryBranches(0); got != 0 {
 		t.Fatalf("swept %d branches, want none", got)

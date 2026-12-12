@@ -1,14 +1,11 @@
 package serve
 
 import (
-	"net/http"
-	"net/http/httptest"
 	"os"
 	"os/exec"
 	"regexp"
 	"strconv"
 	"testing"
-	"testing/fstest"
 )
 
 const initProbeEnv = "REASONIX_SERVE_INIT_PROBE"
@@ -39,15 +36,5 @@ func TestImportingServeStaysCheap(t *testing.T) {
 	const budget = 15.0
 	if ms > budget {
 		t.Fatalf("package init took %.1f ms, budget %.0f ms: something at init reaches the OS (mime registry, files, network)", ms, budget)
-	}
-}
-
-func TestPageServesTheManifestWithItsOwnType(t *testing.T) {
-	page := fstest.MapFS{"app.webmanifest": {Data: []byte(`{}`)}}
-	h := withPage(http.NotFoundHandler(), page)
-	rec := httptest.NewRecorder()
-	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/app.webmanifest", nil))
-	if got := rec.Header().Get("Content-Type"); got != "application/manifest+json" {
-		t.Fatalf("Content-Type = %q, want application/manifest+json", got)
 	}
 }

@@ -78,7 +78,7 @@ func newRichProviderServerWith(t *testing.T, wrap func(control.SessionAPI) contr
 		shape(&opts)
 	}
 	ctrl := control.New(opts)
-	s := New(wrap(ctrl), bc, config.ServeConfig{})
+	s := New(wrap(ctrl), bc)
 	s.AllowProviderEdit()
 	srv := httptest.NewServer(operatorHandler(s))
 	t.Cleanup(srv.Close)

@@ -14,7 +14,6 @@ import (
 	"testing"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/contract/event"
 	"reasonix/internal/contract/provider"
 	"reasonix/internal/contract/tool"
@@ -43,7 +42,7 @@ func worktreeServer(t *testing.T) (*Server, string, string) {
 	ctrl := control.New(control.Options{WorkspaceRoot: dir, WorkspaceRepo: repo, Runner: exec, Executor: exec})
 	ctrl.SetPlanMode(true)
 	ctrl.SetToolApprovalMode("auto")
-	s := New(ctrl, NewBroadcaster(), config.ServeConfig{})
+	s := New(ctrl, NewBroadcaster())
 	s.AllowWorkspaceSwitch()
 	s.buildWorkspaceController = func(ctx context.Context, root, _ string) (*control.Controller, error) {
 		repo, err := gitcmd.Open(ctx, root)

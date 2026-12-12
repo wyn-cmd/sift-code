@@ -7,7 +7,6 @@ import (
 	"strings"
 	"testing"
 
-	"reasonix/internal/contract/config"
 	"reasonix/internal/ext/mcpsetup"
 	"reasonix/internal/session/control"
 )
@@ -15,7 +14,7 @@ import (
 func TestMCPParseLauncherOptionsKeepProposedNames(t *testing.T) {
 	ctrl := control.New(control.Options{})
 	t.Cleanup(ctrl.Close)
-	srv := httptest.NewServer(operatorHandler(New(ctrl, NewBroadcaster(), config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, NewBroadcaster())))
 	t.Cleanup(srv.Close)
 	for _, tc := range []struct {
 		input string

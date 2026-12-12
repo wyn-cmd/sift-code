@@ -25,6 +25,10 @@ const PaidSearch = "paid_search"
 // chose that host, so only the user answers.
 const MCPSignIn = "mcp_signin"
 
+// ActiveScan asks whether a scanner may send traffic to a live target outside
+// the user's scope; the subject is the target. Only the user can authorise it.
+const ActiveScan = "active_scan"
+
 // subjectSensitiveTools maps each tool whose authorization reads its subject to
 // the question it asks of that subject. Membership is one declaration carrying
 // three consequences, so none can arrive without the others: the decision
@@ -35,6 +39,7 @@ var subjectSensitiveTools = map[string]func(subject string) bool{
 	NetworkEgress:     func(string) bool { return true },
 	PaidSearch:        func(string) bool { return true },
 	MCPSignIn:         func(string) bool { return true },
+	ActiveScan:        func(string) bool { return true },
 	installSourceTool: func(s string) bool { return strings.HasPrefix(s, selfExtendHumanRisk) },
 }
 

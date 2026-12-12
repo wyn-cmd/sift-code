@@ -17,18 +17,15 @@ const (
 	tsPortFile      = "desktop/frontend-next/src/port/port.ts"
 	tsLeaseFile     = "desktop/frontend-next/src/port/workspace_lease.ts"
 	tsBoundaryFile  = "desktop/frontend-next/src/port/boundary.ts"
-	tsRemoteFile    = "desktop/frontend-next/src/port/remote.ts"
 	tsSessionFile   = "desktop/frontend-next/src/port/session.ts"
 	tsSubagentFile  = "desktop/frontend-next/src/port/subagent.ts"
 	tsProcessFile   = "desktop/frontend-next/src/port/process.ts"
-	tsVersionFile   = "desktop/frontend-next/src/port/version.ts"
 	tsModelFile     = "desktop/frontend-next/src/port/model.ts"
 	tsMcpFile       = "desktop/frontend-next/src/port/mcp.ts"
 	tsScheduleFile  = "desktop/frontend-next/src/port/schedule.ts"
 	tsReplayFile    = "desktop/frontend-next/src/port/surface_replay.ts"
 	tsShellFile     = "desktop/frontend-next/src/port/shell.ts"
 	tsProviderFile  = "desktop/frontend-next/src/port/provider.ts"
-	tsFeedbackFile  = "desktop/frontend-next/src/port/feedback.ts"
 	tsWorkspaceFile = "desktop/frontend-next/src/port/workspace.ts"
 	tsTerminalFile  = "desktop/frontend-next/src/port/terminal.ts"
 	tsLookFile      = "desktop/frontend-next/src/port/look.ts"
@@ -210,14 +207,6 @@ var mirroredWireTypesHead = []wireMirror{
 	{"internal/session/control/auto_archive.go", "AutoArchiveSettings", tsBoundaryFile, "AutoArchiveSettings"},
 	{"internal/frontend/serve/notifications.go", "NotifyPrefs", tsPortFile, "NotifyPrefs"},
 	{"internal/frontend/serve/notifications.go", "PhoneNotifyPrefs", tsPortFile, "PhoneNotifyPrefs"},
-	// RemoteHostEdit is left out on purpose: the kernel still takes the single
-	// `workspace` an old row was saved with, which the page deliberately does
-	// not send. An under-filled request is not a picture that cannot be read.
-	{"internal/frontend/serve/hub_remote.go", "RemoteHostView", tsRemoteFile, "RemoteHost"},
-	{"internal/frontend/serve/remote_browse.go", "RemoteListing", tsRemoteFile, "RemoteListing"},
-	{"internal/frontend/serve/remote_browse.go", "RemoteFolder", tsRemoteFile, "RemoteFolder"},
-	{"internal/frontend/serve/remote_book.go", "WSLDistros", tsRemoteFile, "WSLDistros"},
-	{"internal/frontend/serve/remote_book.go", "WSLDistro", tsRemoteFile, "WSLDistro"},
 	// The sidebar row. The unread mark is derived by the kernel from two stored
 	// timestamps; a row the page cannot read it from shows a finished turn as seen.
 	{"internal/frontend/serve/hub_mux.go", "muxOpened", tsMuxFile, "MuxOpened"},
@@ -243,8 +232,6 @@ var mirroredWireTypesHead = []wireMirror{
 	{"internal/contract/eventwire/wire.go", "DecisionReceipt", tsWireFile, "DecisionReceipt"},
 	// Where the logs and crash files are. A field the page cannot read is a path
 	// it cannot show to someone asked where to look.
-	{"internal/frontend/serve/studio_logs.go", "studioLogs", tsVersionFile, "StudioLogs"},
-	{"internal/frontend/serve/studio_logs.go", "studioCrashes", tsVersionFile, "StudioCrash"},
 	{"internal/state/checkpoint/types.go", "RewindResult", tsSessionFile, "RewindResult"},
 	{"internal/state/checkpoint/types.go", "RewindUndo", tsSessionFile, "RewindUndo"},
 	{"internal/contract/eventwire/wire.go", "ShellExecution", tsWireFile, "Execution"},
@@ -264,26 +251,6 @@ var mirroredWireTypesHead = []wireMirror{
 	// A per-profile entry that outranks a role's global model. A scope the page
 	// cannot read offers a clear the kernel will refuse.
 	{"internal/frontend/serve/roles.go", "roleOverride", tsModelFile, "RoleOverride"},
-	// The report form draws what the kernel will send and reads back what
-	// became of it; a field the page cannot read is a status it cannot show.
-	{"internal/platform/feedback/types.go", "Env", tsFeedbackFile, "FeedbackEnvInfo"},
-	{"internal/platform/feedback/env_memory.go", "ProcessMemory", tsFeedbackFile, "FeedbackProcessMemory"},
-	{"internal/platform/feedback/types.go", "Limits", tsFeedbackFile, "FeedbackLimits"},
-	{"internal/platform/feedback/types.go", "Receipt", tsFeedbackFile, "FeedbackReceipt"},
-	{"internal/platform/feedback/types.go", "Item", tsFeedbackFile, "FeedbackItem"},
-	{"internal/platform/feedback/types.go", "Reply", tsFeedbackFile, "FeedbackReply"},
-	{"internal/platform/feedback/types.go", "ReplyReceipt", tsFeedbackFile, "FeedbackReplyReceipt"},
-	{"internal/platform/feedback/types.go", "Mine", tsFeedbackFile, "FeedbackMine"},
-	{"internal/platform/feedback/types.go", "Promotion", tsFeedbackFile, "FeedbackPromotion"},
-	{"internal/platform/feedback/board.go", "Board", tsFeedbackFile, "FeedbackBoard"},
-	{"internal/platform/feedback/board.go", "BoardEntry", tsFeedbackFile, "FeedbackBoardEntry"},
-	{"internal/platform/feedback/board.go", "BoardRelease", tsFeedbackFile, "FeedbackBoardRelease"},
-	{"internal/platform/feedback/board.go", "BoardMe", tsFeedbackFile, "FeedbackBoardMe"},
-	{"internal/platform/feedback/types.go", "Profile", tsFeedbackFile, "FeedbackProfile"},
-	{"internal/platform/feedback/types.go", "EffectiveLimits", tsFeedbackFile, "FeedbackEffectiveLimits"},
-	{"internal/frontend/serve/feedback.go", "feedbackEnvView", tsFeedbackFile, "FeedbackEnv"},
-	{"internal/frontend/serve/feedback.go", "feedbackSubmitBody", tsFeedbackFile, "FeedbackRequest"},
-	{"internal/frontend/serve/feedback.go", "feedbackImageBody", tsFeedbackFile, "FeedbackImage"},
 	// The staged set a commit message was drafted for. The fingerprint is what
 	// the confirmation is checked against, so a page that cannot read it cannot
 	// confirm anything.

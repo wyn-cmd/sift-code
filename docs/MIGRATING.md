@@ -66,7 +66,7 @@ Where 1.x keeps a conversation depends on the 1.x version that last saved it.
 | `--permission-mode danger-full-access` | Yolo |
 | `--permission-mode read-only` | Read only (`read-only`). Every write is refused. |
 | `--yolo`, `--permission-mode yolo` or `bypassPermissions` | Yolo. In 1.x these meant `workspace-write`; in 2.x they skip ordinary approval prompts. |
-| `reasonix run`, `serve`, `web`, `acp`, `mcp`, `setup`, `doctor` | Same names |
+| `reasonix run`, `acp`, `mcp`, `setup`, `doctor` | Same names |
 | `reasonix bot` | Not in 2.x. The `[bot]` config section stays for 1.x. |
 | VS Code extension | Starts the `reasonix` found on `PATH`, so it runs whichever line's CLI comes first there. |
 
@@ -102,8 +102,7 @@ To make a script behave as it did in 1.x, trust the folder once (`reasonix trust
 | `REASONIX_SESSION_LOG` | `v1` switched session saves back to the schema-1 writer | Removed. 2.x writes one session format. |
 | Default permission mode | Workspace | Auto, 1.x's Workspace, where the OS sandbox confines writes and the folder is trusted; Ask otherwise. See [Trusting a folder](#trusting-a-folder). |
 | `/recover-context`, `/continue-checks` | Slash commands | Retired; 2.x has no such command. |
-| `/web` | Slash command | Not a slash command in 2.x. Run `reasonix web` from the shell. |
-| Studio-only slash commands | None | `/version`, `/feedback`, `/locate`, `/setup` and `/auth`. `/setup` and `/auth` open the setup panel; `/locate` is a built-in read-only skill that returns file and line ranges. |
+| Studio-only slash commands | None | `/version`, `/locate`, `/setup` and `/auth`. `/setup` and `/auth` open the setup panel; `/locate` is a built-in read-only skill that returns file and line ranges. |
 | `reasonix bot` | IM gateway | Removed. The `[bot]` config section is kept untouched. |
 
 ## Steps: run 2.x beside 1.x

@@ -18,7 +18,7 @@ func modeServer(t *testing.T, modes []config.ModelMode) *httptest.Server {
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Runner: fakeRunner{}, Sink: bc, ModelRef: "oai/gpt-5.6-sol", ModelModes: modes})
 	t.Cleanup(ctrl.Close)
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	t.Cleanup(srv.Close)
 	return srv
 }

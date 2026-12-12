@@ -10,7 +10,6 @@ import (
 	"testing"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/session/control"
 )
 
@@ -22,7 +21,7 @@ func TestWorkspaceFileEditRequiresTheRevisionItRead(t *testing.T) {
 	}
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Runner: fakeRunner{}, Sink: bc, WorkspaceRoot: dir})
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	defer srv.Close()
 
 	resp, err := http.Get(srv.URL + "/workspace/file?path=note.txt")
@@ -61,7 +60,7 @@ func TestWorkspaceFileRefusesPathsOutsideTheRoot(t *testing.T) {
 	dir := testenv.TempDir(t)
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Runner: fakeRunner{}, Sink: bc, WorkspaceRoot: dir})
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	defer srv.Close()
 	resp, err := http.Get(srv.URL + "/workspace/file?path=../secret.txt")
 	if err != nil {
@@ -84,7 +83,7 @@ func TestWorkspaceFileSaysMissingOnlyForAFileThatIsNotThere(t *testing.T) {
 	}
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Runner: fakeRunner{}, Sink: bc, WorkspaceRoot: dir})
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	defer srv.Close()
 	code := func(path string, status int) string {
 		resp, err := http.Get(srv.URL + "/workspace/file?path=" + path)

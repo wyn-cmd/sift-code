@@ -194,7 +194,7 @@ func TestLookupLegacyKeyringBatchDoesNotReviveTombstone(t *testing.T) {
 	if _, err := SetCredential("DEEPSEEK_API_KEY", "sk-temp"); err != nil {
 		t.Fatal(err)
 	}
-	if err := RemoveCredential("DEEPSEEK_API_KEY"); err != nil {
+	if err := removeCredentialForTest("DEEPSEEK_API_KEY"); err != nil {
 		t.Fatal(err)
 	}
 	if !credentialCurrentStoreClearedKey("DEEPSEEK_API_KEY") {

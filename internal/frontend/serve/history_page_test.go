@@ -11,7 +11,6 @@ import (
 	"testing"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/contract/event"
 	"reasonix/internal/contract/provider"
 	"reasonix/internal/contract/tool"
@@ -28,7 +27,7 @@ func TestHistoryPagesMatchFullProjectionAndRejectRewrittenCursor(t *testing.T) {
 	session.Add(provider.Message{Role: provider.RoleTool, ToolCallID: "call", Name: "read_file", Content: "answer"})
 	ctrl := control.New(control.Options{Executor: agent.New(titleUsageProvider{}, tool.NewRegistry(), session, agent.Options{}, event.Discard)})
 	t.Cleanup(ctrl.Close)
-	s := New(ctrl, NewBroadcaster(), config.ServeConfig{})
+	s := New(ctrl, NewBroadcaster())
 	read := func(query string) (*httptest.ResponseRecorder, historyPageResponse) {
 		w := httptest.NewRecorder()
 		s.historyPage(w, httptest.NewRequest(http.MethodGet, "/history/page?limit=1"+query, nil))
@@ -78,7 +77,7 @@ func TestHistoryPageBoundsAndDeviceReadReach(t *testing.T) {
 	}
 	ctrl := control.New(control.Options{Executor: agent.New(titleUsageProvider{}, tool.NewRegistry(), session, agent.Options{}, event.Discard)})
 	t.Cleanup(ctrl.Close)
-	s := New(ctrl, NewBroadcaster(), config.ServeConfig{})
+	s := New(ctrl, NewBroadcaster())
 	mux := http.NewServeMux()
 	s.registerHistoryRoutes(mux)
 	for _, device := range []bool{false, true} {
@@ -116,7 +115,7 @@ func BenchmarkHistoryPageResponse(b *testing.B) {
 				}
 				ctrl := control.New(control.Options{Executor: agent.New(titleUsageProvider{}, tool.NewRegistry(), session, agent.Options{}, event.Discard)})
 				b.Cleanup(ctrl.Close)
-				s := New(ctrl, NewBroadcaster(), config.ServeConfig{})
+				s := New(ctrl, NewBroadcaster())
 				handler := s.historyPage
 				if mode == "full" {
 					handler = s.history

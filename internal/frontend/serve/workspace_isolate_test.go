@@ -11,7 +11,6 @@ import (
 	"testing"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/platform/gitcmd"
 	"reasonix/internal/session/control"
 )
@@ -42,7 +41,7 @@ func isolateServer(t *testing.T) (url, repoDir string, built *string) {
 	replacement := control.New(control.Options{})
 	t.Cleanup(replacement.Close)
 	var dir string
-	s := New(ctrl, NewBroadcaster(), config.ServeConfig{})
+	s := New(ctrl, NewBroadcaster())
 	s.AllowWorkspaceSwitch()
 	s.buildWorkspaceController = func(_ context.Context, d, _ string) (*control.Controller, error) {
 		dir = d

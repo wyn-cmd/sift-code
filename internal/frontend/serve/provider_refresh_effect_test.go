@@ -125,7 +125,7 @@ reasoning_protocol = "none"
 	original := ctrl
 	defer original.Close()
 
-	server := New(ctrl, NewBroadcaster(), config.ServeConfig{})
+	server := New(ctrl, NewBroadcaster())
 	if err := ctrl.Run(context.Background(), "warm the prefix"); err != nil {
 		t.Fatalf("first Run: %v", err)
 	}

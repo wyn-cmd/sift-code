@@ -8,7 +8,6 @@ import (
 	"testing"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/session/control"
 )
 
@@ -18,7 +17,7 @@ func TestMCPParseOmitsEmptyServerDefinitions(t *testing.T) {
 	t.Setenv("REASONIX_STATE_HOME", home)
 	ctrl := control.New(control.Options{WorkspaceRoot: workspace})
 	t.Cleanup(ctrl.Close)
-	srv := httptest.NewServer(operatorHandler(New(ctrl, NewBroadcaster(), config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, NewBroadcaster())))
 	t.Cleanup(srv.Close)
 	for _, wrapped := range []bool{false, true} {
 		for _, spec := range []string{`{}`, `null`, `{"type":"http"}`, `{"env":{"LABEL":"example"}}`} {

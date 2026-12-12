@@ -7,7 +7,6 @@ import (
 	"testing"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/contract/provider"
 	"reasonix/internal/session/control"
 	"reasonix/internal/state/sessionstore"
@@ -74,7 +73,7 @@ func paneOn(t *testing.T, h *Hub, root, path string) {
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc, SessionDir: SessionDirFor(root), WorkspaceRoot: root})
 	ctrl.SetSessionPath(path)
-	rt, err := h.Adopt(New(ctrl, bc, config.ServeConfig{}), bc)
+	rt, err := h.Adopt(New(ctrl, bc), bc)
 	if err != nil {
 		t.Fatalf("adopt: %v", err)
 	}

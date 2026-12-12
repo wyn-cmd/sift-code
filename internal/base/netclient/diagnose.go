@@ -118,7 +118,7 @@ func Diagnose(ctx context.Context, spec ProxySpec, endpoint string) []Probe {
 		switch {
 		case errors.As(err, &unknownAuthority), errors.As(err, &certInvalid), errors.As(err, &hostnameErr):
 			tlsProbe.Advice, tlsProbe.AdviceCode = "证书不被信任 —— 公司网络里的解密代理常有这种情况，需要把它的根证书装进系统信任", "net.tls.untrusted"
-		case isTLSRecordError(err):
+		case isTLSRecordError(err), proxyURL == nil && answersWithoutTLS(ctx, net.JoinHostPort(host, port), target.Hostname()):
 			tlsProbe.Advice, tlsProbe.AdviceCode = "对面不像是一个 HTTPS 端点，检查地址或者代理协议是不是填错了", "net.tls.not_https"
 		}
 		return append(out, tlsProbe)
@@ -163,6 +163,20 @@ func schemePort(scheme string) string {
 	default:
 		return "80"
 	}
+}
+
+// answersWithoutTLS handshakes with addr directly. net/http turns a plain HTTP
+// reply into an untyped error, so the typed record error is read here instead.
+func answersWithoutTLS(ctx context.Context, addr, serverName string) bool {
+	ctx, cancel := context.WithTimeout(ctx, 8*time.Second)
+	defer cancel()
+	raw, err := (&net.Dialer{}).DialContext(ctx, "tcp", addr)
+	if err != nil {
+		return false
+	}
+	conn := tls.Client(raw, &tls.Config{ServerName: serverName, MinVersion: tls.VersionTLS12})
+	defer conn.Close()
+	return isTLSRecordError(conn.HandshakeContext(ctx))
 }
 
 func isTLSRecordError(err error) bool {

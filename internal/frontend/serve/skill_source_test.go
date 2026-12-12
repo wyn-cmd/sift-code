@@ -9,7 +9,6 @@ import (
 	"testing"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/ext/skill"
 	"reasonix/internal/ext/skilllock"
 	"reasonix/internal/session/control"
@@ -29,7 +28,7 @@ func listSkills(t *testing.T, skills []skill.Skill) []skillEntry {
 	t.Helper()
 	ctrl := control.New(control.Options{Skills: skills})
 	defer ctrl.Close()
-	srv := httptest.NewServer(operatorHandler(New(ctrl, NewBroadcaster(), config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, NewBroadcaster())))
 	defer srv.Close()
 	resp, err := http.Get(srv.URL + "/skills")
 	if err != nil {

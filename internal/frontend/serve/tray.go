@@ -5,8 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
-	"sync"
-	"time"
 
 	"fmt"
 	"strings"
@@ -196,7 +194,7 @@ func (h *Hub) readTrayState(w http.ResponseWriter, _ *http.Request) {
 // be acted on from this window.
 func (h *Hub) runningJobs() int {
 	running := 0
-	for _, rt := range h.localRuntimes() {
+	for _, rt := range h.Runtimes() {
 		if rt.Server != nil {
 			running += len(rt.Server.Controller().Jobs())
 		}
@@ -215,10 +213,6 @@ type TrayRunning struct {
 	Unknown int `json:"unknown"`
 }
 
-// runningProbeTimeout bounds the far-side reads: a link that has gone quiet
-// must not hold the answer for the panes that can be read.
-const runningProbeTimeout = 2 * time.Second
-
 func (h *Hub) readTrayRunning(w http.ResponseWriter, r *http.Request) {
 	panes, unknown := h.runningPanes(r.Context())
 	writeJSON(w, TrayRunning{Panes: panes, Unknown: unknown})
@@ -227,28 +221,10 @@ func (h *Hub) readTrayRunning(w http.ResponseWriter, r *http.Request) {
 // runningPanes asks every pane at once. A pane whose link cannot answer is
 // counted apart: it is neither running nor known to be idle.
 func (h *Hub) runningPanes(ctx context.Context) (running, unknown int) {
-	ctx, cancel := context.WithTimeout(ctx, runningProbeTimeout)
-	defer cancel()
-	var (
-		wg sync.WaitGroup
-		mu sync.Mutex
-	)
 	for _, rt := range h.Runtimes() {
-		if rt.Local() && rt.Server == nil {
-			continue
+		if rt.Server != nil && h.paneRunning(ctx, rt) {
+			running++
 		}
-		wg.Go(func() {
-			busy, known := h.paneRunningKnown(ctx, rt)
-			mu.Lock()
-			defer mu.Unlock()
-			switch {
-			case !known:
-				unknown++
-			case busy:
-				running++
-			}
-		})
 	}
-	wg.Wait()
-	return running, unknown
+	return running, 0
 }

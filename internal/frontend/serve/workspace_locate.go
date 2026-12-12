@@ -5,7 +5,6 @@ import (
 	"io/fs"
 	"net/http"
 	"os"
-	"path"
 	"path/filepath"
 	"strings"
 )
@@ -59,17 +58,4 @@ func (s *Server) workspaceLocate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, workspaceLocation{Path: target, Dir: info.IsDir()})
-}
-
-// refuseLocalOnly answers for a remote pane the routes whose answer is a path
-// on this machine. The far kernel's answer names its own disk, or anything a
-// compromised one likes, and the shell here would act on it.
-func refuseLocalOnly(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if path.Clean("/"+r.URL.Path) == "/workspace/locate" {
-			refuse(w, http.StatusForbidden, codeLocateNoWindow, "a remote workspace has no path on this machine", nil)
-			return
-		}
-		next.ServeHTTP(w, r)
-	})
 }

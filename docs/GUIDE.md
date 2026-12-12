@@ -15,7 +15,6 @@
 - [Billing and display currency](./BILLING.md)
 - [CLI reference](./CLI.md)
 - [Environment variables](#environment-variables)
-- [Web frontend](#web-frontend)
 - [Configuration paths](./CONFIG_PATHS.md)
 - [Reasoning language](./REASONING_LANGUAGE.md)
 - [Task contracts and pause policy](./TASK_CONTRACT.md)
@@ -160,12 +159,6 @@ allow = ["Bash(go test:*)"]                  # never prompted
 # enabled = false              # run the hooks module of installed Claude Code mods; full trust, no sandbox (user config only)
 # hook_budget_ms = 0           # one hook's own running time in milliseconds; 0 keeps 10000 (user config only)
 
-[serve]
-# auth_mode = "token"          # token (default)|password|none; none still requires the launch token for changes
-# token = ""                   # optional fixed token; empty token mode generates one at startup
-# password_hash = ""           # bcrypt hash generated with reasonix serve --hash-password --password '...'
-# behind_proxy = false         # true only behind a trusted reverse proxy
-
 [desktop]
 # max_workspaces = 0           # most projects the sidebar remembers; 0 = no limit (user config only)
 # session_ref_tokens = 8000     # most tokens one referenced past conversation (@session:<id>) adds to a message; 500..200000
@@ -219,56 +212,8 @@ ones it runs as verification.
 
 So keep it side-effect free and outside the workspace's writable roots: anything
 it writes can invalidate what a verification just proved. The table reaches the
-local bash tool only — a remote workspace and `reasonix review` build their own
-sandbox and do not carry it.
-
-### CLI telemetry
-
-> The project is no longer maintained. The final release sends no ping,
-> counter or report, and `reasonix report send` is refused; the text below
-> describes the earlier behaviour.
-
-The CLI can send a once-per-day anonymous active-install ping and bounded,
-content-free event counters to `https://crash.reasonix.io`. Configure the
-user-global policy with:
-
-```bash
-reasonix config telemetry          # print the effective mode
-reasonix config telemetry auto     # default: local interactive TTY only
-reasonix config telemetry on       # also allow local headless `reasonix run`
-reasonix config telemetry off      # disable and delete pending counter files
-```
-
-On the first eligible release-build interactive session, Reasonix explains the
-exact data boundary and asks once before any telemetry request. The prompt is
-`[Y/n]`: pressing Enter, `y`, or `yes` stores `auto`; `n` or `no` stores `off`
-and deletes pending counters. After the choice is saved, enabled reporting is
-silent and the prompt is not shown again. If the preference cannot be saved,
-nothing is uploaded.
-
-Reporting is always disabled in CI, development builds, and when
-`DO_NOT_TRACK` is set or `REASONIX_TELEMETRY=0`. Under `auto`, redirected/piped
-or otherwise non-interactive sessions do not report. When no choice has been
-saved yet, these ineligible sessions neither prompt nor report. Network failures
-after consent are silent and never change stdout, stderr, or the process exit
-code; unsent counters stay in a bounded local queue for a later invocation.
-
-The ping contains a dedicated random 128-bit CLI install ID, CLI version, OS,
-architecture, and the `cli` surface marker. This ID is separate from the desktop
-install ID and is not an account, hardware, repository, or session identifier.
-
-Counter batches use that same ID for daily active-install deduplication and
-contain only fixed buckets such as CLI mode/profile, permission/session mode,
-turn latency, finish reason, cache-hit range, generic Provider/tool error class,
-compaction, recovery counters, per-turn token-volume buckets, workspace-lease
-contention buckets, and normalized UI language.
-
-Closing the prompt without answering (end of input, Ctrl+D) stores nothing and
-uploads nothing; it asks again the next time.
-
-Reasonix never uploads prompts, answers, reasoning, tool names/arguments/output,
-paths, repositories/branches, session IDs, exact token or cost values,
-Provider/model names, base URLs, or environment variables.
+local bash tool only — `reasonix review` builds its own
+sandbox and does not carry it.
 
 ### Trace export (OpenTelemetry)
 
@@ -308,138 +253,6 @@ service_name = "reasonix"            # optional
 Studio has the same switches under Settings, Network. A save reaches sessions
 opened afterwards.
 
-### CLI crash reports
-
-An unhandled Go panic that reaches the CLI entrypoint is saved locally as a sanitized report under
-`<Reasonix home>/cli-crash-reports`. Reasonix keeps at most 10 files with owner-only
-permissions. The panic value is never serialized. Absolute source paths become
-`<path>/<file>.go:<line>`, function arguments are removed, and the same secret,
-token, email, and long-identifier scrubbers run both when saving and immediately
-before sending.
-
-Crash reports are never uploaded automatically. Review and manage them with:
-
-```bash
-reasonix report                 # preview newest; prompt before sending on a TTY
-reasonix report list            # list local reports
-reasonix report show [ID]       # preview without sending
-reasonix report send [ID]       # explicit send; delete locally only after success
-reasonix report delete [ID]     # delete without sending
-```
-
-Piped or redirected `reasonix report` calls only preview and never prompt or
-send. The CLI telemetry setting does not auto-send or auto-delete
-these separately reviewed reports. Runtime fatal throws, operating-system kills,
-and panics in unwrapped background goroutines cannot be recovered by Go and do
-not produce this local report.
-
-## Web frontend
-
-For local use, `reasonix web` starts the browser UI and opens it in your default
-browser. Inside an interactive CLI session, `/web` snapshots the current session,
-restores the terminal, and opens an explicit `/sessions/<id>#token=...` deep link.
-Even a never-used session keeps its reserved ID without forcing an empty
-transcript onto disk, so the first Web turn continues the same session identity.
-
-Studio and the Web UI offer **Side question** beside the composer for read-only
-questions without adding them to the main conversation.
-
-A submitted question appears immediately. Answer text streams as it arrives,
-with the current phase, tool name and elapsed time shown while it runs.
-
-Collapsing the panel keeps the request running; closing it cancels the request
-and discards that side conversation. If a request fails, partial text is marked
-interrupted and the draft remains for retry.
-
-```bash
-cd your-project
-reasonix web
-```
-
-Use `reasonix web --no-open` when you want to start the foreground Web server
-and print its URL without opening a browser tab. The lower-level
-`reasonix serve` command starts the same engine without opening a browser by
-default. It remains the right entry point for remote development boxes,
-supervisors, tunnels, reverse proxies, and shareable authenticated sessions.
-
-`reasonix web` starts at `127.0.0.1:8787`, automatically tries 8788, 8789, and
-so on when a port is busy (up to 100 retries), and defaults to a newly generated
-token even when `[serve].auth_mode` is `none`. Each live process registers a
-single-writer heartbeat file under `<Reasonix home>/server/instances/`; clean
-shutdown removes its own file, while later instances lazily remove records whose
-owner process is confirmed dead. Multiple Web instances can therefore share one
-Reasonix home without overwriting registry state. The process stays attached to
-the terminal; stop it with Ctrl-C.
-
-`reasonix serve` also defaults to a freshly generated per-launch token unless
-`[serve].auth_mode` or `--auth` says otherwise.
-
-- `--auth none` (or `auth_mode = "none"`) is an explicit opt-out for a Serve
-  fronted by its own authentication. Reads are open to whoever reaches a
-  loopback or bound address; other Host names get 421 `serve.host_rejected`.
-- Every state-changing request, approvals included, still needs the launch
-  token: `Authorization: Bearer <token>`, or the cookie the printed
-  `approvals:` link sets. Without it the answer is 403
-  `auth.launch_token_required`.
-- Serve writes the token to a 0600 file under `<Reasonix home>/remote/` and
-  prints only its path; append `#token=<file contents>` to the printed link.
-  A managed launch with `--token-file` names that file instead. The phone QR
-  code a terminal shows in token mode still carries the token.
-- Prefer `--token-file` over `--token`: argv is visible to other processes,
-  sandboxed ones included. A plaintext `[serve].token` in the global config is
-  readable from inside the sandbox; keep the secret in a file.
-- On macOS and Linux the OS sandbox denies the remote state directory and every
-  token file. Windows has no bash sandbox, so there only the read tools refuse.
-- `[serve]` is read from the user config only; a project `reasonix.toml`
-  cannot set it.
-
-Choose the mode explicitly when binding outside loopback:
-
-```bash
-reasonix serve --auth token
-reasonix serve --addr 0.0.0.0:8787 --auth token
-reasonix serve --auth password --password 'temporary-password'
-```
-
-Token mode prints a share URL with `#token=...`; the Web page exchanges the
-fragment for an HttpOnly cookie before starting API or SSE requests, keeping the
-token out of request URLs, browser history, referrers, and access logs. Pass `--token` or set
-`[serve].token` to reuse a stable token. Password mode requires either
-`--password` at startup or a stored bcrypt hash:
-
-- Prefer `--password-file` over `--password`: argv is visible to every local
-  user through `ps` and `/proc/<pid>/cmdline`.
-- The file holds a single line and is readable only by its owner (`chmod 600`).
-
-```bash
-reasonix serve --auth password --password-file ~/.reasonix-serve.password
-reasonix serve --hash-password --password-file ~/.reasonix-serve.password
-
-# <Reasonix home>/config.toml
-[serve]
-auth_mode = "password" # none|token|password
-password_hash = "$2a$12$..."
-behind_proxy = true    # only behind a trusted reverse proxy
-```
-
-The web UI exposes chat, tool approvals, session history, rewind/fork/summarize,
-model and reasoning-effort controls, Goal, a live todo panel fed by the
-`todo_write` tool, extension status/card/form/notification surfaces, and
-provider balance when configured. Extension-hosted providers appear in the
-model picker. Run `/reload` while idle to fail-atomically reload extension
-sidecars and the runtime generation without restarting Serve. Use `--model`,
-`--max-steps`, or `--resume` for one-off launches; otherwise `serve` uses the
-user-global `default_model`.
-
-If the selected Provider has no saved API key, a loopback-bound Serve still
-starts and shows a Provider setup page instead of failing before the browser can
-connect. After authentication, enter the key there; Reasonix writes it to this
-host's global credential file with restricted permissions, rebuilds the active
-controller in the same process, and opens the normal UI. The credential-writing
-endpoint is disabled for non-loopback listeners. For a remote SSH window,
-"this host" means the remote host reached through the SSH tunnel; the key is
-not copied from the desktop machine.
-
 ## Editor integrations over ACP
 
 `reasonix acp` exposes Reasonix as an ACP v1 stdio agent for editors and other
@@ -451,211 +264,6 @@ MCP servers, permission requests, and the Reasonix mid-turn steering extension.
 ## Using Reasonix from DeepSeek Harness
 
 DeepSeek Harness (`dsh`) can delegate a task to Reasonix as a subagent over ACP, with configuration only. [Using Reasonix from DeepSeek Harness](./DSH.md) covers the install through DSH's plugin market or by hand, switching the plugin on, the permission policy and the limits.
-
-## Remote SSH
-
-The remote module runs Reasonix on a remote host and reaches it over your own
-SSH connection — VS Code Remote-SSH style. It bootstraps a persistent headless
-`reasonix serve` on the remote host, forwards a local loopback port to it, and
-opens the existing serve web client through that tunnel. The agent, its tools,
-and its files all live on the remote host at full fidelity; nothing runs through
-a lossy file proxy.
-
-Linux, macOS and Windows remote hosts are supported. A Windows host needs PowerShell and OpenSSH, whichever login shell (cmd,
-PowerShell or Git Bash) its `DefaultShell` names.
-
-Hosts live in a user-global `[remote]` section of `config.toml`. Like
-`[secrets]`, a project `reasonix.toml` cannot inject or override remote hosts —
-a cloned repo can never steer where Reasonix opens SSH connections. Credentials
-follow the provider idiom: the host names an env var (`passphrase_env`,
-`password_env`) whose value lives in Reasonix's global `.env`; key material
-itself is never stored — `identity_file` is a path.
-
-Studio uses that host's explicit `workspace` as the default for host-level reads
-and opens that omit a workspace.
-
-Only when it is unset does the first nonempty
-`workspaces` entry supply the default; with neither set, the attach receives an
-empty workspace. An explicit open path takes precedence.
-
-Reordering other
-entries cannot override a declared `workspace`. These values come only from the
-user's host configuration, and disabled hosts are refused before any link reuse.
-
-The active SSH project's secondary line shows its actual connection directory,
-including isolated worktrees. Its project menu shows the default connection
-directory used by Refresh; these can differ. Settings' default action explicitly
-chooses a new default.
-
-A host-level read never borrows an unrelated pane's path.
-
-```toml
-[remote]
-[[remote.hosts]]
-name          = "gpu-box"
-host          = "203.0.113.7"
-user          = "dev"
-identity_file = "~/.ssh/id_ed25519"
-workspace     = "~/projects/app"
-serve_install = "auto"            # Remote CLI: auto | npm | upload | never
-provider      = "local"           # Model credentials: local (this machine, over the tunnel) | remote (that host's own)
-
-[[remote.hosts.forwards]]
-type   = "local"                  # local (-L) | remote (-R)
-bind   = "127.0.0.1:5432"
-target = "127.0.0.1:5432"
-```
-
-A WSL distribution on a Windows machine is a host with `kind = "wsl"` and a `distro` (see `reasonix remote wsl list`):
-
-- It has no address, so it takes only the folder and install fields. `host`, `port`, `user`, keys, passwords,
-  `proxy_jump`, `use_ssh_config` and forwards are rejected on it.
-- Add one under Settings, Remote: the "WSL distribution" choice appears only on a machine that has WSL, and lists
-  its distributions (WSL 1 ones are shown disabled). Studio then opens it like any other machine in the list.
-- Connecting needs WSL 2 and a distribution that has `ps`
-  and `nohup`; a minimal image without them is refused with the missing name.
-- The kernel runs inside a shell session Studio keeps open, because WSL ends everything a session started when it ends.
-  - When Studio closes its link, the kernel goes away with the distribution (WSL stops an idle one after about 15
-    seconds).
-  - Conversations are kept on disk and resume on the next connect.
-  - Nothing keeps a distribution running behind your back.
-- Model credentials come from the distribution's own configuration (`provider = "remote"`): under WSL's default
-  networking the distribution cannot reach this machine's loopback, so this machine's provider is not shared.
-- A folder chosen as a Windows path (`C:\work\app` or `\\wsl.localhost\<distro>\home\me\app`) is translated by
-  the distribution; a folder it cannot see is refused.
-- From the command line, `reasonix remote wsl add <name> <distribution>` adds one, and `remote test` and
-  `remote connect` then work as they do for an SSH host.
-  - `connect` keeps the session open until you press Ctrl-C, and the kernel stops with it.
-  - `status`, `forward`, `serve` and `fs` stay SSH-only and refuse a WSL machine with
-    `remote: host is not reached over ssh`.
-
-For an agent's own shell commands, only `list`, `help` and `wsl list|test` run:
-
-- Every other `reasonix remote` subcommand refuses there (exit 77), because it changes the machine book or opens a
-  link, which a person does.
-- The host marks the commands it runs for the agent to tell them apart. It guards against an agent that does not
-  hide; it is not the sandbox.
-
-CLI:
-
-```bash
-reasonix remote add gpu-box dev@203.0.113.7 --workspace '~/projects/app'
-reasonix remote import --all              # import aliases; ssh -G resolves Include/Match rules when connecting
-reasonix remote test gpu-box              # dial + auth + host-key confirmation
-reasonix remote connect gpu-box --open    # bootstrap serve, tunnel, open the URL
-reasonix remote serve status gpu-box
-reasonix remote fs ls gpu-box:'~/projects/app'
-```
-
-Hosts with `use_ssh_config` enabled resolve the final effective configuration
-through the local OpenSSH `ssh -G`, including `Include`, wildcard `Host`,
-`Match` (including `Match exec`), repeated `IdentityFile`, `ProxyJump`, and
-`IdentitiesOnly`. Import stores the original alias instead of a stale snapshot.
-
-`connect` is a foreground supervisor (like `ssh -N` plus the serve bootstrap):
-it keeps the tunnel and configured forwards alive, auto-reconnects with
-exponential backoff if the link drops, and re-attaches forwards on reconnect.
-Ctrl-C disconnects the local side only — the remote serve keeps running, so the
-next `connect` reuses it. There is no background daemon in V1.
-
-Host keys are verified against your OpenSSH `~/.ssh/known_hosts` (read-only)
-plus a Reasonix-managed `~/.reasonix/remote/known_hosts`. A first-seen key
-prompts for trust-on-first-use and is recorded in the managed file; a key that
-contradicts a recorded one is a hard error that names the offending line and is
-never auto-accepted.
-
-Remote-side state lives under the remote host's `~/.reasonix/remote/`:
-`serve-<workspace-slug>.json` (pid, bound loopback address, workspace),
-`serve-<slug>.token` (0600; the auth token, passed to serve via `--token-file`
-so it never appears in `ps`), `serve-<slug>.broker` (0600; the provider broker
-token, see below), and `serve-<slug>.log`.
-
-### Getting the kernel there
-
-The remote runs a `reasonix serve`. The binary is a static Go build — no
-runtime, no Node, no glibc — so putting it there is a file transfer, not an
-install. `serve_install = "auto"` tries, in order:
-
-1. **The remote fetches its own release.** Reasonix reads `SHA256SUMS` here and
-   hands that host the archive URL and the digest; the host downloads over its
-   own connection and keeps the archive only if it matches. Nothing but the
-   command crosses the SSH link, and a machine in a datacenter pulls the ~21MB
-   archive far faster than a laptop can push it.
-2. **Upload this machine's binary**, when the platforms match.
-3. **Download here and push over SFTP**, for a host with no route to the
-   release.
-4. **npm**, last. `npm i -g reasonix` installs the same static binary but needs
-   Node ≥18 over there to do it; it stays because a network that mirrors npm
-   while throttling GitHub is a real one.
-
-Set `serve_install` to `npm`, `upload` or `never` to take exactly one route.
-`reasonix remote test <name>` reports which routes are open on a host before
-you connect, and names what closes each one that is not.
-
-### Model credentials
-
-A remote session resolves its models on **your** machine by default. The
-connection carries a reverse (`-R`) forward back to a provider broker Reasonix
-runs on loopback here; the remote kernel calls that instead of a model
-endpoint, and the request is issued from this machine with this machine's key.
-
-So a remote host needs **no API key of its own and no egress to the model
-API** — a locked-down build machine works. The key is never written to the
-remote disk: only a per-connection broker token is, and only as a 0600 file.
-The remote also never sees the endpoint, headers, or proxy settings behind a
-provider; it sees the same catalog you do and nothing else.
-
-Set `provider = "remote"` on a host to leave it resolving providers from its
-own config instead, for a machine whose providers are deliberately not yours.
-`reasonix remote serve start` never uses a broker: that serve is meant to
-outlive the command that started it, and a broker published from a command that
-has exited is a port nobody holds.
-
-Two costs are worth knowing. Model traffic now leaves through your own uplink
-rather than the remote's, which is a downgrade when the remote sits on a much
-fatter pipe. And the models available to a remote pane are the ones configured
-here, so a provider only that host had configured no longer appears unless you
-switch it to `provider = "remote"`.
-
-In the desktop app, manage hosts under **Settings -> Remote SSH**, then use the
-status-bar chip or the host row's **Remote explorer** button to browse and edit
-files over SFTP, manage port forwards, and start/open the remote workspace.
-Opening a workspace creates a separate native Reasonix window, similar to a
-VS Code Remote SSH window. The primary window owns the SSH tunnel; the remote
-window is an isolated, lightweight shell and does not restore or acquire local
-conversation sessions. The remote window uses **this** machine's providers
-through the broker described above, so opening a workspace on a host that has
-never held an API key just works. On a host set to `provider = "remote"` the
-old path applies: the window shows the authenticated setup page first, saves
-the key only in the remote Reasonix credential file, and activates the Provider
-without restarting the remote Serve process. A transient SSH outage keeps the
-remote window open;
-the desktop reconnects in the background, re-attaches its loopback forward, and
-reloads the window against the recovered Serve. An authentication or host-key
-failure is terminal and closes the unusable remote window instead.
-
-### Lifetime of the remote serve
-
-- The `reasonix serve` process on the host is persistent. Quitting the desktop
-  or losing the link does not terminate it, and the next connect attaches to it.
-- A pane's session on that serve does not outlive the desktop. Each pane drives
-  its own runtime there; closing the pane or quitting the desktop makes Studio
-  call `POST /runtimes/{id}/close` on the remote serve before it takes the
-  tunnel down.
-- That close cancels a turn in flight and releases the session lease, so another
-  window can open the session. Only the pane's runtime is closed: the serve
-  process keeps running and the next connect can attach to it. Runtimes opened
-  by other clients are left alone too, whichever way the serve was started.
-- `provider = "remote"` decides only where model credentials come from. It does
-  not detach a pane from the desktop.
-- A serve already running for the workspace is attached to, never replaced,
-  whether `reasonix remote serve start`, another window or a hand-started
-  `reasonix serve --port-file` launched it. A later connect never deletes its
-  port or pid files and never stops it.
-- `serve start` uses no broker, so a host with `provider = "local"` cannot
-  attach to it. That connect fails with an explanation and leaves the serve
-  running. Set the host to `provider = "remote"` (it then needs its own
-  credentials), or stop the serve with `reasonix remote serve stop <host>`.
 
 ## Custom OpenAI-compatible providers
 
@@ -976,8 +584,7 @@ Choosing one stops the schedule without forgetting its times. The title-bar
 theme toggle also chooses a fixed mode.
 
 The range and mode stay on this device, using the same local preferences as
-other theme choices. Desktop restores these across launches; web preferences
-belong to the browser origin. If storage cannot be written, the choice lasts
+other theme choices. Desktop restores these across launches. If storage cannot be written, the choice lasts
 only for the current window.
 
 Scheduling uses the device's clock and timezone, not a server timezone. Skipped
@@ -1058,9 +665,8 @@ responsive guidance at the theme's normal contrast.
 
 Remembered projects have Move up / Move down in their project menu. Open it with the keyboard, navigate with arrows or Home/End, and use Escape to return to the trigger. Moving a project changes sidebar order without changing the launch project.
 
-Studio remembers which local and remote projects you collapse in the sidebar,
-including Collapse all / Expand all, when you reopen it in the same browser or
-desktop profile. New projects start expanded. These display choices stay on
+Studio remembers which projects you collapse in the sidebar,
+including Collapse all / Expand all, when you reopen it in the same desktop profile. New projects start expanded. These display choices stay on
 this device; they do not change sessions or synchronize to another client.
 
 **Recent** in the project heading finds saved conversations across projects,
@@ -1073,17 +679,11 @@ conversations without the sidebar's 300-row display ceiling.
 
 Selecting a conversation opens it, or focuses its existing pane, switches the
 sidebar to **All**, clears its search and expands the owning project. Worktree
-conversations retain their own working directory. On phones, opening a session
-closes the rail as usual; reopening it shows the selected project and session.
+conversations retain their own working directory.
 
 Archived conversations stay in **Archived**. Recent respects the saved
 hide-legacy preference; an explicit search can still find legacy history.
 Deleted files or unavailable folders report the normal opening error.
-
-The environment selector starts with this machine. Selecting a remote host
-reads its recent history through the existing connection flow; hidden or disabled
-hosts are not offered. Older kernels ask for an update rather than showing a
-partial sidebar window as complete recent history.
 
 Activity comes from persisted session metadata and survives restart. The picker
 reopens on the first page with no search; it does not create a separate visit
@@ -1970,9 +1570,7 @@ The desktop Context Center shows the same provenance, conflicts, revision
 history, recall trace, and recovery actions. Opening its Suggestions tab scans
 recent local user turns automatically; candidates are deduplicated against both
 memory scopes and instruction bodies, but nothing is saved until the user
-accepts it. Remote workspaces never fall back to local desktop memory or
-sessions.
-
+accepts it.
 Legacy facts are upgraded in place with deterministic IDs and revision 1;
 missing scope is inferred from the containing directory. Migration is
 idempotent, old clients retain safe routing, and legacy Memory v5 transcripts
@@ -2017,9 +1615,7 @@ tool automatically. Existing custom commands and compatible plugin or skill
 aliases keep ownership of `/docs`; when that happens, CLI and Desktop normally
 expose the built-in corpus as `/reasonix:docs` instead. If that qualified name is
 also already owned, Reasonix selects the next free `reasonix:`-qualified fallback
-without displacing it. A remote Desktop uses the host's resolved command catalog,
-so the displayed entry always matches what that host will execute.
-
+without displacing it.
 Pull requests that change user-visible CLI, Desktop, configuration, provider,
 permission, or tool behavior must declare whether embedded documentation was
 updated. When no documentation change is needed, the declaration must explain
@@ -2148,7 +1744,7 @@ time, descend into folders) plus MCP resources.
 
 In Studio's file panel, right-click one file or folder:
 
-- **Copy path** copies its absolute workspace path, including remote roots.
+- **Copy path** copies its absolute workspace path.
   It is available once the workspace reports an absolute root.
 - **Copy reference** copies an `@` token to paste into the composer. Spaces and
   tabs are escaped; folder references end in `/`. Names the reference grammar
@@ -2358,7 +1954,6 @@ A sub-agent that is still running can be sent guidance:
 - `max_subagent_steer_bytes` and `max_subagent_steers_per_minute` bound one
   message and the rate (user config only; Settings > Tools > Guidance to running
   sub-agents; `0` lifts a limit).
-- Guidance cannot be sent from a paired device.
 
 The interactive two-model Planner uses a dedicated construction path
 (`NewPlannerAgent`): it still blocks bash, file writers, and ordinary writers,
@@ -2582,8 +2177,7 @@ than letting the current session edit across project roots. Session messaging
 and dispatch are experimental and enabled by default. An explicit user setting
 of `false` remains disabled after upgrading.
 
-Start from a **local session in Reasonix Studio
-or the web UI**; terminal/protocol sessions and SSH-driven panes cannot open the
+Start from a **local session in Reasonix Studio**; terminal/protocol sessions cannot open the
 receiving session.
 
 1. Add the target folder to your projects in the sidebar and open it. Answer its

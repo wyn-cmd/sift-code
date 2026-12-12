@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -104,15 +105,15 @@ func sortedCopy(names []string) []string {
 	return out
 }
 
-// One newly guarded pair, with a field removed from the page's copy: the guard
-// has to name the field, or a reviewer cannot tell a drift from a stale row.
+// One guarded pair, with a field removed from the page's copy: the guard has to
+// name the field, or a reviewer cannot tell a drift from a stale row.
 func TestAddedWireMirrorDroppedFieldIsNamed(t *testing.T) {
 	root := treeRoot(t)
-	const pair = `{"internal/frontend/serve/backup.go", "createBackupRequest", tsBackupFile, "BackupCreateRequest"}`
+	const pair = `{"internal/frontend/serve/adjudications.go", "adjudicationItem", tsAdjudicationFile, "AdjudicationEntry"}`
 	var m wireMirror
 	for _, candidate := range mirroredWireTypesTail {
-		if candidate.goFile == "internal/frontend/serve/backup.go" && candidate.goType == "createBackupRequest" &&
-			candidate.tsFile == tsBackupFile && candidate.tsType == "BackupCreateRequest" {
+		if candidate.goFile == "internal/frontend/serve/adjudications.go" && candidate.goType == "adjudicationItem" &&
+			candidate.tsFile == tsAdjudicationFile && candidate.tsType == "AdjudicationEntry" {
 			m = candidate
 			break
 		}
@@ -137,11 +138,12 @@ func TestAddedWireMirrorDroppedFieldIsNamed(t *testing.T) {
 		t.Fatal(err)
 	}
 	body := string(raw)
+	field := goFields[0]
 	fields, line, found := tsInterfaceFields(body, m.tsType)
-	if !found || !slices.Contains(fields, "passphrase") {
-		t.Fatalf("%s does not declare passphrase in the tree", m.tsType)
+	if !found || !slices.Contains(fields, field) {
+		t.Fatalf("%s does not declare %s in the tree", m.tsType, field)
 	}
-	dropped := strings.Replace(body, "  passphrase: string;\n", "", 1)
+	dropped := regexp.MustCompile(`(?m)^\s+`+regexp.QuoteMeta(field)+`\??:.*\n`).ReplaceAllString(body, "")
 	if dropped == body {
 		t.Fatal("the test could not find the field to drop")
 	}
@@ -150,9 +152,9 @@ func TestAddedWireMirrorDroppedFieldIsNamed(t *testing.T) {
 	if len(got) != 1 {
 		t.Fatalf("findings = %+v, want exactly the dropped field", got)
 	}
-	if !strings.Contains(got[0].Msg, `sends "passphrase"`) || got[0].File != m.tsFile {
-		t.Fatalf("finding = %s:%d %s: %s, want it to name passphrase against %s",
-			got[0].File, got[0].Line, got[0].Rule, got[0].Msg, m.tsFile)
+	if !strings.Contains(got[0].Msg, `sends "`+field+`"`) || got[0].File != m.tsFile {
+		t.Fatalf("finding = %s:%d %s: %s, want it to name %s against %s",
+			got[0].File, got[0].Line, got[0].Rule, got[0].Msg, field, m.tsFile)
 	}
-	t.Logf("dropping passphrase reported: %s:%d %s", got[0].File, line, got[0].Msg)
+	t.Logf("dropping %s reported: %s:%d %s", field, got[0].File, line, got[0].Msg)
 }

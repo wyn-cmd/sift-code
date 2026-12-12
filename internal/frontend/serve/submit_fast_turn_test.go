@@ -8,7 +8,6 @@ import (
 	"time"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/session/control"
 )
 
@@ -46,7 +45,7 @@ func TestSubmitOfATurnThatEndsAtOnceIsAccepted(t *testing.T) {
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Runner: fakeRunner{got: got}, Sink: bc, WorkspaceRoot: testenv.TempDir(t)})
 	t.Cleanup(ctrl.Close)
-	srv := httptest.NewServer(operatorHandler(New(settlesWithinSubmit{SessionAPI: ctrl, t: t, got: got}, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(settlesWithinSubmit{SessionAPI: ctrl, t: t, got: got}, bc)))
 	defer srv.Close()
 
 	req, _ := http.NewRequest(http.MethodPost, srv.URL+"/submit", strings.NewReader(`{"input":"hello"}`))
@@ -66,7 +65,7 @@ func TestSubmitOfATurnThatEndsAtOnceIsAccepted(t *testing.T) {
 func TestSubmitToAClosedControllerIsRefused(t *testing.T) {
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Runner: fakeRunner{got: make(chan string, 1)}, Sink: bc, WorkspaceRoot: testenv.TempDir(t)})
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	defer srv.Close()
 	ctrl.Close()
 

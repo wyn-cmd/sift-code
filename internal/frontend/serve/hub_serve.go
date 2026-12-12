@@ -32,7 +32,7 @@ func (h *Hub) StartRecoveryGC(ctx context.Context) {
 	h.mu.Lock()
 	h.gcCtx = ctx
 	h.mu.Unlock()
-	for _, rt := range h.localRuntimes() {
+	for _, rt := range h.Runtimes() {
 		rt.Server.StartRecoveryGC(ctx)
 	}
 }
@@ -47,7 +47,7 @@ func (h *Hub) EnableProviderSetupForListener(addr string) bool {
 	h.mu.Lock()
 	h.setupAddr = addr
 	h.mu.Unlock()
-	for _, rt := range h.localRuntimes() {
+	for _, rt := range h.Runtimes() {
 		rt.Server.EnableProviderSetupForListener(addr)
 	}
 	return true

@@ -31,7 +31,7 @@ func TestSkillsListReadsConfigurationOnce(t *testing.T) {
 	}
 	ctrl := control.New(control.Options{Skills: skills, WorkspaceRoot: testenv.TempDir(t)})
 	defer ctrl.Close()
-	srv := httptest.NewServer(operatorHandler(New(ctrl, NewBroadcaster(), config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, NewBroadcaster())))
 	defer srv.Close()
 
 	reads = 0

@@ -39,7 +39,7 @@ func newToolSettingsServer(t *testing.T) *Server {
 	ctrl := control.New(control.Options{Sink: bc, Registry: reg, SessionDir: testenv.TempDir(t)})
 	t.Cleanup(ctrl.Close)
 	closeSharedCatalogsOnCleanup(t)
-	return New(ctrl, bc, config.ServeConfig{})
+	return New(ctrl, bc)
 }
 
 func TestToolSettingsListSaveAndRefuse(t *testing.T) {

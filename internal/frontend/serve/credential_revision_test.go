@@ -66,7 +66,7 @@ func TestRevisionInstallRoundTripThroughBoot(t *testing.T) {
 	envValue := "https://host/mcp Authorization: Basic fixturesecret"
 	input, _ := json.Marshal(map[string]any{"mcpServers": map[string]any{"neutral": map[string]any{"url": endpoint, "headers": map[string]string{"Authorization": "Basic fixturesecret"}, "env": map[string]string{"ORDINARY": envValue}}}})
 	body, _ := json.Marshal(map[string]string{"input": string(input)})
-	s := New(ctrl, NewBroadcaster(), config.ServeConfig{})
+	s := New(ctrl, NewBroadcaster())
 	w := httptest.NewRecorder()
 	s.mcpParse(w, httptest.NewRequest(http.MethodPost, "/mcp/parse", strings.NewReader(string(body))))
 	var preview struct {

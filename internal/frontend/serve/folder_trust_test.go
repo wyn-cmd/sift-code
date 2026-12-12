@@ -18,7 +18,7 @@ func trustServer(t *testing.T, root string) (*httptest.Server, *control.Controll
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc, WorkspaceRoot: root, Posture: control.PostureEvidence{WritesConfined: true, Home: testenv.TempDir(t)}})
 	ctrl.ApplyDefaultPosture()
-	s := New(ctrl, bc, config.ServeConfig{AuthMode: "none"})
+	s := New(ctrl, bc)
 	srv := httptest.NewServer(s.Handler())
 	t.Cleanup(srv.Close)
 	return srv, ctrl, http.Header{"Authorization": {"Bearer " + s.AuthToken()}}

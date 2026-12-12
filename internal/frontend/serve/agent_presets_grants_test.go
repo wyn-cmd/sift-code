@@ -10,7 +10,6 @@ import (
 	"path/filepath"
 	"reflect"
 	"strings"
-	"sync/atomic"
 	"testing"
 
 	"reasonix/internal/base/testenv"
@@ -42,44 +41,6 @@ func presetFiles(t *testing.T, roots ...string) map[string]string {
 		}
 	}
 	return out
-}
-
-func TestPairedCompositionProxyCannotBorrowRemoteEditAuthority(t *testing.T) {
-	var calls atomic.Int32
-	far := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { calls.Add(1); w.WriteHeader(http.StatusNoContent) }))
-	defer far.Close()
-	proxy := remoteProxy(RemoteEndpoint{Addr: strings.TrimPrefix(far.URL, "http://"), Token: "fixture-remote-token"})
-	for _, route := range []struct{ method, path string }{
-		{http.MethodPost, "/agent-presets"}, {http.MethodDelete, "/agent-presets/user:x"},
-		{http.MethodPost, "/agent-presets/default"}, {http.MethodPost, "/agent-presets/import"},
-		{http.MethodPost, "/agent-composition"}, {http.MethodPost, "/./agent-presets/default"},
-	} {
-		before := calls.Load()
-		r := httptest.NewRequest(route.method, route.path, strings.NewReader(`{}`))
-		r = r.WithContext(withDeviceReach(r.Context(), "phone", 1))
-		w := httptest.NewRecorder()
-		proxy.ServeHTTP(w, r)
-		var reason Reason
-		_ = json.Unmarshal(w.Body.Bytes(), &reason)
-		if w.Code != http.StatusForbidden || reason.Code != "config.editing_disabled" {
-			t.Errorf("paired %s %s = %d %s", route.method, route.path, w.Code, w.Body.String())
-		}
-		if calls.Load() != before {
-			t.Error("paired mutation reached remote kernel under host credential")
-		}
-	}
-	for _, method := range []string{http.MethodGet, http.MethodPost} {
-		before := calls.Load()
-		w := httptest.NewRecorder()
-		r := httptest.NewRequest(method, "/agent-presets", strings.NewReader(`{}`))
-		if method == http.MethodGet {
-			r = r.WithContext(withDeviceReach(r.Context(), "phone", 1))
-		}
-		proxy.ServeHTTP(w, r)
-		if w.Code != http.StatusNoContent || calls.Load() != before+1 {
-			t.Error("remote read or host request stopped working")
-		}
-	}
 }
 
 func TestEveryAgentPresetMutationRequiresTheRequestEditGrant(t *testing.T) {

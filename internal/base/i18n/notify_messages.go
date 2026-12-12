@@ -22,6 +22,10 @@ type NotifyMessages struct {
 // container.
 type ContainerStartMessages struct {
 	ContainerStartReasonFmt string // %[1]s runtime, %[2]s image, %[3]s address, %[4]s memory, %[5]s purpose
+	ActiveScanReasonFmt     string // %[1]s scanner, %[2]s target, %[3]s addresses, %[4]s profile, %[5]d requests per second
+	DeviceChangeReasonFmt   string // %[1]s mode, %[2]s devices, %[3]s rollback sentence, %[4]s device-computed diff
+	DeviceChangeRevertFmt   string // %[1]d seconds before an unconfirmed commit rolls back
+	DeviceChangeNoRevert    string
 }
 
 // AskTimeoutMessages is the /ask-timeout command's text.

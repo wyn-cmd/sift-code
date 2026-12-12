@@ -78,10 +78,10 @@ func TestCLICompletionListsRootAndNestedCommands(t *testing.T) {
 		t.Fatalf("mcp subcommand completion = %v, want %v", got, want)
 	}
 
-	got = cliCompletionCandidatesWithValues(root, 3, []string{"reasonix", "remote", "serve", "st"}, values)
-	// "st" prefix matches start, stop, and status (registry order).
-	if want := []string{"start", "stop", "status"}; !reflect.DeepEqual(got, want) {
-		t.Fatalf("remote serve completion = %v, want %v", got, want)
+	got = cliCompletionCandidatesWithValues(root, 2, []string{"reasonix", "plugin", "d"}, values)
+	// "d" prefix matches disable and doctor (registry order).
+	if want := []string{"disable", "doctor"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("plugin subcommand completion = %v, want %v", got, want)
 	}
 }
 
@@ -224,15 +224,6 @@ func TestCLICompletionRunServeResumeRequiresValue(t *testing.T) {
 	got = cliCompletionCandidatesWithValues(root, 3, []string{"reasonix", "run", "--resume", "b"}, values)
 	if want := []string{"beta-session"}; !reflect.DeepEqual(got, want) {
 		t.Fatalf("run --resume b = %v, want %v", got, want)
-	}
-	// serve --resume is a required file path: empty candidates for shell path fallback,
-	// never dynamic session branch IDs that fail open/loadResumableSession.
-	got = cliCompletionCandidatesWithValues(root, 3, []string{"reasonix", "serve", "--resume", "a"}, values)
-	if len(got) != 0 {
-		t.Fatalf("serve --resume path value = %v, want empty for file fallback", got)
-	}
-	if containsCompletionValue(got, "alpha-session") {
-		t.Fatalf("serve --resume must not complete session IDs: %v", got)
 	}
 	// Inline required session form (run only).
 	got = cliCompletionCandidatesWithValues(root, 2, []string{"reasonix", "run", "--resume=b"}, values)

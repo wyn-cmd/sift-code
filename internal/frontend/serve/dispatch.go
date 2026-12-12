@@ -203,7 +203,7 @@ func (h *Hub) runtimeByID(id string) *Runtime {
 	if id == "" {
 		return nil
 	}
-	for _, rt := range h.localRuntimes() {
+	for _, rt := range h.Runtimes() {
 		if rt.ID == id {
 			return rt
 		}

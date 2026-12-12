@@ -6,7 +6,6 @@ import (
 	"net/http/httptest"
 	"path/filepath"
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/contract/event"
 	"reasonix/internal/contract/provider"
 	"reasonix/internal/contract/surfacespec"
@@ -32,7 +31,7 @@ func TestSurfaceActionHTTPClosedPayloadAndIdentity(t *testing.T) {
 	if err := ctrl.SetInboxPaused(true); err != nil {
 		t.Fatal(err)
 	}
-	server := New(ctrl, NewBroadcaster(), config.ServeConfig{})
+	server := New(ctrl, NewBroadcaster())
 	parsed, _ := surfacespec.Parse([]byte(spec))
 	if err := ctrl.PublishNativeSurface("call", parsed.ID()); err != nil {
 		t.Fatal(err)

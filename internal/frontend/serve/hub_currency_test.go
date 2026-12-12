@@ -20,8 +20,6 @@ func TestHubCurrencyRebindsEveryLocalRuntime(t *testing.T) {
 	writeWalletConfig(t, wallet.URL)
 	h := NewHub(HubOptions{})
 	defer h.Shutdown()
-	far := fakeRemoteKernel(t)
-	remotePane(t, h, far.Listener.Addr().String())
 	runtimes := make([]*Runtime, 0, 3)
 	for range 3 {
 		rt, err := h.Open(t.Context(), OpenRequest{Root: testenv.TempDir(t)})
@@ -59,10 +57,5 @@ func TestHubCurrencyRebindsEveryLocalRuntime(t *testing.T) {
 		if balance.Display != "$2.00" {
 			t.Errorf("%s balance = %q, want $2.00", rt.ID, balance.Display)
 		}
-	}
-	select {
-	case cookie := <-far.cookies:
-		t.Fatalf("currency reached remote: %q", cookie)
-	default:
 	}
 }

@@ -44,7 +44,7 @@ var (
 // EnableProviderSetupInProcess opens the setup surface for a host that serves
 // its own window and has no listener to vet.
 func (h *Hub) EnableProviderSetupInProcess() {
-	for _, rt := range h.localRuntimes() {
+	for _, rt := range h.Runtimes() {
 		rt.Server.EnableProviderSetup()
 	}
 }

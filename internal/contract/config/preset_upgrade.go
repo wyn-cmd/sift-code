@@ -3,6 +3,7 @@
 package config
 
 import (
+	"maps"
 	"strings"
 
 	"reasonix/internal/contract/provider"
@@ -36,6 +37,9 @@ type shippedPreset struct {
 	// its name instead. Declared per preset, because admitting it where it was
 	// never admitted would start migrating entries nobody has been migrating.
 	ByName bool
+	// Headers is the header map that shape shipped. Nil leaves headers out of
+	// the guard; an entry still holding exactly these takes the preset's.
+	Headers map[string]string
 }
 
 // The GLM catalogs before GLM-5.3: the shapes an install still holds until the
@@ -43,6 +47,12 @@ type shippedPreset struct {
 var (
 	legacyGlmAPIModels    = []string{"glm-5.2", "glm-5.1", "glm-5", "glm-5-turbo", "glm-5v-turbo", "glm-4.7", "glm-4.7-flash", "glm-4.7-flashx", "glm-4.6", "glm-4.5", "glm-4.5-air", "glm-4.5-flash"}
 	legacyGlmCodingModels = []string{"glm-5.2", "glm-5.1", "glm-5", "glm-4.7"}
+	// The OpenRouter preset once credited every request to the upstream project.
+	legacyOpenRouterHeaders = map[string]string{
+		"HTTP-Referer":            "https://reasonix.io",
+		"X-OpenRouter-Title":      "Reasonix",
+		"X-OpenRouter-Categories": "cli-agent",
+	}
 )
 
 // shippedPresets is every shape a curated preset has had. Adding one is how a
@@ -77,6 +87,7 @@ var shippedPresets = []shippedPreset{
 	{PresetID: "qwen-coding-plan-global", CurrentModels: true, Window: new(0), ByName: true},
 	{PresetID: "qwen-coding-plan-global-anthropic", CurrentModels: true, Window: new(0), ByName: true},
 	{PresetID: "openai", CurrentModels: true, Window: new(openAIWindow), Default: "gpt-6-sol", Kind: kindOpenAI},
+	{PresetID: "openrouter", CurrentModels: true, Headers: legacyOpenRouterHeaders},
 }
 
 // upgradeShippedPresets brings every entry still carrying a shape we shipped up
@@ -134,6 +145,9 @@ func (s shippedPreset) matches(p *ProviderEntry) (ProviderEntry, bool) {
 	if s.Default != "" && p.Default != s.Default {
 		return ProviderEntry{}, false
 	}
+	if s.Headers != nil && !maps.Equal(p.Headers, s.Headers) {
+		return ProviderEntry{}, false
+	}
 	return canonical, true
 }
 
@@ -179,6 +193,10 @@ func (s shippedPreset) upgrade(p *ProviderEntry, canonical ProviderEntry) bool {
 	// preset's whole list would send images to models nobody ticked.
 	if vision, ok := s.upgradedVisionModels(p, canonical, added); ok {
 		p.VisionModels = vision
+		changed = true
+	}
+	if s.Headers != nil && !maps.Equal(p.Headers, canonical.Headers) {
+		p.Headers = maps.Clone(canonical.Headers)
 		changed = true
 	}
 	if mergeMissingModelOverrides(p, canonical.ModelOverrides) {

@@ -83,7 +83,6 @@ func TestMachineSettingsFileBackupRequiresLocalOwner(t *testing.T) {
 	t.Setenv("REASONIX_HOME", testenv.TempDir(t))
 	h := NewHub(HubOptions{})
 	defer h.Shutdown()
-	remote := remotePane(t, h, fakeRemoteKernel(t).Listener.Addr().String())
 	request := func(path string) {
 		t.Helper()
 		w := httptest.NewRecorder()
@@ -95,6 +94,5 @@ func TestMachineSettingsFileBackupRequiresLocalOwner(t *testing.T) {
 	}
 	request("/host/settings/backups/file")
 	hubRuntime(t, h, testenv.TempDir(t))
-	request("/host/settings/runtime/" + remote.ID + "/backups/file")
 	request("/host/settings/runtime/missing/backups/file")
 }

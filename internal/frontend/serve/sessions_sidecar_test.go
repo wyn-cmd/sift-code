@@ -10,7 +10,6 @@ import (
 	"testing"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/contract/provider"
 	"reasonix/internal/session/control"
 )
@@ -45,7 +44,7 @@ func TestSessionsListReadsSidecarsNotTranscripts(t *testing.T) {
 
 	ctrl := control.New(control.Options{SessionDir: dir})
 	defer ctrl.Close()
-	srv := httptest.NewServer(operatorHandler(New(ctrl, NewBroadcaster(), config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, NewBroadcaster())))
 	defer srv.Close()
 
 	resp, err := http.Get(srv.URL + "/sessions")

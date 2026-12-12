@@ -24,7 +24,7 @@ func TestMachineDefaultUsesTheSelectedLocalCatalog(t *testing.T) {
 		}}},
 	})
 	t.Cleanup(ctrl.Close)
-	second, err := h.Adopt(New(ctrl, bc, config.ServeConfig{}), bc)
+	second, err := h.Adopt(New(ctrl, bc), bc)
 	if err != nil {
 		t.Fatal(err)
 	}

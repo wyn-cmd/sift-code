@@ -27,6 +27,12 @@ func unknownCommand(cmd string, rest []string) int {
 	if cmd == "batfish" {
 		return batfishCommand(rest, os.Stdout, os.Stderr)
 	}
+	if cmd == "nuclei" {
+		return nucleiCommand(rest, os.Stdout, os.Stderr)
+	}
+	if cmd == "nornir" {
+		return nornirCommand(rest, os.Stdout, os.Stderr)
+	}
 	fmt.Fprintf(os.Stderr, i18n.M.UnknownCommandFmt+"\n\n", cmd)
 	usage()
 	return 2

@@ -92,7 +92,7 @@ url = "`+atlasURL+`"
 
 	ctrl := control.New(control.Options{Host: host, WorkspaceRoot: root})
 	defer ctrl.Close()
-	srv := httptest.NewServer(operatorHandler(New(ctrl, NewBroadcaster(), config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, NewBroadcaster())))
 	defer srv.Close()
 
 	resp, err := http.Get(srv.URL + "/mcp")
@@ -217,7 +217,7 @@ func TestMcpEndpointReportsLaunchApprovalAsPending(t *testing.T) {
 	host.RecordLaunchApprovalRequired(plugin.Spec{Name: "project-tools", Type: "stdio"})
 	ctrl := control.New(control.Options{Host: host, WorkspaceRoot: testenv.TempDir(t)})
 	defer ctrl.Close()
-	srv := httptest.NewServer(operatorHandler(New(ctrl, NewBroadcaster(), config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, NewBroadcaster())))
 	defer srv.Close()
 	resp, err := http.Get(srv.URL + "/mcp")
 	if err != nil {

@@ -205,7 +205,10 @@ func TestProviderSetupActivationRetryReturnsToMissingWhenCredentialWasRemoved(t 
 	if resp.StatusCode != http.StatusInternalServerError {
 		t.Fatalf("activation failure = %d, want 500", resp.StatusCode)
 	}
-	if err := config.RemoveCredential(providerSetupTestKeyEnv); err != nil {
+	if err := os.WriteFile(config.UserCredentialsPath(), nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Unsetenv(providerSetupTestKeyEnv); err != nil {
 		t.Fatal(err)
 	}
 	resp = postProviderSetup(t, httpServer.URL, `{"apiKey":""}`)
@@ -295,14 +298,14 @@ func TestProviderSetupIsLoopbackOnlyAndAuthenticated(t *testing.T) {
 	}
 
 	s.EnableProviderSetupForListener("[::1]:8787")
-	protected := New(s.ctl(), s.bc, config.ServeConfig{AuthMode: "token", Token: "serve-token"})
+	protected := New(s.ctl(), s.bc)
 	protected.EnableProviderSetupForListener("127.0.0.1:8787")
 	req = httptest.NewRequest(http.MethodGet, "/provider-setup", nil)
 	req.Header.Set("Accept", "application/json")
 	rec = httptest.NewRecorder()
 	protected.Handler().ServeHTTP(rec, req)
-	if rec.Code != http.StatusUnauthorized {
-		t.Fatalf("unauthenticated setup endpoint = %d, want 401", rec.Code)
+	if rec.Code != http.StatusMisdirectedRequest {
+		t.Fatalf("setup endpoint off an unlisted host = %d, want 421", rec.Code)
 	}
 }
 
@@ -374,7 +377,7 @@ api_key_env = "` + providerSetupTestKeyEnv + `"
 		ModelRef:   "remote-demo/model-a",
 		SessionDir: testenv.TempDir(t),
 	})
-	return New(ctrl, bc, config.ServeConfig{}), "remote-secret-for-test"
+	return New(ctrl, bc), "remote-secret-for-test"
 }
 
 func postProviderSetup(t *testing.T, baseURL, body string) *http.Response {

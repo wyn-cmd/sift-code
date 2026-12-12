@@ -5,28 +5,29 @@
     "claude-dialect": 1,
     "codeowners": 0,
     "commented-code": 0,
-    "complexity": 666,
-    "css-important": 127,
-    "css-size": 8876,
+    "complexity": 501,
+    "css-important": 0,
+    "css-size": 0,
     "doc-language": 0,
-    "doc-owner": 27,
-    "doc-prose": 1434,
-    "error-text": 9,
-    "essay": 2538,
-    "file-size": 18151,
+    "doc-owner": 22,
+    "doc-prose": 1221,
+    "error-text": 0,
+    "essay": 2410,
+    "file-size": 14633,
     "flat-view": 0,
     "frontend-parity": 13,
-    "function-size": 2392,
+    "function-size": 1745,
     "layer-order": 0,
     "layering": 0,
     "marker": 0,
     "narrative": 0,
-    "orphan": 61,
-    "process-input": 96,
+    "orphan": 53,
+    "process-input": 82,
     "refusal-path": 0,
     "release-note": 661,
     "stray-file": 0,
     "struct-state": 30,
+    "temp-dir": 0,
     "window-state": 0,
     "wire-parity": 0
   },
@@ -54,39 +55,6 @@
     "cmd/reasonix-plugin-example/main.go": {
       "essay": 19
     },
-    "desktop/README.md": {
-      "doc-owner": 1,
-      "doc-prose": 2
-    },
-    "desktop/cmd/sign/main.go": {
-      "essay": 14
-    },
-    "desktop/cmd/update-helper/main_linux.go": {
-      "error-text": 4
-    },
-    "desktop/frontend-next/perf/README.md": {
-      "doc-owner": 1,
-      "doc-prose": 21
-    },
-    "desktop/frontend-next/src/styles/LAYOUT.md": {
-      "doc-owner": 1,
-      "doc-prose": 112
-    },
-    "desktop/frontend-next/src/styles/TOKENS.md": {
-      "doc-owner": 1,
-      "doc-prose": 13
-    },
-    "desktop/frontend-next/src/styles/app.css": {
-      "css-important": 24,
-      "css-size": 5258
-    },
-    "desktop/frontend-next/src/styles/studio.css": {
-      "css-important": 103,
-      "css-size": 3618
-    },
-    "desktop/internal/winuninstall/registry_windows.go": {
-      "essay": 1
-    },
     "docs/ACP.md": {
       "doc-owner": 1,
       "doc-prose": 13
@@ -97,7 +65,7 @@
     },
     "docs/CLI.md": {
       "doc-owner": 1,
-      "doc-prose": 48
+      "doc-prose": 47
     },
     "docs/CLI.zh-CN.md": {
       "doc-owner": 1,
@@ -116,11 +84,11 @@
     },
     "docs/GUIDE.md": {
       "doc-owner": 1,
-      "doc-prose": 360
+      "doc-prose": 321
     },
     "docs/GUIDE.zh-CN.md": {
       "doc-owner": 1,
-      "doc-prose": 172
+      "doc-prose": 162
     },
     "docs/HISTORY_SEARCH_CATALOG.md": {
       "doc-owner": 1,
@@ -143,7 +111,7 @@
     },
     "docs/SPEC.md": {
       "doc-owner": 1,
-      "doc-prose": 332
+      "doc-prose": 321
     },
     "docs/THEME_ASSETS.md": {
       "doc-owner": 1,
@@ -264,13 +232,13 @@
       "process-input": 2
     },
     "internal/contract/config/config.go": {
-      "essay": 30,
-      "file-size": 807,
+      "essay": 22,
+      "file-size": 778,
       "process-input": 3
     },
     "internal/contract/config/credentials.go": {
       "essay": 1,
-      "file-size": 44,
+      "file-size": 26,
       "process-input": 4
     },
     "internal/contract/config/credentials_keyring_unix.go": {
@@ -341,10 +309,10 @@
       "file-size": 28
     },
     "internal/contract/config/render.go": {
-      "complexity": 86,
+      "complexity": 85,
       "essay": 1,
-      "file-size": 271,
-      "function-size": 373
+      "file-size": 261,
+      "function-size": 363
     },
     "internal/contract/config/vision.go": {
       "essay": 1,
@@ -567,7 +535,7 @@
     },
     "internal/ext/plugin/plugin.go": {
       "essay": 28,
-      "file-size": 858,
+      "file-size": 852,
       "orphan": 3
     },
     "internal/ext/plugin/plugin_test.go": {
@@ -688,10 +656,10 @@
       "essay": 7
     },
     "internal/frontend/cli/cli.go": {
-      "complexity": 23,
-      "essay": 32,
-      "file-size": 970,
-      "function-size": 124
+      "complexity": 18,
+      "essay": 30,
+      "file-size": 804,
+      "function-size": 116
     },
     "internal/frontend/cli/cli_test.go": {
       "essay": 9
@@ -708,9 +676,6 @@
     "internal/frontend/cli/mcp.go": {
       "essay": 1
     },
-    "internal/frontend/cli/remote_connect.go": {
-      "essay": 3
-    },
     "internal/frontend/cli/review.go": {
       "essay": 6
     },
@@ -725,9 +690,6 @@
       "essay": 1,
       "function-size": 153
     },
-    "internal/frontend/cli/serve_frontend.go": {
-      "function-size": 64
-    },
     "internal/frontend/cli/session_lease.go": {
       "essay": 4
     },
@@ -736,7 +698,7 @@
       "file-size": 35
     },
     "internal/frontend/cli/shell_completion.go": {
-      "function-size": 71
+      "function-size": 26
     },
     "internal/frontend/cli/upgrade.go": {
       "essay": 2
@@ -750,15 +712,12 @@
     "internal/frontend/doctor/session_redact.go": {
       "essay": 12
     },
-    "internal/frontend/serve/auth.go": {
-      "essay": 2
-    },
     "internal/frontend/serve/provider_setup.go": {
       "essay": 1
     },
     "internal/frontend/serve/serve.go": {
       "essay": 17,
-      "file-size": 167
+      "file-size": 122
     },
     "internal/frontend/serve/serve_lease_test.go": {
       "essay": 3
@@ -835,67 +794,8 @@
     "internal/platform/environment/workspace_vcs.go": {
       "process-input": 1
     },
-    "internal/platform/feedback/env.go": {
-      "process-input": 1
-    },
-    "internal/platform/feedback/service.go": {
-      "process-input": 1
-    },
     "internal/platform/gitcmd/gitcmd.go": {
       "process-input": 1
-    },
-    "internal/platform/installlayout/activate.go": {
-      "complexity": 7,
-      "function-size": 32
-    },
-    "internal/platform/installlayout/current.go": {
-      "orphan": 1
-    },
-    "internal/platform/remote/agent_unix.go": {
-      "process-input": 1
-    },
-    "internal/platform/remote/agent_windows.go": {
-      "process-input": 1
-    },
-    "internal/platform/remote/auth.go": {
-      "essay": 7,
-      "process-input": 1
-    },
-    "internal/platform/remote/bootstrap/ensure_test.go": {
-      "essay": 2
-    },
-    "internal/platform/remote/bootstrap/launch.go": {
-      "essay": 7
-    },
-    "internal/platform/remote/client_test.go": {
-      "essay": 1
-    },
-    "internal/platform/remote/dial.go": {
-      "essay": 3
-    },
-    "internal/platform/remote/forward/forward.go": {
-      "essay": 2
-    },
-    "internal/platform/remote/host.go": {
-      "process-input": 1
-    },
-    "internal/platform/remote/knownhosts.go": {
-      "essay": 1,
-      "process-input": 1
-    },
-    "internal/platform/remote/remote.go": {
-      "error-text": 5,
-      "essay": 4
-    },
-    "internal/platform/remote/sftpfs/sftpfs_test.go": {
-      "essay": 2
-    },
-    "internal/platform/remote/sshconfig.go": {
-      "essay": 2,
-      "process-input": 3
-    },
-    "internal/platform/repair/apply_failure.go": {
-      "orphan": 1
     },
     "internal/platform/repair/config.go": {
       "complexity": 11
@@ -911,8 +811,7 @@
       "orphan": 2
     },
     "internal/platform/repair/plan.go": {
-      "essay": 2,
-      "file-size": 44,
+      "essay": 1,
       "orphan": 2
     },
     "internal/platform/repair/snapshot.go": {
@@ -930,45 +829,10 @@
       "function-size": 86,
       "orphan": 1
     },
-    "internal/platform/repair/update.go": {
-      "complexity": 109,
-      "essay": 43,
-      "file-size": 2490,
-      "function-size": 308,
-      "orphan": 4
-    },
-    "internal/platform/repair/update_handoff_darwin_smoke_test.go": {
-      "essay": 4
-    },
-    "internal/platform/repair/update_legacy.go": {
-      "complexity": 1,
-      "essay": 8,
-      "orphan": 2
-    },
-    "internal/platform/repair/update_lock_test.go": {
-      "essay": 1
-    },
-    "internal/platform/repair/update_test.go": {
-      "essay": 2
-    },
-    "internal/platform/telemetry/policy.go": {
-      "process-input": 3
-    },
-    "internal/platform/update/apply_darwin.go": {
-      "complexity": 42,
-      "essay": 1,
-      "function-size": 180
-    },
-    "internal/platform/update/cache.go": {
-      "process-input": 1
-    },
-    "internal/platform/update/manifest.go": {
-      "essay": 1
-    },
     "internal/runtime/agent/agent.go": {
       "complexity": 32,
       "essay": 26,
-      "file-size": 1088,
+      "file-size": 1084,
       "function-size": 95
     },
     "internal/runtime/agent/agent_options.go": {
@@ -1118,7 +982,7 @@
     },
     "internal/runtime/usecap/usecapability.go": {
       "essay": 9,
-      "file-size": 657,
+      "file-size": 653,
       "function-size": 2
     },
     "internal/runtime/writeclaim/scheduler.go": {
@@ -1195,7 +1059,7 @@
     },
     "internal/session/control/controller.go": {
       "essay": 29,
-      "file-size": 418
+      "file-size": 417
     },
     "internal/session/control/controller_test.go": {
       "essay": 9
@@ -1365,7 +1229,7 @@
     "internal/state/sessionstore/save.go": {
       "complexity": 36,
       "essay": 109,
-      "file-size": 1200,
+      "file-size": 1185,
       "function-size": 95
     },
     "internal/state/sessionstore/save_test.go": {
@@ -1417,9 +1281,6 @@
     },
     "internal/state/stats/recorder.go": {
       "essay": 1
-    },
-    "internal/state/store/remote.go": {
-      "essay": 6
     },
     "internal/state/store/session.go": {
       "essay": 8
@@ -1600,13 +1461,6 @@
     "tools/workgroupassay/README.md": {
       "doc-owner": 1,
       "doc-prose": 1
-    },
-    "workers/accounts/README.md": {
-      "doc-owner": 1,
-      "doc-prose": 4
-    },
-    "workers/crash-report/src/index.ts": {
-      "file-size": 686
     }
   }
 }

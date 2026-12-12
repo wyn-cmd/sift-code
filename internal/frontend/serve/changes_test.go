@@ -12,7 +12,6 @@ import (
 	"testing"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/platform/gitcmd"
 	"reasonix/internal/platform/gitstatus"
 	"reasonix/internal/session/control"
@@ -86,7 +85,7 @@ func changesServer(t *testing.T, dir string, repo gitcmd.Repo) string {
 	t.Helper()
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Runner: fakeRunner{}, Sink: bc, WorkspaceRoot: dir, WorkspaceRepo: repo})
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	t.Cleanup(srv.Close)
 	return srv.URL
 }

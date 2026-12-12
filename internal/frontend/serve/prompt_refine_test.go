@@ -9,7 +9,6 @@ import (
 	"testing"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/contract/provider"
 	"reasonix/internal/runtime/promptrefine"
 	"reasonix/internal/session/control"
@@ -32,7 +31,7 @@ func refineServer(t *testing.T, refiner *promptrefine.Refiner) *httptest.Server 
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Runner: fakeRunner{}, Sink: bc, PromptRefiner: refiner})
 	t.Cleanup(func() { ctrl.Close() })
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	t.Cleanup(srv.Close)
 	return srv
 }

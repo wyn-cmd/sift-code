@@ -28,7 +28,7 @@ func noProviderServer(t *testing.T) *Server {
 	}
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc, Label: "none", ModelRef: config.UnconfiguredRef, SessionDir: testenv.TempDir(t)})
-	return New(ctrl, bc, config.ServeConfig{})
+	return New(ctrl, bc)
 }
 
 // With no provider the window has one job: ask for a connection. The setup
@@ -132,7 +132,7 @@ func TestRemovingTheLastProviderSendsTheWindowToConnect(t *testing.T) {
 	}
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc, Label: "m-1", ModelRef: "only/m-1", SessionDir: testenv.TempDir(t)})
-	s := New(ctrl, bc, config.ServeConfig{})
+	s := New(ctrl, bc)
 	s.EnableProviderSetupForListener("127.0.0.1:8787")
 	s.AllowProviderEdit()
 	var rebuilt []string

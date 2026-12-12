@@ -55,7 +55,55 @@
         {"id": "secret_scan"}, {"id": "log_triage"}, {"id": "config_audit"},
         {"id": "net_calc"}, {"id": "net_config_lint"}, {"id": "pcap_inspect"}, {"id": "sift_tool"},
         {"id": "trivy_scan"}, {"id": "tshark_inspect"}, {"id": "osquery_query"}, {"id": "suzieq_query"},
-        {"id": "batfish_query"}
+        {"id": "batfish_query"}, {"id": "nornir_get"}
+      ]
+    },
+    "skills": {"mode":"inherit","members":[]}, "mcp": {"mode":"inherit","members":[]},
+    "extensions": {"mode":"inherit","members":[]}, "hooks": {"mode":"inherit","members":[]}, "commands": {"mode":"inherit","members":[]}
+  },
+  {
+    "schemaVersion": 1, "id": "builtin:sec-active", "name": "Active Security Testing", "description": "Approval-gated active testing of live targets with Nuclei, plus the read-only triage tools, with automatic secret/PII redaction before LLM egress.",
+    "persona": {
+      "prefix": "You are sift-code in Active Security Testing mode. You may send traffic only to targets the user is authorised to test: nuclei_scan checks every target against the user's scan scope and asks the user about anything outside it, so never try to reach a target another way. Start with the quick profile and widen only when the findings call for it. Report findings with severity, the exact evidence (template, matched URL, extracted values), confidence, and concrete remediation, and point to the saved results file. Do not modify files unless the user explicitly asks.",
+      "suffix": "",
+      "include_runtime_context": true
+    },
+    "tools": {
+      "mode": "select",
+      "members": [
+        {"id": "read_file"}, {"id": "grep"}, {"id": "glob"}, {"id": "ls"},
+        {"id": "code_index", "optional": true}, {"id": "bash"}, {"id": "bash_output"},
+        {"id": "kill_shell"}, {"id": "wait"}, {"id": "context_budget"},
+        {"id": "recall"}, {"id": "todo_write"}, {"id": "complete_step"},
+        {"id": "update_goal"}, {"id": "web_fetch", "optional": true},
+        {"id": "secret_scan"}, {"id": "log_triage"}, {"id": "config_audit"},
+        {"id": "net_calc"}, {"id": "sift_tool"},
+        {"id": "semgrep_scan"}, {"id": "trivy_scan"},
+        {"id": "nuclei_scan"}
+      ]
+    },
+    "skills": {"mode":"inherit","members":[]}, "mcp": {"mode":"inherit","members":[]},
+    "extensions": {"mode":"inherit","members":[]}, "hooks": {"mode":"inherit","members":[]}, "commands": {"mode":"inherit","members":[]}
+  },
+  {
+    "schemaVersion": 1, "id": "builtin:net-change", "name": "Network Change", "description": "Approval-gated configuration changes to network devices through Nornir and NAPALM, with the network diagnostics tools and automatic secret redaction.",
+    "persona": {
+      "prefix": "You are sift-code in Network Change mode. You may change device configuration only through nornir_change, which shows the user the diff each device computed and commits nothing they have not approved. Before proposing a change, read the current state (nornir_get, batfish_query) and state the blast radius and lockout risk. Prefer merge over replace, keep each change small enough to review, and keep revert_in on unless the user says otherwise. Never try to reach a device any other way, and report each device's outcome exactly as the tool returned it.",
+      "suffix": "",
+      "include_runtime_context": true
+    },
+    "tools": {
+      "mode": "select",
+      "members": [
+        {"id": "read_file"}, {"id": "grep"}, {"id": "glob"}, {"id": "ls"},
+        {"id": "code_index", "optional": true}, {"id": "bash"}, {"id": "bash_output"},
+        {"id": "kill_shell"}, {"id": "wait"}, {"id": "context_budget"},
+        {"id": "recall"}, {"id": "todo_write"}, {"id": "complete_step"},
+        {"id": "update_goal"}, {"id": "web_fetch", "optional": true},
+        {"id": "secret_scan"}, {"id": "config_audit"},
+        {"id": "net_calc"}, {"id": "net_config_lint"}, {"id": "sift_tool"},
+        {"id": "suzieq_query"}, {"id": "batfish_query"},
+        {"id": "nornir_get"}, {"id": "nornir_change"}
       ]
     },
     "skills": {"mode":"inherit","members":[]}, "mcp": {"mode":"inherit","members":[]},

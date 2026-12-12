@@ -8,7 +8,6 @@ import (
 	"testing"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/session/control"
 	"reasonix/internal/state/memory"
 )
@@ -28,7 +27,7 @@ func TestMachineSettingsSelectLocalWorkspace(t *testing.T) {
 			t.Fatal(err)
 		}
 		bc := NewBroadcaster()
-		rt, err := h.Adopt(New(ctrl, bc, config.ServeConfig{}), bc)
+		rt, err := h.Adopt(New(ctrl, bc), bc)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -95,14 +94,12 @@ func TestMachineSettingsSelectLocalWorkspace(t *testing.T) {
 		t.Fatalf("forgotten second memory = %+v", got)
 	}
 	read(first.ID, "first")
-	far := fakeRemoteKernel(t)
-	remote := remotePane(t, h, far.Listener.Addr().String())
 	if err := h.Close(second.ID); err != nil {
 		t.Fatal(err)
 	}
 	replacement := open("replacement", "home/chat-b")
 	read(replacement.ID, "replacement")
-	for _, id := range []string{second.ID, remote.ID, "missing"} {
+	for _, id := range []string{second.ID, "missing"} {
 		for _, path := range []string{"/memory/save", "/memory/forget", "/memory/confirm", "/memory/restore"} {
 			w := request(id, http.MethodPost, path, `{"name":"fact","body":"wrong","revision":1}`, http.StatusServiceUnavailable)
 			if !strings.Contains(w.Body.String(), `"settings.local_runtime_required"`) {
@@ -113,9 +110,4 @@ func TestMachineSettingsSelectLocalWorkspace(t *testing.T) {
 	}
 	read("", "first")
 	read(replacement.ID, "replacement")
-	select {
-	case cookie := <-far.cookies:
-		t.Fatalf("local settings reached remote: %s", cookie)
-	default:
-	}
 }

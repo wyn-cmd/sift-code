@@ -11,7 +11,6 @@ import (
 	"time"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/contract/event"
 	"reasonix/internal/session/control"
 	"reasonix/internal/tools/jobs"
@@ -97,7 +96,7 @@ func TestStatusListsEndedJobsApartFromRunningOnes(t *testing.T) {
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Runner: fakeRunner{}, Sink: bc, Jobs: m})
 	t.Cleanup(ctrl.Close)
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	t.Cleanup(srv.Close)
 	j := m.Start("bash", "go test ./...", func(_ context.Context, w io.Writer) (string, error) {
 		_, _ = io.WriteString(w, "FAIL TestX\n")

@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/contract/pricing"
 	"reasonix/internal/session/control"
 )
@@ -15,7 +14,7 @@ func tariffStatus(t *testing.T, tariff func(time.Time) (pricing.Tariff, bool)) m
 	t.Helper()
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc, SessionDir: testenv.TempDir(t), Tariff: tariff})
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	t.Cleanup(srv.Close)
 	return readStatus(t, srv)
 }

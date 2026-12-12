@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"reasonix/internal/base/testenv"
+	"reasonix/internal/contract/agentcomposition"
 )
 
 func TestRetiredBuiltinDefaultRequiresAnExplicitChoice(t *testing.T) {
@@ -16,7 +17,7 @@ func TestRetiredBuiltinDefaultRequiresAnExplicitChoice(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(catalog.Presets) != 4 || catalog.Default != "builtin:review" || len(catalog.Diagnostics) != 1 {
+	if len(catalog.Presets) != len(agentcomposition.Builtins()) || catalog.Default != "builtin:review" || len(catalog.Diagnostics) != 1 {
 		t.Fatalf("retired default was silently replaced: %+v", catalog)
 	}
 	if _, err := s.Get("builtin:review"); !errors.Is(err, ErrNotFound) {

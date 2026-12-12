@@ -145,7 +145,7 @@ func TestWalletOnAnUndeclaredHostSaysNotConfiguredAndNeverAsks(t *testing.T) {
 	dir := testenv.TempDir(t)
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc, SessionDir: dir, Balance: billing.NewCache(nil, wallet.URL, "", "")})
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	t.Cleanup(srv.Close)
 	status, _, refusal := readWallet(t, srv)
 	if status != http.StatusConflict || refusal.Code != "wallet.format_not_declared" {

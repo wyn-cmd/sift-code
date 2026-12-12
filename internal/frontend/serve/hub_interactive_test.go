@@ -7,7 +7,6 @@ import (
 	"testing"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/contract/event"
 	"reasonix/internal/contract/provider"
 	"reasonix/internal/contract/tool"
@@ -70,7 +69,7 @@ func TestHubAdoptPublishesLocalRuntimeWithInteractiveWiring(t *testing.T) {
 		Policy:     permission.New("ask", nil, nil, nil),
 		SessionDir: dir,
 	})
-	srv := New(ctrl, bc, config.ServeConfig{})
+	srv := New(ctrl, bc)
 
 	// Adopted, and served through the handler: no listener, which is the whole
 	// of what the desktop host does differently.
@@ -103,22 +102,5 @@ func TestHubAdoptPublishesLocalRuntimeWithInteractiveWiring(t *testing.T) {
 	}
 	if !strings.Contains(out, "B") {
 		t.Fatalf("the user picked B and the model was told %q", out)
-	}
-}
-
-// The remote half of the same rule: a remote pane has no Server and no
-// Controller here, because the machine driving it owns those decisions.
-// Publishing one must not reach for a controller that is not there.
-func TestHubPublishLeavesRemoteRuntimesAlone(t *testing.T) {
-	h := NewHub(HubOptions{})
-	rt := &Runtime{ID: "r-remote", remote: &remoteBinding{ep: RemoteEndpoint{Addr: "127.0.0.1:1", Token: "t"}}}
-	if err := h.publish(rt); err != nil { // would panic on rt.Server if the invariant ignored Local()
-		t.Fatal(err)
-	}
-	if rt.handler == nil {
-		t.Fatal("a published remote runtime got no handler")
-	}
-	if got := len(h.Runtimes()); got != 1 {
-		t.Fatalf("hub holds %d runtimes, want the one published", got)
 	}
 }

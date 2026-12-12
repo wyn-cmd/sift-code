@@ -32,7 +32,7 @@ func sideServer(t *testing.T, factory control.SideFactory) *httptest.Server {
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc, Label: "side", ModelRef: config.UnconfiguredRef, SessionDir: testenv.TempDir(t), SideFactory: factory})
 	t.Cleanup(ctrl.Close)
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	t.Cleanup(srv.Close)
 	return srv
 }

@@ -218,17 +218,6 @@ func TestRemoteCredentialEnvNamesCollected(t *testing.T) {
 	}
 }
 
-func TestRemotePathHelpers(t *testing.T) {
-	home := testenv.TempDir(t)
-	t.Setenv("REASONIX_HOME", home)
-	if got := RemoteStateDir(); got != filepath.Join(home, "remote") {
-		t.Fatalf("RemoteStateDir = %q", got)
-	}
-	if got := RemoteKnownHostsPath(); got != filepath.Join(home, "remote", "known_hosts") {
-		t.Fatalf("RemoteKnownHostsPath = %q", got)
-	}
-}
-
 // One machine holds several projects, and which one a bare connect lands in is
 // still a single answer. The pair is stored so an older config that only ever
 // wrote `workspace` is a list of one, and so nothing can leave the two of them

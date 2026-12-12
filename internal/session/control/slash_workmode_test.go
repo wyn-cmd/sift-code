@@ -9,9 +9,9 @@ import (
 
 // A frontend that routes raw input through Submit gets /preset, its aliases
 // and /remote answered, not "unknown command".
-func TestPresetAndRemoteAreAnsweredOnSubmitPath(t *testing.T) {
+func TestPresetIsAnsweredOnSubmitPath(t *testing.T) {
 	c, take := settingsController(t)
-	for _, line := range []string{"/preset", "/work-mode", "/profile", "/remote"} {
+	for _, line := range []string{"/preset", "/work-mode", "/profile"} {
 		c.Submit(line)
 		got := take()
 		if len(got) == 0 || strings.Contains(strings.Join(got, "\n"), "unknown command") {
@@ -44,19 +44,5 @@ func TestPresetAliasWarnsItIsDeprecated(t *testing.T) {
 	got := take()
 	if len(got) != 2 || got[0] != i18n.M.WorkModeDeprecatedNotice {
 		t.Fatalf("notices = %q", got)
-	}
-}
-
-func TestRemoteListsConfiguredHosts(t *testing.T) {
-	c, take := settingsController(t)
-	c.Submit("/remote")
-	if n := lastNotice(t, take()); n != i18n.M.RemoteNoHostsHint {
-		t.Fatalf("empty config notice = %q", n)
-	}
-	seedUserConfig(t, "[[remote.hosts]]\nname = \"box\"\nhost = \"10.0.0.7\"\nuser = \"dev\"\nport = 2200\n")
-	c.Submit("/remote")
-	n := lastNotice(t, take())
-	if !strings.Contains(n, "box  dev@10.0.0.7:2200") || !strings.Contains(n, "reasonix remote connect") {
-		t.Fatalf("notice = %q", n)
 	}
 }

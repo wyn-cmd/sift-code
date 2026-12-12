@@ -6,7 +6,6 @@ import (
 
 	"reasonix/internal/assembly/boot"
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/contract/event"
 	"reasonix/internal/session/control"
 )
@@ -28,7 +27,7 @@ func serverWithDecoratedPane(t *testing.T) (*Server, *countingSink) {
 	t.Cleanup(ctrl.Close)
 	bc := NewBroadcaster()
 	pane := &countingSink{inner: bc}
-	s := New(ctrl, bc, config.ServeConfig{})
+	s := New(ctrl, bc)
 	s.SetPaneSink(pane)
 	return s, pane
 }
@@ -66,7 +65,7 @@ func TestRebuildFallsBackToTheBroadcaster(t *testing.T) {
 	ctrl := control.New(control.Options{WorkspaceRoot: root, SessionDir: filepath.Join(root, "sessions")})
 	defer ctrl.Close()
 	bc := NewBroadcaster()
-	s := New(ctrl, bc, config.ServeConfig{})
+	s := New(ctrl, bc)
 	if got := s.rebuildOptions(s.Controller(), "ref").Sink; got != event.Sink(bc) {
 		t.Fatalf("rebuild sink = %v, want the broadcaster", got)
 	}

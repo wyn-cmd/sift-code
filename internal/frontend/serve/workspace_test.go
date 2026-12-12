@@ -10,7 +10,6 @@ import (
 	"testing"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/session/control"
 )
 
@@ -20,7 +19,7 @@ import (
 func TestWorkspaceSwitchRefusedWithoutGrant(t *testing.T) {
 	ctrl := control.New(control.Options{})
 	defer ctrl.Close()
-	srv := httptest.NewServer(operatorHandler(New(ctrl, NewBroadcaster(), config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, NewBroadcaster())))
 	defer srv.Close()
 
 	resp, err := http.Post(srv.URL+"/workspace", "application/json",
@@ -41,7 +40,7 @@ func TestWorkspaceSwitchRebuildsAtNewRoot(t *testing.T) {
 	replacement := control.New(control.Options{})
 	var gotDir string
 
-	s := New(old, NewBroadcaster(), config.ServeConfig{})
+	s := New(old, NewBroadcaster())
 	s.AllowWorkspaceSwitch()
 	s.buildWorkspaceController = func(_ context.Context, d, _ string) (*control.Controller, error) {
 		gotDir = d
@@ -85,7 +84,7 @@ func TestWorkspaceSwitchRebuildsAtNewRoot(t *testing.T) {
 func TestWorkspaceSwitchRejectsMissingDirectory(t *testing.T) {
 	ctrl := control.New(control.Options{})
 	defer ctrl.Close()
-	s := New(ctrl, NewBroadcaster(), config.ServeConfig{})
+	s := New(ctrl, NewBroadcaster())
 	s.AllowWorkspaceSwitch()
 	s.buildWorkspaceController = func(context.Context, string, string) (*control.Controller, error) {
 		t.Fatal("a build was attempted for a path that does not exist")

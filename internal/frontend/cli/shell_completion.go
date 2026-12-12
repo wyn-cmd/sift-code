@@ -133,24 +133,17 @@ func cliCompletionRootSpec() cliCompletionSpec {
 		completionFlag("--version -v", cliCompletionNoValue),
 	}, help)}
 
-	serveFlags := cliServeCompletionFlags(model, profile, help)
-
 	root.subcommands = []cliCompletionSpec{
 		completionSpec("run", runFlags),
-		completionSpec("serve", serveFlags), completionSpecWithAliases("tui", []string{"chat", "code"}, cliTUICompletionFlags(model, preset, permissionMode, effort, help)),
-		completionSpec("web", serveFlags),
+		completionSpecWithAliases("tui", []string{"chat", "code"}, cliTUICompletionFlags(model, preset, permissionMode, effort, help)),
 		completionSpec("setup", []cliCompletionFlag{completionFlag("--local -l", cliCompletionNoValue), help}),
 		completionSpec("config", []cliCompletionFlag{help},
 			completionSpec("auto-plan", []cliCompletionFlag{completionFlag("--local", cliCompletionNoValue), help}),
 			completionSpec("reasoning-language", []cliCompletionFlag{completionFlag("--local", cliCompletionNoValue), help}),
 			completionSpec("compact-ratio", []cliCompletionFlag{completionFlag("--local", cliCompletionNoValue), help}),
 			completionSpec("currency", []cliCompletionFlag{completionFlag("--local", cliCompletionNoValue), help}),
-			completionSpec("telemetry", []cliCompletionFlag{help}),
 		),
 		completionSpec("init", []cliCompletionFlag{help}),
-		completionSpec("login", []cliCompletionFlag{help}),
-		completionSpec("whoami", []cliCompletionFlag{help}),
-		completionSpec("logout", []cliCompletionFlag{help}),
 		completionSpec("acp", []cliCompletionFlag{
 			model, profile, permissionMode,
 			completionFlag("--planner", cliCompletionStaticValue, "auto", "off"),
@@ -159,38 +152,6 @@ func cliCompletionRootSpec() cliCompletionSpec {
 			completionFlag("--workspace-only", cliCompletionNoValue), help,
 		}),
 		mcpCompletionSpec(help),
-		completionSpec("remote", []cliCompletionFlag{help},
-			completionSpec("add", []cliCompletionFlag{
-				completionFlag("--identity --jump --workspace --serve-install --passphrase-env --password-env", cliCompletionStaticValue),
-				completionFlag("--use-ssh-config", cliCompletionNoValue), help,
-			}),
-			completionSpecWithAliases("list", []string{"ls"}, []cliCompletionFlag{help}),
-			completionSpecWithAliases("remove", []string{"rm"}, []cliCompletionFlag{help}),
-			completionSpec("import", []cliCompletionFlag{completionFlag("--all", cliCompletionNoValue), help}),
-			completionSpec("test", []cliCompletionFlag{help}),
-			completionSpecWithAliases("connect", []string{"open"}, []cliCompletionFlag{
-				completionFlag("--workspace --local-port", cliCompletionStaticValue),
-				completionFlag("--no-serve --open --forward-only", cliCompletionNoValue), help,
-			}),
-			completionSpec("status", []cliCompletionFlag{help}),
-			completionSpec("forward", []cliCompletionFlag{help},
-				completionSpec("add", []cliCompletionFlag{help}),
-				completionSpecWithAliases("remove", []string{"rm"}, []cliCompletionFlag{help}),
-				completionSpecWithAliases("list", []string{"ls"}, []cliCompletionFlag{help}),
-			),
-			completionSpec("serve", []cliCompletionFlag{help},
-				completionSpec("start", []cliCompletionFlag{completionFlag("--workspace -n", cliCompletionStaticValue), help}),
-				completionSpec("stop", []cliCompletionFlag{completionFlag("--workspace -n", cliCompletionStaticValue), help}),
-				completionSpec("status", []cliCompletionFlag{completionFlag("--workspace -n", cliCompletionStaticValue), help}),
-				completionSpec("logs", []cliCompletionFlag{completionFlag("--workspace -n", cliCompletionStaticValue), help}),
-			),
-			completionSpec("fs", []cliCompletionFlag{help},
-				completionSpecWithAliases("list", []string{"ls"}, []cliCompletionFlag{help}),
-				completionSpec("get", []cliCompletionFlag{help}),
-				completionSpec("put", []cliCompletionFlag{help}),
-			),
-			completionSpec("attach-workspace", []cliCompletionFlag{completionFlag("--stdio", cliCompletionNoValue), completionFlag("--workspace", cliCompletionStaticValue), help}),
-		),
 		completionSpec("plugin", []cliCompletionFlag{help},
 			completionSpec("install", []cliCompletionFlag{
 				completionFlag("--yes --dry-run --link --replace", cliCompletionNoValue),
@@ -216,12 +177,6 @@ func cliCompletionRootSpec() cliCompletionSpec {
 		doctorCompletionSpec(help),
 		sessionsCompletionSpec(help),
 		catalogCompletionSpec(help),
-		completionSpec("report", []cliCompletionFlag{help},
-			completionSpec("list", []cliCompletionFlag{help}),
-			completionSpec("show", []cliCompletionFlag{help}),
-			completionSpec("send", []cliCompletionFlag{help}),
-			completionSpec("delete", []cliCompletionFlag{help}),
-		),
 		completionSpec("session", []cliCompletionFlag{help},
 			completionSpec("list", machineSessionCompletionFlags(help)),
 			completionSpec("show", machineSessionCompletionFlags(help)),
@@ -290,19 +245,6 @@ func doctorCompletionSpec(help cliCompletionFlag) cliCompletionSpec {
 			completionFlag("--root --timeout", cliCompletionStaticValue), completionFlag("--json --live", cliCompletionNoValue), help,
 		}),
 	)
-}
-
-func cliServeCompletionFlags(model, profile, help cliCompletionFlag) []cliCompletionFlag {
-	return []cliCompletionFlag{
-		compositionCompletionFlag(),
-		model, profile,
-		completionFlag("--max-steps --addr", cliCompletionStaticValue),
-		// Serve/Web resume accepts file paths, not branch IDs.
-		completionFlag("--resume", cliCompletionPathValue),
-		completionFlag("--auth", cliCompletionStaticValue, "none", "token", "password"),
-		completionFlag("--token --password --password-file --port-file --token-file --pid-file", cliCompletionStaticValue),
-		completionFlag("--hash-password --behind-proxy --open --no-open", cliCompletionNoValue), help,
-	}
 }
 
 func subagentCompletionFlags(model, effort, help cliCompletionFlag) []cliCompletionFlag {

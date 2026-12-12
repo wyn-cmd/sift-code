@@ -67,7 +67,7 @@ api_key_env = "` + setupKeyEnv + `"
 	}
 	hub := serve.NewHub(serve.HubOptions{})
 	t.Cleanup(hub.Shutdown)
-	if _, err := hub.Adopt(serve.New(ctrl, bc, config.ServeConfig{}), bc); err != nil {
+	if _, err := hub.Adopt(serve.New(ctrl, bc), bc); err != nil {
 		t.Fatal(err)
 	}
 	hub.EnableProviderSetupInProcess()

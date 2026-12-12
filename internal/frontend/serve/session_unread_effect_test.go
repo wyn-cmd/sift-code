@@ -95,7 +95,7 @@ func (h *unreadHarness) pane(path string) (*Hub, *Runtime, *Broadcaster) {
 	}
 	ctrl.SetFreshSessionPath(path)
 	hub := NewHub(HubOptions{})
-	rt, err := hub.Adopt(New(ctrl, bc, config.ServeConfig{}), bc)
+	rt, err := hub.Adopt(New(ctrl, bc), bc)
 	if err != nil {
 		h.t.Fatalf("adopt: %v", err)
 	}

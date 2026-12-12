@@ -64,7 +64,7 @@ func newDocumentFixtureAt(t *testing.T, granted, aliased bool) *documentFixture 
 	}); err != nil {
 		t.Fatal(err)
 	}
-	f.srv = New(ctrl, bc, config.ServeConfig{})
+	f.srv = New(ctrl, bc)
 	if granted {
 		f.srv.AllowLocalDesktop()
 	}

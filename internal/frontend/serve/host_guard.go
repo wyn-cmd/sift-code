@@ -90,16 +90,33 @@ func hostOnlyName(hostport string) string {
 // AllowHost lets an auth-disabled server answer requests addressed to host.
 func (s *Server) AllowHost(host string) { s.auth.hosts.Allow(host) }
 
-// hostGuard applies the allowlist while authentication is off. A request that
+// hostGuard applies the Host allowlist. A request that
 // carries the launch token, or passed a gate that pins Host itself (loopback,
 // device, in-process), is not a rebound page and passes.
 func (ag *authGate) hostGuard(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, viaDeviceGate := DeviceOf(r.Context())
-		if ag.mode == authNone && !ag.hosts.admits(r.Host) && !viaDeviceGate && !provenOperator(r) && !ag.presentsLaunchToken(r) {
+		if !ag.hosts.admits(r.Host) && !viaDeviceGate && !provenOperator(r) && !ag.presentsLaunchToken(r) {
 			refuse(w, http.StatusMisdirectedRequest, codeHostRejected, "this serve does not answer for that host", nil)
 			return
 		}
 		next.ServeHTTP(w, r)
 	})
+}
+
+func isLoopbackHost(hostport string) bool {
+	hostport = strings.TrimSpace(hostport)
+	if hostport == "" {
+		return false
+	}
+	host := hostport
+	if h, _, err := net.SplitHostPort(hostport); err == nil {
+		host = h
+	}
+	host = strings.Trim(host, "[]")
+	if strings.EqualFold(host, "localhost") {
+		return true
+	}
+	ip := net.ParseIP(host)
+	return ip != nil && ip.IsLoopback()
 }

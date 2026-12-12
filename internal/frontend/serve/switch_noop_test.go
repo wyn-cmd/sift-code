@@ -28,7 +28,7 @@ func TestServeSwitchEffortNoopsSameLevelBeforeBuild(t *testing.T) {
 		SessionDir:          testenv.TempDir(t),
 	})
 	defer ctrl.Close()
-	server := New(ctrl, bc, config.ServeConfig{})
+	server := New(ctrl, bc)
 	built := 0
 	server.buildController = func(_ context.Context, ref string) (*control.Controller, error) {
 		built++
@@ -69,7 +69,7 @@ func TestServeSwitchEffortPersistsSameLevelWithoutRebuild(t *testing.T) {
 		SessionDir:          testenv.TempDir(t),
 	})
 	defer ctrl.Close()
-	server := New(ctrl, bc, config.ServeConfig{})
+	server := New(ctrl, bc)
 	built := 0
 	server.buildController = func(context.Context, string) (*control.Controller, error) {
 		built++
@@ -104,7 +104,7 @@ func TestServeSwitchEffortPersistsExplicitDefaultWithoutRebuild(t *testing.T) {
 		SessionDir:          testenv.TempDir(t),
 	})
 	defer ctrl.Close()
-	server := New(ctrl, bc, config.ServeConfig{})
+	server := New(ctrl, bc)
 	built := 0
 	server.buildController = func(context.Context, string) (*control.Controller, error) {
 		built++
@@ -141,7 +141,7 @@ func TestServeSwitchModelRebuildsWhenResolvedProviderChanges(t *testing.T) {
 		SessionDir:          testenv.TempDir(t),
 	})
 	defer ctrl.Close()
-	server := New(ctrl, bc, config.ServeConfig{})
+	server := New(ctrl, bc)
 	built := 0
 	server.buildController = func(_ context.Context, ref string) (*control.Controller, error) {
 		built++
@@ -187,7 +187,7 @@ func TestServeModelAndEffortNoopWhileRunning(t *testing.T) {
 		SessionDir:          testenv.TempDir(t),
 	})
 	defer ctrl.Close()
-	server := New(ctrl, bc, config.ServeConfig{})
+	server := New(ctrl, bc)
 	built := 0
 	server.buildController = func(context.Context, string) (*control.Controller, error) {
 		built++
@@ -233,7 +233,7 @@ func TestServeSubmitNoopsSameModelAndEffortBeforeBuild(t *testing.T) {
 		SessionDir:          testenv.TempDir(t),
 	})
 	defer ctrl.Close()
-	server := New(ctrl, bc, config.ServeConfig{})
+	server := New(ctrl, bc)
 	built := 0
 	server.buildController = func(context.Context, string) (*control.Controller, error) {
 		built++
@@ -270,7 +270,7 @@ func TestServeSubmitRefreshesSameModelAfterProviderEdit(t *testing.T) {
 		SessionDir:          testenv.TempDir(t),
 	})
 	defer ctrl.Close()
-	server := New(ctrl, bc, config.ServeConfig{})
+	server := New(ctrl, bc)
 	built := 0
 	server.buildController = func(_ context.Context, ref string) (*control.Controller, error) {
 		built++

@@ -52,7 +52,7 @@ api_key_env = "RELAY_API_KEY"
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Runner: fakeRunner{}, Sink: bc, ModelRef: "relay/m1"})
 	defer ctrl.Close()
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	defer srv.Close()
 
 	if code := submitSlash(t, srv.URL, "/currency usd"); code >= 300 {
@@ -80,7 +80,7 @@ func TestReloadIsRefusedNotTreatedAsUnknownWhenNothingCanRebuild(t *testing.T) {
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Runner: fakeRunner{}, Sink: bc})
 	defer ctrl.Close()
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	defer srv.Close()
 
 	if code := submitSlash(t, srv.URL, "/reload"); code != http.StatusConflict {

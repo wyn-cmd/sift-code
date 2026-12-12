@@ -83,7 +83,7 @@ func newModelListServer(t *testing.T, providers string) *httptest.Server {
 	ctrl := control.New(control.Options{Sink: bc, Label: "m1", SessionDir: testenv.TempDir(t)})
 	t.Cleanup(ctrl.Close)
 	closeSharedCatalogsOnCleanup(t)
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	t.Cleanup(srv.Close)
 	return srv
 }

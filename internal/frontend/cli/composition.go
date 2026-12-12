@@ -6,7 +6,7 @@ import (
 )
 
 func compositionCompletionFlag() cliCompletionFlag {
-	return completionFlag("--agent-composition", cliCompletionStaticValue, "default", "builtin:general", "builtin:minimal", "builtin:sec-triage", "builtin:net-diag")
+	return completionFlag("--agent-composition", cliCompletionStaticValue, "default", "builtin:general", "builtin:minimal", "builtin:sec-triage", "builtin:net-diag", "builtin:sec-active", "builtin:net-change")
 }
 
 func withComposition(opts cliBuildOverrides, name string, s *sessionstore.Session) cliBuildOverrides {

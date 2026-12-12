@@ -126,7 +126,7 @@ func attachVersions(dir string, rows []treeSession, open map[string]string) {
 // session on disk is never unlisted: a scope, search or window that leaves its
 // row out is the view's choice.
 func (h *Hub) unlistedOpenSessions(root string, shown []treeSession, onDisk []sessionstore.SessionInfo) []treeSession {
-	runtimes := h.localRuntimes()
+	runtimes := h.Runtimes()
 	// Transcript names are minted from a timestamp, so only a row named like an
 	// open pane's file can be that pane's; resolving thousands of others costs
 	// a filesystem walk each.
@@ -417,7 +417,7 @@ func (h *Hub) removeWorkspace(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	inFolder := func(rt *Runtime) bool {
-		return rt.Local() && projectIdentity(rt.Server.Controller().WorkspaceRoot()) == projectIdentity(dir)
+		return projectIdentity(rt.Server.Controller().WorkspaceRoot()) == projectIdentity(dir)
 	}
 	if !h.releaseOrRefuse(w, r, "workspace.running", "a conversation in this folder is running; stop it first", h.panesWhere(inFolder)) {
 		return
@@ -645,7 +645,7 @@ func (h *Hub) roots() []rootRef {
 	for _, dir := range paths {
 		add(dir)
 	}
-	for _, rt := range h.localRuntimes() {
+	for _, rt := range h.Runtimes() {
 		add(rt.Server.Controller().WorkspaceRoot())
 	}
 	return out
@@ -654,7 +654,7 @@ func (h *Hub) roots() []rootRef {
 // openSessions maps canonical session paths to the runtime driving them.
 // drivesRoot reports whether rt is a local pane working in root.
 func drivesRoot(rt *Runtime, root string) bool {
-	return rt.Local() && sameFolder(rt.Server.Controller().WorkspaceRoot(), root)
+	return sameFolder(rt.Server.Controller().WorkspaceRoot(), root)
 }
 
 // sameFolder says whether two spellings name one directory. The remembered
@@ -673,7 +673,7 @@ func sameFolder(a, b string) bool {
 // unlistedOpenSessions will give a row of their own under root.
 func (h *Hub) openSessionsIn(root string) map[string]string {
 	out := map[string]string{}
-	for _, rt := range h.localRuntimes() {
+	for _, rt := range h.Runtimes() {
 		if !drivesRoot(rt, root) {
 			continue
 		}
@@ -686,7 +686,7 @@ func (h *Hub) openSessionsIn(root string) map[string]string {
 
 func (h *Hub) openSessions() map[string]string {
 	out := map[string]string{}
-	for _, rt := range h.localRuntimes() {
+	for _, rt := range h.Runtimes() {
 		if path := sessionstore.CanonicalSessionPath(rt.Server.Controller().SessionPath()); path != "" {
 			out[path] = rt.ID
 		}
@@ -696,7 +696,7 @@ func (h *Hub) openSessions() map[string]string {
 
 func (h *Hub) rootPanes(root string) int {
 	n := 0
-	for _, rt := range h.localRuntimes() {
+	for _, rt := range h.Runtimes() {
 		if sameFolder(rt.Server.Controller().WorkspaceRoot(), root) {
 			n++
 		}

@@ -150,7 +150,7 @@ func runTrace(t *testing.T, tc traceCase) traceReading {
 		t.Fatalf("session dir: %v", err)
 	}
 	// New attaches the wire log, so the durable record starts here.
-	s := New(ctrl, bc, config.ServeConfig{})
+	s := New(ctrl, bc)
 	if tc.interactive {
 		ctrl.EnableInteractiveApproval()
 		go answerBarriers(ctrl, barriers)

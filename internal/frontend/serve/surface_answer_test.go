@@ -11,7 +11,6 @@ import (
 	"time"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/contract/event"
 	"reasonix/internal/contract/surfacespec"
 	"reasonix/internal/session/control"
@@ -26,7 +25,7 @@ func TestSurfaceAnswerHTTPRefusalRetryAndExpiry(t *testing.T) {
 	})})
 	t.Cleanup(ctrl.Close)
 	ctrl.SetSessionPath(filepath.Join(testenv.TempDir(t), "surface.jsonl"))
-	srv := httptest.NewServer(operatorHandler(New(ctrl, NewBroadcaster(), config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, NewBroadcaster())))
 	t.Cleanup(srv.Close)
 	spec, err := surfacespec.Parse([]byte(`{"spec_version":1,"body":[{"kind":"field","key":"count","label":"Count","field":{"type":"number","required":true}}]}`))
 	if err != nil {

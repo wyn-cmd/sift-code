@@ -12,7 +12,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io/fs"
 	"log/slog"
 	"net/http"
 	"path/filepath"
@@ -32,9 +31,6 @@ import (
 	"reasonix/internal/tools/jobs"
 )
 
-//go:embed logo-wordmark.svg
-var logoWordmarkSVG []byte
-
 // Server wires a controller to its HTTP surface. The controller's events must
 // reach the Broadcaster — directly, or through the host's SetPaneSink wrapper.
 type Server struct {
@@ -48,10 +44,7 @@ type Server struct {
 	// while the lease keeper guards another (the exact split this feature
 	// exists to prevent). It also keeps switchModel's Snapshot/Build/Close
 	// off s.mu, as the narrower switchMu did before it was widened.
-	bindMu sync.Mutex
-	// The built page this kernel serves, or nil when it serves its API alone.
-	// The hub owns it, so the hub says; the root has to hand back its shell.
-	page     fs.FS
+	bindMu   sync.Mutex
 	ctrl     control.SessionAPI
 	bc       *Broadcaster
 	paneSink event.Sink // what the controller emits into; see SetPaneSink
@@ -102,8 +95,8 @@ type Server struct {
 }
 
 // New builds a Server. bc must be what the controller's events reach; a host
-// that wraps it says so with SetPaneSink. serveCfg controls authentication.
-func New(ctrl control.SessionAPI, bc *Broadcaster, serveCfg config.ServeConfig) *Server {
+// that wraps it says so with SetPaneSink.
+func New(ctrl control.SessionAPI, bc *Broadcaster) *Server {
 	if bc == nil {
 		bc = NewBroadcaster()
 	}
@@ -114,7 +107,7 @@ func New(ctrl control.SessionAPI, bc *Broadcaster, serveCfg config.ServeConfig) 
 		wire:      &wireLog{},
 		terminals: terminal.NewManager(),
 		fill:      newTitleFiller(),
-		auth:      newAuthGate(serveCfg),
+		auth:      newAuthGate(),
 	}
 	if cfg, err := config.Load(); err == nil {
 		bc.SetDisplayCurrency(cfg.ExplicitDisplayCurrency())
@@ -348,7 +341,7 @@ func (s *Server) Handler() http.Handler {
 }
 
 func (s *Server) handler() http.Handler {
-	return logMiddleware(s.auth.middleware(s.auth.hostGuard(csrfGuard(s.auth.mutationGate(s.routes())))))
+	return logMiddleware((s.auth.hostGuard(csrfGuard(s.auth.mutationGate(s.routes())))))
 }
 
 func (s *Server) reloadExtensionsHTTP(w http.ResponseWriter, r *http.Request) {
@@ -382,34 +375,6 @@ func csrfGuard(next http.Handler) http.Handler {
 		}
 		next.ServeHTTP(w, r)
 	})
-}
-
-// index is where a browser lands, and every path the page routes itself lands
-// here too. It answers with the page's own shell, so the address bar keeps the
-// path the person asked for instead of a namespace the kernel needed.
-func (s *Server) index(w http.ResponseWriter, r *http.Request) {
-	_, _ = config.MigrateLegacyIfNeeded()
-	// The built page onboards in its own words, against the same
-	// /provider-setup this kernel answers. There is no second page to draw.
-	if s.page == nil {
-		if wantsHTML(r.Header) {
-			writePageMissing(w)
-			return
-		}
-		refuse(w, http.StatusNotFound, "page.not_built", "this kernel is serving no built interface", nil)
-		return
-	}
-	// The shell names which build is current and the page's own out-of-date
-	// check reads this same file; a stored copy would look permanently behind,
-	// so only the content-named bundles under /assets keep a long cache.
-	w.Header().Set("Cache-Control", "no-store")
-	http.ServeFileFS(w, r, s.page, "index.html")
-}
-
-func (s *Server) logoWordmark(w http.ResponseWriter, _ *http.Request) {
-	w.Header().Set("Content-Type", "image/svg+xml; charset=utf-8")
-	w.Header().Set("Cache-Control", "public, max-age=3600")
-	_, _ = w.Write(logoWordmarkSVG)
 }
 
 // submit runs raw user input as a turn (slash commands and @-references

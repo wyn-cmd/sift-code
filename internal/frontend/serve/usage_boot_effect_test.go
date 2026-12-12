@@ -55,7 +55,7 @@ model = "openai-compatible"
 		t.Fatalf("Build: %v", err)
 	}
 	t.Cleanup(ctrl.Close)
-	srv := httptest.NewServer(New(ctrl, bc, config.ServeConfig{}).Handler())
+	srv := httptest.NewServer(New(ctrl, bc).Handler())
 	t.Cleanup(srv.Close)
 
 	target := srv.URL + "/usage?from=" + day.Format("2006-01-02") + "&to=" + day.Format("2006-01-02")

@@ -7,7 +7,6 @@ import (
 	"testing"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/platform/gitcmd"
 	"reasonix/internal/session/control"
 )
@@ -20,7 +19,7 @@ func TestWorkspaceGitSaysWhyAMarkedFolderHasNoRepository(t *testing.T) {
 		WorkspaceRepo: gitcmd.Repo{Dir: root, Absent: gitcmd.AbsenceRefused, AbsentDetail: "fatal: detected dubious ownership"},
 	})
 	defer ctrl.Close()
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	defer srv.Close()
 	resp, err := http.Get(srv.URL + "/workspace/git")
 	if err != nil {

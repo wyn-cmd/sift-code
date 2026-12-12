@@ -11,7 +11,6 @@ import (
 	"testing"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/session/control"
 )
 
@@ -36,7 +35,7 @@ func TestSessionsMarksCurrentAcrossPathSpelling(t *testing.T) {
 		SessionPath: filepath.Join(strings.ToUpper(dir), name),
 	})
 	defer ctrl.Close()
-	srv := httptest.NewServer(operatorHandler(New(ctrl, NewBroadcaster(), config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, NewBroadcaster())))
 	defer srv.Close()
 
 	resp, err := http.Get(srv.URL + "/sessions")

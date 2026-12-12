@@ -41,7 +41,7 @@ func TestDisplayCurrencySaveConflictsWhenSelectedOwnerIsReplaced(t *testing.T) {
 	t.Cleanup(old.Close)
 	replacement := control.New(control.Options{Sink: bc})
 	t.Cleanup(replacement.Close)
-	s := New(old, bc, config.ServeConfig{})
+	s := New(old, bc)
 	s.buildController = func(context.Context, string) (*control.Controller, error) { return replacement, nil }
 	w := httptest.NewRecorder()
 	r := httptest.NewRequest(http.MethodPost, "http://localhost/display-currency", strings.NewReader(`{"mode":"USD"}`))

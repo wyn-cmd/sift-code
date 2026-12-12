@@ -14,7 +14,6 @@ import (
 	"testing"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/platform/browser"
 	"reasonix/internal/session/control"
 )
@@ -76,7 +75,7 @@ func TestBrowserOpenNamesTheTabAFailedNavigationLeftBehind(t *testing.T) {
 	session := browser.NewSession(browser.Config{Launch: browser.LaunchSpec{ProfileDir: "/profiles/w1"}, Pool: pool})
 	ctrl := control.New(control.Options{BrowserSession: session})
 	t.Cleanup(ctrl.Close)
-	srv := httptest.NewServer(operatorHandler(New(ctrl, NewBroadcaster(), config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, NewBroadcaster())))
 	t.Cleanup(srv.Close)
 
 	resp, err := http.Post(srv.URL+"/browser/open", "application/json", strings.NewReader(`{"url":"http://localhost:5173/","newTab":true}`))
@@ -126,7 +125,7 @@ func TestBrowserOpenSaysWhichEngineFailureRefusedIt(t *testing.T) {
 			session := browser.NewSession(browser.Config{Launch: c.spec, Pool: &browser.Pool{}})
 			ctrl := control.New(control.Options{BrowserSession: session})
 			t.Cleanup(ctrl.Close)
-			srv := httptest.NewServer(operatorHandler(New(ctrl, NewBroadcaster(), config.ServeConfig{})))
+			srv := httptest.NewServer(operatorHandler(New(ctrl, NewBroadcaster())))
 			t.Cleanup(srv.Close)
 
 			resp, err := http.Post(srv.URL+"/browser/open", "application/json", strings.NewReader(`{"url":"about:blank","newTab":true}`))

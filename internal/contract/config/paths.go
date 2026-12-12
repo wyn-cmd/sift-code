@@ -345,17 +345,6 @@ func (r Roots) RemoteStateDir() string {
 	return filepath.Join(home, "remote")
 }
 
-// RemoteKnownHostsPath is the Reasonix-managed known_hosts file (OpenSSH
-// format) that records TOFU-accepted host keys. The user's own
-// ~/.ssh/known_hosts is only ever read, never written.
-func RemoteKnownHostsPath() string {
-	dir := RemoteStateDir()
-	if dir == "" {
-		return ""
-	}
-	return filepath.Join(dir, "known_hosts")
-}
-
 // WorkspaceLeaseDir stores cross-process Delivery writer locks outside user
 // workspaces. It intentionally follows the cache root rather than project or
 // session state: taking a lease must never dirty the repository it protects.

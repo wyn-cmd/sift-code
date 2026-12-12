@@ -7,7 +7,6 @@ import (
 	"strings"
 	"testing"
 
-	"reasonix/internal/contract/config"
 	"reasonix/internal/session/control"
 )
 
@@ -16,7 +15,7 @@ import (
 func TestBrowserTabsIsAnEmptyListWithoutABrowser(t *testing.T) {
 	ctrl := control.New(control.Options{})
 	t.Cleanup(ctrl.Close)
-	srv := httptest.NewServer(operatorHandler(New(ctrl, NewBroadcaster(), config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, NewBroadcaster())))
 	t.Cleanup(srv.Close)
 	resp, err := http.Get(srv.URL + "/browser/tabs")
 	if err != nil {

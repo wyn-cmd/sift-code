@@ -239,10 +239,3 @@ stalled_warning_seconds = 900   # warn once per background job after this many q
 # # disabled_tools = ["write_file", "delete_file"]
 # # Enabled MCP servers connect automatically in the background after session
 # # start. Use /mcp or the desktop MCP panel to refresh, reconnect, or disable.
-
-[serve]
-# Authentication for the HTTP serve frontend (reasonix serve).
-# auth_mode = "token"     # token (default) | password | none (changes and approvals still need the launch token)
-# token      = ""          # pre-shared token for auth_mode = "token" (auto-generated if empty)
-# password_hash = ""       # bcrypt hash for auth_mode = "password". Generate with: reasonix serve --hash-password <password>
-# behind_proxy = false      # set true when behind a trusted reverse proxy (nginx, Caddy, etc.) that sets X-Forwarded-* headers

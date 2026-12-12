@@ -3,6 +3,8 @@ package config
 import (
 	"fmt"
 	"reflect"
+	"slices"
+	"strconv"
 	"strings"
 )
 
@@ -10,6 +12,48 @@ import (
 type SiftConfig struct {
 	SuzieQ  SuzieQConfig  `toml:"suzieq"`
 	Batfish BatfishConfig `toml:"batfish"`
+	Nuclei  NucleiConfig  `toml:"nuclei"`
+	Nornir  NornirConfig  `toml:"nornir"`
+}
+
+// NornirConfig bounds the Nornir tools. Every device address must fall inside
+// Scope; credentials come only from the named environment variables.
+type NornirConfig struct {
+	// Python is the interpreter of the venv "sift-code nornir setup" builds.
+	Python      string   `toml:"python"`
+	Scope       []string `toml:"scope"`
+	UsernameEnv string   `toml:"username_env"`
+	PasswordEnv string   `toml:"password_env"`
+	SecretEnv   string   `toml:"secret_env"`
+}
+
+// CredentialEnvs names the username, password and enable-secret variables.
+func (n NornirConfig) CredentialEnvs() (user, pass, secret string) {
+	pick := func(v, def string) string {
+		if strings.TrimSpace(v) == "" {
+			return def
+		}
+		return strings.TrimSpace(v)
+	}
+	return pick(n.UsernameEnv, "SIFT_NORNIR_USERNAME"), pick(n.PasswordEnv, "SIFT_NORNIR_PASSWORD"), pick(n.SecretEnv, "SIFT_NORNIR_SECRET")
+}
+
+// NucleiConfig bounds nuclei_scan. Scope lists the hosts, *.domains, addresses
+// and CIDRs a scan may reach without asking; anything else needs a person.
+type NucleiConfig struct {
+	Scope     []string `toml:"scope"`
+	RateLimit int      `toml:"rate_limit"`
+}
+
+// RateLimitOr is requests per second, 50 by default and never above 500.
+func (n NucleiConfig) RateLimitOr() int {
+	switch {
+	case n.RateLimit <= 0:
+		return 50
+	case n.RateLimit > 500:
+		return 500
+	}
+	return n.RateLimit
 }
 
 // BatfishConfig shapes the local Batfish container batfish_query starts. The
@@ -55,6 +99,8 @@ func (s SuzieQConfig) KeyEnv() string {
 func (s SuzieQConfig) TLSVerified() bool { return s.VerifyTLS == nil || *s.VerifyTLS }
 
 func cloneSift(s SiftConfig) SiftConfig {
+	s.Nuclei.Scope = slices.Clone(s.Nuclei.Scope)
+	s.Nornir.Scope = slices.Clone(s.Nornir.Scope)
 	if s.SuzieQ.VerifyTLS != nil {
 		v := *s.SuzieQ.VerifyTLS
 		s.SuzieQ.VerifyTLS = &v
@@ -78,6 +124,40 @@ func renderSift(b *strings.Builder, s SiftConfig) {
 		}
 		b.WriteString("\n")
 	}
+	if n := s.Nuclei; len(n.Scope) > 0 || n.RateLimit != 0 {
+		b.WriteString("[sift.nuclei]   # targets nuclei_scan may reach without asking, user/global only\n")
+		writeStringList(b, "scope", n.Scope)
+		if n.RateLimit != 0 {
+			fmt.Fprintf(b, "rate_limit = %d\n", n.RateLimit)
+		}
+		b.WriteString("\n")
+	}
+	renderNornir(b, s.Nornir)
+}
+
+func renderNornir(b *strings.Builder, n NornirConfig) {
+	if reflect.DeepEqual(n, NornirConfig{}) {
+		return
+	}
+	b.WriteString("[sift.nornir]   # devices the Nornir tools may reach, user/global only\n")
+	for _, kv := range [][2]string{{"python", n.Python}, {"username_env", n.UsernameEnv}, {"password_env", n.PasswordEnv}, {"secret_env", n.SecretEnv}} {
+		if kv[1] != "" {
+			fmt.Fprintf(b, "%s = %s\n", kv[0], strconv.Quote(kv[1]))
+		}
+	}
+	writeStringList(b, "scope", n.Scope)
+	b.WriteString("\n")
+}
+
+func writeStringList(b *strings.Builder, key string, list []string) {
+	if len(list) == 0 {
+		return
+	}
+	quoted := make([]string, len(list))
+	for i, s := range list {
+		quoted[i] = strconv.Quote(s)
+	}
+	fmt.Fprintf(b, "%s = [%s]\n", key, strings.Join(quoted, ", "))
 }
 
 func renderSuzieQ(b *strings.Builder, q SuzieQConfig) {
@@ -103,6 +183,12 @@ func (h heldScope) narrowSift(c *Config) {
 	}
 	if c.Sift.Batfish != h.sift.Batfish {
 		c.ignoreProject("sift.batfish", fmt.Sprintf("runtime=%q port=%d", c.Sift.Batfish.Runtime, c.Sift.Batfish.Port), ProjectUserOnly)
+	}
+	if !reflect.DeepEqual(c.Sift.Nuclei, h.sift.Nuclei) {
+		c.ignoreProject("sift.nuclei", fmt.Sprintf("scope=%q", c.Sift.Nuclei.Scope), ProjectUserOnly)
+	}
+	if !reflect.DeepEqual(c.Sift.Nornir, h.sift.Nornir) {
+		c.ignoreProject("sift.nornir", fmt.Sprintf("scope=%q python=%q", c.Sift.Nornir.Scope, c.Sift.Nornir.Python), ProjectUserOnly)
 	}
 	c.Sift = cloneSift(h.sift)
 }

@@ -10,7 +10,6 @@ import (
 
 	"reasonix/internal/base/testenv"
 	"reasonix/internal/base/workspacefile"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/contract/provider"
 	"reasonix/internal/session/control"
 )
@@ -24,7 +23,7 @@ func TestWorkspacePreviewRoutesKeepBinaryOutOfJSON(t *testing.T) {
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Runner: fakeRunner{}, Sink: bc, WorkspaceRoot: dir})
 	t.Cleanup(ctrl.Close)
-	handler := operatorHandler(New(ctrl, bc, config.ServeConfig{}))
+	handler := operatorHandler(New(ctrl, bc))
 	for _, tc := range []struct {
 		path string
 		code int

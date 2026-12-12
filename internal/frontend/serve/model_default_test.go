@@ -36,7 +36,7 @@ func twoModelServerAt(t *testing.T) (*httptest.Server, string, *Server, string) 
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc, ModelRef: "alternate/shared-chat", SessionDir: dir})
 	t.Cleanup(ctrl.Close)
-	server := New(ctrl, bc, config.ServeConfig{})
+	server := New(ctrl, bc)
 	server.buildController = func(_ context.Context, ref string) (*control.Controller, error) {
 		return control.New(control.Options{Sink: bc, ModelRef: ref, SessionDir: dir}), nil
 	}

@@ -50,7 +50,7 @@ func (h *Hub) listedWorkspace(root string) (string, bool) {
 			return project, true
 		}
 	}
-	for _, rt := range h.panesWhere(func(rt *Runtime) bool { return rt.Local() }) {
+	for _, rt := range h.Runtimes() {
 		if dir := rt.Server.Controller().WorkspaceRoot(); dir == root {
 			return dir, true
 		} else if project := projectRoot(dir); project == root {

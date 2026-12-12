@@ -157,6 +157,7 @@ func TestEverySubjectSensitiveToolActuallyAsksSomething(t *testing.T) {
 		installSourceTool: {selfExtendHumanRisk + "sha256:abc"},
 		NetworkEgress:     {"pypi.org"},
 		PaidSearch:        {"deepseek_api"},
+		ActiveScan:        {"staging.example.com"},
 		MCPSignIn:         {"figma → auth.example.test"},
 	}
 	for tool := range subjectSensitiveTools {
@@ -257,5 +258,19 @@ func TestSessionGrantForPaidSearchNamesTheBackend(t *testing.T) {
 	}
 	if SessionGrantMatches(rule, PaidSearch, "other_paid_backend") {
 		t.Errorf("rule %q covers another backend", rule)
+	}
+}
+
+// A grant to scan one target is not a grant to scan another.
+func TestActiveScanSessionGrantNamesItsTarget(t *testing.T) {
+	rule := SessionGrantRuleForScope(ActiveScan, "staging.example.com")
+	if !SessionGrantMatches(rule, ActiveScan, "staging.example.com") {
+		t.Fatalf("grant %q does not cover its own target", rule)
+	}
+	if SessionGrantMatches(rule, ActiveScan, "prod.example.com") {
+		t.Fatalf("grant %q covers a target nobody approved", rule)
+	}
+	if ok, _, _ := unattendedAsk(ActiveScan, json.RawMessage(`{"target":"x"}`)); ok {
+		t.Fatal("an unattended session answered a scan approval")
 	}
 }

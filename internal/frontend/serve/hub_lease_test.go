@@ -6,7 +6,6 @@ import (
 	"testing"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/session/control"
 )
 
@@ -18,7 +17,7 @@ func studioPane(t *testing.T, dir string) (*Hub, *control.Controller, *Runtime) 
 	t.Helper()
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc, SessionDir: dir})
-	srv := New(ctrl, bc, config.ServeConfig{})
+	srv := New(ctrl, bc)
 	hub := NewHub(HubOptions{})
 	rt, err := hub.Adopt(srv, bc)
 	if err != nil {
@@ -66,7 +65,7 @@ func TestAdoptRefusesASessionAnotherWriterHolds(t *testing.T) {
 
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc, SessionDir: dir, SessionPath: held})
-	srv := New(ctrl, bc, config.ServeConfig{})
+	srv := New(ctrl, bc)
 	hub := NewHub(HubOptions{})
 
 	rt, err := hub.Adopt(srv, bc)
@@ -92,7 +91,7 @@ func TestAdoptLeavesAHostArrangedLeaseAlone(t *testing.T) {
 
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc, SessionDir: dir, SessionPath: path})
-	srv := New(ctrl, bc, config.ServeConfig{})
+	srv := New(ctrl, bc)
 	leases := control.NewSessionLeaseKeeper()
 	defer leases.Release()
 	if err := leases.Rebind(path); err != nil {
@@ -130,7 +129,7 @@ func TestReadonlyPanePromotesAfterTransientHolderLeaves(t *testing.T) {
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc, SessionDir: dir, SessionPath: path})
 	defer ctrl.Close()
-	srv := New(ctrl, bc, config.ServeConfig{})
+	srv := New(ctrl, bc)
 	leases := control.NewSessionLeaseKeeper()
 	defer leases.Release()
 	if err := srv.SetSessionLeases(leases); err != nil {

@@ -4,7 +4,6 @@ import (
 	"testing"
 
 	"reasonix/internal/assembly/boot"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/ext/extension"
 	"reasonix/internal/session/control"
 )
@@ -17,7 +16,7 @@ import (
 func TestReloadDoesNotReuseTheGenerationItWasAskedToReplace(t *testing.T) {
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc})
-	s := New(ctrl, bc, config.ServeConfig{})
+	s := New(ctrl, bc)
 	owner := extension.NewRuntimeOwner()
 	s.lastBuild = &boot.BuildResult{
 		Owner:    owner,

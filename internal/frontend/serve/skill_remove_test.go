@@ -11,7 +11,6 @@ import (
 	"testing"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/ext/skill"
 	"reasonix/internal/session/control"
 )
@@ -117,7 +116,7 @@ func TestEachListedSkillSaysExactlyWhatRemovingItDeletes(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(root, "SKILL.md"), []byte("---\nname: top-skill\ndescription: at the root\n---\nbody"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	srv := httptest.NewServer(operatorHandler(New(ctrl, NewBroadcaster(), config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, NewBroadcaster())))
 	defer srv.Close()
 	resp, err := http.Get(srv.URL + "/skills")
 	if err != nil {

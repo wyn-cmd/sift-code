@@ -9,7 +9,6 @@ import (
 	"testing"
 	"time"
 
-	"reasonix/internal/contract/config"
 	"reasonix/internal/contract/event"
 	"reasonix/internal/session/control"
 )
@@ -31,7 +30,7 @@ func TestStatusSaysTheTurnEndedWhileAdmissionStaysBusyDuringItsDelivery(t *testi
 		}
 	})
 	ctrl := control.New(control.Options{Runner: fakeRunner{got: make(chan string, 1)}, Sink: sink})
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	defer srv.Close()
 	submitted, err := http.Post(srv.URL+"/submit", "application/json", strings.NewReader(`{"input":"hello"}`))
 	if err != nil {

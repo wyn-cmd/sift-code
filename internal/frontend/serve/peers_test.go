@@ -33,7 +33,7 @@ func peerServer(t *testing.T, peersDir string, name string) *httptest.Server {
 	}
 	ctrl := control.New(opts)
 	t.Cleanup(ctrl.Close)
-	server := New(ctrl, bc, config.ServeConfig{})
+	server := New(ctrl, bc)
 	server.AllowProviderEdit()
 	srv := httptest.NewServer(operatorHandler(server))
 	t.Cleanup(srv.Close)

@@ -32,7 +32,7 @@ func standbyServer(t *testing.T, allowEdit bool) *httptest.Server {
 		Peers: control.PeersOptions{Dir: filepath.Join(dir, "peers"), Standby: true},
 	})
 	t.Cleanup(ctrl.Close)
-	server := New(ctrl, bc, config.ServeConfig{})
+	server := New(ctrl, bc)
 	if allowEdit {
 		server.AllowProviderEdit()
 	}

@@ -47,7 +47,7 @@ func TestHubCurrencyBindingReconcilesBuiltLocalProjections(t *testing.T) {
 			t.Fatal(err)
 		}
 		t.Cleanup(built.Controller.Close)
-		s := New(built.Controller, bc, config.ServeConfig{})
+		s := New(built.Controller, bc)
 		s.AdoptRuntime(built)
 		built.Controller.EmitExtensionEvent(usage)
 		servers = append(servers, s)
@@ -56,8 +56,6 @@ func TestHubCurrencyBindingReconcilesBuiltLocalProjections(t *testing.T) {
 	setCurrency("USD")
 	h := NewHub(HubOptions{})
 	defer h.Shutdown()
-	far := fakeRemoteKernel(t)
-	remotePane(t, h, far.Listener.Addr().String())
 	httpServer := httptest.NewServer(operatorHandler(h))
 	defer httpServer.Close()
 	var runtimes []*Runtime
@@ -144,11 +142,6 @@ func TestHubCurrencyBindingReconcilesBuiltLocalProjections(t *testing.T) {
 	if s.Controller() != current || h.Get(runtimes[0].ID) != nil {
 		t.Fatal("closed runtime was resurrected")
 	}
-	select {
-	case cookie := <-far.cookies:
-		t.Fatalf("local currency reached remote: %q", cookie)
-	default:
-	}
 }
 
 func TestHubCurrencyBindingPublishesWithInvalidConfig(t *testing.T) {
@@ -176,7 +169,7 @@ func TestHubCurrencyBindingPublishesWithInvalidConfig(t *testing.T) {
 				t.Fatal(err)
 			}
 			t.Cleanup(built.Controller.Close)
-			s := New(built.Controller, bc, config.ServeConfig{})
+			s := New(built.Controller, bc)
 			s.AdoptRuntime(built)
 			h := NewHub(HubOptions{ProviderResolver: resolver})
 			t.Cleanup(h.Shutdown)

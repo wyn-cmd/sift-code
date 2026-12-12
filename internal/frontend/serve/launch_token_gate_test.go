@@ -7,15 +7,14 @@ import (
 	"strings"
 	"testing"
 
-	"reasonix/internal/contract/config"
 	"reasonix/internal/session/control"
 )
 
 func TestHubAuthDisabledGateHoldsEveryMutationSpelling(t *testing.T) {
-	hub := NewHub(HubOptions{Serve: config.ServeConfig{AuthMode: "none"}})
+	hub := NewHub(HubOptions{})
 	defer hub.Shutdown()
 	bc := NewBroadcaster()
-	rt, err := hub.Adopt(New(control.New(control.Options{Sink: bc}), bc, config.ServeConfig{}), bc)
+	rt, err := hub.Adopt(New(control.New(control.Options{Sink: bc}), bc), bc)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -69,10 +68,10 @@ func TestUnpairedDeviceReachIsNotOperator(t *testing.T) {
 // With auth none a read addressed to a foreign name is refused, so a
 // DNS-rebound page cannot read through a loopback listener.
 func TestHubAuthDisabledRefusesForeignHost(t *testing.T) {
-	hub := NewHub(HubOptions{Serve: config.ServeConfig{AuthMode: "none"}})
+	hub := NewHub(HubOptions{})
 	defer hub.Shutdown()
 	bc := NewBroadcaster()
-	if _, err := hub.Adopt(New(control.New(control.Options{Sink: bc}), bc, config.ServeConfig{}), bc); err != nil {
+	if _, err := hub.Adopt(New(control.New(control.Options{Sink: bc}), bc), bc); err != nil {
 		t.Fatal(err)
 	}
 	req := httptest.NewRequest(http.MethodGet, "/status", nil)

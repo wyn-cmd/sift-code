@@ -21,7 +21,7 @@ func adoptedPane(t *testing.T, mode string) (*Hub, *Server, *Runtime) {
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc, SessionDir: testenv.TempDir(t)})
 	ctrl.SetToolApprovalMode(mode)
-	srv := New(ctrl, bc, config.ServeConfig{})
+	srv := New(ctrl, bc)
 	h := NewHub(HubOptions{})
 	t.Cleanup(h.Shutdown)
 	rt, err := h.Adopt(srv, bc)

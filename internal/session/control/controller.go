@@ -357,9 +357,8 @@ type Options struct {
 	Cleanup             func()
 	// Balance reads the active provider's optional wallet endpoint; nil or an empty
 	// URL means none. Hosts that build several runtimes share one cache across panes.
-	Balance  *billing.Cache
-	Tariff   TariffSource
-	Feedback FeedbackOptions // nil service refuses every feedback call
+	Balance *billing.Cache
+	Tariff  TariffSource
 	// Jobs is the session-scoped background-job manager (nil disables background jobs).
 	Jobs *jobs.Manager
 	// Subagents reads the runs the delegation tools persist; nil lists none.

@@ -73,7 +73,7 @@ func TestWorkspaceSwitchAtCapacityKeepsOutgoingController(t *testing.T) {
 	defer old.Close()
 	replacement := control.New(control.Options{})
 	defer replacement.Close()
-	s := New(old, NewBroadcaster(), config.ServeConfig{})
+	s := New(old, NewBroadcaster())
 	s.AllowWorkspaceSwitch()
 	s.buildWorkspaceController = func(_ context.Context, _, _ string) (*control.Controller, error) { return replacement, nil }
 	srv := httptest.NewServer(operatorHandler(s))

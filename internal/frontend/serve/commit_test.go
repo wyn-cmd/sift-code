@@ -12,7 +12,6 @@ import (
 	"testing"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/platform/gitcmd"
 	"reasonix/internal/runtime/commitmsg"
 	"reasonix/internal/session/control"
@@ -37,7 +36,7 @@ func commitServer(t *testing.T, repoDir string, gen *commitmsg.Generator) *httpt
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Runner: fakeRunner{}, Sink: bc, CommitMessenger: gen, WorkspaceRepo: repo})
 	t.Cleanup(func() { ctrl.Close() })
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	t.Cleanup(srv.Close)
 	return srv
 }

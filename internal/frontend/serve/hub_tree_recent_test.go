@@ -2,7 +2,6 @@ package serve
 
 import (
 	"fmt"
-	"net/http"
 	"net/http/httptest"
 	"testing"
 
@@ -82,25 +81,6 @@ func TestRecentTreeUsesActivityBeforeWindowNotManualRankOrPins(t *testing.T) {
 	ordinary := treeFor(t, srv, "?scope=active&limit=1")
 	if ordinary.Sessions[0].Path == paths[3] {
 		t.Fatal("Recent changed the manually placed All order")
-	}
-}
-
-func TestRemoteTreeForwardsRecentPagination(t *testing.T) {
-	noLinger(t)
-	asked := make(chan string, 1)
-	far := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		asked <- r.URL.RequestURI()
-		writeJSON(w, []treeWorkspace{})
-	}))
-	defer far.Close()
-	front := bookServer(t, &stubAttacher{attach: func(host, workspace string) (RemoteEndpoint, func(), error) {
-		return RemoteEndpoint{Host: host, Workspace: workspace, Addr: far.Listener.Addr().String(), Token: "t"}, func() {}, nil
-	}})
-	bookPost(t, front, "/remotes", `{"name":"gpu-box","host":"10.0.0.4"}`)
-	query := "?order=recent&scope=active&limit=50&offset=350&hideLegacy=1&q=release"
-	_ = hubGet[[]treeWorkspace](t, front, "/remotes/gpu-box/tree"+query)
-	if got := <-asked; got != "/tree"+query {
-		t.Fatalf("far request = %s", got)
 	}
 }
 
