@@ -111,7 +111,7 @@ func TestServeSubmitRunsAndBroadcastsTurnDone(t *testing.T) {
 	bc := NewBroadcaster()
 	got := make(chan string, 1)
 	ctrl := control.New(control.Options{Runner: fakeRunner{got: got}, Sink: bc})
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	defer srv.Close()
 
 	sub, cancel := bc.Subscribe() // observe the broadcast deterministically
@@ -152,7 +152,7 @@ func TestServeSubmitRunsAndBroadcastsTurnDone(t *testing.T) {
 func TestServeEndpoints(t *testing.T) {
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc}) // no runner needed for these
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	defer srv.Close()
 
 	if resp, err := http.Get(srv.URL + "/history"); err != nil || resp.StatusCode != http.StatusOK {
@@ -215,7 +215,7 @@ func TestServeSubmitRejectsShellShortcut(t *testing.T) {
 	bc := NewBroadcaster()
 	got := make(chan string, 1)
 	ctrl := control.New(control.Options{Runner: fakeRunner{got: got}, Sink: bc})
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	defer srv.Close()
 
 	resp, err := http.Post(srv.URL+"/submit", "application/json", strings.NewReader(`{"input":"!echo nope"}`))
@@ -237,7 +237,7 @@ func TestServeSubmitValidatesFormat(t *testing.T) {
 	bc := NewBroadcaster()
 	got := make(chan string, 1)
 	ctrl := control.New(control.Options{Runner: fakeRunner{got: got}, Sink: bc})
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	defer srv.Close()
 
 	post := func(body string) int {
@@ -362,7 +362,7 @@ func TestSessionsListPreviewSeesEventLogTurns(t *testing.T) {
 func TestServeCancelEndpoint(t *testing.T) {
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc})
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	defer srv.Close()
 
 	resp, err := http.Post(srv.URL+"/cancel", "application/json", nil)
@@ -382,7 +382,7 @@ func TestServeCancelEndpoint(t *testing.T) {
 func TestServeGoalEndpointSetsAndClears(t *testing.T) {
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc})
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	defer srv.Close()
 
 	resp, err := http.Post(srv.URL+"/goal", "application/json", strings.NewReader(`{"goal":"ship the release"}`))
@@ -413,7 +413,7 @@ func TestServeGoalEndpointSetsAndClears(t *testing.T) {
 func TestServeApproveMissingID(t *testing.T) {
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc})
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	defer srv.Close()
 
 	// Missing id should return 400.
@@ -437,7 +437,7 @@ func TestServeApproveMissingID(t *testing.T) {
 func TestServeNewSessionEndpoint(t *testing.T) {
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc})
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	defer srv.Close()
 
 	resp, err := http.Post(srv.URL+"/new", "application/json", nil)
@@ -453,7 +453,7 @@ func TestServeNewSessionEndpoint(t *testing.T) {
 func TestServeCompactEndpoint(t *testing.T) {
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc})
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	defer srv.Close()
 
 	resp, err := http.Post(srv.URL+"/compact", "application/json", nil)
@@ -477,7 +477,7 @@ func TestServeModelsMarksActiveByModelRef(t *testing.T) {
 		Label:    "shared-chat",
 		ModelRef: "alternate/shared-chat",
 	})
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	defer srv.Close()
 
 	resp, err := http.Get(srv.URL + "/models")
@@ -527,7 +527,7 @@ func TestServeModelsIncludesExtensionProviderCatalog(t *testing.T) {
 		}},
 		},
 	})
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	defer srv.Close()
 
 	resp, err := http.Get(srv.URL + "/models")
@@ -560,7 +560,7 @@ func TestServeModelsIncludesExtensionProviderCatalog(t *testing.T) {
 func TestServeExtensionReloadPublishesOnlySuccessfulReplacement(t *testing.T) {
 	bc := NewBroadcaster()
 	old := control.New(control.Options{Sink: bc, ModelRef: "default/model"})
-	s := New(old, bc, config.ServeConfig{})
+	s := New(old, bc)
 
 	wantErr := errors.New("sidecar did not initialize")
 	s.rebuildController = func(context.Context, *control.Controller, string) (*control.Controller, error) {
@@ -598,7 +598,7 @@ func TestServeSwitchEffortUsesModelRefForDuplicateModelNames(t *testing.T) {
 		ModelRef:   "alternate/shared-chat",
 		SessionDir: testenv.TempDir(t),
 	})
-	server := New(ctrl, bc, config.ServeConfig{})
+	server := New(ctrl, bc)
 	var builtRef string
 	server.buildController = func(_ context.Context, ref string) (*control.Controller, error) {
 		builtRef = ref
@@ -675,7 +675,7 @@ func TestResumeRequiresSessionPathInsideSessionDir(t *testing.T) {
 
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc, SessionDir: dir, SessionPath: active})
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	defer srv.Close()
 
 	post := func(path string) int {
@@ -720,7 +720,7 @@ func TestResumeRejectsCleanupPendingSession(t *testing.T) {
 
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc, SessionDir: dir, SessionPath: active})
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	defer srv.Close()
 
 	body, err := json.Marshal(map[string]string{"path": pending})
@@ -755,7 +755,7 @@ func TestSessionsSkipsCleanupPending(t *testing.T) {
 
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc, SessionDir: dir, SessionPath: active})
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	defer srv.Close()
 
 	resp, err := http.Get(srv.URL + "/sessions")
@@ -804,7 +804,7 @@ func TestDeleteSessionRequiresSessionNameInsideSessionDir(t *testing.T) {
 
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc, SessionDir: dir, SessionPath: active})
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	defer srv.Close()
 
 	post := func(body string) int {
@@ -871,7 +871,7 @@ func writeServeSubagentArtifact(t *testing.T, dir, ref, parentSession string) {
 func TestServeSubmitMalformedJSON(t *testing.T) {
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc})
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	defer srv.Close()
 
 	resp, err := http.Post(srv.URL+"/submit", "application/json", strings.NewReader(`{not json`))
@@ -887,7 +887,7 @@ func TestServeSubmitMalformedJSON(t *testing.T) {
 func TestServePlanMalformedJSON(t *testing.T) {
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc})
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	defer srv.Close()
 
 	resp, err := http.Post(srv.URL+"/plan", "application/json", strings.NewReader(`{bad`))
@@ -903,7 +903,7 @@ func TestServePlanMalformedJSON(t *testing.T) {
 func TestServeContextEndpoint(t *testing.T) {
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc})
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	defer srv.Close()
 
 	resp, err := http.Get(srv.URL + "/context")
@@ -934,7 +934,7 @@ func TestServeEventsReplaysPendingAskOnAttach(t *testing.T) {
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc})
 	ctrl.EnableInteractiveApproval()
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	defer srv.Close()
 
 	firstSub, cancelFirst := bc.Subscribe()
@@ -1012,7 +1012,7 @@ func TestServeEventsReplaysPendingAskOnAttach(t *testing.T) {
 func TestServeEventsFirstWindowReceivesStartupNotice(t *testing.T) {
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc})
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	defer srv.Close()
 
 	bc.Emit(event.Event{Kind: event.Notice, Code: "startup-test", Text: "startup warning"})
@@ -1042,7 +1042,7 @@ func TestServeEventsFirstWindowReceivesStartupNotice(t *testing.T) {
 func TestServeEventsSecondWindowWithoutCursorDoesNotReplayStartupNotice(t *testing.T) {
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc})
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	defer srv.Close()
 
 	bc.Emit(event.Event{Kind: event.Notice, Code: "startup-test", Text: "startup warning"})
@@ -1093,7 +1093,7 @@ func TestServeEventsSecondWindowWithoutCursorDoesNotReplayStartupNotice(t *testi
 func TestServeEventsExplicitZeroCursorDoesNotReplayNotice(t *testing.T) {
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc})
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	defer srv.Close()
 
 	bc.Emit(event.Event{Kind: event.Notice, Text: "before subscribe"})
@@ -1178,7 +1178,7 @@ func TestServeEventsReplaysPendingApprovalOnAttach(t *testing.T) {
 		Policy:   permission.New("ask", nil, nil, nil),
 	})
 	ctrl.EnableInteractiveApproval()
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	defer srv.Close()
 
 	runDone := make(chan error, 1)

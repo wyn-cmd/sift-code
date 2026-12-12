@@ -6,7 +6,6 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"reasonix/internal/contract/config"
 	"reasonix/internal/ext/skill"
 	"reasonix/internal/session/control"
 )
@@ -21,7 +20,7 @@ func TestSkillsListCarriesTheSpecDescriptiveFields(t *testing.T) {
 		}},
 	})
 	defer ctrl.Close()
-	srv := httptest.NewServer(operatorHandler(New(ctrl, NewBroadcaster(), config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, NewBroadcaster())))
 	defer srv.Close()
 	resp, err := http.Get(srv.URL + "/skills")
 	if err != nil {

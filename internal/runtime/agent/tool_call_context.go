@@ -66,6 +66,12 @@ func (a *Agent) toolCallContext(ctx context.Context, plan *toolCallPlan) context
 	if a.svc.containerStart != nil {
 		cctx = tool.WithContainerStartApprover(cctx, a.svc.containerStart)
 	}
+	if a.svc.activeScan != nil {
+		cctx = tool.WithActiveScanApprover(cctx, a.svc.activeScan)
+	}
+	if a.svc.deviceChange != nil {
+		cctx = tool.WithDeviceChangeApprover(cctx, a.svc.deviceChange)
+	}
 	// Whoever answers this run's questions also fills an external party's form.
 	if e, ok := a.svc.asker.(tool.Elicitor); ok {
 		cctx = tool.WithElicitor(cctx, e)

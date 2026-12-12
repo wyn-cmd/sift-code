@@ -12,7 +12,6 @@ import (
 	"testing"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/model/billing"
 	"reasonix/internal/session/control"
 )
@@ -44,7 +43,7 @@ func walletServer(t *testing.T, balanceURL string) *httptest.Server {
 	}
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc, SessionDir: dir, SessionPath: active, Balance: billing.NewCache(nil, balanceURL, billing.FormatDeepSeek, "")})
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	t.Cleanup(srv.Close)
 	return srv
 }

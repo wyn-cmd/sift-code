@@ -578,6 +578,9 @@ func approvalSessionOptionName(tool, subject string) string {
 	if tool == control.PaidSearchApprovalTool {
 		return "Allow " + subject + " (charged per request) for this session"
 	}
+	if tool == control.ActiveScanApprovalTool {
+		return activeScanSessionName(subject)
+	}
 	if tool == control.SandboxEscapeApprovalTool {
 		return "Use real environment for this session"
 	}
@@ -600,14 +603,10 @@ const optAllowPersist PermissionOptionKind = "allow_persist"
 // consent is meant to outlive the session, has the choice drawn.
 func approvalOptions(tool, subject string, fresh, persist bool) []PermissionOption {
 	if tool == control.PaidSearchApprovalTool {
-		options := []PermissionOption{
-			{OptionID: string(OptAllowOnce), Name: "Allow", Kind: OptAllowOnce},
-			{OptionID: string(OptAllowAlways), Name: approvalSessionOptionName(tool, subject), Kind: OptAllowAlways},
-		}
-		if persist {
-			options = append(options, PermissionOption{OptionID: string(optAllowPersist), Name: "Always allow " + subject + " (charged per request; saved to your settings)", Kind: OptAllowAlways})
-		}
-		return append(options, PermissionOption{OptionID: string(OptRejectOnce), Name: "Reject", Kind: OptRejectOnce})
+		return persistableOptions(approvalSessionOptionName(tool, subject), "Always allow "+subject+" (charged per request; saved to your settings)", persist)
+	}
+	if tool == control.ActiveScanApprovalTool {
+		return persistableOptions(activeScanSessionName(subject), "Always allow scanning "+subject+" (added to your scan scope)", persist)
 	}
 	if fresh || control.RequiresFreshHumanApprovalTool(tool) {
 		if tool == control.SandboxEscapeApprovalTool || tool == control.NetworkEgressApprovalTool || tool == control.SettingApprovalTool {

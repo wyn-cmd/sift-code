@@ -9,7 +9,6 @@ import (
 	"testing"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/session/control"
 )
 
@@ -18,7 +17,7 @@ func adjudicationServer(t *testing.T) (*httptest.Server, *control.Controller) {
 	ctrl := control.New(control.Options{})
 	t.Cleanup(ctrl.Close)
 	ctrl.SetSessionPath(filepath.Join(testenv.TempDir(t), "s.jsonl"))
-	s := New(ctrl, NewBroadcaster(), config.ServeConfig{})
+	s := New(ctrl, NewBroadcaster())
 	srv := httptest.NewServer(operatorHandler(s))
 	t.Cleanup(srv.Close)
 	return srv, ctrl

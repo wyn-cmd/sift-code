@@ -39,7 +39,6 @@ import (
 	"reasonix/internal/safety/sandbox"
 	"reasonix/internal/session/control"
 	"reasonix/internal/tools/script"
-	"reasonix/internal/tools/sift"
 )
 
 // builder carries one build's state from stage to stage. Each stage reads
@@ -371,11 +370,7 @@ func (b *builder) wireTools() error {
 	addViewImage(t.reg, cfg, b.model.entry, env, root)
 	addPresentFiles(t.reg, cfg, env, root)
 	if b.isHardenedComposition() {
-		sq := cfg.Sift.SuzieQ
-		sift.Register(t.reg, root, env.bash, sift.SuzieQEndpoint{URL: sq.URL, KeyEnv: sq.KeyEnv(), VerifyTLS: sq.TLSVerified(), Key: func() (string, bool) {
-			r := config.ResolveCredentialForRoot(root, sq.KeyEnv())
-			return r.Value, r.Set
-		}}, sift.BatfishEndpoint{Runtime: cfg.Sift.Batfish.Runtime, Port: cfg.Sift.Batfish.PortOr(), Memory: cfg.Sift.Batfish.MemoryOr()})
+		registerSift(t.reg, cfg, root, env.bash, b.roots)
 	}
 	bindFileViews(t.reg, cfg.Tools.ChangedFilesProtected())
 	t.peerLink, t.peerTools = peerTools(t.reg, cfg)
@@ -638,7 +633,6 @@ func (b *builder) controllerOptions(runner agent.Runner, executor *agent.Agent, 
 		Cleanup:               func() { defer b.closeLifetime(); b.cleanup() },
 		Balance:               opts.BalanceStore.Cache(b.keyedClient, entry.BalanceURL, billing.Format(entry.BalanceFormat), entry.APIKey()),
 		Tariff:                func(at time.Time) (pricing.Tariff, bool) { return b.cfg.LiveTariff(b.model.ref, at) },
-		Feedback:              control.FeedbackOptions{Service: feedbackService(b.roots.Home(), b.proxy, opts.AccountsURL), ProviderKind: feedbackProviderKind(entry), Surface: opts.FeedbackSurface},
 		Jobs:                  b.session.jobs,
 		TaskStore:             opts.TaskStore,
 		WorkspaceLease:        b.session.lease,

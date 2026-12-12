@@ -54,7 +54,7 @@ func TestLiveCompositionSwitchResourceCost(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				s := New(initial.Controller, bc, config.ServeConfig{})
+				s := New(initial.Controller, bc)
 				s.resolver = resolver
 				s.AdoptRuntime(initial)
 				leases := control.NewSessionLeaseKeeper()

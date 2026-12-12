@@ -8,7 +8,6 @@ import (
 	"strings"
 	"testing"
 
-	"reasonix/internal/contract/config"
 	"reasonix/internal/session/control"
 )
 
@@ -43,10 +42,10 @@ func postLaunchJSON(t *testing.T, url, body string, header http.Header) (int, st
 	return resp.StatusCode, reason.Code
 }
 
-func TestAuthDisabledRefusesMutationsWithoutLaunchToken(t *testing.T) {
+func TestServeRefusesMutationsWithoutLaunchToken(t *testing.T) {
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc})
-	srv := httptest.NewServer(New(ctrl, bc, config.ServeConfig{AuthMode: "none"}).Handler())
+	srv := httptest.NewServer(New(ctrl, bc).Handler())
 	defer srv.Close()
 
 	for _, route := range []string{"/approve", "/plan-decision", "/answer", "/bypass", "/tool-approval-mode", "/auto-approve-tools", "/workspace-trust", "/permissions", "/permissions/remembered/revoke", "/sandbox", "/hooks", "/submit"} {
@@ -61,18 +60,18 @@ func TestAuthDisabledRefusesMutationsWithoutLaunchToken(t *testing.T) {
 	}
 	resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		t.Fatalf("GET /status with auth disabled = %d, want 200: reads stay open", resp.StatusCode)
+		t.Fatalf("GET /status = %d, want 200: reads stay open", resp.StatusCode)
 	}
 }
 
-func TestAuthDisabledAcceptsMutationWithLaunchToken(t *testing.T) {
+func TestServeAcceptsMutationWithBearerLaunchToken(t *testing.T) {
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc})
-	s := New(ctrl, bc, config.ServeConfig{AuthMode: "none"})
+	s := New(ctrl, bc)
 	srv := httptest.NewServer(s.Handler())
 	defer srv.Close()
 	if s.AuthToken() == "" {
-		t.Fatal("auth-disabled serve has no launch token")
+		t.Fatal("serve has no launch token")
 	}
 	if status, _ := postLaunchJSON(t, srv.URL+"/approve", `{"allow":true}`, http.Header{"Authorization": {"Bearer " + s.AuthToken()}}); status != http.StatusBadRequest {
 		t.Fatalf("POST /approve with bearer launch token = %d, want the handler's 400 for a missing id", status)
@@ -81,54 +80,18 @@ func TestAuthDisabledAcceptsMutationWithLaunchToken(t *testing.T) {
 		t.Fatalf("POST /approve with a wrong token = %d %q, want 403", status, code)
 	}
 
-	req, _ := http.NewRequest(http.MethodPost, srv.URL+"/auth/token", strings.NewReader(`{"token":"`+s.AuthToken()+`"}`))
-	req.Header.Set("Content-Type", "application/json")
-	resp, err := http.DefaultClient.Do(req)
-	if err != nil {
-		t.Fatal(err)
-	}
-	resp.Body.Close()
-	var cookie *http.Cookie
-	for _, c := range resp.Cookies() {
-		if c.Name == cookieToken {
-			cookie = c
-		}
-	}
-	if resp.StatusCode != http.StatusNoContent || cookie == nil {
-		t.Fatalf("launch token bootstrap = %d cookie=%v, want 204 with %s", resp.StatusCode, cookie, cookieToken)
-	}
-	if status, _ := postLaunchJSON(t, srv.URL+"/approve", `{"allow":true}`, http.Header{"Cookie": {cookie.Name + "=" + cookie.Value}}); status != http.StatusBadRequest {
-		t.Fatalf("POST /approve with launch token cookie = %d, want the handler's 400", status)
+	cookie := http.Header{"Cookie": {"reasonix_token=" + s.AuthToken()}}
+	if status, code := postLaunchJSON(t, srv.URL+"/approve", `{"allow":true}`, cookie); status != http.StatusForbidden || code != codeLaunchTokenRequired {
+		t.Fatalf("POST /approve with the token in a cookie = %d %q, want 403: only the bearer header carries it", status, code)
 	}
 }
 
-func TestAuthDisabledHonoursConfiguredToken(t *testing.T) {
-	s := New(control.New(control.Options{Sink: NewBroadcaster()}), nil, config.ServeConfig{AuthMode: "none", Token: "proxy-held"})
-	if s.AuthToken() != "proxy-held" {
-		t.Fatalf("launch token = %q, want the configured token a fronting proxy injects", s.AuthToken())
-	}
-}
-
-func TestTokenModeAcceptsBearerLaunchToken(t *testing.T) {
-	bc := NewBroadcaster()
-	ctrl := control.New(control.Options{Sink: bc})
-	s := New(ctrl, bc, config.ServeConfig{AuthMode: "token"})
-	srv := httptest.NewServer(s.Handler())
-	defer srv.Close()
-	if status, _ := postLaunchJSON(t, srv.URL+"/approve", `{"id":"1","allow":true}`, nil); status != http.StatusUnauthorized {
-		t.Fatalf("unauthenticated POST /approve in token mode = %d, want 401", status)
-	}
-	if status, _ := postLaunchJSON(t, srv.URL+"/approve", `{"allow":true}`, http.Header{"Authorization": {"Bearer " + s.AuthToken()}}); status != http.StatusBadRequest {
-		t.Fatalf("POST /approve with bearer token = %d, want the handler's 400", status)
-	}
-}
-
-func TestHubWithAuthDisabledAdmitsOnlyInProcessMutations(t *testing.T) {
+func TestHubAdmitsOnlyInProcessOrTokenMutations(t *testing.T) {
 	hub := NewHub(HubOptions{})
 	defer hub.Shutdown()
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc})
-	if _, err := hub.Adopt(New(ctrl, bc, config.ServeConfig{}), bc); err != nil {
+	if _, err := hub.Adopt(New(ctrl, bc), bc); err != nil {
 		t.Fatal(err)
 	}
 

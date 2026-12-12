@@ -40,7 +40,6 @@ Every change must uphold four non-negotiable invariants:
 | Boot Wiring | `internal/assembly/boot/build.go` | Activates `sift.Register()` and auto-redaction for hardened compositions |
 | Native Domain Tools | `internal/tools/sift/` | `secret_scan`, `log_triage`, `config_audit`, `sift_tool`, `net_calc`, `net_config_lint`, `pcap_inspect`, `osquery_query`, `suzieq_query`, `batfish_query` |
 | External Scanner Adapters | `internal/tools/sift/scanner_exec.go` + `*_scan.go`, `tshark_inspect.go` | `semgrep_scan`, `trivy_scan`, `yara_scan`, `tshark_inspect`: typed arguments, no shell, workspace-confined paths, launched under the bash OS sandbox spec |
-| Remote NetDiag Safety | `internal/safety/shellsafe/netdiag.go` | Bypass-resistant read-only Linux & enterprise `show` SSH command allowlist |
 | Embedded Skills | `internal/ext/skill/builtincontent/` | Manual-invocation read-only playbooks (`/sec-audit`, `/incident-triage`, `/net-review`, `/pcap-hunt`, `/linux-net-diag`) |
 | CLI & TUI Controls | `internal/frontend/cli/`, `internal/session/control/slash_settings.go` | `--agent-composition`, `--redact`, and live `/redact [on\|off]` |
 
@@ -73,6 +72,9 @@ Every change must uphold four non-negotiable invariants:
 - [x] **CLI Self-Upgrade:** Re-pointed `internal/frontend/cli/upgrade.go` (`sift-code upgrade` / `--check`) directly at `https://api.github.com/repos/wyn-cmd/sift-code/releases` with `sift-code-<os>-<arch>` + `SHA256SUMS` verification and removed the retired `crash.reasonix.io` gateway fallback.
 - [ ] **Post-Release Follow-ups (Optional):** Polish direct GitHub/local installer (`internal/ext/installsource/`).
 - [x] **Studio subsystems removed:** the self-updater (`update`, `appupdate`, `delta`, `installlayout`), computer use, and the serve hub's desktop-host features (ask broker, hosted browser, device share and pairing, loopback gate).
+- [x] **Upstream reporting removed:** feedback, CLI telemetry, crash reports and reasonix.io accounts (`login`, `whoami`, `logout`, `report`).
+- [x] **Network frontends removed:** the `web` and `serve` commands and SSH remote hosts (`remote`, `/remote`, remote panes, WSL, the provider broker). The serve hub stays as the TUI's in-process backend.
+- [x] **OpenRouter preset** sends no attribution headers, & an install still holding the shipped ones has them dropped on load.
 
 ### Phase 5: Cybersec & NetEng Ecosystem Expansion (In progress)
 Optional integrations, never bloating default schemas. The ten candidates ship in four groups ordered by risk.
@@ -129,7 +131,7 @@ Read-only scanners over files already in the workspace. Registered only for hard
 - Known gap where the `/mcp` TUI panel has no preset picker, so presets are CLI only.
 - Known gap where `read_only` trusts the server's own annotations. It narrows a well-behaved server rather than containing a hostile one.
 
-#### Group 3 -> `v0.4.0` Pre-change modelling
+#### Group 3 -> `v0.4.0` Pre-change modelling (Done, [PR #10](https://github.com/wyn-cmd/sift-code/pull/10))
 
 **Batfish -> native `batfish_query`** (`net-diag` only)
 - Speaks the Batfish v2 coordinator API directly from Go so no `pybatfish` or Python runs on the host.
@@ -145,9 +147,20 @@ Read-only scanners over files already in the workspace. Registered only for hard
 - Verified by unit tests against a stub coordinator and a fake runtime, a control test showing YOLO does not answer the start prompt, and two `boot.Build` effect tests (answers reach the provider redacted, and a headless run never asks the runtime to run anything).
 - Not yet run against a real Batfish container. The question templates and endpoints were checked against Batfish's own source.
 
-#### Group 4 -> `v0.5.0`: Active, approval-gated tools
-- [ ] **Nuclei**: sends traffic to live targets, so it breaks the read-only promise of `sec-triage`. Needs a design for an explicit target scope (allow-listed hosts) and per-run approval before implementation.
-- [ ] **Nornir**: multi-vendor automation that can change devices; only read-only validation tasks behind the same approval gate, or a separate non-hardened composition.
+#### Group 4 -> `v0.5.0` Active, approval-gated tools (Done)
+- [x] **Nuclei** (`nuclei_scan`, new `builtin:sec-active` composition, while `sec-triage` stays read-only)
+  - Scope is a user-only `[sift.nuclei] scope` list of hosts, `*.domain`, addresses, & CIDRs. `sift-code nuclei scope add|list|remove` edits it, & a project config cannot widen it.
+  - Approval asks freshly for any target outside scope (once, this session, or always, which adds it to scope). Auto-approve modes cannot answer it, & with nobody to ask the scan is refused.
+  - Confinement refuses the scan unless the OS sandbox can confine egress. The scan's only route out is a proxy that admits the approved host alone, while loopback, link-local, & metadata addresses are refused.
+  - Run uses HTTP templates only, excludes `dos`, `fuzz`, `bruteforce`, & `intrusive`, rate-limits requests (default 50 rps), & disables update checks & interactsh. Supports `quick`, `cves`, `full`, or a workspace template folder.
+  - Results are de-duplicated & severity-ranked, & the full JSONL is saved under `.sift/scans/`.
+  - Setup uses `sift-code nuclei status`, `sift-code nuclei update-templates`, & `doctor sift`. A `/web-scan` skill drives a scan end to end.
+- [x] **Nornir** (`nornir_get` in `net-diag` & `net-change`, & `nornir_change` only in the new `builtin:net-change` composition)
+  - Runtime uses an embedded runner script on a pinned venv (nornir 3.6.1, nornir-napalm 0.6.0, & napalm 5.2.0) that `sift-code nornir setup` builds with uv. The runner runs in the OS sandbox & reads only the inventory files the host vetted.
+  - Scope requires every device address to fall inside a user-only `[sift.nornir] scope` (`sift-code nornir scope add|list|remove`), for reads as well as changes, so an edited inventory cannot send credentials elsewhere. Credentials come only from environment variables & are scrubbed from output.
+  - Reads allow only listed NAPALM getters (no `get_users`) & `show` commands with output filters.
+  - Changes support NAPALM core drivers only. Each device computes the diff of the candidate, & the user approves that diff every time (no session or saved grants, & auto-approve cannot answer).
+  - Commit re-checks the diff & skips any device whose diff changed. `revert_in` (default 300 s) rolls a device back if it stops answering, & every change is recorded under `.sift/changes/`.
 
 ---
 

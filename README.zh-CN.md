@@ -40,7 +40,7 @@
 <br/>
 
 <p align="center"><strong>开源 · MIT · 程序跑在你电脑上，模型自选</strong></p>
-<h3 align="center">终端、桌面、浏览器、编辑器里都能用的 AI 编程助手。</h3>
+<h3 align="center">终端、桌面、编辑器里都能用的 AI 编程助手。</h3>
 <p align="center">它会读你的项目、改文件、跑命令和测试。每一步先问你，或在你划定的范围内自己做，由你选；它用编辑工具改过的文件可以退回去。第一次用，从桌面应用 Studio 开始。</p>
 <p align="center">维护者：<strong>Huahui Yu</strong>。</p>
 
@@ -67,14 +67,13 @@ Reasonix 是一个开源的 AI 编程助手。程序跑在你的电脑上；AI �
 
 更喜欢终端的话，下载 `reasonix` 命令行后运行 `reasonix setup` 配好模型，再运行 `reasonix` 即可。详见[安装](#安装)和[快速开始](#快速开始)。
 
-## 四种用法
+## 三种用法
 
 - **桌面应用（Studio）**：图形界面，适合第一次使用。
 - **终端**：全屏文字界面，也能用 `reasonix run "任务"` 在脚本里运行。
-- **浏览器**：`reasonix web` 在本机打开网页界面。
 - **编辑器**：VS Code 安装扩展即可；其他支持 ACP（Agent Client Protocol，编辑器接入某个 AI 助手的通用约定）的编辑器，可连接 `reasonix acp`。
 
-四种用法背后是同一套程序。下面的内容写给进阶用户和贡献者。
+三种用法背后是同一套程序。下面的内容写给进阶用户和贡献者。
 
 ## 在 DeepSeek Harness 里使用
 

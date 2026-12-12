@@ -10,7 +10,6 @@ import (
 
 	"reasonix/internal/assembly/boot"
 	"reasonix/internal/base/backgroundwork"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/contract/provider"
 	"reasonix/internal/state/sessionstore"
 )
@@ -29,7 +28,7 @@ func TestResumePreemptsProjectionButTreeRefreshDoesNot(t *testing.T) {
 		t.Fatal(err)
 	}
 	h := NewHub(HubOptions{})
-	rt, err := h.Adopt(New(ctrl, bc, config.ServeConfig{}), bc)
+	rt, err := h.Adopt(New(ctrl, bc), bc)
 	if err != nil {
 		ctrl.Close()
 		t.Fatal(err)

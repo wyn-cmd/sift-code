@@ -24,25 +24,15 @@ func (h *Hub) Close(id string) error {
 	defer h.treeChanged()
 	defer h.muxes.paneClosed(id)
 
-	if rt.Local() {
-		rt.Server.preparations.close()
-		rt.Server.terminals.CloseAll()
-		rt.Server.bindMu.Lock()
-		defer rt.Server.bindMu.Unlock()
-	}
+	rt.Server.preparations.close()
+	rt.Server.terminals.CloseAll()
+	rt.Server.bindMu.Lock()
+	defer rt.Server.bindMu.Unlock()
 	if h.opts.OnClose != nil {
 		h.opts.OnClose(rt)
 	}
 	if rt.stop != nil {
 		rt.stop()
-	}
-	if rt.remote != nil {
-		// Releasing the forward first would strand the far session's write lease.
-		rt.closeFarRuntime()
-		if rt.remote.release != nil {
-			rt.remote.release()
-		}
-		return nil
 	}
 	if err := rt.Server.Controller().Snapshot(); err != nil {
 		slog.Warn("serve: snapshot before closing runtime", "id", id, "err", err)

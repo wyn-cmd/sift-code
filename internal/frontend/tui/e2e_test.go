@@ -119,7 +119,7 @@ model = "x"
 	ctrl.SetToolApprovalMode(control.ToolApprovalAsk)
 	hub := serve.NewHub(serve.HubOptions{})
 	t.Cleanup(hub.Shutdown)
-	if _, err := hub.Adopt(serve.New(ctrl, bc, config.ServeConfig{}), bc); err != nil {
+	if _, err := hub.Adopt(serve.New(ctrl, bc), bc); err != nil {
 		t.Fatalf("Adopt: %v", err)
 	}
 	return &tui.Client{HTTP: hub.InProcessClient(), Base: "http://reasonix.local/rt/r1"}

@@ -11,7 +11,6 @@ import (
 	"testing"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/session/control"
 )
 
@@ -23,7 +22,7 @@ func TestMCPParsePreviewsCopiedCLIEndpoint(t *testing.T) {
 	t.Chdir(workspace)
 	ctrl := control.New(control.Options{WorkspaceRoot: workspace})
 	t.Cleanup(ctrl.Close)
-	srv := httptest.NewServer(operatorHandler(New(ctrl, NewBroadcaster(), config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, NewBroadcaster())))
 	t.Cleanup(srv.Close)
 	input := `% reasonix mcp add docs --http https://mcp.example.test/endpoint --header "Authorization=Bearer fixture-token"`
 	resp, err := http.Post(srv.URL+"/mcp/parse", "application/json", strings.NewReader(`{"input":`+mustJSON(t, input)+`}`))

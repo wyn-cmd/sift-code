@@ -8,7 +8,6 @@ import (
 	"testing"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/ext/pluginpkg"
 	"reasonix/internal/session/control"
 )
@@ -23,7 +22,7 @@ func TestFailedPluginInstallKeepsActionFailureAlongsideReloadRefusal(t *testing.
 	home := testenv.TempDir(t)
 	t.Setenv("REASONIX_HOME", home)
 	ctl := &installBusyController{pluginCtl: pluginCtl{root: testenv.TempDir(t)}}
-	srv := httptest.NewServer(operatorHandler(New(ctl, NewBroadcaster(), config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctl, NewBroadcaster())))
 	t.Cleanup(srv.Close)
 	source := testenv.TempDir(t)
 	writePluginSource(t, source)

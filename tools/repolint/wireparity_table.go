@@ -22,10 +22,6 @@ const (
 // list, and every row is a page copy that agrees field for field with the Go
 // struct its handler actually writes.
 var mirroredWireTypesTail = []wireMirror{
-	// account.ts: DeviceGrant is absent. /account/login writes a map literal
-	// assembled from the grant, so the struct is not what the page reads, and a
-	// guard over it would not see that response drift.
-
 	// adjudication
 	{"internal/frontend/serve/adjudications.go", "adjudicationItem", tsAdjudicationFile, "AdjudicationEntry"},
 	{"internal/frontend/serve/adjudications.go", "adjudicationView", tsAdjudicationFile, "Adjudications"},
@@ -33,9 +29,7 @@ var mirroredWireTypesTail = []wireMirror{
 	{"internal/frontend/serve/drop.go", "droppedRef", tsAttachmentFile, "DroppedRef"},
 	// backup
 	{"internal/ext/configbackup/snapshot.go", "CategoryInfo", tsBackupFile, "BackupCategoryInfo"},
-	{"internal/platform/account/backup.go", "Backup", tsBackupFile, "BackupEntry"},
 	{"internal/ext/configbackup/snapshot.go", "Omission", tsBackupFile, "BackupOmission"},
-	{"internal/frontend/serve/backup.go", "createBackupRequest", tsBackupFile, "BackupCreateRequest"},
 	{"internal/ext/configbackup/paths.go", "PathRef", tsBackupFile, "BackupPathRef"},
 	{"internal/ext/configbackup/plan.go", "PlanItem", tsBackupFile, "BackupPlanItem"},
 	{"internal/ext/configbackup/plan.go", "Plan", tsBackupFile, "BackupPlan"},
@@ -52,14 +46,11 @@ var mirroredWireTypesTail = []wireMirror{
 	{"internal/session/control/turn_narration_settings.go", "TurnNarrationSettings", tsBoundaryFile, "TurnNarrationSettings"},
 	{"internal/session/control/web_access_settings.go", "WebAccessSettings", tsBoundaryFile, "WebAccessSettings"},
 	{"internal/tools/websearch/searxng_probe.go", "SearxngProbe", tsBoundaryFile, "SearxngProbe"},
-	{"internal/session/control/feedback_level_notice.go", "FeedbackLevelNoticeSettings", tsBoundaryFile, "FeedbackLevelNotices"},
 	// composition
 	{"internal/contract/agentcomposition/composition.go", "Definition", tsCompositionFile, "AgentComposition"},
 	{"internal/state/agentpreset/catalog.go", "Catalog", tsCompositionFile, "AgentPresetCatalog"},
 	// context_composition
 	{"internal/contract/event/notice_payload.go", "ContextComposition", tsContextCompositionFile, "ContextComposition"},
-	// feedback
-	{"internal/platform/feedback/link.go", "LinkedInstall", tsFeedbackFile, "FeedbackLinkedInstall"},
 	// hook
 	{"internal/frontend/serve/hooks.go", "hookEntry", tsHookFile, "HookEntry"},
 	{"internal/frontend/serve/hooks.go", "hookSource", tsHookFile, "HookSource"},
@@ -110,9 +101,6 @@ var mirroredWireTypesTail = []wireMirror{
 	{"internal/frontend/serve/provider_model_limits.go", "modelLimitsView", tsProviderFile, "ModelLimit"},
 	{"internal/frontend/serve/provider_model_effort.go", "modelEffortView", tsProviderFile, "ModelEffort"},
 	{"internal/frontend/serve/provider_setup.go", "providerSetupState", tsProviderFile, "ProviderSetup"},
-	// remote
-	{"internal/frontend/serve/hub_remote.go", "RemoteProbeRoute", tsRemoteFile, "RemoteRoute"},
-	{"internal/frontend/serve/hub_remote.go", "RemoteProbe", tsRemoteFile, "RemoteProbe"},
 	// session
 	{"internal/state/checkpoint/types.go", "FileStage", tsSessionFile, "RewindFileStage"},
 	{"internal/session/control/approval_orchestration.go", "PostureReport", tsSessionFile, "ApprovalDefault"},

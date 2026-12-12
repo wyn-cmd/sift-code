@@ -140,7 +140,7 @@ func TestWithdrawingARootRebuildsEveryPaneOnTheWorkspace(t *testing.T) {
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc, Label: "model-a", ModelRef: "existing/model-a", SessionDir: testenv.TempDir(t), WorkspaceRoot: workspace})
 	t.Cleanup(ctrl.Close)
-	second := New(ctrl, bc, config.ServeConfig{})
+	second := New(ctrl, bc)
 	h := NewHub(HubOptions{Grant: func(s *Server) { s.AllowProviderEdit() }})
 	a, err := h.Adopt(first, first.bc)
 	if err != nil {
@@ -172,7 +172,7 @@ func TestTwoPanesEditingRootsAtOnceDoNotWaitOnEachOther(t *testing.T) {
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc, Label: "model-a", ModelRef: "existing/model-a", SessionDir: testenv.TempDir(t), WorkspaceRoot: workspace})
 	t.Cleanup(ctrl.Close)
-	second := New(ctrl, bc, config.ServeConfig{})
+	second := New(ctrl, bc)
 	h := NewHub(HubOptions{Grant: func(s *Server) { s.AllowProviderEdit() }})
 	a, err := h.Adopt(first, first.bc)
 	if err != nil {

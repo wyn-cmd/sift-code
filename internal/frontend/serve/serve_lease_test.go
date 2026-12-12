@@ -15,7 +15,6 @@ import (
 	"time"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/contract/provider"
 	"reasonix/internal/session/control"
 )
@@ -48,7 +47,7 @@ func TestResumeReadsASessionAnotherRuntimeHolds(t *testing.T) {
 
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc, SessionDir: dir, SessionPath: active})
-	server := New(ctrl, bc, config.ServeConfig{})
+	server := New(ctrl, bc)
 	leases := control.NewSessionLeaseKeeper()
 	defer leases.Release()
 	if err := leases.Rebind(active); err != nil {
@@ -98,7 +97,7 @@ func TestResumeMovesSessionLease(t *testing.T) {
 
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc, SessionDir: dir, SessionPath: active})
-	server := New(ctrl, bc, config.ServeConfig{})
+	server := New(ctrl, bc)
 	leases := control.NewSessionLeaseKeeper()
 	defer leases.Release()
 	if err := leases.Rebind(active); err != nil {
@@ -197,7 +196,7 @@ func TestConcurrentResumesKeepControllerAndLeaseAligned(t *testing.T) {
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc, SessionDir: dir, SessionPath: active})
 	defer ctrl.Close()
-	server := New(ctrl, bc, config.ServeConfig{})
+	server := New(ctrl, bc)
 	leases := control.NewSessionLeaseKeeper()
 	defer leases.Release()
 	if err := leases.Rebind(active); err != nil {
@@ -267,7 +266,7 @@ func TestConcurrentResumeAndNewKeepAlignment(t *testing.T) {
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc, SessionDir: dir, SessionPath: active})
 	defer ctrl.Close()
-	server := New(ctrl, bc, config.ServeConfig{})
+	server := New(ctrl, bc)
 	leases := control.NewSessionLeaseKeeper()
 	defer leases.Release()
 	if err := leases.Rebind(active); err != nil {
@@ -343,7 +342,7 @@ func TestInterleavedResumesForcedThroughBindWindow(t *testing.T) {
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc, SessionDir: dir, SessionPath: active})
 	defer ctrl.Close()
-	server := New(ctrl, bc, config.ServeConfig{})
+	server := New(ctrl, bc)
 	leases := control.NewSessionLeaseKeeper()
 	defer leases.Release()
 	if err := leases.Rebind(active); err != nil {

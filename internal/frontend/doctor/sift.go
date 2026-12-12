@@ -9,6 +9,7 @@ import (
 
 	"reasonix/internal/base/secrets"
 	"reasonix/internal/contract/config"
+	"reasonix/internal/safety/sandbox"
 	"reasonix/internal/tools/sift"
 )
 
@@ -24,6 +25,26 @@ type SiftReport struct {
 	SuzieQ           SuzieQStatus              `json:"suzieq"`
 	ReadOnlyMCP      []string                  `json:"read_only_mcp"`
 	Batfish          BatfishSettings           `json:"batfish"`
+	Nuclei           NucleiSettings            `json:"nuclei"`
+	Nornir           NornirSettings            `json:"nornir"`
+}
+
+// NornirSettings is what bounds the Nornir device tools.
+type NornirSettings struct {
+	Python      string   `json:"python,omitempty"`
+	PythonFound bool     `json:"python_found"`
+	Scope       []string `json:"scope"`
+	CredsSet    bool     `json:"credentials_set"`
+}
+
+// NucleiSettings is what bounds nuclei_scan: the user's scope, its rate limit,
+// the templates it would run, and whether this host can confine a scan.
+type NucleiSettings struct {
+	Scope        []string `json:"scope"`
+	RateLimit    int      `json:"rate_limit"`
+	TemplatesDir string   `json:"templates_dir,omitempty"`
+	TemplatesAge string   `json:"templates_age,omitempty"`
+	Confinable   bool     `json:"confinable"`
 }
 
 // BatfishSettings is the [sift.batfish] container batfish_query would start, where "auto" runtime means podman or else docker.
@@ -78,6 +99,8 @@ func CollectSift(cfg *config.Config) SiftReport {
 		SuzieQ:           SuzieQStatus{URL: secrets.RedactEndpoint(sq.URL), KeyEnv: sq.KeyEnv(), KeySet: key.Set && key.Value != "", VerifyTLS: sq.TLSVerified()},
 		ReadOnlyMCP:      readOnly,
 		Batfish:          batfishSettings(cfg.Sift.Batfish),
+		Nuclei:           nucleiSettings(cfg.Sift.Nuclei),
+		Nornir:           nornirSettings(cfg.Sift.Nornir),
 		EgressRedaction:  cfg.Secrets.NormalizedEgressRedaction(),
 		RedactPrivateIPs: cfg.Secrets.RedactPrivateIPs,
 		RedactEmails:     cfg.Secrets.RedactEmails,
@@ -99,6 +122,21 @@ func RenderSiftText(r SiftReport) string {
 		fmt.Fprintf(&b, "  suzieq:             %s (key %s set=%v, verify_tls=%v)\n", r.SuzieQ.URL, r.SuzieQ.KeyEnv, r.SuzieQ.KeySet, r.SuzieQ.VerifyTLS)
 	}
 	fmt.Fprintf(&b, "  batfish:            %s, runtime %s, memory %s (live state: sift-code batfish status)\n", r.Batfish.Address, r.Batfish.Runtime, r.Batfish.Memory)
+	scope := "empty, every target is asked about (sift-code nuclei scope add ...)"
+	if len(r.Nuclei.Scope) > 0 {
+		scope = strings.Join(r.Nuclei.Scope, ", ")
+	}
+	templates := "not installed (sift-code nuclei update-templates)"
+	if r.Nuclei.TemplatesDir != "" {
+		templates = r.Nuclei.TemplatesDir + ", last changed " + r.Nuclei.TemplatesAge
+	}
+	fmt.Fprintf(&b, "  nuclei scope:       %s; %d requests/s; confinement available=%v\n", scope, r.Nuclei.RateLimit, r.Nuclei.Confinable)
+	fmt.Fprintf(&b, "  nuclei templates:   %s\n", templates)
+	if r.Nornir.Python == "" {
+		b.WriteString("  nornir:             not set up (sift-code nornir setup)\n")
+	} else {
+		fmt.Fprintf(&b, "  nornir:             %s (found=%v), device scope %v, credentials set=%v\n", r.Nornir.Python, r.Nornir.PythonFound, r.Nornir.Scope, r.Nornir.CredsSet)
+	}
 	if len(r.ReadOnlyMCP) == 0 {
 		b.WriteString("  read_only MCP:      none (add one with: sift-code mcp add --preset netbox)\n")
 	} else {
@@ -126,6 +164,27 @@ func RenderSiftText(r SiftReport) string {
 	writeGroup("wyn-cmd triage CLIs", r.WynCmdTools)
 	writeGroup("system security & network CLIs", r.SystemTools)
 	return b.String()
+}
+
+func nornirSettings(n config.NornirConfig) NornirSettings {
+	_, err := os.Stat(n.Python)
+	user, pass, _ := n.CredentialEnvs()
+	u, p := config.ResolveCredentialForRoot(".", user), config.ResolveCredentialForRoot(".", pass)
+	scope := n.Scope
+	if scope == nil {
+		scope = []string{}
+	}
+	return NornirSettings{Python: n.Python, PythonFound: n.Python != "" && err == nil, Scope: scope, CredsSet: u.Set && p.Set}
+}
+
+func nucleiSettings(n config.NucleiConfig) NucleiSettings {
+	st := sift.ProbeNucleiTemplates(sift.ResolveNucleiTemplatesDir(os.Getenv))
+	scope := n.Scope
+	if scope == nil {
+		scope = []string{}
+	}
+	return NucleiSettings{Scope: scope, RateLimit: n.RateLimitOr(), TemplatesDir: st.TemplatesDir, TemplatesAge: st.TemplatesAge,
+		Confinable: sandbox.Available() && sandbox.EgressSupported()}
 }
 
 func batfishSettings(bf config.BatfishConfig) BatfishSettings {

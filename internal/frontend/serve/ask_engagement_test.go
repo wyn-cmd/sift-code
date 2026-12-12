@@ -35,7 +35,7 @@ func TestAskEngagementKeepsWaitingPastTheTimeout(t *testing.T) {
 	if err := os.WriteFile(path, []byte("[agent]\nask_timeout_seconds = 10\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	srv := httptest.NewServer(operatorHandler(New(ctrl, NewBroadcaster(), config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, NewBroadcaster())))
 	defer srv.Close()
 	ctx, cancel := context.WithCancel(t.Context())
 	defer cancel()
@@ -90,7 +90,7 @@ func TestAskEngagementKeepsWaitingPastTheTimeout(t *testing.T) {
 func TestAskEngagementRefusesStaleAndMixedRequests(t *testing.T) {
 	ctrl := control.New(control.Options{})
 	t.Cleanup(ctrl.Close)
-	s := New(ctrl, NewBroadcaster(), config.ServeConfig{})
+	s := New(ctrl, NewBroadcaster())
 	srv := httptest.NewServer(operatorHandler(s))
 	defer srv.Close()
 	for _, tc := range []struct {

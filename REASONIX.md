@@ -364,7 +364,6 @@ out of how a path is spelled, which cannot tell `internal/auth` from
 - sensitive: internal/session/control/approval.go
 - sensitive: internal/session/control/approval_bridge.go
 - sensitive: internal/session/control/approval_orchestration.go
-- sensitive: internal/model/providerbroker/**
 - sensitive: internal/ext/installsource/**
 - sensitive: internal/ext/plugin/**
 - sensitive: internal/ext/pluginpkg/**

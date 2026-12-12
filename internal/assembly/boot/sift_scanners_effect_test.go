@@ -32,14 +32,16 @@ func TestSiftScannerToolsReachProviderOnlyForHardenedCompositions(t *testing.T) 
 	writeFile(t, root, "reasonix.toml", fmt.Sprintf("default_model = \"test-model\"\n[[providers]]\nname=\"test-model\"\nkind=\"openai\"\nbase_url=%q\nmodel=\"x\"\n", server.URL+"/v1"))
 	approveWorkspaceAt(t, home, root)
 
-	all := []string{"semgrep_scan", "trivy_scan", "yara_scan", "tshark_inspect", "osquery_query", "suzieq_query", "batfish_query"}
+	all := []string{"semgrep_scan", "trivy_scan", "yara_scan", "tshark_inspect", "osquery_query", "suzieq_query", "batfish_query", "nuclei_scan", "nornir_get", "nornir_change"}
 	cases := []struct {
 		selection string
 		want      []string
 	}{
 		{"", nil},
 		{"builtin:sec-triage", all[:5]},
-		{"builtin:net-diag", []string{"trivy_scan", "tshark_inspect", "osquery_query", "suzieq_query", "batfish_query"}},
+		{"builtin:net-diag", []string{"trivy_scan", "tshark_inspect", "osquery_query", "suzieq_query", "batfish_query", "nornir_get"}},
+		{"builtin:sec-active", []string{"semgrep_scan", "trivy_scan", "nuclei_scan"}},
+		{"builtin:net-change", []string{"suzieq_query", "batfish_query", "nornir_get", "nornir_change"}},
 	}
 	for _, c := range cases {
 		ctrl, err := Build(t.Context(), Options{Home: home, WorkspaceRoot: root, AgentComposition: c.selection, resolvedShell: pinnedEffectShell()})

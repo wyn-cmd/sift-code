@@ -381,9 +381,7 @@ type Messages struct {
 	CmdRemember          string // /remember
 	CmdForget            string // /forget
 	CmdMcp               string // /mcp
-	CmdRemote            string // /remote
 	CmdHooks             string // /hooks
-	CmdFeedback          string // /feedback
 	CmdPlugins           string // /plugins
 	CmdPasteImage        string // /paste-image
 	CmdOutputStyle       string // /output-style
@@ -490,7 +488,6 @@ type Messages struct {
 	WorkModeUsage                string
 	PresetCurrentFmt             string // /preset with no argument: current setting and usage
 	PresetSetFmt                 string // /preset <name>: the setting now in effect
-	RemoteConnectHint            string // /remote: how to open one of the listed hosts
 	WorkModeSwitchUnavailable    string
 	WorkModeSwitchBusy           string
 	WorkModeAlreadyOnFmt         string
@@ -652,17 +649,6 @@ type Messages struct {
 	AnthropicSelectModelsLabel     string // "Select models to enable for %s"
 
 	// remote SSH module
-	RemoteConnectingFmt       string // "connecting to %s…"
-	RemoteConnectedFmt        string // "connected to %s"
-	RemoteReconnectingFmt     string // "reconnecting to %s (attempt %d)…"
-	RemoteDegradedFmt         string // "connected to %s but some forwards are down"
-	RemoteDisconnected        string // "disconnected"
-	RemoteServeReadyFmt       string // "remote serve ready: %s"
-	RemoteHostKeyPromptFmt    string // "host %s key (%s): %s"
-	RemotePassphrasePromptFmt string // "passphrase for %s:"
-	RemotePasswordPromptFmt   string // "password for %s:"
-	RemoteBootstrapStepFmt    string // "remote serve: %s %s"
-	RemoteNoHostsHint         string // "no remote hosts configured; add one with `reasonix remote add`"
 
 	// top-level / runAgent
 	UnknownCommandFmt         string // "unknown command %q"
@@ -735,25 +721,8 @@ type Messages struct {
 	UpgradeManagedFmt          string // package-manager-owned install: %s is the command to run
 
 	// `reasonix report` — local CLI crash review and explicit upload
-	ReportNoPending           string
-	ReportHeaderFmt           string
-	ReportCapturedFmt         string
-	ReportPreviewOnlyFmt      string
-	ReportSendPrompt          string
-	ReportKept                string
-	ReportDeletedFmt          string
-	ReportSentFmt             string
-	ReportConfigFailedFmt     string
-	ReportUploadFailedFmt     string
-	ReportSentDeleteFailedFmt string
-	ReportUsageBody           string
 
 	// First eligible interactive CLI telemetry consent.
-	CLITelemetryConsentNotice           string
-	CLITelemetryConsentPrompt           string
-	CLITelemetryConsentInvalid          string
-	CLITelemetryConsentSaveFailedFmt    string
-	CLITelemetryConsentCleanupFailedFmt string
 
 	// usage / help
 	UsageBody             string // full multi-line help text

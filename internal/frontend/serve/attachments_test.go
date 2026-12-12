@@ -19,7 +19,6 @@ import (
 	"testing"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/session/control"
 )
 
@@ -30,7 +29,7 @@ func TestAttachmentSavesAndReturnsATurnReference(t *testing.T) {
 	dir := testenv.TempDir(t)
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Runner: fakeRunner{}, Sink: bc, WorkspaceRoot: dir})
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	defer srv.Close()
 
 	var buf bytes.Buffer
@@ -64,7 +63,7 @@ func attachmentServer(t *testing.T, root string) *httptest.Server {
 	t.Helper()
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Runner: fakeRunner{}, Sink: bc, WorkspaceRoot: root})
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	t.Cleanup(srv.Close)
 	return srv
 }
@@ -208,4 +207,13 @@ func TestDesktopUploadCapsMatchTheKernels(t *testing.T) {
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("upload.ts caps %v, the kernel's are %v", got, want)
 	}
+}
+
+func reasonOf(t *testing.T, raw []byte) Reason {
+	t.Helper()
+	var r Reason
+	if err := json.Unmarshal(raw, &r); err != nil {
+		t.Fatalf("not a refusal: %s", raw)
+	}
+	return r
 }

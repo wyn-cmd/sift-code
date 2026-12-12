@@ -27,7 +27,6 @@ import (
 // means: signing in but not switching folders, editing providers but not either.
 type hostGrants struct {
 	workspaceSwitch bool // POST /workspace; see AllowWorkspaceSwitch
-	accountAuth     bool // /account routes; see AllowAccountAuth
 	providerEdit    bool // /providers writes; see AllowProviderEdit
 	localDesktop    bool // POST /workspace/editor, GET /workspace/locate; see AllowLocalDesktop
 }

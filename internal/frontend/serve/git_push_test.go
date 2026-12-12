@@ -72,7 +72,7 @@ func pushFixture(t *testing.T, trusted bool) (srv *httptest.Server, work, remote
 			t.Fatal(err)
 		}
 	}
-	srv = httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv = httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	t.Cleanup(srv.Close)
 	return srv, work, remote
 }

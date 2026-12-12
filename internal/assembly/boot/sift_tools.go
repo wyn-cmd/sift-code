@@ -1,0 +1,32 @@
+package boot
+
+import (
+	"reasonix/internal/contract/config"
+	"reasonix/internal/contract/tool"
+	"reasonix/internal/safety/sandbox"
+	"reasonix/internal/tools/sift"
+)
+
+// registerSift adds the triage, scanner and device tools of the hardened
+// compositions. Scopes are read from the user config at call time, so a scope
+// edited mid-session applies to the next call.
+func registerSift(reg *tool.Registry, cfg *config.Config, root string, bash sandbox.Spec, roots config.Roots) {
+	sq, nr := cfg.Sift.SuzieQ, cfg.Sift.Nornir
+	userEnv, passEnv, secretEnv := nr.CredentialEnvs()
+	sift.Register(reg, root, bash,
+		sift.SuzieQEndpoint{URL: sq.URL, KeyEnv: sq.KeyEnv(), VerifyTLS: sq.TLSVerified(), Key: func() (string, bool) {
+			r := config.ResolveCredentialForRoot(root, sq.KeyEnv())
+			return r.Value, r.Set
+		}},
+		sift.BatfishEndpoint{Runtime: cfg.Sift.Batfish.Runtime, Port: cfg.Sift.Batfish.PortOr(), Memory: cfg.Sift.Batfish.MemoryOr()},
+		sift.NucleiEndpoint{RateLimit: cfg.Sift.Nuclei.RateLimitOr(), ListenSocket: listenEgressSocket,
+			TemplatesDir: sift.ResolveNucleiTemplatesDir(sandbox.EffectiveGetenv(cfg.Tools.Shell.Env)),
+			Scope:        func() []string { return config.LoadForEdit(roots.UserConfigPath()).Sift.Nuclei.Scope }},
+		sift.NornirEndpoint{Python: nr.Python, CredentialHint: userEnv + " and " + passEnv + " (and " + secretEnv + " for an enable secret)",
+			Scope: func() []string { return config.LoadForEdit(roots.UserConfigPath()).Sift.Nornir.Scope },
+			Credentials: func() (sift.NornirCredentials, bool) {
+				u, p := config.ResolveCredentialForRoot(root, userEnv), config.ResolveCredentialForRoot(root, passEnv)
+				s := config.ResolveCredentialForRoot(root, secretEnv)
+				return sift.NornirCredentials{Username: u.Value, Password: p.Value, Secret: s.Value}, u.Set && p.Set
+			}})
+}

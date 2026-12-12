@@ -8,7 +8,6 @@ import (
 	"time"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/session/control"
 )
 
@@ -22,7 +21,7 @@ func newListenerTestServer(t *testing.T) *Server {
 		SessionDir: testenv.TempDir(t),
 	})
 	t.Cleanup(func() { ctrl.Close() })
-	return New(ctrl, bc, config.ServeConfig{})
+	return New(ctrl, bc)
 }
 
 func waitForHTTP(t *testing.T, addr string) {
@@ -30,11 +29,11 @@ func waitForHTTP(t *testing.T, addr string) {
 	client := &http.Client{Timeout: 2 * time.Second}
 	var lastErr error
 	for range 100 {
-		resp, err := client.Get("http://" + addr + "/assets/logo-wordmark.svg")
+		resp, err := client.Get("http://" + addr + "/status")
 		if err == nil {
 			resp.Body.Close()
 			if resp.StatusCode != http.StatusOK {
-				t.Fatalf("GET logo = %d, want 200", resp.StatusCode)
+				t.Fatalf("GET /status = %d, want 200", resp.StatusCode)
 			}
 			return
 		}

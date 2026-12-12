@@ -9,7 +9,6 @@ import (
 	"testing"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/contract/provider"
 	"reasonix/internal/session/control"
 	"reasonix/internal/state/sessionstore"
@@ -25,7 +24,7 @@ func TestRenameSessionAtTitlesASavedConversationAndRefusesUnknownIDs(t *testing.
 	}
 	ctrl := control.New(control.Options{SessionDir: dir})
 	defer ctrl.Close()
-	srv := httptest.NewServer(operatorHandler(New(ctrl, NewBroadcaster(), config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, NewBroadcaster())))
 	defer srv.Close()
 
 	post := func(body string) int {

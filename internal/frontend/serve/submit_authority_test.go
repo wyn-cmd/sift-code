@@ -8,7 +8,6 @@ import (
 	"testing"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/session/control"
 )
 
@@ -23,7 +22,7 @@ func TestSubmitBindsWriteAuthorityToAFreshlyMintedSession(t *testing.T) {
 	if ctrl.SessionPath() != "" {
 		t.Fatalf("controller starts with session %q, want none", ctrl.SessionPath())
 	}
-	srv := New(ctrl, NewBroadcaster(), config.ServeConfig{})
+	srv := New(ctrl, NewBroadcaster())
 	leases := control.NewSessionLeaseKeeper()
 	defer leases.Release()
 	if err := srv.SetSessionLeases(leases); err != nil {

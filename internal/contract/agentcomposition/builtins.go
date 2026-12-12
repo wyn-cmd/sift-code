@@ -13,6 +13,8 @@ const (
 	BuiltinMinimal   = "builtin:minimal"
 	BuiltinSecTriage = "builtin:sec-triage"
 	BuiltinNetDiag   = "builtin:net-diag"
+	BuiltinSecActive = "builtin:sec-active"
+	BuiltinNetChange = "builtin:net-change"
 )
 
 func Builtins() []Definition {
@@ -22,8 +24,12 @@ func Builtins() []Definition {
 }
 
 // IsHardenedBuiltin reports whether id is a built-in composition that defaults
-// to hardened artifact handling (read-only file posture + automatic LLM egress
+// to hardened artifact handling (no file-mutation tools + automatic LLM egress
 // redaction).
 func IsHardenedBuiltin(id string) bool {
-	return id == BuiltinSecTriage || id == BuiltinNetDiag
+	switch id {
+	case BuiltinSecTriage, BuiltinNetDiag, BuiltinSecActive, BuiltinNetChange:
+		return true
+	}
+	return false
 }

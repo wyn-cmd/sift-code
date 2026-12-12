@@ -44,7 +44,7 @@ func grantedFileServer(t *testing.T) (srv *httptest.Server, work, library, other
 	}); err != nil {
 		t.Fatal(err)
 	}
-	srv = httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv = httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	t.Cleanup(srv.Close)
 	return srv, work, library, other
 }

@@ -101,9 +101,8 @@ func TestTopLevelFrontendsDeclareVersion(t *testing.T) {
 		path  string
 		match *regexp.Regexp
 	}{
-		{"../../frontend/cli/cli.go", regexp.MustCompile(`Version:\s+version,`)},
 		{"../../frontend/cli/cli.go", regexp.MustCompile(`overrides\.Version = version`)},
-		{"../../frontend/cli/serve_frontend.go", regexp.MustCompile(`Version:\s+opts\.version,`)},
+		{"../../frontend/cli/tui_command.go", regexp.MustCompile(`Version:\s+version,`)},
 		{"../../frontend/cli/build_options.go", regexp.MustCompile(`Version:\s+overrides\.Version,`)},
 	} {
 		src, err := os.ReadFile(want.path)

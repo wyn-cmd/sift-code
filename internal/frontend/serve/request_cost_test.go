@@ -27,7 +27,7 @@ func TestHotEndpointsStayInsideTheirPackageParseBudget(t *testing.T) {
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Runner: fakeRunner{}, Sink: bc, WorkspaceRoot: testenv.TempDir(t)})
 	defer ctrl.Close()
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	defer srv.Close()
 
 	budgets := []struct {

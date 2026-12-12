@@ -17,16 +17,6 @@ var (
 	volcengineArkModel = "ark-code-latest"
 )
 
-// OpenRouter credits usage to the app named by HTTP-Referer; without it the
-// traffic is anonymous in its rankings.
-func openRouterAttributionHeaders() map[string]string {
-	return map[string]string{
-		"HTTP-Referer":            "https://reasonix.io",
-		"X-OpenRouter-Title":      "Reasonix",
-		"X-OpenRouter-Categories": "cli-agent",
-	}
-}
-
 var globalProviderPresets = []ProviderPreset{
 	{
 		ID:          "openrouter",
@@ -45,7 +35,6 @@ var globalProviderPresets = []ProviderPreset{
 			APIKeyEnv:     "OPENROUTER_API_KEY",
 			BalanceURL:    "https://openrouter.ai/api/v1/credits",
 			ContextWindow: 1_000_000,
-			Headers:       openRouterAttributionHeaders(),
 			ModelOverrides: map[string]ProviderModelOverride{
 				"minimax/minimax-m3.1-flash:free": {
 					ContextWindow: 1000000, SupportedEfforts: []string{"low", "medium", "high", "xhigh", "max"}, DefaultEffort: "max",

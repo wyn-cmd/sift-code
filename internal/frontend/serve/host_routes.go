@@ -84,13 +84,3 @@ func refuseDevice(w http.ResponseWriter, r *http.Request) bool {
 	refuse(w, http.StatusNotFound, codeDeviceHostOnly, "a paired device cannot use this", nil)
 	return true
 }
-
-// refuseDeviceBeforeForwarding is refuseDevice in front of a remote pane's proxy.
-func refuseDeviceBeforeForwarding(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if refuseDevice(w, r) {
-			return
-		}
-		next.ServeHTTP(w, r)
-	})
-}

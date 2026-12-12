@@ -39,10 +39,6 @@ type heldScope struct {
 	endpoints      heldEndpoints
 	layaPython     string
 	layaLocal      bool
-	// rememberDevices is the user's [serve] remember_paired_devices. A project
-	// may not set it: a cloned repo must not be able to make a phone the person
-	// paired with stay trusted longer than they chose.
-	rememberDevices bool
 	// turnNarration is the user's [agent] turn_narration. It adds output tokens
 	// to every turn, so a cloned repo must not turn it on.
 	turnNarration string
@@ -79,35 +75,34 @@ func holdUserScope(c *Config) heldScope {
 	shell.Env = maps.Clone(shell.Env)
 	shell.Args = slices.Clone(shell.Args)
 	return heldScope{
-		attachments:     cloneAttachments(c.Attachments),
-		sandbox:         s,
-		permissions:     p,
-		approvalMode:    c.Desktop.DefaultToolApprovalMode,
-		updateMode:      c.chosenUpdateMode(),
-		autoSubmit:      c.AutoSubmit,
-		writeLease:      c.Agent.WriteLease,
-		planApproval:    c.Agent.PlanApproval,
-		defaultMode:     c.Agent.DefaultMode,
-		toolsDisabled:   c.DisabledTools(),
-		limits:          holdAgentLimits(c),
-		goalAutoRetry:   c.Agent.GoalAutoRetry,
-		subagentClaims:  c.Agent.SubagentClaims,
-		shell:           shell,
-		rgPath:          c.Tools.Search.RgPath,
-		lsp:             maps.Clone(c.LSP.Servers),
-		browser:         c.Browser,
-		network:         c.Network,
-		endpoints:       holdUserEndpoints(c),
-		layaPython:      c.Tools.SystemOne.Laya.Python,
-		layaLocal:       c.Tools.SystemOne.Laya.Local,
-		rememberDevices: c.Serve.RememberPairedDevices,
-		turnNarration:   c.TurnNarration(),
-		persona:         clonePersona(c.Agent.Persona),
-		peers:           clonePeers(c.Peers),
-		observability:   c.Observability,
-		mods:            c.Mods,
-		mcpResources:    c.Tools.MCPResources,
-		presentFiles:    c.Tools.PresentFiles,
+		attachments:    cloneAttachments(c.Attachments),
+		sandbox:        s,
+		permissions:    p,
+		approvalMode:   c.Desktop.DefaultToolApprovalMode,
+		updateMode:     c.chosenUpdateMode(),
+		autoSubmit:     c.AutoSubmit,
+		writeLease:     c.Agent.WriteLease,
+		planApproval:   c.Agent.PlanApproval,
+		defaultMode:    c.Agent.DefaultMode,
+		toolsDisabled:  c.DisabledTools(),
+		limits:         holdAgentLimits(c),
+		goalAutoRetry:  c.Agent.GoalAutoRetry,
+		subagentClaims: c.Agent.SubagentClaims,
+		shell:          shell,
+		rgPath:         c.Tools.Search.RgPath,
+		lsp:            maps.Clone(c.LSP.Servers),
+		browser:        c.Browser,
+		network:        c.Network,
+		endpoints:      holdUserEndpoints(c),
+		layaPython:     c.Tools.SystemOne.Laya.Python,
+		layaLocal:      c.Tools.SystemOne.Laya.Local,
+		turnNarration:  c.TurnNarration(),
+		persona:        clonePersona(c.Agent.Persona),
+		peers:          clonePeers(c.Peers),
+		observability:  c.Observability,
+		mods:           c.Mods,
+		mcpResources:   c.Tools.MCPResources,
+		presentFiles:   c.Tools.PresentFiles,
 
 		webSearchBackends: slices.Clone(c.Tools.WebSearchBackends),
 		searxngURL:        c.Tools.SearxngURL,
@@ -260,12 +255,6 @@ func (h heldScope) narrow(c *Config, r Roots, root string, projectMeta toml.Meta
 		c.ignoreProject("agent.subagent_claims", c.Agent.SubagentClaims, ProjectUserOnly)
 		c.Agent.SubagentClaims = h.subagentClaims
 	}
-	// Keeping paired phones across restarts is the user's alone: it widens how
-	// long a device stays trusted, which is not a clone's to give away.
-	if c.Serve.RememberPairedDevices != h.rememberDevices {
-		c.ignoreProject("serve.remember_paired_devices", fmt.Sprintf("%t", c.Serve.RememberPairedDevices), ProjectUserOnly)
-	}
-	c.Serve.RememberPairedDevices = h.rememberDevices
 	if c.TurnNarration() != h.turnNarration {
 		c.ignoreProject("agent.turn_narration", c.TurnNarration(), ProjectUserOnly)
 	}

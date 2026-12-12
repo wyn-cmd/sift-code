@@ -8,7 +8,6 @@
   "internal/safety/permission/**": 90.2,
   "internal/ext/plugin/**": 77.4,
   "internal/ext/pluginpkg/**": 82.7,
-  "internal/model/providerbroker/**": 83.1,
   "internal/safety/redirectguard/**": 92.6,
   "internal/safety/endpointclient/**": 80,
   "internal/safety/egress/**": 77.1,

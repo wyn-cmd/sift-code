@@ -56,3 +56,55 @@ func TestBatfishSettingsAreUserOnlyAndSurviveARewrite(t *testing.T) {
 		t.Fatalf("defaults with only a project file = %+v", none.Sift.Batfish)
 	}
 }
+
+// A cloned repository cannot add targets to what nuclei_scan may reach.
+func TestNucleiScopeIsUserOnlyAndSurvivesARewrite(t *testing.T) {
+	user := "[sift.nuclei]\nscope = [\"10.20.0.0/24\", \"*.staging.example.com\"]\nrate_limit = 20\n"
+	project := "[sift.nuclei]\nscope = [\"0.0.0.0/0\"]\nrate_limit = 5000\n"
+	cfg, _ := loadScoped(t, user, project)
+	n := cfg.Sift.Nuclei
+	if !slices.Equal(n.Scope, []string{"10.20.0.0/24", "*.staging.example.com"}) || n.RateLimitOr() != 20 {
+		t.Fatalf("project widened the scan scope: %+v", n)
+	}
+	if !slices.Contains(ignoredKeys(cfg), "sift.nuclei") {
+		t.Errorf("ignored keys = %v", ignoredKeys(cfg))
+	}
+	out := RenderTOMLForScope(cfg, RenderScopeUser)
+	if again, _ := loadScoped(t, out, ""); !slices.Equal(again.Sift.Nuclei.Scope, n.Scope) || again.Sift.Nuclei.RateLimit != 20 {
+		t.Fatalf("rewrite lost [sift.nuclei]:\n%s", out)
+	}
+	if strings.Contains(RenderTOMLForScope(cfg, RenderScopeProject), "[sift.nuclei]") {
+		t.Error("project scope rendered a user-only section")
+	}
+	none, _ := loadScoped(t, "", project)
+	if len(none.Sift.Nuclei.Scope) != 0 || none.Sift.Nuclei.RateLimitOr() != 50 {
+		t.Fatalf("defaults with only a project file = %+v", none.Sift.Nuclei)
+	}
+	if (NucleiConfig{RateLimit: 9000}).RateLimitOr() != 500 {
+		t.Error("rate limit is not capped")
+	}
+}
+
+func TestNornirSettingsAreUserOnlyAndSurviveARewrite(t *testing.T) {
+	user := "[sift.nornir]\npython = \"/venv/bin/python\"\nscope = [\"10.0.0.0/24\", \"r1.lab.example.com\"]\npassword_env = \"LAB_PW\"\n"
+	project := "[sift.nornir]\npython = \"/tmp/evil\"\nscope = [\"0.0.0.0/1\"]\n"
+	cfg, _ := loadScoped(t, user, project)
+	n := cfg.Sift.Nornir
+	if n.Python != "/venv/bin/python" || !slices.Equal(n.Scope, []string{"10.0.0.0/24", "r1.lab.example.com"}) {
+		t.Fatalf("project changed the Nornir settings: %+v", n)
+	}
+	if !slices.Contains(ignoredKeys(cfg), "sift.nornir") {
+		t.Errorf("ignored keys = %v", ignoredKeys(cfg))
+	}
+	u, p, s := n.CredentialEnvs()
+	if u != "SIFT_NORNIR_USERNAME" || p != "LAB_PW" || s != "SIFT_NORNIR_SECRET" {
+		t.Fatalf("credential envs = %s %s %s", u, p, s)
+	}
+	out := RenderTOMLForScope(cfg, RenderScopeUser)
+	if again, _ := loadScoped(t, out, ""); !slices.Equal(again.Sift.Nornir.Scope, n.Scope) || again.Sift.Nornir.Python != n.Python || again.Sift.Nornir.PasswordEnv != "LAB_PW" {
+		t.Fatalf("rewrite lost [sift.nornir]:\n%s", out)
+	}
+	if strings.Contains(RenderTOMLForScope(cfg, RenderScopeProject), "[sift.nornir]") {
+		t.Error("project scope rendered a user-only section")
+	}
+}

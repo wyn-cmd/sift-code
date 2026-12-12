@@ -8,7 +8,6 @@ import (
 	"strings"
 	"testing"
 
-	"reasonix/internal/contract/config"
 	"reasonix/internal/ext/mcpregistry"
 	"reasonix/internal/session/control"
 )
@@ -34,7 +33,7 @@ func TestMCPParseKeepsRegistryPyPIPackageIdentity(t *testing.T) {
 	input := configured.Command + " " + strings.Join(configured.Args, " ")
 	ctrl := control.New(control.Options{})
 	t.Cleanup(ctrl.Close)
-	srv := httptest.NewServer(operatorHandler(New(ctrl, NewBroadcaster(), config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, NewBroadcaster())))
 	t.Cleanup(srv.Close)
 	resp := postJSON(t, srv.URL+"/mcp/parse", map[string]string{"input": input})
 	defer resp.Body.Close()

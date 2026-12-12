@@ -11,7 +11,6 @@ import (
 	"testing"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/ext/skill"
 	"reasonix/internal/session/control"
 )
@@ -54,7 +53,7 @@ func TestSkillCatalogProjectsAuthorInvocationFlags(t *testing.T) {
 	defer ctrl.Close()
 	rememberWorkspace(there)
 	t.Cleanup(func() { forgetWorkspace(there) })
-	srv := httptest.NewServer(operatorHandler(New(ctrl, NewBroadcaster(), config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, NewBroadcaster())))
 	defer srv.Close()
 
 	for _, scope := range []struct{ name, query string }{

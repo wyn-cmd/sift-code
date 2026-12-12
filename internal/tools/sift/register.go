@@ -8,8 +8,9 @@ import (
 	"reasonix/internal/safety/sandbox"
 )
 
-// Register adds the sift-code triage tools to reg, confined to workspaceRoot. External scanners launch under sb (the same OS sandbox spec as bash), suzieq_query talks only to the user-configured endpoint sq, and batfish_query talks only to the loopback container bf describes.
-func Register(reg *tool.Registry, workspaceRoot string, sb sandbox.Spec, sq SuzieQEndpoint, bf BatfishEndpoint) {
+// Register adds the sift-code triage tools to reg, confined to workspaceRoot. External scanners launch under sb (the same OS sandbox spec as bash), suzieq_query talks only to the user-configured endpoint sq, batfish_query talks only to the loopback container bf describes, nuclei_scan reaches only targets nu's scope or a person allows, and the
+// Nornir tools reach only devices inside no's scope.
+func Register(reg *tool.Registry, workspaceRoot string, sb sandbox.Spec, sq SuzieQEndpoint, bf BatfishEndpoint, nu NucleiEndpoint, no NornirEndpoint) {
 	if reg == nil {
 		return
 	}
@@ -29,6 +30,10 @@ func Register(reg *tool.Registry, workspaceRoot string, sb sandbox.Spec, sq Suzi
 	reg.Add(newOsqueryQueryTool(scanners))
 	reg.Add(newSuzieQQueryTool(sq))
 	reg.Add(newBatfishQueryTool(root, bf))
+	reg.Add(newNucleiScanTool(scanners, nu))
+	nornir := nornirHost{h: scanners, ep: no}
+	reg.Add(newNornirGetTool(nornir))
+	reg.Add(newNornirChangeTool(nornir))
 }
 
 // resolveConfinedPath resolves rel (or abs) inside workspaceRoot and rejects traversal outside it.

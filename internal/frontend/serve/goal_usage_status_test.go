@@ -6,7 +6,6 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"reasonix/internal/contract/config"
 	"reasonix/internal/session/control"
 )
 
@@ -27,7 +26,7 @@ func statusBody(t *testing.T, url string) map[string]json.RawMessage {
 func TestStatusCarriesAGoalsUsageOnlyWhileThereIsAGoal(t *testing.T) {
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc})
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	defer srv.Close()
 
 	if _, ok := statusBody(t, srv.URL)["goalRuntime"]; ok {

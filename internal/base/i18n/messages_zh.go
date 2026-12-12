@@ -419,9 +419,7 @@ var Chinese = Messages{
 	CmdRemember:          "保存一条记忆",
 	CmdForget:            "归档一条已存记忆",
 	CmdMcp:               "MCP 服务器",
-	CmdRemote:            "远程 SSH 主机",
 	CmdHooks:             "管理 hooks",
-	CmdFeedback:          "向维护者提交反馈，或查看我的反馈",
 	CmdPlugins:           "管理插件包",
 	CmdPasteImage:        "粘贴剪贴板图片",
 	CmdOutputStyle:       "列出输出风格",
@@ -526,7 +524,6 @@ var Chinese = Messages{
 	WorkModeUsage:                "用法：/preset balanced|delivery",
 	PresetCurrentFmt:             "角色设定：%s（%s）",
 	PresetSetFmt:                 "角色设定：%s，从下一条消息起生效",
-	RemoteConnectHint:            "  在终端运行 `reasonix remote connect <名称>` 打开远程工作区",
 	WorkModeSwitchUnavailable:    "本会话不支持切换执行设定",
 	WorkModeSwitchBusy:           "请先完成或取消当前工作，再切换执行设定",
 	WorkModeAlreadyOnFmt:         "当前执行设定已经是 %s",
@@ -639,18 +636,6 @@ var Chinese = Messages{
 	AnthropicFetchModelsFailedFmt:  "获取 %s 模型失败: %v",
 	AnthropicSelectModelsLabel:     "选择要启用的 %s 模型",
 
-	RemoteConnectingFmt:       "正在连接 %s…",
-	RemoteConnectedFmt:        "已连接到 %s",
-	RemoteReconnectingFmt:     "正在重连 %s（第 %d 次）…",
-	RemoteDegradedFmt:         "已连接到 %s，但部分端口转发未建立",
-	RemoteDisconnected:        "已断开（远端 serve 仍在运行）",
-	RemoteServeReadyFmt:       "远端 serve 就绪：%s",
-	RemoteHostKeyPromptFmt:    "未知的主机密钥 %s\n  类型：%s\n  指纹：%s",
-	RemotePassphrasePromptFmt: "%s 的密钥口令：",
-	RemotePasswordPromptFmt:   "%s 的登录密码：",
-	RemoteBootstrapStepFmt:    "远端 serve：%s %s",
-	RemoteNoHostsHint:         "尚未配置远程主机；用 `reasonix remote add <名称> [user@]host` 添加",
-
 	UnknownCommandFmt:         "未知命令 %q",
 	UsageRunHint:              "用法：reasonix -p [--model NAME] <task>",
 	ErrorPrefix:               "错误：",
@@ -719,30 +704,6 @@ var Chinese = Messages{
 	UpgradeSuccessFmt:          "已更新 %s → %s",
 	UpgradeManagedFmt:          "由包管理器安装，需用它升级才能保持其记录一致：%s",
 
-	ReportNoPending:           "没有待处理的 CLI 崩溃报告。",
-	ReportHeaderFmt:           "CLI 崩溃报告 %s",
-	ReportCapturedFmt:         "捕获时间：%s",
-	ReportPreviewOnlyFmt:      "当前仅预览。运行 `reasonix report send %s` 可发送这份报告。",
-	ReportSendPrompt:          "将这份已脱敏报告发送到 crash.reasonix.io？",
-	ReportKept:                "报告已保留在本地。",
-	ReportDeletedFmt:          "已删除 CLI 崩溃报告 %s。",
-	ReportSentFmt:             "已发送 CLI 崩溃报告 %s。",
-	ReportConfigFailedFmt:     "无法加载网络配置：%v",
-	ReportUploadFailedFmt:     "报告上传失败；本地报告已保留：%v",
-	ReportSentDeleteFailedFmt: "报告已发送，但无法删除本地副本：%v",
-	ReportUsageBody: `用法：
-  reasonix report                 预览最新本地报告并确认是否发送
-  reasonix report list            列出本地 CLI 崩溃报告
-  reasonix report show [ID]       预览报告（省略 ID 时使用最新一份）
-  reasonix report send [ID]       发送已审阅报告，成功后删除本地副本
-  reasonix report delete [ID]     不发送，直接删除本地报告`,
-
-	CLITelemetryConsentNotice:           "Reasonix 可以向 crash.reasonix.io 发送匿名、完全不含内容的 CLI 使用统计：随机安装 ID、版本、操作系统和固定质量分桶。绝不会发送 prompt、回答、代码、路径、模型或工具内容、环境变量。之后可运行 `reasonix config telemetry off` 关闭。",
-	CLITelemetryConsentPrompt:           "允许发送匿名 CLI 使用统计吗？",
-	CLITelemetryConsentInvalid:          "请输入 y 或 n。",
-	CLITelemetryConsentSaveFailedFmt:    "由于无法保存偏好设置，CLI 使用统计仍保持关闭：%v",
-	CLITelemetryConsentCleanupFailedFmt: "CLI 使用统计已关闭，但无法删除待发送统计：%v",
-
 	MinttyConsoleHint:            "Reasonix 的终端界面需要 Windows 控制台，而当前终端（Git Bash / mintty）不是。\n请在 cmd、PowerShell 或 Windows Terminal 里运行；在这里仍可用 `reasonix run \"任务\"` 执行单个任务。\n",
 	OpenedNestedWithoutAskingFmt: "按设置（设置 > 智能体行为 > 会话间消息）的允许，已在不询问的情况下打开本项目内的 %d 个文件夹：%s",
 	StandaloneConsoleHint:        "这是 Reasonix 命令行工具，需要在 PowerShell 等终端里运行。\n要用桌面应用，请安装 Reasonix Studio（ReasonixStudio-windows-amd64-installer.exe）：\n  https://github.com/esengine/DeepSeek-Reasonix/releases?q=studio-v&expanded=true\n\n按回车关闭此窗口。\n",
@@ -754,16 +715,11 @@ var Chinese = Messages{
   reasonix run [--model NAME] [--max-steps N] [-c|--continue] [--resume PATH] [--copy] [--output-format FORMAT] <task>
   reasonix run --events-jsonl [--model NAME] <task>      输出脱敏结构化事件 JSONL
   reasonix review [--base BRANCH] [--commit SHA] [--model NAME]  AI 代码审查（基于本地 diff）
-  reasonix web [--model NAME] [--addr HOST:PORT] [--no-open]  启动本地 Web UI 并用默认浏览器打开
-  reasonix serve [--model NAME] [--addr HOST:PORT] [--auth none|token|password] [--token STR] [--password STR] [--hash-password]  通过 HTTP+SSE 提供服务（支持可选认证）
   reasonix acp [--model NAME]                           通过 stdio 提供 Agent Client Protocol（也可用：reasonix --acp）
   reasonix setup [path]                                 交互式配置向导；生成 reasonix.toml（及 .env）
   reasonix config reasoning-language [auto|zh|en]        配置可见思考语言
   reasonix config compact-ratio [--local] [PERCENT]       配置自动压缩阈值
-  reasonix config telemetry [auto|on|off]                配置不含内容的 CLI 使用统计
-  reasonix report [list|show|send|delete] [ID]           审阅并明确发送本地 CLI 崩溃报告
   reasonix mcp <add|remove|list|import>                 管理 reasonix.toml 里的 MCP 服务器
-  reasonix login | whoami | logout                      登录 reasonix.io（仅用于社区和崩溃跟进）
   reasonix subagent <list|create|edit|delete|try|run>   管理和运行隔离子智能体 profile
   reasonix init                                         查看如何生成项目记忆（AGENTS.md）
   reasonix doctor [--json]                              输出脱敏的本地诊断信息
@@ -782,7 +738,7 @@ var Chinese = Messages{
   reasonix help
 
 示例：
-  reasonix web
+  reasonix
   reasonix run "把 main.go 里的 TODO 实现掉"
   reasonix run --model mimo-pro "给这个函数补单元测试"
   reasonix -p "总结这个仓库" --output-format json

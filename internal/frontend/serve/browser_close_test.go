@@ -8,7 +8,6 @@ import (
 	"strings"
 	"testing"
 
-	"reasonix/internal/contract/config"
 	"reasonix/internal/platform/browser"
 	"reasonix/internal/session/control"
 )
@@ -51,7 +50,7 @@ func TestBrowserCloseReleasesTheNativeTarget(t *testing.T) {
 	if len(tabs) != 1 {
 		t.Fatalf("tabs = %+v", tabs)
 	}
-	srv := httptest.NewServer(operatorHandler(New(ctrl, NewBroadcaster(), config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, NewBroadcaster())))
 	t.Cleanup(srv.Close)
 	body, _ := json.Marshal(map[string]string{"tab": tabs[0].ID})
 	resp, err := http.Post(srv.URL+"/browser/close", "application/json", strings.NewReader(string(body)))
@@ -73,7 +72,7 @@ func TestBrowserCloseReleasesTheNativeTarget(t *testing.T) {
 func TestBrowserCloseRequiresOperatorAndValidInput(t *testing.T) {
 	ctrl := control.New(control.Options{})
 	t.Cleanup(ctrl.Close)
-	server := New(ctrl, NewBroadcaster(), config.ServeConfig{})
+	server := New(ctrl, NewBroadcaster())
 	for _, tc := range []struct {
 		name, body string
 		operator   bool
@@ -124,7 +123,7 @@ func TestBrowserCloseMapsTypedFailures(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			ctrl := control.New(control.Options{})
 			t.Cleanup(ctrl.Close)
-			server := New(failingBrowserClose{SessionAPI: ctrl, err: tc.err}, NewBroadcaster(), config.ServeConfig{})
+			server := New(failingBrowserClose{SessionAPI: ctrl, err: tc.err}, NewBroadcaster())
 			rec := httptest.NewRecorder()
 			req := httptest.NewRequest(http.MethodPost, "/browser/close", strings.NewReader(`{"tab":"t1"}`))
 			server.browserClose(rec, req)

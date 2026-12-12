@@ -38,7 +38,7 @@ func TestRevisionCanonicalizesParameterObjects(t *testing.T) {
 
 func TestMinimalTemplateHasNoAutomationOrDelegation(t *testing.T) {
 	definitions := Builtins()
-	if len(definitions) != 4 || definitions[0].ID != BuiltinGeneral || definitions[1].ID != BuiltinMinimal || definitions[2].ID != BuiltinSecTriage || definitions[3].ID != BuiltinNetDiag {
+	if len(definitions) != 6 || definitions[0].ID != BuiltinGeneral || definitions[1].ID != BuiltinMinimal || definitions[2].ID != BuiltinSecTriage || definitions[3].ID != BuiltinNetDiag || definitions[4].ID != BuiltinSecActive || definitions[5].ID != BuiltinNetChange {
 		t.Fatalf("built-in modes = %+v", definitions)
 	}
 	minimal := definitions[1]
@@ -73,8 +73,25 @@ func TestHardenedBuiltinsExcludeWriteTools(t *testing.T) {
 			}
 		}
 	}
-	if found != 2 {
-		t.Fatalf("expected 2 hardened builtins, got %d", found)
+	if found != 4 {
+		t.Fatalf("expected 4 hardened builtins, got %d", found)
+	}
+}
+
+// Tools that act on live systems belong to exactly one composition each; the
+// read-only ones never gain them.
+func TestActiveToolsStayInTheirOwnComposition(t *testing.T) {
+	owner := map[string]string{"nuclei_scan": BuiltinSecActive, "nornir_change": BuiltinNetChange}
+	for _, d := range Builtins() {
+		for name, want := range owner {
+			has := false
+			for _, m := range d.Tools.Members {
+				has = has || m.ID == name
+			}
+			if has != (d.ID == want) {
+				t.Errorf("%s carries %s = %v", d.ID, name, has)
+			}
+		}
 	}
 }
 

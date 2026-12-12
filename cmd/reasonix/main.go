@@ -3,13 +3,10 @@ package main
 
 import (
 	"os"
-	"runtime/debug"
 
 	"reasonix/internal/base/netdns"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/contract/provider"
 	"reasonix/internal/frontend/cli"
-	"reasonix/internal/platform/crashreport"
 
 	// Blank imports wire compile-time built-ins into their registries.
 	_ "reasonix/internal/model/anthropic"
@@ -49,21 +46,5 @@ func init() {
 
 func main() {
 	provider.SetClientVersion(version)
-	os.Exit(runWithCrashCapture(os.Args[1:], version))
-}
-
-func runWithCrashCapture(args []string, buildVersion string) (exitCode int) {
-	home := config.ReasonixHomeDir()
-	crashreport.CaptureFatalDumps(home, buildVersion)
-	releaseFatalOutput := crashreport.InstallFatalOutput(home)
-	defer func() {
-		// A panic recovered here is already reported, so the runtime's copy of
-		// the re-raise must not queue a second one.
-		releaseFatalOutput()
-		if recovered := recover(); recovered != nil {
-			_ = crashreport.CapturePanic(home, buildVersion, recovered, debug.Stack())
-			panic(recovered)
-		}
-	}()
-	return runCLI(args, buildVersion)
+	os.Exit(runCLI(os.Args[1:], version))
 }

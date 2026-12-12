@@ -10,7 +10,6 @@ import (
 	"testing"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/session/control"
 )
 
@@ -39,7 +38,7 @@ api_key_env = "RELAY_API_KEY"
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Runner: fakeRunner{}, Sink: bc, ModelRef: "relay/claude-sonnet-4-5"})
 	defer ctrl.Close()
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	defer srv.Close()
 
 	res, err := http.Post(srv.URL+"/effort", "application/json", strings.NewReader(`{"effort":"high"}`))

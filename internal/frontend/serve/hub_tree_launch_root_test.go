@@ -8,7 +8,6 @@ import (
 	"time"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/contract/event"
 	"reasonix/internal/contract/tool"
 	"reasonix/internal/runtime/agent"
@@ -38,7 +37,7 @@ func TestTreeKeepsTheFolderAFirstTurnWasHeldIn(t *testing.T) {
 		}),
 		Policy: permission.New("ask", nil, nil, nil), SessionDir: SessionDirFor(launchA), WorkspaceRoot: launchA})
 	hub := NewHub(HubOptions{})
-	rt, err := hub.Adopt(New(ctrl, bc, config.ServeConfig{}), bc)
+	rt, err := hub.Adopt(New(ctrl, bc), bc)
 	if err != nil {
 		t.Fatal(err)
 	}

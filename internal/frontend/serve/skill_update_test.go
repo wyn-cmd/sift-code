@@ -11,7 +11,6 @@ import (
 	"time"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/ext/skilllock"
 	"reasonix/internal/session/control"
 )
@@ -32,7 +31,7 @@ func skillUpdateServer(t *testing.T) (*httptest.Server, string, string, string) 
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc})
 	t.Cleanup(ctrl.Close)
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	t.Cleanup(srv.Close)
 	return srv, home, src, installed
 }
@@ -104,7 +103,7 @@ func TestSkillUpdateRoutesNeedTheLaunchToken(t *testing.T) {
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc})
 	defer ctrl.Close()
-	srv := httptest.NewServer(New(ctrl, bc, config.ServeConfig{AuthMode: "none"}).Handler())
+	srv := httptest.NewServer(New(ctrl, bc).Handler())
 	defer srv.Close()
 	for _, route := range []string{"/skills/mine/update/plan", "/skills/mine/update/apply"} {
 		if status, code := postLaunchJSON(t, srv.URL+route, `{"planId":"x"}`, nil); status != http.StatusForbidden || code != codeLaunchTokenRequired {

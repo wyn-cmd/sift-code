@@ -58,7 +58,7 @@ func newContinuationServerRunning(t *testing.T, modelRef string) *httptest.Serve
 	ctrl := control.New(control.Options{
 		Sink: bc, Label: "alpha", ModelRef: modelRef, SessionDir: testenv.TempDir(t),
 	})
-	s := New(ctrl, bc, config.ServeConfig{})
+	s := New(ctrl, bc)
 	s.AllowProviderEdit()
 	srv := httptest.NewServer(operatorHandler(s))
 	t.Cleanup(srv.Close)

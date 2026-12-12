@@ -334,24 +334,6 @@ func IsValidCredentialKey(key string) bool {
 	return isCredentialKey(strings.TrimSpace(key))
 }
 
-func RemoveCredential(key string) error {
-	key = strings.TrimSpace(key)
-	if key == "" || !isCredentialKey(key) {
-		return nil
-	}
-	unlock, err := LockUserCredentialEdits()
-	if err != nil {
-		return err
-	}
-	defer unlock()
-	if path := UserCredentialsPath(); path != "" {
-		if err := removeCredentialFromFile(path, key); err != nil {
-			return err
-		}
-	}
-	return os.Unsetenv(key)
-}
-
 // LockUserCredentialEdits serializes credential-store compare/write
 // transactions in this process and across Reasonix processes. When both the
 // user config and credential store are needed, acquire LockUserConfigEdits

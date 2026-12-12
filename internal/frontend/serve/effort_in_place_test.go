@@ -52,7 +52,7 @@ func TestEffortChangesInPlaceWhileATurnRuns(t *testing.T) {
 		ProviderFingerprint: low.Fingerprint, SessionDir: testenv.TempDir(t),
 	})
 	defer ctrl.Close()
-	server := New(ctrl, bc, config.ServeConfig{})
+	server := New(ctrl, bc)
 	built := 0
 	server.buildController = func(context.Context, string) (*control.Controller, error) {
 		built++

@@ -15,7 +15,6 @@
 - [计费与展示币种](./BILLING.md)
 - [CLI 命令参考](./CLI.zh-CN.md)
 - [环境变量](#环境变量)
-- [Web 前端](#web-前端)
 - [配置路径](./CONFIG_PATHS.md)
 - [日志与崩溃文件](#日志与崩溃文件)
 - [思考语言](./REASONING_LANGUAGE.md)
@@ -169,12 +168,6 @@ allow = ["Bash(go test:*)"]                  # 从不询问
 # enabled = false              # 运行已安装 Claude Code mod 的钩子模块；完全信任、不在沙盒内（只认用户级配置）
 # hook_budget_ms = 0           # 单个钩子自身的运行时限，毫秒；0 保持 10000（只认用户级配置）
 
-[serve]
-# auth_mode = "token"          # token(默认)|password|none；none 下修改与审批仍需启动令牌
-# token = ""                   # 可选固定 token；token 模式为空时启动时自动生成
-# password_hash = ""           # 用 reasonix serve --hash-password --password '...' 生成
-# behind_proxy = false         # 只在可信反向代理后方设为 true
-
 [desktop]
 # max_workspaces = 0           # 侧栏最多记住的项目数；0 = 不限制（只认用户级配置）
 # session_ref_tokens = 8000     # 引用一段历史会话（@session:<id>）时最多给一条消息添加多少 token；500..200000
@@ -213,146 +206,8 @@ bash allowlist 或信任提示。Plan 与常规模式使用相同的 Permissions
 
 预设值并不只作用于你显式发起的命令。`BASH_ENV` 会在**每条** bash 命令前被 source，包括宿主机
 判定为只读的命令和用作验证的命令，因此它必须无副作用，且位于工作区可写根之外——它写入的任何
-内容都可能让刚完成的验证失效。该表只作用于本地 bash 工具：远程工作区和 `reasonix review`
-各自构建沙箱，不会带上它。
-
-### CLI 上报统计
-
-> 项目已停止维护。最后一个版本不再发送任何 ping、计数或报告，
-> `reasonix report send` 会被拒绝；以下内容描述的是此前的行为。
-
-CLI 可以向 `https://crash.reasonix.io` 发送每日最多一次的匿名活跃安装 ping，
-以及有界、完全不含内容的事件计数。使用以下用户全局命令配置：
-
-```bash
-reasonix config telemetry          # 查看当前生效模式
-reasonix config telemetry auto     # 默认：仅本机交互式 TTY
-reasonix config telemetry on       # 也允许本机 headless `reasonix run`
-reasonix config telemetry off      # 关闭并删除待发送计数文件
-```
-
-正式版 CLI 第一次在符合条件的交互式终端启动时，会先明确说明数据边界，并在任何
-telemetry 请求之前只询问一次。提示为 `[Y/n]`：直接回车、输入 `y` 或 `yes` 会保存为
-`auto`；输入 `n` 或 `no` 会保存为 `off` 并删除待发送计数。选择保存后不再提示，允许的
-后续上报保持静默。如果偏好设置保存失败，则不会上传任何内容。
-
-在 CI、开发构建中始终关闭；设置 `DO_NOT_TRACK` 或
-`REASONIX_TELEMETRY=0` 也会关闭。`auto` 模式下，重定向、pipe 或其他非交互会话
-不会上报。尚未保存选择时，这些不符合条件的会话既不会提示，也不会上报。授权后的
-网络失败完全静默，不会改变 stdout、stderr 或进程退出码；未发送计数只会保存在有
-数量和时效上限的本地队列中，等待后续启动重试。
-
-ping 包含一个 CLI 专用的随机 128-bit 安装 ID、CLI 版本、OS、架构和 `cli` surface
-标记。这个 ID 与桌面端安装 ID 分离，不是账号、硬件、仓库或 session 标识。
-
-计数批次使用同一个 ID 做每日活跃安装去重，只包含固定 bucket，例如 CLI 模式、
-运行配置档、权限/会话模式、turn 延迟、finish reason、cache hit 区间、通用
-Provider/工具错误分类、compaction、恢复计数、每轮 token 量级区间、工作区写锁争用区间和归一化界面语言。
-
-不回答就关闭提示（输入结束、Ctrl+D）不会保存任何选择，也不会上传；下次启动会再问。
-
-Reasonix 绝不会上传 prompt、回答、reasoning、工具名/参数/输出、路径、仓库/分支、
-session ID、精确 token/费用、Provider/model 名称、base URL 或环境变量。
-
-### CLI 崩溃报告
-
-当未处理的 Go panic 到达 CLI 入口调用栈时，Reasonix 会把脱敏报告保存在
-`<Reasonix home>/cli-crash-reports`。最多保留 10 份，文件权限仅限当前用户读取。
-panic 原文绝不会被序列化；绝对源码路径会变成 `<path>/<file>.go:<line>`，函数参数会被
-移除，并且在本地保存和实际发送前都会再次清理密钥、token、邮箱及长标识符。
-
-崩溃报告绝不会自动上传。使用以下命令审阅和管理：
-
-```bash
-reasonix report                 # 预览最新报告；TTY 中询问后才发送
-reasonix report list            # 列出本地报告
-reasonix report show [ID]       # 仅预览，不发送
-reasonix report send [ID]       # 明确发送；成功后才删除本地副本
-reasonix report delete [ID]     # 不发送，直接删除
-```
-
-通过 pipe 或重定向运行 `reasonix report` 时只会预览，不会询问或发送。CLI telemetry
-设置不会自动发送或自动删除这些
-需要单独审阅的报告。Go 无法恢复 runtime fatal throw、操作系统强制终止，以及未包装
-后台 goroutine 中的 panic，因此这些情况不会生成本地报告。
-
-## Web 前端
-
-本机使用时，`reasonix web` 会启动浏览器 UI，并自动用默认浏览器打开。也可以在 CLI 交互会话中
-执行 `/web`：Reasonix 会保存当前会话、恢复终端，然后打开明确的
-`/sessions/<id>#token=...` 深链。即使会话尚未产生第一轮消息，也会延续已预留的 Session ID，
-同时继续保持“空会话不提前写 transcript”的惰性落盘行为。
-
-Studio 和 Web 界面都可以在输入框旁打开**辅助会话**，只读提问，不写入主会话。
-发送后立即显示问题，回答文字随接收逐步显示，并展示当前阶段、工具名称和耗时。
-收起面板不会中断请求；关闭面板会取消请求并丢弃该辅助会话。
-请求失败时，已收到的部分回答会标记为中断，输入内容保留，方便重试。
-
-```bash
-cd your-project
-reasonix web
-```
-
-如果想启动前台 Web 服务并打印地址、但不自动新开浏览器标签页，可使用
-`reasonix web --no-open`。底层的 `reasonix serve`
-默认不会打开浏览器，继续用于远程开发机、进程托管、tunnel、反向代理和需要认证分享的场景。
-
-`reasonix web` 从 `127.0.0.1:8787` 开始监听；端口占用时会依次尝试 8788、8789……，
-最多递增重试 100 次。它默认启用自动生成的 Token，即使配置中的 `[serve].auth_mode`
-是 `none` 也一样。每个运行实例都会在 `<Reasonix home>/server/instances/` 下写入自己的
-单写者 heartbeat 文件；正常退出时只删除自己的文件，新实例则会惰性清理已确认进程死亡的记录。
-因此多个 Web 实例可以共用同一个 Reasonix home，而不会相互覆盖登记状态。服务保持在前台运行，
-按 Ctrl-C 停止。
-
-显式传入 `reasonix web --auth none` 可以关闭默认 Token，只应在监听地址确定可信时使用。
-`reasonix serve` 在未配置 `[serve].auth_mode` 且未传 `--auth` 时，同样默认使用每次启动新生成的 Token。
-
-- `--auth none`（或 `auth_mode = "none"`）是给自行在前面加认证的部署用的显式退出，读取接口只对发往本机或监听地址的请求开放，其他 Host 返回 421 `serve.host_rejected`。
-- 所有会改变状态的请求（包括审批）仍需启动令牌：`Authorization: Bearer <token>`，或启动时打印的 `approvals:` 链接设置的 Cookie；否则返回 403 `auth.launch_token_required`。
-- serve 把令牌写进 `<Reasonix home>/remote/` 下 0600 文件，终端只打印路径，在链接后拼上 `#token=<文件内容>` 即可；带 `--token-file` 的托管启动打印该文件路径。token 模式下终端显示的手机二维码仍含令牌。
-- 优先用 `--token-file` 而不是 `--token`：命令行参数对其他进程可见，沙盒内的进程也能看到。全局配置里明文的 `[serve].token` 在沙盒内可读，密钥请放文件。
-- macOS 和 Linux 的系统沙盒会拒绝读取该状态目录和所有令牌文件；Windows 没有 bash 沙盒，只有读文件工具会拒绝。
-- `[serve]` 只从用户配置读取，项目里的 `reasonix.toml` 不能设置它。
-
-绑定到非 loopback 地址时请显式选择认证模式：
-
-```bash
-reasonix serve --auth token
-reasonix serve --addr 0.0.0.0:8787 --auth token
-reasonix serve --auth password --password 'temporary-password'
-```
-
-Token 模式会在终端打印带 `#token=...` 的分享链接；Web 页面会先将 fragment 换成
-HttpOnly Cookie，再启动 API 与 SSE 请求，从而避免 Token 进入请求 URL、浏览器历史、
-Referrer 和访问日志。可通过 `--token` 或 `[serve].token`
-复用固定 token。Password 模式必须在启动时传 `--password`，或在配置里保存 bcrypt hash：
-
-- 优先用 `--password-file` 而不是 `--password`：命令行参数对本机所有用户可见（`ps`、`/proc/<pid>/cmdline`）。
-- 密码文件只能有一行，且只允许所有者读取（`chmod 600`）。
-
-```bash
-reasonix serve --auth password --password-file ~/.reasonix-serve.password
-reasonix serve --hash-password --password-file ~/.reasonix-serve.password
-
-# <Reasonix home>/config.toml
-[serve]
-auth_mode = "password" # none|token|password
-password_hash = "$2a$12$..."
-behind_proxy = true    # 仅可信反向代理后方使用
-```
-
-Web UI 提供聊天、工具审批、会话历史、rewind/fork/summarize、模型与 reasoning effort 控件、
-Goal、由 `todo_write` 工具驱动的实时 Todo 面板、扩展发布的 status/card/form/notification
-界面，以及已配置 provider 的余额显示。扩展提供的模型也会进入模型选择器。空闲时运行
-`/reload` 可在不重启 Serve 的情况下，以失败原子方式重载扩展 Sidecar 和运行时 generation。临时启动可用
-`--model`、`--max-steps` 或 `--resume`；不传 `--model` 时，`serve` 使用用户全局
-`default_model`。
-
-如果当前 Provider 尚未保存 API Key，绑定在回环地址的 Serve 仍会启动，并先显示 Provider
-配置页，而不是在浏览器连接前直接失败。通过 Serve 认证后可在该页输入 Key；Reasonix 会以受限
-权限写入**当前主机**的全局凭据文件，在同一进程内重建 Controller，然后进入正常 Web UI。
-凭据写入接口在非回环监听器上始终禁用。对于 SSH 远程窗口，“当前主机”指经 SSH 隧道访问的
-远端主机；Key 不会从桌面本机自动复制过去。
+内容都可能让刚完成的验证失效。该表只作用于本地 bash 工具：`reasonix review`
+自行构建沙箱，不会带上它。
 
 ## 通过 ACP 接入编辑器
 
@@ -364,160 +219,6 @@ Goal、由 `todo_write` 工具驱动的实时 Todo 面板、扩展发布的 stat
 ## 在 DeepSeek Harness 中使用 Reasonix
 
 DeepSeek Harness（`dsh`）可以通过 ACP 把任务委派给 Reasonix 作为子智能体，只需要配置。[在 DeepSeek Harness 中使用 Reasonix](./DSH.md) 说明如何通过 DSH 的插件市场或手工安装、如何打开插件开关、权限策略和限制。
-
-## 远程 SSH
-
-远程模块让 Reasonix 在远端主机上运行,并通过你自己的 SSH 连接访问它 —— 即 VS Code
-Remote-SSH 式的体验。它在远端主机上引导一个常驻的 headless `reasonix serve`,把本地一个
-回环端口转发过去,再经隧道打开现有的 serve Web 客户端。agent、工具与文件全部原生运行在远端
-主机上,保真度 100%,不经过有损的文件代理。
-
-支持 Linux、macOS 与 Windows 远端主机;Windows 主机需要 PowerShell 和 OpenSSH,无论其 `DefaultShell` 指定的是 cmd、PowerShell 还是 Git Bash。
-
-主机保存在 `config.toml` 的用户级 `[remote]` 段。与 `[secrets]` 一样,项目级
-`reasonix.toml` 无法注入或覆盖远程主机 —— 克隆的仓库永远无法左右 Reasonix 向何处发起 SSH
-连接。凭据沿用 provider 惯例:主机只记录环境变量名(`passphrase_env`、`password_env`),其值
-存放在 Reasonix 全局 `.env` 中;私钥内容本身从不存储 —— `identity_file` 只是路径。
-
-Studio 的主机级读取与未指定目录的打开，共用该主机显式配置的 `workspace`。
-只有它未设置时，才回退到 `workspaces` 中第一个非空目录；两者均未设置时传入空目录。
-打开操作显式指定的路径优先。调整其他目录的顺序不会覆盖已声明的 `workspace`。
-这些值只来自用户级主机配置，禁用主机会在复用已有连接之前被拒绝。
-
-当前 SSH 项目的次级行显示实际连接目录，包括隔离工作树路径；项目菜单显示刷新所用的
-默认连接目录，两者可能不同。设置中的默认操作会明确选择新的默认目录。
-主机级读取不会借用其他会话的目录。
-
-```toml
-[remote]
-[[remote.hosts]]
-name          = "gpu-box"
-host          = "203.0.113.7"
-user          = "dev"
-identity_file = "~/.ssh/id_ed25519"
-workspace     = "~/projects/app"
-serve_install = "auto"            # 远端 CLI：auto | npm | upload | never
-provider      = "local"           # 模型凭据：local（本机，经隧道）| remote（那台主机自己的）
-
-[[remote.hosts.forwards]]
-type   = "local"                  # local (-L) | remote (-R)
-bind   = "127.0.0.1:5432"
-target = "127.0.0.1:5432"
-```
-
-Windows 电脑上的 WSL 发行版也是一台主机，写作 `kind = "wsl"` 加一个 `distro`（可用 `reasonix remote wsl list` 查看）：
-
-- 它没有地址，所以只接受目录和安装相关的字段。在它上面写 `host`、`port`、`user`、密钥、密码、
-  `proxy_jump`、`use_ssh_config` 或转发都会被拒绝。
-- 在 **设置 → 远程** 里添加：只有装了 WSL 的机器才会出现「WSL 发行版」选项，并列出它的发行版
-  （WSL 1 的发行版显示为不可选）。之后 Studio 像打开列表里其他机器一样打开它。
-- 连接需要 WSL 2，且发行版里有 `ps`
-  和 `nohup`；缺少它们的精简镜像会被拒绝，并说明缺的是哪一个。
-- 内核运行在 Studio 保持打开的一个 shell 会话里，因为会话结束时 WSL 会结束它启动的所有进程。
-  - Studio 关闭连接后，内核随发行版一起退出（空闲的发行版大约 15 秒后会被 WSL 停止）。
-  - 对话保存在磁盘上，下次连接时继续。
-  - 不会有任何东西在你不知情时让发行版一直运行。
-- 模型凭据来自发行版自己的配置（`provider = "remote"`）：在 WSL 默认的网络模式下，发行版访问不到
-  本机的回环地址，所以不共享本机的 provider。
-- 以 Windows 路径选择的目录（`C:\work\app` 或 `\\wsl.localhost\<distro>\home\me\app`）由发行版转换；
-  它看不到的目录会被拒绝。
-- 命令行下用 `reasonix remote wsl add <名字> <发行版>` 添加，之后 `remote test` 和
-  `remote connect` 的用法与 SSH 主机相同。
-  - `connect` 会一直保持会话，直到你按 Ctrl-C，内核随之停止。
-  - `status`、`forward`、`serve` 和 `fs` 仍只支持 SSH，对 WSL 机器会以
-    `remote: host is not reached over ssh` 拒绝。
-
-由 agent 自己执行的 shell 命令里，只有 `list`、`help` 和 `wsl list|test` 能运行：
-
-- 其他 `reasonix remote` 子命令在那里都会被拒绝（退出码 77），因为它们会修改主机列表或打开链接，
-  这些是人要做的事。
-- 主机会给它替 agent 运行的命令做标记，以便区分。它防的是不刻意隐藏的 agent，不是沙箱。
-
-命令行:
-
-```bash
-reasonix remote add gpu-box dev@203.0.113.7 --workspace '~/projects/app'
-reasonix remote import --all              # 导入别名；连接时通过 ssh -G 解析 Include/Match 等规则
-reasonix remote test gpu-box              # 拨号 + 认证 + 主机密钥确认
-reasonix remote connect gpu-box --open    # 引导 serve、建隧道、打开 URL
-reasonix remote serve status gpu-box
-reasonix remote fs ls gpu-box:'~/projects/app'
-```
-
-启用 `use_ssh_config` 的主机会通过本机 OpenSSH `ssh -G` 获取最终有效配置，因此支持
-`Include`、通配 `Host`、`Match`（包括 `Match exec`）、多个 `IdentityFile`、`ProxyJump` 和
-`IdentitiesOnly`。导入时只保存原始别名，不复制一份容易过期的解析结果。
-
-`connect` 是前台守护(相当于 `ssh -N` 加上 serve 引导):它保持隧道与已配置的转发存活,断线时
-以指数退避自动重连,并在重连后重新挂载转发。Ctrl-C 只断开本地一侧 —— 远端 serve 继续运行,
-下次 `connect` 会复用它。V1 无后台守护进程。
-
-主机密钥会对照你的 OpenSSH `~/.ssh/known_hosts`(只读)以及 Reasonix 托管的
-`~/.reasonix/remote/known_hosts` 校验。首次见到的密钥会提示 TOFU 确认并记入托管文件;与已记录
-密钥冲突的密钥会硬失败并指明出错的行,绝不自动接受。
-
-远端侧状态位于远端主机的 `~/.reasonix/remote/`:`serve-<工作区 slug>.json`(pid、绑定的回环
-地址、工作区)、`serve-<slug>.token`(0600;认证 token,经 `--token-file` 传给 serve,因此不会
-出现在 `ps` 中)、`serve-<slug>.broker`(0600;provider broker token,见下)、`serve-<slug>.log`。
-
-### 内核怎么送过去
-
-远端跑的是一个 `reasonix serve`。这个二进制是静态 Go 构建 —— 不要运行时、不要 Node、不要
-glibc —— 所以把它放过去是一次文件传输，不是安装。`serve_install = "auto"` 按这个顺序尝试：
-
-1. **远端自己取。** Reasonix 在本机读 `SHA256SUMS`，把归档 URL 和摘要交给那台主机；主机走
-   自己的网络下载，只有摘要对得上才保留。SSH 链路上只过命令本身 —— 机房里的机器拉这个
-   ~21MB 的归档，比笔记本把它推上去快得多。
-2. **上传本机二进制**，平台相同时。
-3. **本机下载再经 SFTP 推上去**，给连不上发布源的主机用。
-4. **npm**，最后。`npm i -g reasonix` 装的是同一个静态二进制，但要求那边有 Node ≥18；保留它
-   是因为"npm 有镜像、GitHub 被限速"的网络是真实存在的。
-
-把 `serve_install` 设成 `npm` / `upload` / `never` 可以只走其中一条。连接前用
-`reasonix remote test <名字>` 可以看到哪些路是通的，不通的会说明被什么挡住了。
-
-### 模型凭据
-
-远程会话默认在**你自己的机器**上解析模型。连接会带一条反向(`-R`)转发,通回本机回环上的
-provider broker;远端内核调用的是这个 broker 而不是模型端点,请求由本机发出、用本机的 key。
-
-因此远端主机**不需要自己的 API Key,也不需要能访问模型 API 的外网出口** —— 封了外网的构建
-机也能用。Key 从不写到远端磁盘:落到那边的只有一个每连接的 broker token,而且是 0600 文件。
-远端也看不到 provider 背后的端点、请求头和代理设置,它看到的就是你看到的那份模型列表。
-
-某台主机若要保持用它自己的 provider 配置,给它设 `provider = "remote"` —— 适用于那台机器的
-provider 就是刻意和你本机不同的场景。`reasonix remote serve start` 永远不用 broker:那条命令
-启动的 serve 本就要活得比命令久,而命令退出后 broker 端口就没人持有了。
-
-有两个代价值得知道。模型流量改从你自己的上行出去,而不是远端的 —— 远端带宽远好于本机时这是
-降级。以及远程 pane 能用的模型就是本机配置的那些,所以只有那台主机配过的 provider 不会再出现,
-除非把它切到 `provider = "remote"`。
-
-在桌面端,于 **设置 -> 远程 SSH** 管理主机,再通过状态栏徽标或主机行的 **远程浏览器** 按钮经
-SFTP 浏览与编辑文件、管理端口转发、启动/打开远程工作区。打开工作区时会创建一个类似 VS Code
-Remote SSH 的独立 Reasonix 原生窗口。主窗口持有 SSH 隧道；远程窗口是隔离的轻量外壳，不会恢复
-或抢占本地对话会话。远程窗口通过上面说的 broker 使用**本机**的 Provider，所以在一台从没配过
-API Key 的主机上打开工作区可以直接用。设了 `provider = "remote"` 的主机走旧路径：窗口会先显示
-经过认证的配置页，只把 Key 保存到远端 Reasonix 凭据文件，并在不重启远端 Serve 的情况下激活
-Provider。
-短暂的 SSH 中断不会关闭远程窗口；桌面端会在后台重连、重新挂载回环转发，并让窗口重新加载已恢复的
-Serve。认证失败或主机密钥错误属于终止性故障，此时会关闭已经不可用的远程窗口。
-
-### 远端 serve 的生命周期
-
-- 主机上的 `reasonix serve` 进程是常驻的。退出桌面或链路断开都不会终止它,下次连接会直接接入。
-- pane 在这个 serve 上的会话不会比桌面活得久。每个 pane 在远端各自驱动一个 runtime;关闭 pane
-  或退出桌面时,Studio 会先向远端 serve 发 `POST /runtimes/{id}/close`,再拆隧道。
-- 这次关闭会取消进行中的回合并释放会话租约,别的窗口随后就能打开这个会话。被关闭的只有该 pane
-  的 runtime:serve 进程继续运行,下次连接可以接入;其他客户端开的 runtime 也不受影响,无论这个
-  serve 是怎么启动的。
-- `provider = "remote"` 只决定模型凭据从哪来,不会让 pane 脱离桌面。
-- 工作区上已在运行的 serve 会被接入而不是被替换,不论它由 `reasonix remote serve start`、另一个
-  窗口还是手工执行 `reasonix serve --port-file` 启动。之后的连接不会删除它的 port 与 pid 文件,
-  也不会停掉它。
-- `serve start` 不使用 broker,所以 `provider = "local"` 的主机无法接入它:这次连接会失败并给出
-  说明,serve 保持运行。请把该主机设为 `provider = "remote"`(此时远端需自备凭据),或用
-  `reasonix remote serve stop <host>` 停掉该 serve。
 
 ## 自定义 OpenAI-compatible provider
 
@@ -738,8 +439,7 @@ deny = ["Bash(git push*)"]
 **跟随系统**、**浅色** 和 **深色** 保持原有行为。选择它们会停止定时，
 但保留已设置的时间。标题栏的明暗切换按钮也会选择固定模式。
 
-模式和时间段与其他主题偏好一样保存在本机。桌面端在重启后恢复；
-网页版按浏览器来源分别保存。若无法写入存储，选择仅在当前窗口有效。
+模式和时间段与其他主题偏好一样保存在本机。桌面端在重启后恢复。若无法写入存储，选择仅在当前窗口有效。
 
 定时使用当前设备的时钟和时区，不使用服务器时区。夏令时跳过或重复的时间
 按实际本地时钟处理。重新聚焦窗口、恢复页面或重新加载时会重新判断当前明暗。
@@ -818,7 +518,7 @@ CLI/TUI 文本输入可通过 `[ui].cursor_shape` 设置光标形状，支持 `u
 | Plan 控件 | 切换 Plan 开/关 | 和 `Shift+Tab` 是同一个模式。 |
 | 协作菜单里的 Goal | 启动、查看或清除 Goal | Goal 不进入任何快捷键循环。 |
 
-Studio 会在同一浏览器或桌面配置中记住侧边栏本机和远程项目的展开、收起状态，
+Studio 会在同一桌面配置中记住侧边栏项目的展开、收起状态，
 包括「收起所有项目 / 展开所有项目」，重新打开后仍然保留。新项目默认展开。
 这些显示偏好仅保存在当前设备，不修改会话，也不会同步到其他客户端。
 
@@ -941,13 +641,10 @@ Studio 会在同一浏览器或桌面配置中记住侧边栏本机和远程项�
 不受侧栏 300 行显示上限限制。
 
 点选后打开会话或聚焦已有面板，切回**全部**、清空侧栏搜索并展开所属项目。
-worktree 会话保留自己的工作目录；手机上仍照常关闭侧栏，再打开侧栏即可看到选中的项目和会话。
+worktree 会话保留自己的工作目录。
 
 归档会话仍在**归档**中。最近遵循已保存的隐藏旧版会话设置，明确搜索时仍能找到旧版历史。
 文件已删除或目录不可用时，显示正常的打开错误。
-
-运行环境默认选择本机；选中远程主机后才按既有连接流程读取其最近会话。
-隐藏或禁用的主机不会出现；旧版内核会提示更新，不把不完整的侧栏窗口当作完整历史。
 
 活动时间来自持久化的会话元数据，重启后仍然有效。每次打开最近都从空搜索的第一页开始，
 不会另建访问历史，也不改变已保存的项目顺序。
@@ -1459,8 +1156,7 @@ feedback、更新、重复项、敏感/超长内容，以及所有 `forget` 仍�
 
 桌面 Context Center 展示相同的 provenance、冲突、revision history、recall trace 和恢复操作。
 打开 Suggestions tab 会自动扫描近期本地用户回合；候选会与两个 scope 的记忆和指令正文去重，
-但只有用户接受后才会保存。远程 workspace 绝不回退读取桌面机器的本地 memory 或 session。
-
+但只有用户接受后才会保存。
 旧事实会原地获得确定性 ID 和 revision 1；缺失 scope 时根据所在目录推导。Migration 幂等，
 旧客户端仍能安全路由，旧 Memory v5 transcript 也继续可读。完整行为、隐私与 cache 契约见
 [`Context Engine v2`](SESSION_MEMORY_RETRIEVAL.md)。
@@ -1515,9 +1211,7 @@ Reasonix 会把 `docs/` 中的 Markdown 文档随 CLI 和桌面端一起编译�
 选择 `docs` 工具；普通自然语言问题仍可由模型自动调用该工具。已有自定义命令以及兼容插件或
 Skill 别名会继续拥有 `/docs`；发生冲突时，CLI 与桌面端通常会改为通过 `/reasonix:docs` 暴露
 内置语料。如果这个限定名也已被占用，Reasonix 会选择下一个空闲的 `reasonix:` 限定后备名，
-不会覆盖原命令。远程桌面端使用主机解析后的命令目录，因此菜单显示的入口与主机实际执行目标
-保持一致。
-
+不会覆盖原命令。
 如果 Pull Request 修改了用户可见的 CLI、桌面端、配置、Provider、权限或工具行为，必须声明
 是否已同步更新内置文档；如果无需更新，则必须说明现有的版本匹配说明为何仍然正确。
 
@@ -1575,7 +1269,7 @@ evaluator 判定。旧 `.reasonix/autoresearch/<task-id>/` 目录保持只读：
 Studio 文件面板里，右键文件或文件夹可选择「复制路径」（工作区中的绝对路径）或
 「复制引用」（可粘贴到输入框的 `@` 引用）。空格和制表符会被转义，目录引用以 `/`
 结尾。引用语法无法表示的名称会禁用「复制引用」；工作区提供绝对根路径后才可
-「复制路径」，远程工作区同样支持。每次复制一个条目，不打开文件，也不发送消息。
+「复制路径」。每次复制一个条目，不打开文件，也不发送消息。
 
 含 `:` 的路径可能被识别为 MCP 资源，因此会禁用「复制引用」，但仍可复制路径。
 
@@ -1725,7 +1419,6 @@ destructive MCP 目标、来自未授权 server 的 reader，以及一切会改�
 - 子代理在下一次调用工具时读到它，标明来自委派它的会话（或来自你）；它自己的批准照常生效。
 - 子代理若已结束，`task_id` 的效果与 `continue_from` 相同，接着它的对话继续。
 - 单条大小和每分钟条数由 `max_subagent_steer_bytes`、`max_subagent_steers_per_minute` 限制（只认用户级配置，设置 → 工具 → 给运行中子代理的指示；填 `0` 表示不设上限）。
-- 配对设备不能发送这种指示。
 
 交互式双模型 Planner 使用专用构造路径（`NewPlannerAgent`）：仍阻止 bash、文件写入与普通
 writer，但可通过固定的 `use_capability` 代理调用已授权、非 destructive 的 MCP，不再要求
@@ -1903,8 +1596,8 @@ video_protocol = "inline_data_url"   # 或 "moonshot_file"
 
 当一个项目需要另一个项目的会话提供答案，而不是让当前会话跨项目根目录修改文件时，
 可以使用派发。会话间消息和派发仍为实验功能，默认开启；用户明确设为关闭的开关，
-升级后仍保持关闭。请从 **Reasonix Studio 或 Web UI 中的
-本机会话**发起；终端、协议会话和 SSH 驱动的窗格不能打开接收任务的会话。
+升级后仍保持关闭。请从 **Reasonix Studio 中的
+本机会话**发起；终端、协议会话不能打开接收任务的会话。
 
 1. 将目标文件夹添加到侧栏的项目列表并打开，先在那里回答工作区信任问题。
    目标必须是项目列表中实际存在的目录；若多个项目的文件夹同名，请使用完整路径。

@@ -7,14 +7,13 @@ import (
 	"strings"
 	"testing"
 
-	"reasonix/internal/contract/config"
 	"reasonix/internal/session/control"
 )
 
 func TestMCPParsePythonServerNameUsesInterpreterEntryPoint(t *testing.T) {
 	ctrl := control.New(control.Options{})
 	t.Cleanup(ctrl.Close)
-	srv := httptest.NewServer(operatorHandler(New(ctrl, NewBroadcaster(), config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, NewBroadcaster())))
 	t.Cleanup(srv.Close)
 	for _, tc := range []struct {
 		input string

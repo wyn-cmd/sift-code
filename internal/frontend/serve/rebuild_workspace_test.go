@@ -5,7 +5,6 @@ import (
 	"testing"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/session/control"
 )
 
@@ -18,7 +17,7 @@ func TestRebuildOptionsKeepsWorkspace(t *testing.T) {
 	sessions := filepath.Join(root, "sessions")
 	ctrl := control.New(control.Options{WorkspaceRoot: root, SessionDir: sessions})
 	defer ctrl.Close()
-	s := New(ctrl, NewBroadcaster(), config.ServeConfig{})
+	s := New(ctrl, NewBroadcaster())
 
 	opts := s.rebuildOptions(s.Controller(), "deepseek/deepseek-v4")
 
@@ -34,7 +33,7 @@ func TestRebuildOptionsKeepsWorkspace(t *testing.T) {
 }
 
 func TestRebuildOptionsWithoutController(t *testing.T) {
-	s := New(control.New(control.Options{}), NewBroadcaster(), config.ServeConfig{})
+	s := New(control.New(control.Options{}), NewBroadcaster())
 	if got := s.rebuildOptions(nil, "ref"); got.WorkspaceRoot != "" || got.SessionDir != "" {
 		t.Errorf("rebuildOptions(nil) = %+v, want no workspace to inherit", got)
 	}

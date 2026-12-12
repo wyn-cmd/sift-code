@@ -158,9 +158,13 @@ func (c *Controller) EnableInteractiveApproval() {
 	configApprover := managedConfigWriteApprover{c}
 	paidApprover := paidSearchApprover{c}
 	containerApprover := containerStartApprover{c}
+	scanApprover := activeScanApprover{c}
+	changeApprover := deviceChangeApprover{c}
 	if c.executor != nil {
 		c.executor.SetPaidSearchApprover(paidApprover)
 		c.executor.SetContainerStartApprover(containerApprover)
+		c.executor.SetActiveScanApprover(scanApprover)
+		c.executor.SetDeviceChangeApprover(changeApprover)
 		c.executor.SetGate(c.newInteractiveGate())
 		c.executor.SetSandboxEscapeApprover(escapeApprover)
 		c.executor.SetConfigWriteApprover(configApprover)
@@ -185,6 +189,16 @@ func (c *Controller) EnableInteractiveApproval() {
 		SetContainerStartApprover(tool.ContainerStartApprover)
 	}); ok {
 		setter.SetContainerStartApprover(containerApprover)
+	}
+	if setter, ok := c.runner.(interface {
+		SetActiveScanApprover(tool.ActiveScanApprover)
+	}); ok {
+		setter.SetActiveScanApprover(scanApprover)
+	}
+	if setter, ok := c.runner.(interface {
+		SetDeviceChangeApprover(tool.DeviceChangeApprover)
+	}); ok {
+		setter.SetDeviceChangeApprover(changeApprover)
 	}
 	if setter, ok := c.runner.(interface {
 		SetPlannerPlanApprover(agent.PlannerPlanApprover)

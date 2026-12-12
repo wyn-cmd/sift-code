@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/contract/event"
 	"reasonix/internal/contract/tool"
 	"reasonix/internal/runtime/agent"
@@ -39,7 +38,7 @@ func TestDecisionIdentityCannotCrossRuntimeRoutes(t *testing.T) {
 			Policy: permission.New("ask", nil, nil, nil), SessionDir: testenv.TempDir(t),
 		})
 		ctrl.EnableInteractiveApproval()
-		rt, err := h.Adopt(New(ctrl, bc, config.ServeConfig{}), bc)
+		rt, err := h.Adopt(New(ctrl, bc), bc)
 		if err != nil {
 			t.Fatalf("adopt: %v", err)
 		}

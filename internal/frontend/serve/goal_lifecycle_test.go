@@ -6,7 +6,6 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"reasonix/internal/contract/config"
 	"reasonix/internal/session/control"
 )
 
@@ -30,7 +29,7 @@ func postGoalLifecycle(t *testing.T, url string) goalLifecycleResult {
 func TestServeGoalPauseAndResumeKeepTheObjective(t *testing.T) {
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc})
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	defer srv.Close()
 
 	if got := postGoalLifecycle(t, srv.URL+"/goal/resume"); got.Changed {

@@ -10,7 +10,6 @@ import (
 	"testing"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/session/control"
 )
 
@@ -18,7 +17,7 @@ func locateServer(t *testing.T, root string, granted bool) *Server {
 	t.Helper()
 	ctrl := control.New(control.Options{Runner: fakeRunner{}, WorkspaceRoot: root})
 	t.Cleanup(ctrl.Close)
-	s := New(ctrl, NewBroadcaster(), config.ServeConfig{})
+	s := New(ctrl, NewBroadcaster())
 	if granted {
 		s.AllowLocalDesktop()
 	}
@@ -109,34 +108,5 @@ func TestLocateBelongsToTheLocalWindowOnly(t *testing.T) {
 	device = device.WithContext(withDeviceReach(device.Context(), "phone", 1))
 	if code, _, why := locate(locateServer(t, root, true), device); code != http.StatusForbidden || why.Code != codeLocateNoWindow {
 		t.Errorf("from a paired device = %d %+v, want %s", code, why, codeLocateNoWindow)
-	}
-}
-
-// A remote pane's kernel answers with paths on its own disk, or with whatever
-// it likes; the hub knows the pane is remote and answers before proxying.
-func TestHubRefusesToLocateInARemoteWorkspace(t *testing.T) {
-	t.Setenv("REASONIX_HOME", testenv.TempDir(t))
-	rk := fakeRemoteKernel(t)
-	h := NewHub(HubOptions{})
-	rt := remotePane(t, h, rk.Listener.Addr().String())
-	front := httptest.NewServer(operatorHandler(h))
-	defer front.Close()
-
-	for _, path := range []string{"/workspace/locate", "/workspace/locate?path=out", "//workspace/./locate", "/workspace/locate/"} {
-		resp, err := http.Get(front.URL + rt.view().Base + path)
-		if err != nil {
-			t.Fatal(err)
-		}
-		var why Reason
-		_ = json.NewDecoder(resp.Body).Decode(&why)
-		resp.Body.Close()
-		if resp.StatusCode != http.StatusForbidden || why.Code != codeLocateNoWindow {
-			t.Errorf("GET %s on a remote pane = %d %+v, want %s", path, resp.StatusCode, why, codeLocateNoWindow)
-		}
-	}
-	select {
-	case <-rk.cookies:
-		t.Fatal("the locate request reached the remote kernel")
-	default:
 	}
 }

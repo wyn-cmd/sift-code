@@ -5,7 +5,6 @@ import (
 	"errors"
 	"io"
 	"net/http"
-	"path"
 	"slices"
 	"strings"
 
@@ -66,14 +65,6 @@ func (s *Server) agentPresetEdit(next http.HandlerFunc) http.HandlerFunc {
 
 func refuseAgentPresetEdit(w http.ResponseWriter) {
 	refuse(w, http.StatusForbidden, "config.editing_disabled", "config editing is not enabled on this server", nil)
-}
-
-func agentPresetMutation(r *http.Request) bool {
-	if safeMethod(r.Method) {
-		return false
-	}
-	p := path.Clean("/" + r.URL.Path)
-	return p == "/agent-composition" || p == "/agent-presets" || strings.HasPrefix(p, "/agent-presets/")
 }
 
 type compositionSummary struct {

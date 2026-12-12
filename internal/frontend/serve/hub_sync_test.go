@@ -20,94 +20,12 @@ import (
 	"time"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/platform/remotecloud"
 )
 
 type treeReplay struct {
 	Watermark int64             `json:"watermark"`
 	Frames    []json.RawMessage `json:"frames"`
 	Complete  bool              `json:"complete"`
-}
-
-func TestTreeChangesReachBothClientsAndReplayAfterDisconnect(t *testing.T) {
-	t.Setenv("REASONIX_HOME", testenv.TempDir(t))
-	root := testenv.TempDir(t)
-	if err := addRememberedWorkspace(t.Context(), root); err != nil {
-		t.Fatal(err)
-	}
-	h := NewHub(HubOptions{})
-	hubRuntime(t, h, root)
-	path := filepath.Join(SessionDirFor(root), "shared.jsonl")
-	writeSessionAt(t, path)
-	srv := httptest.NewServer(operatorHandler(h))
-	defer srv.Close()
-	cursor := hubGet[treeReplay](t, srv, "/tree/events/replay?lastEventId=0").Watermark
-	readPhone := func() []treeWorkspace {
-		t.Helper()
-		response, err := h.CloudDesktop(t.Context(), remotecloud.DesktopRequest{Method: http.MethodGet, Path: "/tree"}, "phone")
-		if err != nil || response.Status != http.StatusOK {
-			t.Fatalf("phone tree: %v, status %d", err, response.Status)
-		}
-		var tree []treeWorkspace
-		if err := json.Unmarshal(response.Body, &tree); err != nil {
-			t.Fatal(err)
-		}
-		return tree
-	}
-	for _, step := range []struct {
-		route                   string
-		body                    map[string]any
-		archived, pinned, empty bool
-	}{
-		{"pin", map[string]any{"path": path, "pinned": true}, false, true, false},
-		{"archive", map[string]any{"path": path, "archived": true}, true, false, false},
-		{"archive", map[string]any{"path": path, "archived": false}, false, false, false},
-		{"pin", map[string]any{"path": path, "pinned": false}, false, false, false},
-		{"remove", map[string]any{"path": path}, false, false, true},
-	} {
-		data, _ := json.Marshal(step.body)
-		response, err := http.Post(srv.URL+"/tree/sessions/"+step.route, "application/json", bytes.NewReader(data))
-		if err != nil {
-			t.Fatal(err)
-		}
-		response.Body.Close()
-		if response.StatusCode != http.StatusNoContent {
-			t.Fatalf("%s: %d", step.route, response.StatusCode)
-		}
-		replay := hubGet[treeReplay](t, srv, "/tree/events/replay?lastEventId=0")
-		if replay.Watermark <= cursor || len(replay.Frames) == 0 || !replay.Complete {
-			t.Fatalf("%s did not invalidate both clients: %+v", step.route, replay)
-		}
-		cursor = replay.Watermark
-		desktop := hubGet[[]treeWorkspace](t, srv, "/tree")
-		phone := readPhone()
-		left, _ := json.Marshal(desktop)
-		right, _ := json.Marshal(phone)
-		if !bytes.Equal(left, right) {
-			t.Fatalf("%s: desktop and phone IDs/metadata differ", step.route)
-		}
-		rows := desktop[0].Sessions
-		if step.empty {
-			if len(rows) != 0 {
-				t.Fatal("successful empty tree did not clear the deleted ID")
-			}
-			continue
-		}
-		if len(rows) != 1 || rows[0].Path != path || rows[0].Archived != step.archived || rows[0].Pinned != step.pinned {
-			t.Fatalf("%s tree: %+v", step.route, rows)
-		}
-	}
-	response, err := h.CloudDesktop(t.Context(), remotecloud.DesktopRequest{Method: http.MethodGet, Path: "/tree/events/replay?lastEventId=0"}, "phone")
-	if err != nil || response.Status != http.StatusOK {
-		t.Fatalf("phone reconnect replay: %v, %d", err, response.Status)
-	}
-	var replay treeReplay
-	if err := json.Unmarshal(response.Body, &replay); err != nil {
-		t.Fatal(err)
-	}
-	if replay.Watermark != cursor || len(replay.Frames) < 5 {
-		t.Fatalf("reconnect missed mutations: %+v", replay)
-	}
 }
 
 func TestTreeInvalidationSkipsFailedWritesAndUnrelatedEvents(t *testing.T) {
@@ -268,33 +186,5 @@ func TestTreeWriteKeepsJSONContentTypeAndEscaping(t *testing.T) {
 	}
 	if h.changes.Watermark() == 0 {
 		t.Fatal("implicit 200 write did not invalidate")
-	}
-}
-
-func TestTreeInvalidationDoesNotForwardSSHProxyHostChanges(t *testing.T) {
-	t.Setenv("REASONIX_HOME", testenv.TempDir(t))
-	far := NewHub(HubOptions{})
-	root := testenv.TempDir(t)
-	rt := hubRuntime(t, far, root)
-	path := filepath.Join(SessionDirFor(root), "shared.jsonl")
-	writeSessionAt(t, path)
-	server := httptest.NewServer(operatorHandler(far))
-	defer server.Close()
-	near := NewHub(HubOptions{})
-	if _, err := near.OpenRemote(RemoteEndpoint{Host: "ssh-host", Workspace: root, Addr: strings.TrimPrefix(server.URL, "http://"), Base: runtimePrefix + rt.ID}, nil); err != nil {
-		t.Fatal(err)
-	}
-	beforeNear, beforeFar := near.changes.Watermark(), far.changes.Watermark()
-	data, _ := json.Marshal(map[string]any{"path": path, "pinned": true})
-	response, err := http.Post(server.URL+"/tree/sessions/pin", "application/json", bytes.NewReader(data))
-	if err != nil {
-		t.Fatal(err)
-	}
-	response.Body.Close()
-	if response.StatusCode != http.StatusNoContent || far.changes.Watermark() <= beforeFar {
-		t.Fatal("far host mutation failed to notify its own clients")
-	}
-	if near.changes.Watermark() != beforeNear {
-		t.Fatal("SSH proxy unexpectedly forwarded the far hub stream")
 	}
 }

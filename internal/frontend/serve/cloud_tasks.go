@@ -48,7 +48,7 @@ func (h *Hub) CloudTasks(context.Context) (any, error) {
 	runtimes := h.Runtimes()
 	tasks := make([]CloudTask, 0, len(runtimes))
 	for _, rt := range runtimes {
-		if !rt.Local() || rt.Server == nil {
+		if rt.Server == nil {
 			continue
 		}
 		view := rt.view()
@@ -62,7 +62,7 @@ func (h *Hub) CloudTasks(context.Context) (any, error) {
 
 func (h *Hub) CloudTask(_ context.Context, id string) (any, error) {
 	rt := h.Get(strings.TrimSpace(id))
-	if rt == nil || !rt.Local() || rt.Server == nil {
+	if rt == nil || rt.Server == nil {
 		return nil, ErrCloudTaskNotFound
 	}
 	view := rt.view()
@@ -108,7 +108,7 @@ func cloudBoundText(value string, budget *int) string {
 
 func (h *Hub) CloudSubmit(ctx context.Context, id, input, deviceID string, ordinal int) error {
 	rt := h.Get(strings.TrimSpace(id))
-	if rt == nil || !rt.Local() || rt.Server == nil {
+	if rt == nil || rt.Server == nil {
 		return ErrCloudTaskNotFound
 	}
 	if !rt.writable() {

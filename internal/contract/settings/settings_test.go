@@ -65,7 +65,7 @@ func TestBoundaryKeysAreGuarded(t *testing.T) {
 		"agent.max_steps", "agent.max_subagent_depth", "agent.max_subagent_concurrency", "agent.max_parallel_writers",
 		"agent.guardian_model", "agent.system_prompt", "agent.screen_external_content",
 		"tools.shell.path", "tools.enabled", "statusline.command", "skills.paths", "providers", "plugins",
-		"peers.release_projects", "serve.token", "serve.auth_mode", "secrets.protect_sensitive_files", "storage", "attachments.max_stream_bytes",
+		"peers.release_projects", "secrets.protect_sensitive_files", "storage", "attachments.max_stream_bytes",
 	} {
 		if e, ok := Lookup(id); !ok || e.Class != Guarded {
 			t.Errorf("%s = %+v, want Guarded", id, e)
@@ -83,8 +83,8 @@ func TestDispatchIsElevatedAndItsProjectListIsNot(t *testing.T) {
 
 func TestASecretIsNeverRead(t *testing.T) {
 	cfg := &config.Config{}
-	cfg.Serve.Token = "hunter2"
-	got, err := Read(cfg, "serve.token")
+	cfg.Network.ProxyURL = "http://user:hunter2@proxy.example:8080"
+	got, err := Read(cfg, "network.proxy_url")
 	if CodeOf(err) != CodeSecret || got != nil {
 		t.Fatalf("got %v, %v; want the secret refusal and no value", got, err)
 	}

@@ -47,7 +47,7 @@ func TestProvidersSayWhichEntriesHaveAModelListing(t *testing.T) {
 	}
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc, Label: "beta", ModelRef: "plain/beta", SessionDir: testenv.TempDir(t)})
-	s := New(ctrl, bc, config.ServeConfig{})
+	s := New(ctrl, bc)
 	s.AllowProviderEdit()
 	srv := httptest.NewServer(operatorHandler(s))
 	t.Cleanup(srv.Close)

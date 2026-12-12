@@ -50,12 +50,17 @@ type scannerResult struct {
 }
 
 func (h scannerHost) run(ctx context.Context, bin string, args, env []string, timeout time.Duration) (scannerResult, error) {
+	return h.runUnder(ctx, h.sb, bin, args, env, timeout)
+}
+
+// runUnder runs bin under spec, a narrowed copy of the host's sandbox spec.
+func (h scannerHost) runUnder(ctx context.Context, spec sandbox.Spec, bin string, args, env []string, timeout time.Duration) (scannerResult, error) {
 	path, err := exec.LookPath(bin)
 	if err != nil {
 		return scannerResult{}, fmt.Errorf("%s: %w", bin, ErrScannerMissing)
 	}
-	prepared := sandbox.PrepareArgs(h.sb, append([]string{path}, args...), "")
-	if len(h.sb.ForbidReadRoots) > 0 && !prepared.Wrapped {
+	prepared := sandbox.PrepareArgs(spec, append([]string{path}, args...), "")
+	if len(spec.ForbidReadRoots) > 0 && !prepared.Wrapped {
 		return scannerResult{}, fmt.Errorf("%s: %w", bin, ErrScannerUnconfined)
 	}
 	runCtx, cancel := context.WithTimeout(ctx, timeout)

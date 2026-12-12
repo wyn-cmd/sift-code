@@ -13,7 +13,6 @@ type userGlobals struct {
 	secrets                                   SecretsConfig
 	remote                                    RemoteConfig
 	storage                                   map[string]string
-	serve                                     ServeConfig
 	desktopLanguage, currency, billingDisplay string
 	telemetry                                 TelemetryConfig
 	statusline                                StatuslineConfig
@@ -25,7 +24,7 @@ type userGlobals struct {
 func holdUserGlobals(c *Config) userGlobals {
 	return userGlobals{
 		cli: c.CLI, secrets: c.Secrets,
-		remote: c.Remote.Clone(), storage: maps.Clone(c.Storage), serve: c.Serve,
+		remote: c.Remote.Clone(), storage: maps.Clone(c.Storage),
 		desktopLanguage: c.Desktop.Language, currency: c.Desktop.Currency, billingDisplay: c.Billing.DisplayCurrency,
 		telemetry: c.Telemetry, statusline: c.Statusline, progressWatch: c.ProgressWatch, autoArchive: c.AutoArchive, commandMode: c.UI.CommandMode,
 	}
@@ -33,10 +32,10 @@ func holdUserGlobals(c *Config) userGlobals {
 
 // restore puts the user's globals back: what a repository must not choose is
 // the update channel and formatter, secret protection, remote hosts, storage
-// and serve authentication, regional display, telemetry and key bindings.
+// regional display, telemetry and key bindings.
 func (g userGlobals) restore(c *Config) {
 	c.CLI, c.Secrets = g.cli, g.secrets
-	c.Remote, c.Storage, c.Serve = g.remote, g.storage, g.serve
+	c.Remote, c.Storage = g.remote, g.storage
 	c.Desktop.Language, c.Desktop.Currency, c.Billing.DisplayCurrency = g.desktopLanguage, g.currency, g.billingDisplay
 	c.Telemetry, c.Statusline, c.ProgressWatch, c.UI.CommandMode = g.telemetry, g.statusline, g.progressWatch, g.commandMode
 	c.AutoArchive = g.autoArchive

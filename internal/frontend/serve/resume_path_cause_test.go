@@ -7,7 +7,6 @@ import (
 	"testing"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/session/control"
 )
 
@@ -29,7 +28,7 @@ func resumeFixture(t *testing.T) (*Server, string) {
 	}
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc, SessionDir: dir, SessionPath: active})
-	return New(ctrl, bc, config.ServeConfig{}), dir
+	return New(ctrl, bc), dir
 }
 
 // A transcript that is gone and a path the host could not read are different

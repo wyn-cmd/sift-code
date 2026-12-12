@@ -19,7 +19,7 @@ func editorServer(t *testing.T, granted bool) *Server {
 	t.Helper()
 	ctrl := control.New(control.Options{})
 	t.Cleanup(ctrl.Close)
-	s := New(ctrl, NewBroadcaster(), config.ServeConfig{})
+	s := New(ctrl, NewBroadcaster())
 	if granted {
 		s.AllowLocalDesktop()
 	}

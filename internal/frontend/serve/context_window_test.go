@@ -175,7 +175,7 @@ func TestContextEndpointNamesTheLargestHoldersWithoutTheirText(t *testing.T) {
 	sess.Add(provider.Message{Role: provider.RoleTool, ToolCallID: "a", Content: "SECRET-" + strings.Repeat("x", 8000)})
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Runner: executor, Executor: executor, Sink: bc})
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	defer srv.Close()
 
 	resp, err := http.Get(srv.URL + "/context")

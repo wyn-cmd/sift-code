@@ -60,7 +60,7 @@ model = "x"
 			if err != nil {
 				t.Fatal(err)
 			}
-			s := New(initial.Controller, bc, config.ServeConfig{})
+			s := New(initial.Controller, bc)
 			s.AdoptRuntime(initial)
 			leases := control.NewSessionLeaseKeeper()
 			s.SetSessionLeases(leases)

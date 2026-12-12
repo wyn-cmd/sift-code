@@ -3,13 +3,11 @@ package serve
 import "net/http"
 
 func (s *Server) registerMachineSettingsRoutes(mux *http.ServeMux) {
-	mux.HandleFunc("GET /account", s.account)
 	mux.HandleFunc("GET /usage", s.usage)
 	mux.HandleFunc("GET /usage/upload", s.uploadUsage)
 	s.registerThemeRoutes(mux)
 	s.registerAppearanceRoutes(mux)
 	s.registerStorageRoutes(mux)
-	s.registerFeedbackRoutes(mux)
 	s.registerDisplayCurrencyRoutes(mux)
 	s.registerFoldWorkRoutes(mux)
 	s.registerChangedSettingsRoutes(mux)
@@ -48,7 +46,7 @@ func (h *Hub) machineSettings(w http.ResponseWriter, r *http.Request) {
 		ids = []string{id}
 	}
 	for _, id := range ids {
-		if rt := h.runtimes[id]; rt != nil && rt.remote == nil && rt.Server != nil {
+		if rt := h.runtimes[id]; rt != nil && rt.Server != nil {
 			local = rt.Server
 			break
 		}

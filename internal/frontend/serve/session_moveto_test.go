@@ -119,7 +119,7 @@ func TestMovingRefusesWhatCannotBeMovedSafely(t *testing.T) {
 func TestMovingRefusesAConversationAWindowHasOpen(t *testing.T) {
 	h, srv, a, b := twoProjects(t)
 	paths := seedAged(t, a, 1)
-	for _, rt := range h.localRuntimes() {
+	for _, rt := range h.Runtimes() {
 		if filepath.Clean(rt.Server.Controller().WorkspaceRoot()) == filepath.Clean(a) {
 			rt.Server.Controller().SetSessionPath(paths[0])
 		}

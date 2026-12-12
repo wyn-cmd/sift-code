@@ -10,7 +10,6 @@ import (
 	"testing"
 	"time"
 
-	"reasonix/internal/contract/config"
 	"reasonix/internal/session/control"
 	"reasonix/internal/tools/jobs"
 )
@@ -195,7 +194,7 @@ func TestSwitchModelHandsARunningBackgroundJobToTheReplacement(t *testing.T) {
 func TestExtensionReloadRejectsWhileTurnRunning(t *testing.T) {
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Runner: blockingRunner{}, Sink: bc})
-	s := New(ctrl, bc, config.ServeConfig{})
+	s := New(ctrl, bc)
 	built := false
 	s.rebuildController = func(_ context.Context, _ *control.Controller, _ string) (*control.Controller, error) {
 		built = true
@@ -216,7 +215,7 @@ func TestExtensionReloadRejectsWhileTurnRunning(t *testing.T) {
 
 func TestConcurrentExtensionReloadsAreSerialized(t *testing.T) {
 	bc := NewBroadcaster()
-	s := New(control.New(control.Options{Sink: bc}), bc, config.ServeConfig{})
+	s := New(control.New(control.Options{Sink: bc}), bc)
 	firstEntered := make(chan struct{})
 	secondEntered := make(chan struct{})
 	releaseFirst := make(chan struct{})
@@ -254,7 +253,7 @@ func TestConcurrentExtensionReloadsAreSerialized(t *testing.T) {
 func TestSubmitWaitsForExtensionReloadAndTargetsReplacement(t *testing.T) {
 	bc := NewBroadcaster()
 	old := control.New(control.Options{Sink: bc, Runner: blockingRunner{}})
-	s := New(old, bc, config.ServeConfig{})
+	s := New(old, bc)
 	buildEntered := make(chan struct{})
 	releaseBuild := make(chan struct{})
 	replacement := control.New(control.Options{Sink: bc, Runner: blockingRunner{}})

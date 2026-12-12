@@ -12,7 +12,6 @@ import (
 	"time"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/session/control"
 	"reasonix/internal/state/sessionstore"
 	"reasonix/internal/state/store"
@@ -219,7 +218,7 @@ func TestRemoveSessionsRefusesARunningSessionInTheMiddle(t *testing.T) {
 		Runner:        runningPaneRunner{release: runRelease},
 		Sink:          bc,
 	})
-	rt, err := h.Adopt(New(ctrl, bc, config.ServeConfig{}), bc)
+	rt, err := h.Adopt(New(ctrl, bc), bc)
 	if err != nil {
 		t.Fatalf("adopt: %v", err)
 	}

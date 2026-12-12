@@ -9,7 +9,6 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"reasonix/internal/contract/config"
 	"reasonix/internal/session/control"
 )
 
@@ -49,7 +48,7 @@ func (c *extensionCtl) SubmitExtensionForm(_ context.Context, pluginID, surfaceI
 
 func extensionServer(t *testing.T, ctl *extensionCtl) *httptest.Server {
 	t.Helper()
-	srv := httptest.NewServer(operatorHandler(New(ctl, NewBroadcaster(), config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctl, NewBroadcaster())))
 	t.Cleanup(srv.Close)
 	return srv
 }

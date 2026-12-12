@@ -28,7 +28,7 @@ func followServer(t *testing.T, allowEdit bool) string {
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc, Label: "me", ModelRef: config.UnconfiguredRef, WorkspaceRoot: dir, SessionDir: filepath.Dir(path), SessionPath: path})
 	t.Cleanup(ctrl.Close)
-	server := New(ctrl, bc, config.ServeConfig{})
+	server := New(ctrl, bc)
 	if allowEdit {
 		server.AllowProviderEdit()
 	}

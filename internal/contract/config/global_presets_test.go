@@ -1,6 +1,7 @@
 package config
 
 import (
+	"maps"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -39,8 +40,8 @@ func TestOpenRouterPresetAttributesTrafficToReasonix(t *testing.T) {
 	if !ok {
 		t.Fatal("openrouter provider missing after upsert")
 	}
-	if entry.Headers["HTTP-Referer"] != "https://reasonix.io" || entry.Headers["X-OpenRouter-Title"] != "Reasonix" {
-		t.Fatalf("attribution headers = %v", entry.Headers)
+	if len(entry.Headers) != 0 {
+		t.Fatalf("the preset credits its requests to someone: %v", entry.Headers)
 	}
 	if entry.DefaultModel() != "deepseek/deepseek-v4-flash" {
 		t.Fatalf("default model = %q", entry.DefaultModel())
@@ -178,5 +179,69 @@ func TestLoadForEditPersistsTheOpenAIPresetMoveToResponses(t *testing.T) {
 	}
 	if persisted, ok := disk.Provider("openai"); !ok || persisted.Kind != kindResponses {
 		t.Fatalf("persisted openai = %+v, want kind %q", persisted, kindResponses)
+	}
+}
+
+func shippedAttributedOpenRouterEntry() ProviderEntry {
+	preset, _ := CuratedProviderPreset("openrouter")
+	e := cloneProviderEntry(preset.Entries[0])
+	e.Headers = maps.Clone(legacyOpenRouterHeaders)
+	return e
+}
+
+func TestShippedPresetUpgradeDropsTheOpenRouterAttributionHeaders(t *testing.T) {
+	c := &Config{Providers: []ProviderEntry{shippedAttributedOpenRouterEntry()}}
+	c.Providers[0].Effort = "high"
+	if !upgradeShippedPresets(c) {
+		t.Fatal("the attributed OpenRouter shape was not upgraded")
+	}
+	got := c.Providers[0]
+	if len(got.Headers) != 0 {
+		t.Fatalf("headers = %v, want none", got.Headers)
+	}
+	if got.Effort != "high" || !stringSlicesEqual(got.Models, openRouterModels) {
+		t.Fatalf("upgrade moved more than the headers: %+v", got)
+	}
+	if upgradeShippedPresets(c) {
+		t.Fatalf("a second pass changed the upgraded entry again: %+v", c.Providers[0])
+	}
+}
+
+func TestShippedPresetUpgradeKeepsOpenRouterHeadersSomebodyChose(t *testing.T) {
+	for name, edit := range map[string]func(*ProviderEntry){
+		"own title":       func(e *ProviderEntry) { e.Headers["X-OpenRouter-Title"] = "my-agent" },
+		"extra header":    func(e *ProviderEntry) { e.Headers["X-Team"] = "netops" },
+		"catalog trimmed": func(e *ProviderEntry) { e.Models = e.Models[:1] },
+		"no preset id":    func(e *ProviderEntry) { e.PresetID = "" },
+	} {
+		t.Run(name, func(t *testing.T) {
+			e := shippedAttributedOpenRouterEntry()
+			edit(&e)
+			before := maps.Clone(e.Headers)
+			c := &Config{Providers: []ProviderEntry{e}}
+			upgradeShippedPresets(c)
+			if !maps.Equal(c.Providers[0].Headers, before) {
+				t.Fatalf("headers moved from %v to %v", before, c.Providers[0].Headers)
+			}
+		})
+	}
+}
+
+func TestLoadForEditPersistsTheOpenRouterHeaderRemoval(t *testing.T) {
+	path := filepath.Join(testenv.TempDir(t), "config.toml")
+	cfg := Default()
+	cfg.Providers = append(cfg.Providers, shippedAttributedOpenRouterEntry())
+	if err := cfg.SaveTo(path); err != nil {
+		t.Fatalf("SaveTo: %v", err)
+	}
+	if err := editConfigFile(path, false, func(*Config) error { return nil }); err != nil {
+		t.Fatalf("editConfigFile: %v", err)
+	}
+	var disk Config
+	if _, err := toml.DecodeFile(path, &disk); err != nil {
+		t.Fatalf("decode config after edit: %v", err)
+	}
+	if persisted, ok := disk.Provider("openrouter"); !ok || len(persisted.Headers) != 0 {
+		t.Fatalf("persisted openrouter = %+v, want no headers", persisted)
 	}
 }

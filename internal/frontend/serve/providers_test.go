@@ -52,7 +52,7 @@ api_key_env = "EXISTING_API_KEY"
 	})
 	t.Cleanup(ctrl.Close)
 	closeSharedCatalogsOnCleanup(t)
-	return New(ctrl, bc, config.ServeConfig{})
+	return New(ctrl, bc)
 }
 
 // closeSharedCatalogsOnCleanup releases the usage and history catalogs before the

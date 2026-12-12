@@ -62,6 +62,10 @@ type agentServices struct {
 	paidSearch tool.PaidSearchApprover
 	// containerStart can ask the user whether a tool may start a local container.
 	containerStart tool.ContainerStartApprover
+	// activeScan can ask the user whether a scanner may reach an out-of-scope target.
+	activeScan tool.ActiveScanApprover
+	// deviceChange can ask the user whether a configuration change may be committed.
+	deviceChange tool.DeviceChangeApprover
 	// nativeVideo says whether the selected model watches a video file natively.
 	nativeVideo tool.NativeVideoSource
 	// hooks fires PreToolUse / PostToolUse shell hooks around each tool call.
@@ -139,4 +143,20 @@ func (a *Agent) SetContainerStartApprover(g tool.ContainerStartApprover) {
 		g = nil
 	}
 	a.svc.containerStart = g
+}
+
+// SetActiveScanApprover installs the path that asks the user before a scanner reaches a target outside scope. Without it only in-scope targets are scanned.
+func (a *Agent) SetActiveScanApprover(g tool.ActiveScanApprover) {
+	if nilutil.IsNil(g) {
+		g = nil
+	}
+	a.svc.activeScan = g
+}
+
+// SetDeviceChangeApprover installs the path that asks the user before a device change is committed. Without it no change is committed.
+func (a *Agent) SetDeviceChangeApprover(g tool.DeviceChangeApprover) {
+	if nilutil.IsNil(g) {
+		g = nil
+	}
+	a.svc.deviceChange = g
 }

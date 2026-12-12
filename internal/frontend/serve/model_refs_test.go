@@ -48,7 +48,7 @@ api_key = "k"
 	})
 	t.Cleanup(ctrl.Close)
 	closeSharedCatalogsOnCleanup(t)
-	s := New(ctrl, bc, config.ServeConfig{})
+	s := New(ctrl, bc)
 	s.AllowProviderEdit()
 	return s
 }

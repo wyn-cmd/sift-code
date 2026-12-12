@@ -108,8 +108,6 @@ func SlashArgItems(line string, d ArgData) ([]SlashItem, int) {
 		raw = askTimeoutArgItems(prior)
 	case "/memory":
 		raw = memoryArgItems(prior, d)
-	case "/feedback":
-		raw = feedbackArgItems(prior)
 	case "/redact":
 		if len(prior) <= 1 {
 			raw = []SlashItem{
@@ -414,8 +412,6 @@ func (c *Controller) managementNotice(trimmed string) bool {
 		c.compositionOrModelNotice(fields)
 	case "/preset", "/work-mode", "/profile":
 		c.presetNotice(fields)
-	case "/remote":
-		c.remoteNotice()
 	case "/provider":
 		if len(fields) >= 2 {
 			c.notice(c.providerSwitchText(fields[1]))
@@ -425,7 +421,7 @@ func (c *Controller) managementNotice(trimmed string) bool {
 	case "/memory":
 		args := strings.TrimSpace(strings.TrimPrefix(trimmed, fields[0]))
 		c.notice(MemoryCommandText(c, args))
-	case "/feedback", "/peer", "/peers":
+	case "/peer", "/peers":
 		c.argumentCommand(fields[0], strings.TrimSpace(strings.TrimPrefix(trimmed, fields[0])))
 	case "/migrate", "/migration":
 		args := strings.TrimSpace(strings.TrimPrefix(trimmed, fields[0]))

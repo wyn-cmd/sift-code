@@ -89,8 +89,7 @@ func cleanProjectPath(p string) string {
 	return p
 }
 
-func renderServeAndPeers(b *strings.Builder, c *Config) {
-	renderServeSection(b, c)
+func renderPeersAndMods(b *strings.Builder, c *Config) {
 	renderPeersSection(b, c)
 	renderModsSection(b, c)
 }

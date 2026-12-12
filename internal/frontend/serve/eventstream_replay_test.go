@@ -10,7 +10,6 @@ import (
 	"testing"
 	"time"
 
-	"reasonix/internal/contract/config"
 	"reasonix/internal/contract/event"
 	"reasonix/internal/session/control"
 )
@@ -66,7 +65,7 @@ func TestEventsReplayHandsAnAttachingClientTheWaitingAsk(t *testing.T) {
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc})
 	ctrl.EnableInteractiveApproval()
-	srv := New(ctrl, bc, config.ServeConfig{})
+	srv := New(ctrl, bc)
 	cancelAsk, asking := askFor(t, ctrl, "pick one")
 	defer func() { cancelAsk(); <-asking }()
 
@@ -103,7 +102,7 @@ func TestEventsReplayAddsNothingToAResume(t *testing.T) {
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc})
 	ctrl.EnableInteractiveApproval()
-	srv := New(ctrl, bc, config.ServeConfig{})
+	srv := New(ctrl, bc)
 	cancelAsk, asking := askFor(t, ctrl, "pick one")
 	defer func() { cancelAsk(); <-asking }()
 
@@ -141,7 +140,7 @@ func TestEventsReplayDropsAnAskOnceItIsAnswered(t *testing.T) {
 	bc := NewBroadcaster()
 	ctrl := control.New(control.Options{Sink: bc})
 	ctrl.EnableInteractiveApproval()
-	srv := New(ctrl, bc, config.ServeConfig{})
+	srv := New(ctrl, bc)
 	cancelAsk, asking := askFor(t, ctrl, "pick one")
 	defer func() { cancelAsk(); <-asking }()
 
@@ -204,7 +203,7 @@ func TestEventsReplayAttachCursorNeverSkipsAPromptRaisedDuringIt(t *testing.T) {
 	ctrl := control.New(control.Options{Sink: bc})
 	ctrl.EnableInteractiveApproval()
 	late := &latePromptReplay{SessionAPI: ctrl, bc: bc}
-	srv := New(late, bc, config.ServeConfig{})
+	srv := New(late, bc)
 	cancelAsk, asking := askFor(t, ctrl, "pick one")
 	defer func() { cancelAsk(); <-asking }()
 

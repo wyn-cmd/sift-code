@@ -734,7 +734,7 @@ func TestMigrateLegacyCredentialsDoesNotReimportClearedKey(t *testing.T) {
 	if err := MigrateLegacyCredentialsForRoot("."); err != nil {
 		t.Fatalf("initial migrate: %v", err)
 	}
-	if err := RemoveCredential("DEEPSEEK_API_KEY"); err != nil {
+	if err := removeCredentialForTest("DEEPSEEK_API_KEY"); err != nil {
 		t.Fatalf("RemoveCredential: %v", err)
 	}
 	if err := MigrateLegacyCredentialsForRoot("."); err != nil {

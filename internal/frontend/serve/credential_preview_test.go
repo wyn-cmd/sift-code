@@ -11,7 +11,6 @@ import (
 
 	"reasonix/internal/assembly/boot"
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/contract/event"
 	"reasonix/internal/contract/provider"
 )
@@ -31,7 +30,7 @@ func TestMCPPreviewSeparatesDisplayFromInstallValues(t *testing.T) {
 	input := `{"mcpServers":{"neutral":{"url":"https://host/mcp?%74oken=fixture-secret","env":{"PASSWORD":"fixture-secret"},"headers":{"Authorization":"fixture-secret"}}}}`
 	body, _ := json.Marshal(map[string]string{"input": input})
 	w := httptest.NewRecorder()
-	New(ctrl, NewBroadcaster(), config.ServeConfig{}).mcpParse(w, httptest.NewRequest(http.MethodPost, "/mcp/parse", strings.NewReader(string(body))))
+	New(ctrl, NewBroadcaster()).mcpParse(w, httptest.NewRequest(http.MethodPost, "/mcp/parse", strings.NewReader(string(body))))
 	var response struct {
 		Servers []map[string]any `json:"servers"`
 	}
@@ -75,7 +74,7 @@ func TestMCPPreviewSeparatesDisplayFromInstallValues(t *testing.T) {
 	} {
 		body, _ := json.Marshal(map[string]string{"input": input})
 		w := httptest.NewRecorder()
-		New(ctrl, NewBroadcaster(), config.ServeConfig{}).mcpParse(w, httptest.NewRequest(http.MethodPost, "/mcp/parse", strings.NewReader(string(body))))
+		New(ctrl, NewBroadcaster()).mcpParse(w, httptest.NewRequest(http.MethodPost, "/mcp/parse", strings.NewReader(string(body))))
 		if w.Code == 400 {
 			if strings.Contains(w.Body.String(), "fixturesecret") {
 				t.Fatalf("refusal leaked: %s", w.Body.String())

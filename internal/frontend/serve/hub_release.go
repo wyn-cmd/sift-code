@@ -6,34 +6,9 @@ import (
 	"net/http"
 )
 
-// paneRunning reports whether a turn is in progress on the pane. A remote pane
-// is asked through its own runtime; one whose link cannot answer is running
-// nothing this window can see, so closing it loses no work.
-func (h *Hub) paneRunning(ctx context.Context, rt *Runtime) bool {
-	running, _ := h.paneRunningKnown(ctx, rt)
-	return running
-}
-
-// paneRunningKnown separates "not running" from "could not be asked": a caller
-// that must not act on a silence reads known.
-func (h *Hub) paneRunningKnown(ctx context.Context, rt *Runtime) (running, known bool) {
-	if rt.Local() {
-		return rt.Server.Controller().Running(), true
-	}
-	ep := rt.remote.ep
-	var st struct {
-		Running bool  `json:"running"`
-		Busy    *bool `json:"busy"`
-	}
-	if err := farRequest(ctx, ep, http.MethodGet, ep.Base+"/status", nil, &st); err != nil {
-		return false, false
-	}
-	// A guard reads what refuses a turn, not what a window shows; a kernel that
-	// predates the field answers with running alone.
-	if st.Busy != nil {
-		return *st.Busy, true
-	}
-	return st.Running, true
+// paneRunning reports whether a turn is in progress on the pane.
+func (h *Hub) paneRunning(_ context.Context, rt *Runtime) bool {
+	return rt.Server.Controller().Running()
 }
 
 // releasePanes closes the panes standing in a delete's way. A delete the

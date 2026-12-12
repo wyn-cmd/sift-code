@@ -14,7 +14,7 @@ import (
 func (f *dispatchFixture) replaceRuntime(c *control.Controller, action string, sink event.Sink) *control.Controller {
 	f.t.Helper()
 	var srv *Server
-	for _, rt := range f.hub.localRuntimes() {
+	for _, rt := range f.hub.Runtimes() {
 		if rt.Server.Controller() == c {
 			srv = rt.Server
 		}

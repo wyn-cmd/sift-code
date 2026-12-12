@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io/fs"
 	"log/slog"
 	"net/http"
 	"os"
@@ -15,12 +14,10 @@ import (
 
 	"reasonix/internal/assembly/boot"
 	"reasonix/internal/model/billing"
-	"reasonix/internal/platform/wsl"
 
 	"reasonix/internal/base/backgroundwork"
 	"reasonix/internal/base/fileutil"
 	"reasonix/internal/contract/agentcomposition"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/contract/event"
 	"reasonix/internal/contract/provider"
 	"reasonix/internal/contract/surface"
@@ -119,10 +116,6 @@ type Runtime struct {
 	Server *Server
 	Events *Broadcaster
 
-	// Set when a kernel on another machine drives this pane: Server and Events
-	// are nil then, and the handler proxies rather than routes.
-	remote *remoteBinding
-
 	handler http.Handler
 	leases  *control.SessionLeaseKeeper
 	stop    context.CancelFunc
@@ -134,7 +127,6 @@ type HubOptions struct {
 	// LogsDir is where the shell keeps its logs, when there is a shell. Empty
 	// means this kernel has no such place to report.
 	LogsDir string
-	Serve   config.ServeConfig
 	// Grant applies the host's capabilities (folder picking, provider edits) to
 	// each runtime, so a pane opened later can do what the first one could.
 	Grant func(*Server)
@@ -150,20 +142,10 @@ type HubOptions struct {
 	// adopts. Unset is Serve; a window sets Desktop, or its turns are filed
 	// under a frontend the person never ran.
 	Surface surface.Surface
-	// Page is the built frontend this hub serves under PagePrefix, or nil to
-	// serve the kernel alone. It sits inside the auth gate: a page reachable
-	// without the credential is one a networked serve hands to the network.
-	Page fs.FS
 	// ProviderResolver routes every pane's model roles through a caller-owned
 	// catalog. A bootstrapped serve sets the broker's, so a pane opened later
 	// reaches the credentials the first one did; nil keeps the local config.
 	ProviderResolver provider.Resolver
-	// Remote reaches workspaces on other machines. Nil refuses them: a server
-	// that dials onward on a request's say-so is someone else's way in.
-	Remote RemoteAttacher
-	// WSL lists the WSL distributions on this machine. Nil uses the system
-	// wsl.exe, which is absent anywhere but Windows.
-	WSL wsl.Runner
 	// Notifications is the holder every sink this hub decorates reads, and what
 	// the settings surface writes into. Nil leaves those routes unregistered:
 	// a kernel reached over the network would fire on its own machine.
@@ -182,7 +164,7 @@ func NewHub(opts HubOptions) *Hub {
 	return &Hub{
 		runtimes: map[string]*Runtime{},
 		opts:     opts,
-		auth:     newAuthGate(opts.Serve),
+		auth:     newAuthGate(),
 		wallets:  &billing.Store{},
 		stance:   &approvalStance{},
 		changes:  NewBroadcaster(),
@@ -190,12 +172,8 @@ func NewHub(opts HubOptions) *Hub {
 	}
 }
 
-// AuthToken and AuthMode report the gate every runtime shares, so a host still
-// prints one token rather than one per pane.
+// AuthToken reports the launch token every runtime shares.
 func (h *Hub) AuthToken() string { return h.auth.Token() }
-
-// AuthMode reports the shared gate's mode.
-func (h *Hub) AuthMode() string { return h.auth.Mode() }
 
 // share gives a pane what every pane of this hub holds in common: the gate, the
 // surface it files usage under, and the record of skill warnings already shown.
@@ -213,7 +191,6 @@ func (h *Hub) Adopt(srv *Server, bc *Broadcaster) (*Runtime, error) {
 	}
 	h.share(srv)
 	srv.stance = h.stance
-	srv.page = h.opts.Page
 	srv.resolver = h.opts.ProviderResolver
 	srv.siblings = h.sameRootServers
 	// A posture the person named is the one every later pane inherits until
@@ -244,7 +221,7 @@ func (h *Hub) Adopt(srv *Server, bc *Broadcaster) (*Runtime, error) {
 func (h *Hub) sameRootServers(self *Server) []*Server {
 	root := self.Controller().WorkspaceRoot()
 	var out []*Server
-	for _, rt := range h.localRuntimes() {
+	for _, rt := range h.Runtimes() {
 		if rt.Server != nil && rt.Server != self && sameFolder(rt.Server.Controller().WorkspaceRoot(), root) {
 			out = append(out, rt.Server)
 		}
@@ -329,8 +306,6 @@ func (h *Hub) openBound(ctx context.Context, req OpenRequest, inherited *agentco
 			Stderr:                   os.Stderr,
 			DiagnosticSink:           h.skillNotices.once(paneSink),
 			StatsSource:              h.surface(),
-			FeedbackSurface:          feedbackSurface(h.surface()),
-			AccountsURL:              accountsBaseURL(),
 			BalanceStore:             h.wallets,
 			OpenOnFallbackModel:      fallback,
 			ProviderResolver:         h.opts.ProviderResolver,
@@ -354,7 +329,7 @@ func (h *Hub) openBound(ctx context.Context, req OpenRequest, inherited *agentco
 	if settings != nil {
 		built.Controller.SetPlanMode(settings.Mode == "plan")
 	}
-	srv := New(built.Controller, bc, h.opts.Serve)
+	srv := New(built.Controller, bc)
 	if branchModelFallback {
 		srv.branchModelFallback = savedModel
 	}
@@ -362,7 +337,6 @@ func (h *Hub) openBound(ctx context.Context, req OpenRequest, inherited *agentco
 	srv.AdoptRuntime(built)
 	h.share(srv)
 	srv.resolver = h.opts.ProviderResolver
-	srv.page = h.opts.Page
 	if h.opts.Grant != nil {
 		h.opts.Grant(srv)
 	}
@@ -427,24 +401,6 @@ func (h *Hub) List() []RuntimeView {
 	return out
 }
 
-// Local reports whether this pane's kernel runs in this process. A remote one
-// has no Server, Events or lease here — they belong to the machine it proxies
-// to, which also already made every decision a host would apply to a pane.
-func (rt *Runtime) Local() bool { return rt.remote == nil }
-
-// localRuntimes returns the panes this process drives itself. Host decisions —
-// the approval posture, the setup surface, the recovery sweep — reach those
-// only: the rest are another kernel's, and reaching into one would nil-panic.
-func (h *Hub) localRuntimes() []*Runtime {
-	out := make([]*Runtime, 0, len(h.order))
-	for _, rt := range h.Runtimes() {
-		if rt.Local() {
-			out = append(out, rt)
-		}
-	}
-	return out
-}
-
 // Runtimes returns the live runtimes, for a host that needs more than the view.
 func (h *Hub) Runtimes() []*Runtime {
 	h.mu.RLock()
@@ -459,9 +415,6 @@ func (h *Hub) Runtimes() []*Runtime {
 }
 
 func (rt *Runtime) view() RuntimeView {
-	if rt.remote != nil {
-		return rt.remoteView()
-	}
 	// A read-only attachment is often only a hand-off window: another pane was
 	// releasing this transcript when it was selected. Reconcile on the normal
 	// runtime refresh; the OS lease stays the arbiter and a live holder wins.
@@ -521,24 +474,10 @@ func (h *Hub) Handler() http.Handler {
 	hostMux.HandleFunc("GET /host/capabilities", h.hostCapabilities)
 	hostMux.HandleFunc("POST /host/pick-folder", h.pickLocalFolderHTTP)
 	hostMux.HandleFunc("GET /host/workspaces/locate", h.locateWorkspace)
-	hostMux.HandleFunc("GET /remotes", h.listRemoteHosts)
-	hostMux.HandleFunc("POST /remotes", h.saveRemoteHost)
-	hostMux.HandleFunc("GET /remotes/candidates", h.remoteCandidates)
-	hostMux.HandleFunc("GET /remotes/wsl", h.remoteWSLDistros)
-	hostMux.HandleFunc("GET /remotes/{host}/tree", h.remoteTree)
-	h.registerRemoteSessionRoutes(hostMux)
-	hostMux.HandleFunc("GET /remotes/{host}/dirs", h.remoteDirs)
-	hostMux.HandleFunc("GET /remotes/{host}/probe", h.remoteProbe)
-	hostMux.HandleFunc("POST /remotes/{host}/workspaces", h.addRemoteWorkspace)
-	hostMux.HandleFunc("POST /remotes/{host}/workspaces/remove", h.removeRemoteWorkspace)
-	hostMux.HandleFunc("POST /remotes/{host}/place", h.placeRemoteHost)
-	hostMux.HandleFunc("POST /remotes/remove", h.removeRemoteHost)
-	hostMux.HandleFunc("POST /remotes/open", h.openRemoteRuntime)
 	h.registerTrayRoutes(hostMux)
 	h.registerNotifyRoutes(hostMux)
 	h.registerOpenWithRoutes(hostMux)
-	hostMux.HandleFunc("GET /studio/logs", h.readStudioLogs)
-	return logMiddleware(h.auth.middleware(h.auth.hostGuard(withPage(csrfGuard(h.auth.mutationGate(h.watchTreeWrites(hostOnly(hostMux, mux)))), h.opts.Page))))
+	return logMiddleware(h.auth.hostGuard(csrfGuard(h.auth.mutationGate(h.watchTreeWrites(hostOnly(hostMux, mux))))))
 }
 
 func (h *Hub) listRuntimes(w http.ResponseWriter, _ *http.Request) {
@@ -588,38 +527,18 @@ func (h *Hub) routeRuntime(w http.ResponseWriter, r *http.Request) {
 	rt.handler.ServeHTTP(w, r)
 }
 
-// routeDefault keeps an unprefixed client working — a browser opened straight
-// at the port, or an older frontend — by serving the first local runtime. With
-// only a remote pane open the request goes to the far kernel, since this side
-// has no server to answer it.
+// routeDefault keeps an unprefixed client working by serving the first runtime.
 func (h *Hub) routeDefault(w http.ResponseWriter, r *http.Request) {
 	h.mu.RLock()
-	var local, far *Runtime
+	var local *Runtime
 	for _, id := range h.order {
-		rt := h.runtimes[id]
-		if rt == nil {
-			continue
-		}
-		if rt.remote == nil {
+		if rt := h.runtimes[id]; rt != nil {
 			local = rt
 			break
-		}
-		if far == nil {
-			far = rt
 		}
 	}
 	h.mu.RUnlock()
 	if local == nil {
-		if far != nil {
-			refuseDeviceBeforeForwarding(refuseLocalOnly(remoteProxy(far.remote.ep))).ServeHTTP(w, r)
-			return
-		}
-		// A reload with every pane closed still needs the page back. Only past
-		// the gate: "/" is public in token mode so a bare shell can bootstrap.
-		if r.Method == http.MethodGet && r.URL.Path == "/" && h.opts.Page != nil && h.auth.authenticated(r) {
-			http.ServeFileFS(w, r, h.opts.Page, "index.html")
-			return
-		}
 		refuse(w, http.StatusServiceUnavailable, "hub.no_runtime_open", "no runtime is open", nil)
 		return
 	}
@@ -629,40 +548,36 @@ func (h *Hub) routeDefault(w http.ResponseWriter, r *http.Request) {
 // publish registers a runtime and freezes the handler that serves it. The
 // prefix is stripped here so the runtime's own routes stay unprefixed.
 func (h *Hub) publish(rt *Runtime) error {
-	if rt.remote != nil {
-		rt.handler = http.StripPrefix(runtimePrefix+rt.ID, refuseDeviceBeforeForwarding(refuseLocalOnly(remoteProxy(rt.remote.ep))))
-	} else {
-		rt.Server.bindMu.Lock()
-		rt.Server.mu.Lock()
-		ctrl, concrete := rt.Server.ctrl.(*control.Controller)
-		projects := projectBindings{dispatch: h.dispatcherFor(rt), open: openProjects}
-		if concrete {
-			rt.Server.currency = &h.currency
-		}
-		rt.Server.mu.Unlock()
-		if concrete {
-			if err := h.currency.Bind(nil, ctrl, rt.Events.SetDisplayCurrency); err != nil {
-				rt.Server.mu.Lock()
-				rt.Server.currency = nil
-				rt.Server.mu.Unlock()
-				rt.Server.bindMu.Unlock()
-				return err
-			}
-		}
-		if concrete {
-			rt.Server.mu.Lock()
-			rt.Server.projects = projects
-			projects.bind(ctrl)
-			rt.Server.mu.Unlock()
-		}
-		rt.Server.bindMu.Unlock()
-		rt.Server.bc.observeTree(h.treeChanged)
-		// A local runtime a Hub publishes is driven by an interactive frontend,
-		// so that binding is completed here, not at whichever entry point made
-		// it — Adopt takes what the host built, and this is the half it cannot.
-		rt.Server.Controller().EnableInteractiveApproval()
-		rt.handler = http.StripPrefix(runtimePrefix+rt.ID, rt.Server.routes())
+	rt.Server.bindMu.Lock()
+	rt.Server.mu.Lock()
+	ctrl, concrete := rt.Server.ctrl.(*control.Controller)
+	projects := projectBindings{dispatch: h.dispatcherFor(rt), open: openProjects}
+	if concrete {
+		rt.Server.currency = &h.currency
 	}
+	rt.Server.mu.Unlock()
+	if concrete {
+		if err := h.currency.Bind(nil, ctrl, rt.Events.SetDisplayCurrency); err != nil {
+			rt.Server.mu.Lock()
+			rt.Server.currency = nil
+			rt.Server.mu.Unlock()
+			rt.Server.bindMu.Unlock()
+			return err
+		}
+	}
+	if concrete {
+		rt.Server.mu.Lock()
+		rt.Server.projects = projects
+		projects.bind(ctrl)
+		rt.Server.mu.Unlock()
+	}
+	rt.Server.bindMu.Unlock()
+	rt.Server.bc.observeTree(h.treeChanged)
+	// A local runtime a Hub publishes is driven by an interactive frontend,
+	// so that binding is completed here, not at whichever entry point made
+	// it — Adopt takes what the host built, and this is the half it cannot.
+	rt.Server.Controller().EnableInteractiveApproval()
+	rt.handler = http.StripPrefix(runtimePrefix+rt.ID, rt.Server.routes())
 	h.mu.Lock()
 	h.runtimes[rt.ID] = rt
 	h.order = append(h.order, rt.ID)
@@ -686,9 +601,7 @@ func (h *Hub) findSession(path string) *Runtime {
 	defer h.mu.RUnlock()
 	for _, id := range h.order {
 		rt := h.runtimes[id]
-		// A remote transcript names a file on another machine: it cannot
-		// collide with a local one, and deduplicating it is that kernel's job.
-		if rt != nil && rt.remote == nil && sessionstore.CanonicalSessionPath(rt.Server.Controller().SessionPath()) == path {
+		if rt != nil && sessionstore.CanonicalSessionPath(rt.Server.Controller().SessionPath()) == path {
 			return rt
 		}
 	}

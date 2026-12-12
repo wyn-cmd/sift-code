@@ -14,6 +14,7 @@ import (
 
 	"reasonix/internal/base/i18n"
 	"reasonix/internal/contract/config"
+	"reasonix/internal/contract/event"
 	"reasonix/internal/contract/surface"
 	"reasonix/internal/frontend/serve"
 	"reasonix/internal/frontend/termrender"
@@ -87,10 +88,7 @@ func runTUI(args []string, version string) int {
 	}
 	bc := serve.NewBroadcaster()
 	cfg, _ := config.Load()
-	reporter := startTUITelemetry(cfg, version, profile, *f.permissionMode,
-		cliTelemetrySessionMode(resumePath != "", strings.TrimSpace(*f.resume) != "", *f.copy),
-		os.Stdin, os.Stdout, os.Stderr)
-	ctrl, err := setupProfileWithOverrides(ctx, *f.model, *f.maxSteps, false, tuiSink(withNotifications(bc, cfg), reporter), profile, cliBuildOverrides{
+	ctrl, err := setupProfileWithOverrides(ctx, *f.model, *f.maxSteps, false, withNotifications(bc, cfg), profile, cliBuildOverrides{
 		AgentComposition: freshCompositionName(*f.agentComposition, resumed), Composition: resumedComposition(resumed),
 		Version: version, WorkspaceRoot: workspaceRoot, OnSessionRecovered: cliSessionRecoveredHandler(leases),
 		Effort: f.effortOverride(), RedactOverride: f.redactOverride(), PermissionAllow: allowed, AdditionalDirs: f.addDirs,
@@ -119,10 +117,9 @@ func runTUI(args []string, version string) int {
 		fmt.Fprintln(os.Stderr, i18n.M.ErrorPrefix, control.SessionInUseMessage(err)+"; "+control.SessionLeaseCloseHint)
 		return 1
 	}
-	serveCfg := config.ServeConfig{AuthMode: "none"}
-	hub := serve.NewHub(serve.HubOptions{Serve: serveCfg, Surface: surface.CLI})
+	hub := serve.NewHub(serve.HubOptions{Surface: surface.CLI})
 	defer hub.Shutdown()
-	adoptFirstPane(hub, ctrl, bc, bc, serveCfg, leases)
+	adoptFirstPane(hub, ctrl, bc, bc, leases)
 	hub.EnableProviderSetupInProcess()
 
 	err = tui.Run(ctx, tui.Options{
@@ -140,7 +137,6 @@ func runTUI(args []string, version string) int {
 		QuitCommands:  builtinSlashNames("/quit"),
 		Statusline:    statuslineRunner(cfg),
 	})
-	reporter.RecordRecovery(ctrl.DrainRecoveryMetrics())
 	if err != nil {
 		fmt.Fprintln(os.Stderr, i18n.M.ErrorPrefix, err)
 		return 1
@@ -225,4 +221,12 @@ func tuiCopyResume(resumePath string) (string, error) {
 		return "", errors.New("--copy requires --resume or --continue")
 	}
 	return copySessionForWriting(resumePath)
+}
+
+// adoptFirstPane binds the TUI's controller to the in-process hub as its first pane.
+func adoptFirstPane(hub *serve.Hub, ctrl *control.Controller, bc *serve.Broadcaster, paneSink event.Sink, leases *control.SessionLeaseKeeper) {
+	srv := serve.New(ctrl, bc)
+	srv.SetPaneSink(paneSink)
+	_ = srv.SetSessionLeases(leases)
+	_, _ = hub.Adopt(srv, bc)
 }

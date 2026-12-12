@@ -716,7 +716,7 @@ func TestRemoveCredentialMarksClearedAndSetRemovesMarker(t *testing.T) {
 	if _, err := SetCredential("KEY_REMOVE_MARKER", "old"); err != nil {
 		t.Fatalf("SetCredential old: %v", err)
 	}
-	if err := RemoveCredential("KEY_REMOVE_MARKER"); err != nil {
+	if err := removeCredentialForTest("KEY_REMOVE_MARKER"); err != nil {
 		t.Fatalf("RemoveCredential: %v", err)
 	}
 	if CredentialStored("KEY_REMOVE_MARKER") {
@@ -916,4 +916,20 @@ func TestLoadDotEnvGlobalCredentialsOverrideEnv(t *testing.T) {
 	if got := os.Getenv("PINNED"); got != "from_credentials" {
 		t.Errorf("global credentials must win over inherited env: PINNED=%q want from_credentials", got)
 	}
+}
+
+// removeCredentialForTest leaves the cleared marker a user's credential store
+// can already hold, so the readers of that marker stay under test.
+func removeCredentialForTest(key string) error {
+	unlock, err := LockUserCredentialEdits()
+	if err != nil {
+		return err
+	}
+	defer unlock()
+	if path := UserCredentialsPath(); path != "" {
+		if err := removeCredentialFromFile(path, key); err != nil {
+			return err
+		}
+	}
+	return os.Unsetenv(key)
 }

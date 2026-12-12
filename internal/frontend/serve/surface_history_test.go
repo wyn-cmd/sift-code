@@ -10,7 +10,6 @@ import (
 	"testing"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/contract/event"
 	"reasonix/internal/state/store"
 )
@@ -48,7 +47,7 @@ func TestSurfaceRecoveryUsesLiveStateAndExpiresAfterRestart(t *testing.T) {
 	var log wireLog
 	log.write(path, []byte(`{"kind":"extension_surface","extension":{"pluginId":"alpha","surfaceId":"view","kind":"view","view":{"body":[{"kind":"text","value":"PRIVATE"}]}}}`))
 	ctl := &surfaceCtl{path: path, surfaces: []event.ExtensionSurfacePayload{{PluginID: "alpha", SurfaceID: "view", Kind: "view", View: &event.ExtensionViewSurface{Body: []event.ExtensionViewNode{{Kind: "text", Value: "live"}}}}}}
-	s := New(ctl, NewBroadcaster(), config.ServeConfig{})
+	s := New(ctl, NewBroadcaster())
 	for _, live := range []bool{true, false} {
 		if !live {
 			ctl.surfaces = nil
@@ -112,7 +111,7 @@ func TestTruncatedLogWithNoSurfaceIsNotAnError(t *testing.T) {
 	if witnessed, err := truncationWitnessed(store.SessionWireLogMeta(path)); err != nil || !witnessed {
 		t.Fatalf("setup: the log must be truncated (witnessed=%v err=%v)", witnessed, err)
 	}
-	rec := fetchSurfaces(New(&surfaceCtl{path: path}, NewBroadcaster(), config.ServeConfig{}))
+	rec := fetchSurfaces(New(&surfaceCtl{path: path}, NewBroadcaster()))
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status %d: %s", rec.Code, rec.Body.String())
 	}
@@ -129,7 +128,7 @@ func TestTruncatedLogThatDroppedASurfaceSaysSo(t *testing.T) {
 	log.write(path, []byte(viewFrame))
 	fillTo(t, &log, path)
 	log.write(path, []byte(`{"kind":"extension_surface","extension":{"pluginId":"beta","surfaceId":"late","kind":"view","view":{"body":[{"kind":"text","value":"y"}]}}}`))
-	rec := fetchSurfaces(New(&surfaceCtl{path: path}, NewBroadcaster(), config.ServeConfig{}))
+	rec := fetchSurfaces(New(&surfaceCtl{path: path}, NewBroadcaster()))
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status %d: %s", rec.Code, rec.Body.String())
 	}
@@ -144,7 +143,7 @@ func TestTruncatedLogThatDroppedASurfaceSaysSo(t *testing.T) {
 	// forget it when it records a later refusal.
 	var restarted wireLog
 	restarted.write(path, []byte(`{"kind":"notice","text":"refused again"}`))
-	if got := decodeReplay(t, fetchSurfaces(New(&surfaceCtl{path: path}, NewBroadcaster(), config.ServeConfig{}))); got.Incomplete != replayDropped {
+	if got := decodeReplay(t, fetchSurfaces(New(&surfaceCtl{path: path}, NewBroadcaster()))); got.Incomplete != replayDropped {
 		t.Fatalf("after a restart incomplete = %q, want it kept", got.Incomplete)
 	}
 }
@@ -158,7 +157,7 @@ func TestOldTruncationRecordDoesNotWarn(t *testing.T) {
 	if err := os.WriteFile(store.SessionWireLogMeta(path), []byte(`{"truncated":true}`), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	rec := fetchSurfaces(New(&surfaceCtl{path: path}, NewBroadcaster(), config.ServeConfig{}))
+	rec := fetchSurfaces(New(&surfaceCtl{path: path}, NewBroadcaster()))
 	got := decodeReplay(t, rec)
 	if rec.Code != http.StatusOK || len(got.Surfaces) != 1 || got.Incomplete != "" {
 		t.Fatalf("old record = %d %+v, want the surface and no warning", rec.Code, got)
@@ -173,7 +172,7 @@ func TestUnreadableSurfaceHistoryIsATypedError(t *testing.T) {
 	} {
 		path := filepath.Join(testenv.TempDir(t), "session.jsonl")
 		damage(path)
-		rec := fetchSurfaces(New(&surfaceCtl{path: path}, NewBroadcaster(), config.ServeConfig{}))
+		rec := fetchSurfaces(New(&surfaceCtl{path: path}, NewBroadcaster()))
 		var body struct {
 			Code string `json:"code"`
 		}

@@ -10,7 +10,6 @@ import (
 	"testing"
 	"time"
 
-	"reasonix/internal/contract/config"
 	"reasonix/internal/contract/event"
 	"reasonix/internal/contract/eventwire"
 	"reasonix/internal/contract/tool"
@@ -33,7 +32,7 @@ func TestStatusProjectsThePendingApprovalTheEventAnnounced(t *testing.T) {
 		Policy: permission.New("ask", nil, nil, nil),
 	})
 	ctrl.EnableInteractiveApproval()
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	defer srv.Close()
 
 	frames, cancel := bc.Subscribe()

@@ -11,7 +11,6 @@ import (
 	"reasonix/internal/assembly/boot"
 	"reasonix/internal/base/testenv"
 	"reasonix/internal/contract/agentcomposition"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/contract/event"
 	"reasonix/internal/contract/tool"
 	"reasonix/internal/runtime/agent"
@@ -59,7 +58,7 @@ func compositionSwitchFixture(t *testing.T) (*Server, *control.Controller) {
 	if err := old.SnapshotRewrite(); err != nil {
 		t.Fatal(err)
 	}
-	s := New(old, NewBroadcaster(), config.ServeConfig{})
+	s := New(old, NewBroadcaster())
 	s.compositionAssembly = &compositionAssembly{build: build}
 	t.Cleanup(func() { s.ctl().Close(); old.Close() })
 	closeSharedCatalogsOnCleanup(t)

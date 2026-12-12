@@ -343,10 +343,6 @@ func (h *Hub) muxAttach(w http.ResponseWriter, r *http.Request) {
 		notFound(w, "runtime", id)
 		return
 	}
-	if !rt.Local() {
-		refuse(w, http.StatusConflict, codeMuxNotLocal, "this pane is driven from another machine and keeps its own stream", nil)
-		return
-	}
 	after := int64(0)
 	if body.After != nil && *body.After > 0 {
 		after = *body.After

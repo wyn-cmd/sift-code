@@ -68,7 +68,7 @@ func (f *dispatchFixture) adopt(root, path string) *Runtime {
 	})
 	f.t.Cleanup(ctrl.Close)
 	bc := NewBroadcaster()
-	rt, err := f.hub.Adopt(New(ctrl, bc, config.ServeConfig{}), bc)
+	rt, err := f.hub.Adopt(New(ctrl, bc), bc)
 	if err != nil {
 		f.t.Fatal(err)
 	}
@@ -112,7 +112,7 @@ func TestDispatchDefaultsOpenASessionAndDeliverTheTask(t *testing.T) {
 		t.Fatalf("result = %+v, opened %d; want the billing project, a key, an id and one pane", got, f.opened)
 	}
 	var receiver *control.Controller
-	for _, rt := range f.hub.localRuntimes() {
+	for _, rt := range f.hub.Runtimes() {
 		if c, ok := rt.Server.Controller().(*control.Controller); ok && c.PeerKey() == got.Key {
 			receiver = c
 		}
@@ -160,7 +160,7 @@ func TestDispatchRefusesWithTypedIdentities(t *testing.T) {
 			t.Errorf("%s: err = %v, want %v", name, err, tc.want)
 		}
 	}
-	if got := len(f.hub.localRuntimes()); got != 1 {
+	if got := len(f.hub.Runtimes()); got != 1 {
 		t.Fatalf("%d panes left open, want only the sender's (a declined folder is never opened)", got)
 	}
 }
@@ -172,7 +172,7 @@ func TestADispatchedSessionCannotDispatchFurther(t *testing.T) {
 	if _, err := sender.DispatchToProject(context.Background(), "billing", "x"); err != nil {
 		t.Fatal(err)
 	}
-	for _, rt := range f.hub.localRuntimes() {
+	for _, rt := range f.hub.Runtimes() {
 		c := rt.Server.Controller().(*control.Controller)
 		if c.OpenedByDispatch() {
 			if _, err := c.DispatchToProject(context.Background(), "alpha", "back again"); !errors.Is(err, control.ErrDispatchNested) {
@@ -215,7 +215,7 @@ func (f *dispatchFixture) wantReleasedByDispatch(receiver, sender string) {
 
 func (f *dispatchFixture) paneOf(key string) *control.Controller {
 	f.t.Helper()
-	for _, rt := range f.hub.localRuntimes() {
+	for _, rt := range f.hub.Runtimes() {
 		if c, ok := rt.Server.Controller().(*control.Controller); ok && c.PeerKey() == key {
 			return c
 		}
@@ -391,7 +391,7 @@ func TestTheSessionCeilingBoundsHowManyPanesOneSessionKeepsOpen(t *testing.T) {
 	if _, err := sender.DispatchToProject(ctx, "one", "again"); err != nil {
 		t.Fatalf("a task to a pane already open must not count against the ceiling: %v", err)
 	}
-	for _, rt := range f.hub.localRuntimes() {
+	for _, rt := range f.hub.Runtimes() {
 		if rt.Server.Controller().(*control.Controller).PeerKey() == first.Key {
 			_ = f.hub.Close(rt.ID)
 		}

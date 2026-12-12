@@ -5,7 +5,6 @@ import (
 	"testing"
 
 	"reasonix/internal/contract/agentcomposition"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/contract/tool"
 	"reasonix/internal/runtime/agent"
 	"reasonix/internal/session/control"
@@ -25,7 +24,7 @@ func TestDispatchKeepsTheExactCompositionAndRefusesAnotherWorkspace(t *testing.T
 		SessionPath: sessionstore.NewSessionPath(SessionDirFor(root), "bound"), Peers: control.PeersOptions{Dir: f.peersDir}, Posture: control.PostureEvidence{Home: f.home}})
 	t.Cleanup(ctrl.Close)
 	bc := NewBroadcaster()
-	rt, err := f.hub.Adopt(New(ctrl, bc, config.ServeConfig{}), bc)
+	rt, err := f.hub.Adopt(New(ctrl, bc), bc)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -47,7 +46,7 @@ func TestDispatchKeepsTheExactCompositionAndRefusesAnotherWorkspace(t *testing.T
 	if _, err := f.hub.openBound(t.Context(), OpenRequest{Root: other}, b); !errors.Is(err, agentcomposition.ErrUnavailable) {
 		t.Fatalf("an invalid inherited binding opened a history-only runtime: %v", err)
 	}
-	if len(f.hub.localRuntimes()) != 2 {
+	if len(f.hub.Runtimes()) != 2 {
 		t.Fatal("a failed inherited binding still published a runtime")
 	}
 }

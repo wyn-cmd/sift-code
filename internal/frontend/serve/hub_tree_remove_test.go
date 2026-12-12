@@ -13,6 +13,7 @@ import (
 	"testing"
 
 	"reasonix/internal/base/testenv"
+	"reasonix/internal/contract/config"
 	"reasonix/internal/contract/provider"
 	"reasonix/internal/state/store"
 )
@@ -272,5 +273,32 @@ func TestRemoveSessionClosesAnIdlePaneShowingIt(t *testing.T) {
 	}
 	if _, err := os.Stat(path); !os.IsNotExist(err) {
 		t.Errorf("transcript survived the delete: %v", err)
+	}
+}
+
+// writeOpenableConfig gives a hub the one thing Open needs: a provider to
+// assemble against. Nothing dials it — the address is deliberately dead.
+func writeOpenableConfig(t *testing.T) {
+	t.Helper()
+	t.Setenv("REASONIX_HOME", testenv.TempDir(t))
+	closeSharedCatalogsOnCleanup(t)
+	path := config.UserConfigPath()
+	if path == "" {
+		t.Fatal("user config path is empty")
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	body := `default_model = "default/shared-chat"
+
+[[providers]]
+name = "default"
+kind = "openai"
+base_url = "http://127.0.0.1:1/v1"
+models = ["shared-chat"]
+default = "shared-chat"
+`
+	if err := os.WriteFile(path, []byte(body), 0o600); err != nil {
+		t.Fatal(err)
 	}
 }

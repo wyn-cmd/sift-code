@@ -83,7 +83,7 @@ func RenderTOMLForScope(c *Config, scope RenderScope) string {
 
 		renderProgressWatchSection(&b, c)
 		renderAutoArchiveSection(&b, c)
-		renderServeAndPeers(&b, c)
+		renderPeersAndMods(&b, c)
 		renderObservabilitySection(&b, c)
 		renderNotificationsSection(&b, c)
 	}

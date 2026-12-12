@@ -104,8 +104,6 @@ type controllerDeps struct {
 	balance *billing.Cache
 	tariff  TariffSource
 
-	feedback FeedbackOptions
-
 	// jobs is the session-scoped background-job manager. The agent's background
 	// tools spawn into it; Compose drains its completion notes into the next turn;
 	// Close cancels its still-running jobs.
@@ -197,7 +195,6 @@ func newControllerDeps(opts Options, sink event.Sink, usageTee *goalUsageTee, ru
 		sessionRecoveryMeta: opts.SessionRecoveryMeta,
 		balance:             opts.Balance,
 		tariff:              opts.Tariff,
-		feedback:            opts.Feedback,
 		jobs:                opts.Jobs,
 		subagents:           opts.Subagents,
 		taskStore:           opts.TaskStore,

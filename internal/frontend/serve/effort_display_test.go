@@ -33,7 +33,7 @@ func TestTheStatusEffortFollowsTheChoiceEvenWhenTheRequestDoesNotChange(t *testi
 		SessionDir:          testenv.TempDir(t),
 	})
 	defer ctrl.Close()
-	server := New(ctrl, bc, config.ServeConfig{})
+	server := New(ctrl, bc)
 	server.buildController = func(context.Context, string) (*control.Controller, error) {
 		t.Fatal("a depth that sends the same request must not rebuild")
 		return nil, nil

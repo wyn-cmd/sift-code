@@ -60,7 +60,7 @@ func modelsByRef(t *testing.T, cfgBody string) map[string]modelEntry {
 	ctrl := control.New(control.Options{
 		Sink: bc, Label: "text-only", ModelRef: "mixed/text-only", SessionDir: testenv.TempDir(t),
 	})
-	srv := httptest.NewServer(operatorHandler(New(ctrl, bc, config.ServeConfig{})))
+	srv := httptest.NewServer(operatorHandler(New(ctrl, bc)))
 	defer srv.Close()
 
 	resp, err := http.Get(srv.URL + "/models")

@@ -40,7 +40,7 @@ func TestMCPAuthenticationPendingInstallKeepsChosenScope(t *testing.T) {
 			t.Cleanup(host.Close)
 			ctrl := control.New(control.Options{Host: host, Registry: tool.NewRegistry(), PluginCtx: t.Context(), WorkspaceRoot: workspace})
 			t.Cleanup(ctrl.Close)
-			srv := httptest.NewServer(operatorHandler(New(ctrl, NewBroadcaster(), config.ServeConfig{})))
+			srv := httptest.NewServer(operatorHandler(New(ctrl, NewBroadcaster())))
 			t.Cleanup(srv.Close)
 			resp := postJSON(t, srv.URL+"/mcp/install", map[string]any{
 				"scope":  scope,

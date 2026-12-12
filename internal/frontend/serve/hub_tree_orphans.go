@@ -24,7 +24,7 @@ func (h *Hub) orphanPanes(tree []treeWorkspace) []orphanPane {
 		}
 	}
 	var out []orphanPane
-	for _, rt := range h.localRuntimes() {
+	for _, rt := range h.Runtimes() {
 		ctrl := rt.Server.Controller()
 		path := ctrl.SessionPath()
 		if path == "" || !sessionstore.IsVisibleSession(path) || rows[rt.ID] {
