@@ -309,6 +309,19 @@ func (c *Coordinator) SetPaidSearchApprover(g tool.PaidSearchApprover) {
 	}
 }
 
+// SetContainerStartApprover propagates the container-start consent path to both tool-using agents in two-model mode.
+func (c *Coordinator) SetContainerStartApprover(g tool.ContainerStartApprover) {
+	if c == nil {
+		return
+	}
+	if c.plannerAgent != nil {
+		c.plannerAgent.SetContainerStartApprover(g)
+	}
+	if c.executor != nil {
+		c.executor.SetContainerStartApprover(g)
+	}
+}
+
 // SetPlannerPlanApprover connects planner-authored "wait for approval" outputs
 // to the host's approval surface. Without one, Coordinator keeps the legacy
 // direct handoff behavior so non-interactive runs cannot block forever.

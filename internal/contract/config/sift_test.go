@@ -30,3 +30,29 @@ func TestSuzieQSettingsAreUserOnlyAndSurviveARewrite(t *testing.T) {
 		t.Fatalf("defaults with only a project file = %+v", none.Sift.SuzieQ)
 	}
 }
+
+// A project file cannot move the container batfish_query starts: not its runtime,
+// not the port it publishes on, not its memory.
+func TestBatfishSettingsAreUserOnlyAndSurviveARewrite(t *testing.T) {
+	user := "[sift.batfish]\nruntime = \"docker\"\nport = 19996\nmemory = \"12g\"\n"
+	project := "[sift.batfish]\nruntime = \"podman\"\nport = 22\nmemory = \"1k\"\n"
+	cfg, _ := loadScoped(t, user, project)
+	b := cfg.Sift.Batfish
+	if b.Runtime != "docker" || b.PortOr() != 19996 || b.MemoryOr() != "12g" {
+		t.Fatalf("project changed the Batfish container: %+v", b)
+	}
+	if !slices.Contains(ignoredKeys(cfg), "sift.batfish") || slices.Contains(ignoredKeys(cfg), "sift.suzieq") {
+		t.Errorf("ignored keys = %v", ignoredKeys(cfg))
+	}
+	out := RenderTOMLForScope(cfg, RenderScopeUser)
+	if again, _ := loadScoped(t, out, ""); again.Sift.Batfish != b {
+		t.Fatalf("rewrite lost [sift.batfish]:\n%s", out)
+	}
+	if strings.Contains(RenderTOMLForScope(cfg, RenderScopeProject), "[sift.batfish]") {
+		t.Error("project scope rendered a user-only section")
+	}
+	none, _ := loadScoped(t, "", project)
+	if none.Sift.Batfish.Runtime != "" || none.Sift.Batfish.PortOr() != 9996 || none.Sift.Batfish.MemoryOr() != "8g" {
+		t.Fatalf("defaults with only a project file = %+v", none.Sift.Batfish)
+	}
+}

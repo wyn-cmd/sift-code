@@ -375,7 +375,7 @@ func (b *builder) wireTools() error {
 		sift.Register(t.reg, root, env.bash, sift.SuzieQEndpoint{URL: sq.URL, KeyEnv: sq.KeyEnv(), VerifyTLS: sq.TLSVerified(), Key: func() (string, bool) {
 			r := config.ResolveCredentialForRoot(root, sq.KeyEnv())
 			return r.Value, r.Set
-		}})
+		}}, sift.BatfishEndpoint{Runtime: cfg.Sift.Batfish.Runtime, Port: cfg.Sift.Batfish.PortOr(), Memory: cfg.Sift.Batfish.MemoryOr()})
 	}
 	bindFileViews(t.reg, cfg.Tools.ChangedFilesProtected())
 	t.peerLink, t.peerTools = peerTools(t.reg, cfg)

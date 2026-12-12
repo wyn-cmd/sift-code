@@ -54,7 +54,8 @@
         {"id": "update_goal"}, {"id": "web_fetch", "optional": true},
         {"id": "secret_scan"}, {"id": "log_triage"}, {"id": "config_audit"},
         {"id": "net_calc"}, {"id": "net_config_lint"}, {"id": "pcap_inspect"}, {"id": "sift_tool"},
-        {"id": "trivy_scan"}, {"id": "tshark_inspect"}, {"id": "osquery_query"}, {"id": "suzieq_query"}
+        {"id": "trivy_scan"}, {"id": "tshark_inspect"}, {"id": "osquery_query"}, {"id": "suzieq_query"},
+        {"id": "batfish_query"}
       ]
     },
     "skills": {"mode":"inherit","members":[]}, "mcp": {"mode":"inherit","members":[]},
