@@ -1,7 +1,9 @@
 package main
 
 import (
+	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -24,15 +26,17 @@ var (
 	tsTagListRe = regexp.MustCompile(`(?s)const CONTROL =\s*/<\((.*?)\)\[`)
 )
 
-// checkTransientTagParity holds the page's control-block list to the kernel's.
-// This list has drifted twice: the history index named five of eleven, the page
-// three of thirteen — and a tag the page does not know is markup it prints as
-// something the user said. Compared as sets: the alternation and the slice have
-// no reason to agree on order.
+// checkTransientTagParity holds the page's control-block list to the kernel's:
+// a tag the page does not know is markup it prints as something the user said.
+// Compared as sets, since the alternation and the slice need not agree on order.
+// A tree without the page has no second copy, as wireScan treats a port file.
 func checkTransientTagParity(root string) []Finding {
 	kernel, err := tagsIn(root, goTagFile, goTagListRe, goTagRe)
 	if err != nil {
 		return []Finding{{goTagFile, 1, ruleWireParity, err.Error(), 1}}
+	}
+	if _, err := os.Stat(filepath.Join(root, tsTagFile)); errors.Is(err, fs.ErrNotExist) {
+		return nil
 	}
 	page, err := tagsIn(root, tsTagFile, tsTagListRe, regexp.MustCompile(`([a-z-]+)`))
 	if err != nil {

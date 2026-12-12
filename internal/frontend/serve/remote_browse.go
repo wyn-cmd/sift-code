@@ -42,7 +42,7 @@ func (h *Hub) remoteDirs(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusInternalServerError, err)
 		return
 	}
-	listing, err := h.opts.Remote.Browse(operationContext(r), host, strings.TrimSpace(r.URL.Query().Get("path")))
+	listing, err := h.opts.Remote.Browse(r.Context(), host, strings.TrimSpace(r.URL.Query().Get("path")))
 	if err != nil {
 		writeErr(w, http.StatusBadGateway, err)
 		return
@@ -64,7 +64,7 @@ func (h *Hub) remoteProbe(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusInternalServerError, err)
 		return
 	}
-	report, err := h.opts.Remote.Probe(operationContext(r), host)
+	report, err := h.opts.Remote.Probe(r.Context(), host)
 	if err != nil {
 		writeErr(w, http.StatusBadGateway, err)
 		return

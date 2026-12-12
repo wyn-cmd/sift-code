@@ -40,7 +40,9 @@ func TestStudioLogsNamesTheDirectoryAndTheCrashFilesWaitingThere(t *testing.T) {
 }
 
 func TestStudioLogsRefusesByNameWhenNoShellDeclaredOne(t *testing.T) {
-	srv := studioServer(t, nil)
+	t.Setenv("REASONIX_HOME", testenv.TempDir(t))
+	srv := httptest.NewServer(operatorHandler(NewHub(HubOptions{})))
+	t.Cleanup(srv.Close)
 	resp, err := http.Get(srv.URL + "/studio/logs")
 	if err != nil {
 		t.Fatal(err)
@@ -48,4 +50,19 @@ func TestStudioLogsRefusesByNameWhenNoShellDeclaredOne(t *testing.T) {
 	if code := refusalCode(t, resp); code != codeNoLogs {
 		t.Fatalf("code = %q, want %q", code, codeNoLogs)
 	}
+}
+
+func refusalCode(t *testing.T, resp *http.Response) string {
+	t.Helper()
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusNotFound {
+		t.Fatalf("status = %d, want 404", resp.StatusCode)
+	}
+	var body struct {
+		Code string `json:"code"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&body); err != nil {
+		t.Fatal(err)
+	}
+	return body.Code
 }

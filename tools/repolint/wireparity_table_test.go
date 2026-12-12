@@ -64,6 +64,9 @@ func TestAddedWireMirrorsResolveAndAreUnique(t *testing.T) {
 			continue
 		}
 
+		if !pageShipped(root) {
+			continue
+		}
 		body, ok := tsBodies[m.tsFile]
 		if !ok {
 			raw, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(m.tsFile)))
@@ -86,6 +89,13 @@ func TestAddedWireMirrorsResolveAndAreUnique(t *testing.T) {
 			t.Errorf("%s is not exact: Go sends %v, TS reads %v", pair, sortedCopy(goFields), sortedCopy(tsFields))
 		}
 	}
+}
+
+// pageShipped reports whether this tree carries the desktop page whose copies
+// the registry names; a tree without it has nothing on the reading side.
+func pageShipped(root string) bool {
+	_, err := os.Stat(filepath.Join(root, "desktop", "frontend-next"))
+	return err == nil
 }
 
 func sortedCopy(names []string) []string {
@@ -118,6 +128,9 @@ func TestAddedWireMirrorDroppedFieldIsNamed(t *testing.T) {
 	goFields, ok := wireFieldNames(src.file, m.goType)
 	if !ok {
 		t.Fatalf("%s does not resolve", m.goType)
+	}
+	if !pageShipped(root) {
+		t.Skip("this tree ships no desktop page to drop a field from")
 	}
 	raw, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(m.tsFile)))
 	if err != nil {

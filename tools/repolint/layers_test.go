@@ -20,13 +20,6 @@ func TestLayeringContract(t *testing.T) {
 		{"desktop host may use the controller", "desktop", "internal/session/control", false},
 		{"controller may use the kernel", "internal/session/control", "internal/runtime/agent", false},
 		{"kernel may use a utility package", "internal/runtime/agent", "internal/base/fileutil", false},
-		{"host adapter may use the frontend whose port it implements", "internal/frontend/remotehost", "internal/frontend/serve", false},
-		{"host adapter may use the kernel below it", "internal/frontend/remotehost", "internal/platform/remote/attach", false},
-		{"a host assembles a host adapter", "cmd/reasonix-studio-host", "internal/frontend/remotehost", false},
-		{"a shell assembles a host adapter", "desktop/next", "internal/frontend/remotehost", false},
-		{"the kernel may not reach a host adapter", "internal/runtime/agent", "internal/frontend/remotehost", true},
-		{"the controller may not reach a host adapter", "internal/session/control", "internal/frontend/remotehost", true},
-		{"a utility may not reach a host adapter", "internal/base/fileutil", "internal/frontend/remotehost", true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if got := violates(tc.pkg, tc.dep) != ""; got != tc.wantViolation {

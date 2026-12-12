@@ -15,6 +15,13 @@ type NotifyMessages struct {
 	UnattendedMessages
 	PaidSearchMessages
 	MCPSignInMessages
+	ContainerStartMessages
+}
+
+// ContainerStartMessages is the consent card shown before a tool starts a local
+// container.
+type ContainerStartMessages struct {
+	ContainerStartReasonFmt string // %[1]s runtime, %[2]s image, %[3]s address, %[4]s memory, %[5]s purpose
 }
 
 // AskTimeoutMessages is the /ask-timeout command's text.

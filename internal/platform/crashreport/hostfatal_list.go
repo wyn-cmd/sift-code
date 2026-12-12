@@ -7,6 +7,8 @@ import (
 	"time"
 )
 
+const hostFatalPrefix = "host-"
+
 // FatalLogInfo describes one crash file a host left behind.
 type FatalLogInfo struct {
 	Name  string

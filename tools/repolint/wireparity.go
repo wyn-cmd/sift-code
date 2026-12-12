@@ -27,7 +27,6 @@ const (
 	tsScheduleFile  = "desktop/frontend-next/src/port/schedule.ts"
 	tsReplayFile    = "desktop/frontend-next/src/port/surface_replay.ts"
 	tsShellFile     = "desktop/frontend-next/src/port/shell.ts"
-	tsShareFile     = "desktop/frontend-next/src/port/share.ts"
 	tsProviderFile  = "desktop/frontend-next/src/port/provider.ts"
 	tsFeedbackFile  = "desktop/frontend-next/src/port/feedback.ts"
 	tsWorkspaceFile = "desktop/frontend-next/src/port/workspace.ts"
@@ -137,14 +136,6 @@ var mirroredWireTypesHead = []wireMirror{
 	{"internal/frontend/serve/history.go", "historyMessage", tsSessionFile, "HistoryMessage"},
 	{"internal/frontend/serve/history_page.go", "historyPageResponse", tsSessionFile, "HistoryPage"},
 	{"internal/frontend/serve/history_page.go", "historyPageToolContext", tsSessionFile, "HistoryToolContext"},
-	// Who can reach this window from another device. A device the page cannot
-	// list is one the person at the window cannot see to disconnect.
-	{"internal/frontend/serve/device_share.go", "ShareStatus", tsShareFile, "ShareStatus"},
-	{"internal/frontend/serve/device_share.go", "CloudRemoteStatus", tsShareFile, "CloudRemoteStatus"},
-	{"internal/frontend/serve/device_share.go", "ShareAddress", tsShareFile, "ShareAddress"},
-	{"internal/frontend/serve/device_share.go", "ShareOffer", tsShareFile, "ShareOffer"},
-	{"internal/frontend/serve/device_registry.go", "DeviceView", tsShareFile, "PairedDevice"},
-	{"internal/frontend/serve/device_gate.go", "DeviceSelf", tsShareFile, "DeviceSelf"},
 	{"internal/session/control/boundary.go", "PermissionLists", tsBoundaryFile, "PermissionLists"},
 	{"internal/session/control/boundary.go", "PermissionRules", tsBoundaryFile, "PermissionRules"},
 	{"internal/session/control/boundary.go", "SandboxSettings", tsBoundaryFile, "SandboxSettings"},
@@ -219,8 +210,6 @@ var mirroredWireTypesHead = []wireMirror{
 	{"internal/session/control/auto_archive.go", "AutoArchiveSettings", tsBoundaryFile, "AutoArchiveSettings"},
 	{"internal/frontend/serve/notifications.go", "NotifyPrefs", tsPortFile, "NotifyPrefs"},
 	{"internal/frontend/serve/notifications.go", "PhoneNotifyPrefs", tsPortFile, "PhoneNotifyPrefs"},
-	{"internal/frontend/serve/share_phones.go", "PhoneView", tsShareFile, "PhoneView"},
-	{"internal/frontend/serve/share_phones.go", "PhoneList", tsShareFile, "PhoneList"},
 	// RemoteHostEdit is left out on purpose: the kernel still takes the single
 	// `workspace` an old row was saved with, which the page deliberately does
 	// not send. An under-filled request is not a picture that cannot be read.
@@ -252,16 +241,6 @@ var mirroredWireTypesHead = []wireMirror{
 	// How a window learns a prompt was answered in another one. A field it
 	// cannot read is a card left answerable over a decision already made.
 	{"internal/contract/eventwire/wire.go", "DecisionReceipt", tsWireFile, "DecisionReceipt"},
-	// What an install in flight is doing. The page polls it and renders one
-	// sentence per phase; a phase it cannot read renders as nothing, which on
-	// the long pause after the last byte is indistinguishable from a hang.
-	{"internal/platform/update/progress.go", "Progress", tsVersionFile, "UpdateProgress"},
-	// The panel lists these and offers a notes view only for a row that says it
-	// has them; a field it cannot read is a row that never offers one.
-	{"internal/platform/update/hub.go", "VersionEntry", tsVersionFile, "VersionEntry"},
-	{"internal/platform/update/hub.go", "VersionHub", tsVersionFile, "VersionHub"},
-	{"internal/platform/update/hub.go", "WithdrawnNote", tsVersionFile, "WithdrawnNote"},
-	{"internal/platform/update/notes.go", "VersionNotes", tsVersionFile, "VersionNotes"},
 	// Where the logs and crash files are. A field the page cannot read is a path
 	// it cannot show to someone asked where to look.
 	{"internal/frontend/serve/studio_logs.go", "studioLogs", tsVersionFile, "StudioLogs"},

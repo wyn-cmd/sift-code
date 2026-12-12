@@ -59,6 +59,22 @@ func TestTransientTagParityReportsBothDirections(t *testing.T) {
 	}
 }
 
+// A tree that ships no page holds one copy, so there is nothing to drift; the
+// kernel's declaration is still read, so moving it still fails.
+func TestTransientTagParityWithoutAPageChecksOnlyTheKernel(t *testing.T) {
+	root := testenv.TempDir(t)
+	path := filepath.Join(root, goTagFile)
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte("package agent\n\nvar TransientUserBlockTags = []string{\n\t\"kept\",\n}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if got := checkTransientTagParity(root); len(got) != 0 {
+		t.Fatalf("checkTransientTagParity = %v, want none without a page", got)
+	}
+}
+
 // A declaration the check can no longer find must fail loudly. Returning an
 // empty set would read as parity and put the drift back where it started.
 func TestTransientTagParityFailsWhenDeclarationMoves(t *testing.T) {

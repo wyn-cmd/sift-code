@@ -35,7 +35,6 @@ var leaves = []string{
 	"internal/contract/walletformat",
 	"internal/model/billing",
 	"internal/platform/browser",
-	"internal/platform/computer",
 	"internal/base/diff",
 	"internal/ext/extension/rpcwire",
 	"internal/state/execgraph",
@@ -79,15 +78,6 @@ var leaves = []string{
 	"internal/state/workspacelist",
 }
 
-// A host adapter implements a frontend's driven port and is shared by the hosts
-// that need it. It sits beside the frontends rather than below them: it consumes
-// their contracts by design, nothing in the kernel may reach it, and only a host
-// assembles one. remotehost holds the machines a Studio opens a workspace on —
-// the connection, not the window — so neither shell owns it.
-var hostAdapters = []string{
-	"internal/frontend/remotehost",
-}
-
 func checkLayering(imports map[string][]importRef) []Finding {
 	var out []Finding
 	for _, rel := range sortedKeys(imports) {
@@ -113,8 +103,6 @@ func violates(pkg, dep string) string {
 		return fmt.Sprintf("%s may not import %s: the controller is reachable from frontends and entrypoints only", pkg, dep)
 	case matches(frontends, dep) && !above(pkg):
 		return fmt.Sprintf("%s may not import the %s frontend: move shared behavior below the controller", pkg, dep)
-	case matches(hostAdapters, dep) && !above(pkg):
-		return fmt.Sprintf("%s may not import the %s host adapter: it is assembled by hosts, not reached from below", pkg, dep)
 	}
 	return ""
 }
@@ -129,9 +117,9 @@ func host(pkg string) bool {
 }
 
 // above reports whether a package sits at or over the frontend line, which is
-// the only place a frontend or a host adapter may be imported from.
+// the only place a frontend may be imported from.
 func above(pkg string) bool {
-	return matches(frontends, pkg) || matches(hostAdapters, pkg) || host(pkg)
+	return matches(frontends, pkg) || host(pkg)
 }
 
 func under(pkg, root string) bool { return pkg == root || strings.HasPrefix(pkg, root+"/") }

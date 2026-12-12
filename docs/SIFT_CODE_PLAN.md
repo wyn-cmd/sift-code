@@ -38,7 +38,7 @@ Every change must uphold four non-negotiable invariants:
 | LLM-Egress Redaction | `internal/base/secrets/egress_redactor.go` | Session-scoped deterministic secret/PII redactor (`[REDACTED:KIND:N]`) |
 | Runtime Choke Point | `internal/runtime/agent/run_loop.go` | Applies `EgressRedactor` to tool `Content` and `RawContent` before model history |
 | Boot Wiring | `internal/assembly/boot/build.go` | Activates `sift.Register()` and auto-redaction for hardened compositions |
-| Native Domain Tools | `internal/tools/sift/` | `secret_scan`, `log_triage`, `config_audit`, `sift_tool`, `net_calc`, `net_config_lint`, `pcap_inspect`, `osquery_query`, `suzieq_query` |
+| Native Domain Tools | `internal/tools/sift/` | `secret_scan`, `log_triage`, `config_audit`, `sift_tool`, `net_calc`, `net_config_lint`, `pcap_inspect`, `osquery_query`, `suzieq_query`, `batfish_query` |
 | External Scanner Adapters | `internal/tools/sift/scanner_exec.go` + `*_scan.go`, `tshark_inspect.go` | `semgrep_scan`, `trivy_scan`, `yara_scan`, `tshark_inspect`: typed arguments, no shell, workspace-confined paths, launched under the bash OS sandbox spec |
 | Remote NetDiag Safety | `internal/safety/shellsafe/netdiag.go` | Bypass-resistant read-only Linux & enterprise `show` SSH command allowlist |
 | Embedded Skills | `internal/ext/skill/builtincontent/` | Manual-invocation read-only playbooks (`/sec-audit`, `/incident-triage`, `/net-review`, `/pcap-hunt`, `/linux-net-diag`) |
@@ -64,7 +64,6 @@ Every change must uphold four non-negotiable invariants:
 - [x] Implemented `net_calc` (IPv4/IPv6 CIDR/subnet info, containment, overlap, splitting, well-known port lookup).
 - [x] Implemented `net_config_lint` across Linux (`nftables`/`iptables`/WireGuard), Enterprise (Cisco IOS/NX-OS, Junos, Arista), Cloud/K8s (`NetworkPolicy`, VPC SG), and Proxy (`nginx`/HAProxy).
 - [x] Implemented zero-dependency pure-Go `pcap_inspect` for classic `.pcap` and `.pcapng` captures (flows, protocols, TCP SYN/RST, DNS queries).
-- [x] Added `shellsafe.IsReadOnlyRemoteNetDiag` allowlist with chaining/injection rejection tests.
 - [x] Added embedded read-only skills `/net-review`, `/pcap-hunt`, and `/linux-net-diag`.
 
 ### Phase 4: TUI Polish, Branding, `v0.1.0` Release & Post-Release Self-Update (Done)
@@ -72,7 +71,8 @@ Every change must uphold four non-negotiable invariants:
 - [x] **`sift-code doctor sift` Extensions:** Reports `[secrets]` egress redaction policy, detected `wyn-cmd` CLIs (`sift.DetectInstalledTools()`), system net/sec CLIs (`tshark`, `tcpdump`, `mtr`, `dig`, `ss`, `nft`, `iptables`, `wg`, `semgrep`, `trivy`, `yara`, `osqueryi`, `nuclei`, `nmap`), and SSH config (`--json`).
 - [x] **First Working Release (`v0.1.0`):** Published cross-compiled static archives (`darwin`, `linux`, and unsigned `windows` CLI `.zip` builds for `amd64`/`arm64` + `SHA256SUMS`) to `wyn-cmd/sift-code` GitHub Releases.
 - [x] **CLI Self-Upgrade:** Re-pointed `internal/frontend/cli/upgrade.go` (`sift-code upgrade` / `--check`) directly at `https://api.github.com/repos/wyn-cmd/sift-code/releases` with `sift-code-<os>-<arch>` + `SHA256SUMS` verification and removed the retired `crash.reasonix.io` gateway fallback.
-- [ ] **Post-Release Follow-ups (Optional):** Polish direct GitHub/local installer (`internal/ext/installsource/`) and prune unused Studio-only `internal/platform/update/` package.
+- [ ] **Post-Release Follow-ups (Optional):** Polish direct GitHub/local installer (`internal/ext/installsource/`).
+- [x] **Studio subsystems removed:** the self-updater (`update`, `appupdate`, `delta`, `installlayout`), computer use, and the serve hub's desktop-host features (ask broker, hosted browser, device share and pairing, loopback gate).
 
 ### Phase 5: Cybersec & NetEng Ecosystem Expansion (In progress)
 Optional integrations, never bloating default schemas. The ten candidates ship in four groups ordered by risk.
@@ -129,8 +129,21 @@ Read-only scanners over files already in the workspace. Registered only for hard
 - Known gap where the `/mcp` TUI panel has no preset picker, so presets are CLI only.
 - Known gap where `read_only` trusts the server's own annotations. It narrows a well-behaved server rather than containing a hostile one.
 
-#### Group 3 -> `v0.4.0`: Pre-change modelling
-- [ ] **Batfish**: first integration that depends on a running service (Batfish container + `pybatfish`). Needs a decision on where the service runs and how the host reports it unavailable before any code lands.
+#### Group 3 -> `v0.4.0` Pre-change modelling
+
+**Batfish -> native `batfish_query`** (`net-diag` only)
+- Speaks the Batfish v2 coordinator API directly from Go so no `pybatfish` or Python runs on the host.
+- Zips a workspace folder (`config_dir`, plus `before_dir` for a before/after comparison) into a content-addressed snapshot. A folder already in Batfish's layout (`configs/`, `hosts/`, ...) is kept as it is, otherwise every file is treated as a device config.
+- The folder must resolve inside the workspace after symlinks, and symlinks and dot-entries inside it are skipped rather than followed. Limits are 5000 files, 16MB per file, and 128MB total.
+- Runs one of 26 allow-listed analysis questions. Parameters may only set the variables the server's own template declares, so a call cannot reach a question's assertion, exclusions, or class.
+- Refuses bad input with `ErrBatfishRejected` or `ErrBatfishSnapshot` before anything is started.
+- Uses whatever Batfish already answers on `127.0.0.1:<port>`. When nothing answers, it asks for a fresh `container_start` approval. No approval mode answers it, no session grant is offered, and a session with no approver (headless or sub-agents) gets `ErrBatfishApprovalRequired`.
+- Starts `batfish/batfish` 2026.08.27.3685 pinned by digest with podman (else docker), published only on `127.0.0.1`, with no host mounts, `--cap-drop ALL`, `no-new-privileges`, a memory limit, a pids limit, and the label `io.sift-code.managed=batfish`.
+- `sift-code batfish status` reports the service and container state, and `sift-code batfish stop` removes only containers carrying that label.
+- User-only `[sift.batfish]` holds `runtime`, `port` (default 9996), and `memory` (default `8g`), and `doctor sift` reports them.
+- Typed failures include `ErrBatfishNoRuntime`, `ErrBatfishConfig`, `ErrBatfishStartDenied`, `ErrBatfishStart`, `ErrBatfishUnavailable`, `ErrBatfishQuestion`, and `ErrBatfishTimeout`.
+- Verified by unit tests against a stub coordinator and a fake runtime, a control test showing YOLO does not answer the start prompt, and two `boot.Build` effect tests (answers reach the provider redacted, and a headless run never asks the runtime to run anything).
+- Not yet run against a real Batfish container. The question templates and endpoints were checked against Batfish's own source.
 
 #### Group 4 -> `v0.5.0`: Active, approval-gated tools
 - [ ] **Nuclei**: sends traffic to live targets, so it breaks the read-only promise of `sec-triage`. Needs a design for an explicit target scope (allow-listed hosts) and per-run approval before implementation.

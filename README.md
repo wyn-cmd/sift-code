@@ -3,7 +3,9 @@
 **A terminal-first 2.x AI coding, cybersecurity, and network engineering agent — built in Go, engineered around DeepSeek prefix-cache stability.**
 
 > [!NOTE]
-> **Attribution / Fork Notice:** `sift-code` is an independent, terminal-only continuation forked from [**esengine/DeepSeek-Reasonix**](https://github.com/esengine/DeepSeek-Reasonix) (`studio` branch, final upstream release `v2.61.0`, archived 2026-11-12). Original copyright and the [MIT License](./LICENSE) are preserved.
+> **Attribution / Fork Notice:** `sift-code` is an independent, terminal-only continuation forked from [**esengine/DeepSeek-Reasonix**](https://github.com/esengine/DeepSeek-Reasonix) (`studio` branch, final upstream release `v2.61.0`, archived 2026-11-12).
+>
+> Original copyright and the [MIT License](./LICENSE) are preserved.
 
 ## Why this fork exists
 

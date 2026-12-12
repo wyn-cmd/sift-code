@@ -65,16 +65,21 @@ var chineseStatutoryHolidays = []string{
 	"2026-10-05", "2026-10-06", "2026-10-07",
 }
 
-// checkedOn is when the tables below were last read off the vendors' pages.
-const checkedOn = "2026-08-22"
+// longcatCheckedOn is when the LongCat rows were last read off that vendor's page.
+const longcatCheckedOn = "2026-12-12"
+
+// mimoLegacyCheckedOn is when the vendor's pages were last read for the models
+// they no longer price: V2.5 retired on 2026-10-21 and V2-Flash is not listed, so
+// these rows keep the last published rate.
+const mimoLegacyCheckedOn = "2026-12-12"
 
 // deepseekCheckedOn is when the DeepSeek rows were last read off that vendor's
-// page. Separate from checkedOn, because confirming one vendor's prices says
+// page. Each vendor has its own date, because confirming one vendor's prices says
 // nothing about another's and a shared date would claim that it did.
-const deepseekCheckedOn = "2026-09-13"
+const deepseekCheckedOn = "2026-12-12"
 
 // mimoCheckedOn is when the V2.6 rows were read off the vendor's own docs.
-const mimoCheckedOn = "2026-10-06"
+const mimoCheckedOn = "2026-12-12"
 
 // googleCheckedOn is when the Gemini rows were read off Google's pricing page.
 const googleCheckedOn = "2026-10-17"

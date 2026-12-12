@@ -8,6 +8,10 @@ import (
 	"reasonix/internal/contract/surfacespec"
 )
 
+const codeAskNotFound = "ask.not_found"
+
+var errAskNotFound = errors.New("no question by that name is open")
+
 // answer responds to an ask_request.
 func (s *Server) answer(w http.ResponseWriter, r *http.Request) {
 	var body struct {

@@ -123,7 +123,7 @@ func TestTokenModeAcceptsBearerLaunchToken(t *testing.T) {
 	}
 }
 
-func TestHubWithAuthDisabledAdmitsOnlyGatedOrInProcessMutations(t *testing.T) {
+func TestHubWithAuthDisabledAdmitsOnlyInProcessMutations(t *testing.T) {
 	hub := NewHub(HubOptions{})
 	defer hub.Shutdown()
 	bc := NewBroadcaster()
@@ -147,21 +147,4 @@ func TestHubWithAuthDisabledAdmitsOnlyGatedOrInProcessMutations(t *testing.T) {
 		t.Fatalf("in-process POST /approve = %d, want the handler's 400", resp.StatusCode)
 	}
 
-	ln, err := ListenLoopback()
-	if err != nil {
-		t.Fatal(err)
-	}
-	origin := LoopbackOrigin(ln)
-	gated := httptest.NewUnstartedServer(NewLoopbackGate(hub.Handler(), LoopbackGateOptions{Token: "launch-credential", Origin: origin}))
-	_ = gated.Listener.Close()
-	gated.Listener = ln
-	gated.Start()
-	defer gated.Close()
-	status, _ := postLaunchJSON(t, origin+"/approve", `{"allow":true}`, http.Header{
-		"Origin": {origin},
-		"Cookie": {TokenCookie + "=launch-credential"},
-	})
-	if status != http.StatusBadRequest {
-		t.Fatalf("loopback-gated POST /approve = %d, want the handler's 400", status)
-	}
 }

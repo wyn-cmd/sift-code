@@ -23,6 +23,14 @@ type SiftReport struct {
 	SSHConfigExists  bool                      `json:"ssh_config_exists"`
 	SuzieQ           SuzieQStatus              `json:"suzieq"`
 	ReadOnlyMCP      []string                  `json:"read_only_mcp"`
+	Batfish          BatfishSettings           `json:"batfish"`
+}
+
+// BatfishSettings is the [sift.batfish] container batfish_query would start, where "auto" runtime means podman or else docker.
+type BatfishSettings struct {
+	Address string `json:"address"`
+	Runtime string `json:"runtime"`
+	Memory  string `json:"memory"`
 }
 
 // SuzieQStatus reports whether suzieq_query can reach a server, including the redacted endpoint and whether the key variable is set.
@@ -69,6 +77,7 @@ func CollectSift(cfg *config.Config) SiftReport {
 	return SiftReport{
 		SuzieQ:           SuzieQStatus{URL: secrets.RedactEndpoint(sq.URL), KeyEnv: sq.KeyEnv(), KeySet: key.Set && key.Value != "", VerifyTLS: sq.TLSVerified()},
 		ReadOnlyMCP:      readOnly,
+		Batfish:          batfishSettings(cfg.Sift.Batfish),
 		EgressRedaction:  cfg.Secrets.NormalizedEgressRedaction(),
 		RedactPrivateIPs: cfg.Secrets.RedactPrivateIPs,
 		RedactEmails:     cfg.Secrets.RedactEmails,
@@ -89,6 +98,7 @@ func RenderSiftText(r SiftReport) string {
 	} else {
 		fmt.Fprintf(&b, "  suzieq:             %s (key %s set=%v, verify_tls=%v)\n", r.SuzieQ.URL, r.SuzieQ.KeyEnv, r.SuzieQ.KeySet, r.SuzieQ.VerifyTLS)
 	}
+	fmt.Fprintf(&b, "  batfish:            %s, runtime %s, memory %s (live state: sift-code batfish status)\n", r.Batfish.Address, r.Batfish.Runtime, r.Batfish.Memory)
 	if len(r.ReadOnlyMCP) == 0 {
 		b.WriteString("  read_only MCP:      none (add one with: sift-code mcp add --preset netbox)\n")
 	} else {
@@ -116,4 +126,12 @@ func RenderSiftText(r SiftReport) string {
 	writeGroup("wyn-cmd triage CLIs", r.WynCmdTools)
 	writeGroup("system security & network CLIs", r.SystemTools)
 	return b.String()
+}
+
+func batfishSettings(bf config.BatfishConfig) BatfishSettings {
+	runtime := bf.Runtime
+	if runtime == "" {
+		runtime = "auto"
+	}
+	return BatfishSettings{Address: fmt.Sprintf("127.0.0.1:%d", bf.PortOr()), Runtime: runtime, Memory: bf.MemoryOr()}
 }

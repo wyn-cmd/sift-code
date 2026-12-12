@@ -36,12 +36,6 @@ func Enabled(mode, version string, interactive bool) bool {
 // and CI.
 func OptedOut() bool { return Retired || envOptOut() || inCI() }
 
-// ReleaseVersion reports whether version names a release build; development
-// builds report nothing.
-func ReleaseVersion(version string) bool {
-	return releaseVersionPattern.MatchString(strings.TrimSpace(version))
-}
-
 func envOptOut() bool {
 	if strings.TrimSpace(os.Getenv("DO_NOT_TRACK")) != "" {
 		return true

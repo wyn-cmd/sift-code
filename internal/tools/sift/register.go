@@ -8,8 +8,8 @@ import (
 	"reasonix/internal/safety/sandbox"
 )
 
-// Register adds the sift-code triage tools to reg, confined to workspaceRoot. External scanners launch under sb, the same OS sandbox spec as bash, and suzieq_query talks only to the user-configured endpoint sq.
-func Register(reg *tool.Registry, workspaceRoot string, sb sandbox.Spec, sq SuzieQEndpoint) {
+// Register adds the sift-code triage tools to reg, confined to workspaceRoot. External scanners launch under sb (the same OS sandbox spec as bash), suzieq_query talks only to the user-configured endpoint sq, and batfish_query talks only to the loopback container bf describes.
+func Register(reg *tool.Registry, workspaceRoot string, sb sandbox.Spec, sq SuzieQEndpoint, bf BatfishEndpoint) {
 	if reg == nil {
 		return
 	}
@@ -28,6 +28,7 @@ func Register(reg *tool.Registry, workspaceRoot string, sb sandbox.Spec, sq Suzi
 	reg.Add(newTsharkInspectTool(scanners))
 	reg.Add(newOsqueryQueryTool(scanners))
 	reg.Add(newSuzieQQueryTool(sq))
+	reg.Add(newBatfishQueryTool(root, bf))
 }
 
 // resolveConfinedPath resolves rel (or abs) inside workspaceRoot and rejects traversal outside it.

@@ -4,6 +4,7 @@ import (
 	"sync/atomic"
 
 	"reasonix/internal/base/diff"
+	"reasonix/internal/base/nilutil"
 	"reasonix/internal/contract/event"
 	"reasonix/internal/contract/provider"
 	"reasonix/internal/contract/tool"
@@ -59,6 +60,8 @@ type agentServices struct {
 	configWrite tool.ConfigWriteApprover
 	// paidSearch can ask the user whether a paid search backend may be used.
 	paidSearch tool.PaidSearchApprover
+	// containerStart can ask the user whether a tool may start a local container.
+	containerStart tool.ContainerStartApprover
 	// nativeVideo says whether the selected model watches a video file natively.
 	nativeVideo tool.NativeVideoSource
 	// hooks fires PreToolUse / PostToolUse shell hooks around each tool call.
@@ -128,4 +131,12 @@ func newAgentServices(
 		workspaceLease:    opts.WorkspaceLease,
 		mutationObserver:  opts.MutationObserver,
 	}
+}
+
+// SetContainerStartApprover installs the path that asks the user before a tool starts a local container. Without it no container is started.
+func (a *Agent) SetContainerStartApprover(g tool.ContainerStartApprover) {
+	if nilutil.IsNil(g) {
+		g = nil
+	}
+	a.svc.containerStart = g
 }

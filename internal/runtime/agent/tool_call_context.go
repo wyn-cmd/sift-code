@@ -63,6 +63,9 @@ func (a *Agent) toolCallContext(ctx context.Context, plan *toolCallPlan) context
 	if a.svc.paidSearch != nil {
 		cctx = tool.WithPaidSearchApprover(cctx, a.svc.paidSearch)
 	}
+	if a.svc.containerStart != nil {
+		cctx = tool.WithContainerStartApprover(cctx, a.svc.containerStart)
+	}
 	// Whoever answers this run's questions also fills an external party's form.
 	if e, ok := a.svc.asker.(tool.Elicitor); ok {
 		cctx = tool.WithElicitor(cctx, e)

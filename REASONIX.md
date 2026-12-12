@@ -373,7 +373,6 @@ out of how a path is spelled, which cannot tell `internal/auth` from
 - sensitive: internal/safety/endpointclient/**
 - sensitive: internal/safety/egress/**
 - sensitive: internal/platform/browser/**
-- sensitive: internal/platform/computer/**
 - sensitive: internal/platform/gitpush/**
 - sensitive: internal/session/control/git_push.go
 - sensitive: internal/frontend/serve/git_push.go

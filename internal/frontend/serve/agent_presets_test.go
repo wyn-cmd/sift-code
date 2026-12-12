@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"slices"
+	"strings"
 	"testing"
 
 	"reasonix/internal/contract/agentcomposition"
@@ -16,8 +18,15 @@ func TestAgentPresetRoutesKeepRevisionsAndRejectStaleWrites(t *testing.T) {
 	srv := httptest.NewServer(operatorHandler(s))
 	defer srv.Close()
 	catalog := readJSON[agentpreset.Catalog](t, srv.URL, "/agent-presets")
-	if len(catalog.Presets) != 2 || catalog.Presets[0].Definition.Name != "日常搭档" || catalog.Presets[1].Definition.Name != "轻装搭档" {
-		t.Fatalf("templates: %+v", catalog.Presets)
+	builtins := agentcomposition.Builtins()
+	slices.SortFunc(builtins, func(a, b agentcomposition.Definition) int { return strings.Compare(a.ID, b.ID) })
+	if len(catalog.Presets) != len(builtins) {
+		t.Fatalf("templates = %d, want every built-in (%d): %+v", len(catalog.Presets), len(builtins), catalog.Presets)
+	}
+	for i, want := range builtins {
+		if got := catalog.Presets[i].Definition; got.ID != want.ID || got.Name != want.Name {
+			t.Fatalf("template %d = %s %q, want %s %q", i, got.ID, got.Name, want.ID, want.Name)
+		}
 	}
 	d := agentcomposition.Builtins()[0]
 	d.ID, d.Name = "user:custom", "Custom"

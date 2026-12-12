@@ -39,3 +39,33 @@ jobs:
         run: make build
       - name: Test
         run: make test
+
+  # Worktree and mutation isolation lean on OS file semantics, so they run on
+  # Windows and under the race detector as well as in the Linux suite above.
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Test isolation owners
+        run: go test -count=1 ./internal/platform/worktree ./internal/state/mutation
+
+  race:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Race isolation owners
+        run: go test -race -count=1 ./internal/platform/worktree ./internal/state/mutation

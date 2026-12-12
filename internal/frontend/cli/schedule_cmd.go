@@ -24,6 +24,9 @@ func unknownCommand(cmd string, rest []string) int {
 	if cmd == "sandbox" {
 		return sandboxCommand(rest)
 	}
+	if cmd == "batfish" {
+		return batfishCommand(rest, os.Stdout, os.Stderr)
+	}
 	fmt.Fprintf(os.Stderr, i18n.M.UnknownCommandFmt+"\n\n", cmd)
 	usage()
 	return 2

@@ -15,7 +15,6 @@ import (
 
 	"reasonix/internal/assembly/boot"
 	"reasonix/internal/model/billing"
-	"reasonix/internal/platform/computer"
 	"reasonix/internal/platform/wsl"
 
 	"reasonix/internal/base/backgroundwork"
@@ -26,7 +25,6 @@ import (
 	"reasonix/internal/contract/provider"
 	"reasonix/internal/contract/surface"
 	"reasonix/internal/platform/notify"
-	"reasonix/internal/platform/update"
 	"reasonix/internal/session/control"
 )
 
@@ -60,10 +58,7 @@ type Hub struct {
 	seq          int
 
 	opts HubOptions
-	// notes answers the release-notes route; its state outlives one request. Nil reads
-	// through notesReader.
-	notes func(context.Context, update.Install, string, bool) (update.VersionNotes, error)
-	auth  *authGate
+	auth *authGate
 	// What the host decided once and every later pane must inherit: where the
 	// setup surface is allowed, and the context its recovery sweep rides.
 	setupAddr string
@@ -135,7 +130,6 @@ type Runtime struct {
 
 // HubOptions carries what the embedding host decides for every runtime.
 type HubOptions struct {
-	ComputerDriver *computer.Driver
 	NativeSurfaces bool
 	// LogsDir is where the shell keeps its logs, when there is a shell. Empty
 	// means this kernel has no such place to report.
@@ -170,13 +164,6 @@ type HubOptions struct {
 	// WSL lists the WSL distributions on this machine. Nil uses the system
 	// wsl.exe, which is absent anywhere but Windows.
 	WSL wsl.Runner
-	// Asks holds the questions a remote dial stops for. Nil leaves those routes
-	// unregistered and the link layer with nobody to ask, which is what makes
-	// the strict host-key path the default on a server with no window.
-	Asks *AskBroker
-	// BrowserHost draws hosted browser views in the window behind this hub. Nil
-	// leaves its routes unregistered, and browsers are launched instead.
-	BrowserHost *BrowserHost
 	// Notifications is the holder every sink this hub decorates reads, and what
 	// the settings surface writes into. Nil leaves those routes unregistered:
 	// a kernel reached over the network would fire on its own machine.
@@ -188,32 +175,11 @@ type HubOptions struct {
 	// tray routes unregistered rather than answering for an icon that does not
 	// exist — a networked server has no window to put one on.
 	Tray TrayHost
-	// Install is the build this hub belongs to and where it lives. Only a shell
-	// can answer either: inside a bundle os.Executable() names the host binary,
-	// not the application. Nil makes the version routes refuse by name.
-	Install *update.Install
-	// NotesTransport and NotesDir say how release notes travel and where they
-	// are kept, never where they are read from. Unset, the notes route reads
-	// through the user's proxy into the user's cache.
-	NotesTransport http.RoundTripper
-	NotesDir       string
-	// Update is the desktop application this kernel runs inside, where it runs
-	// inside one. Nil leaves the update routes unregistered: owning the
-	// application is what makes replacing it this process's business.
-	Update UpdateHost
-	// Share is the window's door for paired devices. Nil leaves its routes
-	// unregistered: a networked server has no window to open one from.
-	Share *DeviceShare
 }
 
 // NewHub returns an empty hub. Adopt or Open publishes the first runtime.
 func NewHub(opts HubOptions) *Hub {
-	var notes func(context.Context, update.Install, string, bool) (update.VersionNotes, error)
-	if opts.NotesTransport != nil {
-		notes = update.NotesReaderOver(&http.Client{Transport: opts.NotesTransport}, opts.NotesDir)
-	}
 	return &Hub{
-		notes:    notes,
 		runtimes: map[string]*Runtime{},
 		opts:     opts,
 		auth:     newAuthGate(opts.Serve),
@@ -354,7 +320,6 @@ func (h *Hub) openBound(ctx context.Context, req OpenRequest, inherited *agentco
 		opts := boot.Options{
 			AgentComposition:         req.AgentComposition,
 			Composition:              binding,
-			ComputerDriver:           h.opts.ComputerDriver,
 			Model:                    strings.TrimSpace(model),
 			AgentPreset:              preset,
 			WorkspaceRoot:            root,
@@ -544,7 +509,6 @@ func (h *Hub) Handler() http.Handler {
 	mux.HandleFunc("POST /runtimes/{id}/close", h.closeRuntime)
 	h.registerTreeRoutes(mux)
 	h.registerMuxRoutes(mux)
-	h.registerStudioVersionRoutes(mux)
 	mux.HandleFunc("GET /device", notADevice)
 	mux.HandleFunc("POST /device/leave", notADevice)
 	mux.HandleFunc(runtimePrefix+"{id}/", h.routeRuntime)
@@ -572,10 +536,6 @@ func (h *Hub) Handler() http.Handler {
 	hostMux.HandleFunc("POST /remotes/open", h.openRemoteRuntime)
 	h.registerTrayRoutes(hostMux)
 	h.registerNotifyRoutes(hostMux)
-	h.registerBrowserHostRoutes(hostMux)
-	h.registerUpdateRoutes(hostMux)
-	h.registerAskRoutes(hostMux)
-	h.registerShareRoutes(hostMux)
 	h.registerOpenWithRoutes(hostMux)
 	hostMux.HandleFunc("GET /studio/logs", h.readStudioLogs)
 	return logMiddleware(h.auth.middleware(h.auth.hostGuard(withPage(csrfGuard(h.auth.mutationGate(h.watchTreeWrites(hostOnly(hostMux, mux)))), h.opts.Page))))

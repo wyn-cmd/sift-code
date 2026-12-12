@@ -32,23 +32,17 @@ type DiagnosticFinding struct {
 }
 
 type DiagnosticReport struct {
-	GeneratedAt   string               `json:"generatedAt"`
-	Root          string               `json:"root"`
-	Network       bool                 `json:"network"`
-	Snapshots     []DiagnosticSnapshot `json:"snapshots"`
-	PendingUpdate *DiagnosticUpdate    `json:"pendingUpdate,omitempty"`
-	Findings      []DiagnosticFinding  `json:"findings"`
+	GeneratedAt string               `json:"generatedAt"`
+	Root        string               `json:"root"`
+	Network     bool                 `json:"network"`
+	Snapshots   []DiagnosticSnapshot `json:"snapshots"`
+	Findings    []DiagnosticFinding  `json:"findings"`
 }
 
 type DiagnosticSnapshot struct {
 	ID         string `json:"id"`
 	RecordedAt string `json:"recordedAt"`
 	Version    string `json:"version,omitempty"`
-}
-
-type DiagnosticUpdate struct {
-	FromVersion string `json:"fromVersion,omitempty"`
-	ToVersion   string `json:"toVersion"`
 }
 
 type DiagnoseOptions struct {
@@ -70,9 +64,6 @@ func Diagnose(ctx context.Context, opts DiagnoseOptions) (DiagnosticReport, erro
 		for _, snapshot := range snapshots {
 			report.Snapshots = append(report.Snapshots, DiagnosticSnapshot{ID: snapshot.ID, RecordedAt: snapshot.RecordedAt, Version: snapshot.Version})
 		}
-	}
-	if pending, pendingErr := ReadPendingUpdate(); pendingErr == nil {
-		report.PendingUpdate = &DiagnosticUpdate{FromVersion: pending.FromVersion, ToVersion: pending.ToVersion}
 	}
 	configReport, err := InspectAndRepairConfig(ConfigOptions{Root: root})
 	if err != nil {
