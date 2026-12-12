@@ -1,29 +1,29 @@
 ---
-owner: @SivanCola
-backup: @esengine
+owner: "@wyn-cmd"
+backup: "@SivanCola"
 status: active
 reviewed: 2026-10-25
 ---
 
 # Result operation leases / 隔离结果操作租约
 
-## Cause and repair
+## Cause & repair
 
 Reinspection fixes stale cached authority, not overlapping operations. Two
 Stores can inspect the same published result before either applies or removes
-it. Inspection can itself delete an empty result; Finish, Abort and age cleanup
+it. Inspection can itself delete an empty result; Finish, Abort & age cleanup
 also remove candidates. These paths need one operation owner.
 
-All result inspection and settlement now use one OS lease per managed root and
-normalized result ID. The lease covers reinspection, mutation and synchronous
+All result inspection & settlement now use one OS lease per managed root &
+normalized result ID. The lease covers reinspection, mutation & synchronous
 cleanup. Store map mutexes do not cover OS waits, Git commands or file I/O.
 
 The lock lives outside the removable candidate, under `.result-locks-v1`.
 Its filename is SHA-256 of the trimmed opaque ID. Cleanup never unlinks the lock
 file: recreating that pathname could create a second mutex inode while an older
-holder still owns the first. Releases are idempotent and close only their file.
+holder still owns the first. Releases are idempotent & close only their file.
 
-## Authority and data flow
+## Authority & data flow
 
 | Boundary | Contract |
 | --- | --- |
@@ -33,28 +33,28 @@ holder still owns the first. Releases are idempotent and close only their file.
 | Host namespace | Open managed directory, validate real child directory, open child handle, then open lock relative to that handle |
 | OS ownership | Existing flock/LockFileEx implementation, shared with legacy path locks on the same physical file |
 | Cancellation | Bounds acquisition, with a second context check before operation entry; no forced unlock |
-| State mutation | Existing inspector, apply, publication and removal owners; no new decoder or shell command |
+| State mutation | Existing inspector, apply, publication & removal owners; no new decoder or shell command |
 
-The utility adds `AcquireRoot` and `TryAcquireRoot` for an `os.Root` plus a local
-name. They reject nonlocal names and nonregular lock files, preserve file bytes
-and modes, and never reopen a filename by concatenating `Root.Name()`.
+The utility adds `AcquireRoot` & `TryAcquireRoot` for an `os.Root` plus a local
+name. They reject nonlocal names & nonregular lock files, preserve file bytes
+& modes, & never reopen a filename by concatenating `Root.Name()`.
 
 Relative child-directory opens follow the opened directory after a rename.
 Windows may forbid renaming a directory opened directly with os.OpenRoot;
 the result owner uses a child handle. Outside symlinks are refused by os.Root.
 
 Closing the directory handle does not release an admitted file lease.
-Existing path APIs keep their global-path and wait-budget contracts.
+Existing path APIs keep their global-path & wait-budget contracts.
 
 ## Lifecycle coverage
 
 | Entry | Lease boundary |
 | --- | --- |
-| Paths and path declaration | Context-aware inspection, including empty-result removal |
-| Apply and Discard | Reinspect after admission; hold through source mutation and cleanup |
-| Finish | Hold through inspection and publication or admitted failure retention |
+| Paths & path declaration | Context-aware inspection, including empty-result removal |
+| Apply & Discard | Reinspect after admission; hold through source mutation & cleanup |
+| Finish | Hold through inspection & publication or admitted failure retention |
 | Abort | Hold through cleanup; return admission error instead of deleting through another owner |
-| SweepExpired | Try admission; skip busy IDs; re-read that rooted record and age before removal |
+| SweepExpired | Try admission; skip busy IDs; re-read that rooted record & age before removal |
 | Pending | Read-only publication discovery; never authorizes settlement |
 
 Public path queries have an additive context method; the existing method remains
@@ -64,18 +64,18 @@ result schema, inspection version, wire payload or default strategy changes.
 
 The wait limit is 30 seconds or the caller's shorter budget. Timeout only abandons
 the waiter. A holder doing real I/O keeps its lease until completion or process
-death. FIFO fairness and model-capacity separation are not added here.
+death. FIFO fairness & model-capacity separation are not added here.
 
 If first Finish cannot obtain operation admission, it keeps the Entry in its
-live Store and reports that durability is unavailable. It does not publish an
+live Store & reports that durability is unavailable. It does not publish an
 inspection marker without owning the lease. A retry can publish the same ID.
 This is an explicit live-only limit, not durable Begin or crash recovery.
 
-## Compatibility and limits
+## Compatibility & limits
 
 | Surface | Behavior |
 | --- | --- |
-| Existing result/inspection records | Same schemas, identity checks and unknown-field preservation |
+| Existing result/inspection records | Same schemas, identity checks & unknown-field preservation |
 | New lock files | Empty advisory files in a versioned namespace; no serialized state or automatic deletion |
 | Previous readers | No `entry.json` in the lock namespace, so legacy result discovery does not offer it |
 | Previous writers | Versions without this result protocol do not honor these leases; coexistence is not fenced |
@@ -91,7 +91,7 @@ not exclude hardlinks, bind mounts or arbitrary external mutation. A hardlink
 to the same lock inode shares the OS owner; namespace access is not a sandbox.
 
 Begin/running identity, immutable outcomes, reliable snapshot bytes, safe
-retention, shared source-file transactions, multi-file journals and conditional
+retention, shared source-file transactions, multi-file journals, & conditional
 rollback remain separate work.
 
 Existing age policy is unchanged; an unlocked
@@ -99,35 +99,35 @@ expired legacy result can still be deleted. Candidate removal can fail after
 publication removal; this lease does not make that sequence crash atomic.
 
 Different result IDs have distinct leases. They do not serialize shared source
-paths or Git common metadata: existing workspace claims and Git rules still
+paths or Git common metadata: existing workspace claims & Git rules still
 apply. No complete integration or fresh verification receipt is promised.
 
-## Evidence and reachability
+## Evidence & reachability
 
-Tests hold the operation owner, start an uncancelled real Apply, and force its
-parked state before cancelling. Predecessor owners compile and write the source
+Tests hold the operation owner, start an uncancelled real Apply, & force its
+parked state before cancelling. Predecessor owners compile & write the source
 or delete candidates despite that owner. Discard, path/empty inspection, Abort,
-sweep, first-Finish publication and canonical ID cleanup have sibling controls.
+sweep, first-Finish publication & canonical ID cleanup have sibling controls.
 
 A test Git executable delegates to the actual Git binary. A local socket pauses
-real restore and worktree-removal command boundaries. At each pause the Store
-must still own the OS lease and a peer must not delete its candidate.
+real restore & worktree-removal command boundaries. At each pause the Store
+must still own the OS lease & a peer must not delete its candidate.
 
-That executable shim and its environment are test-only. Production keeps the
+That executable shim & its environment are test-only. Production keeps the
 existing hardened Git launcher; no model input selects a new program or socket.
 The helpers access disposable fixtures, not user repositories or services.
 
-Real subprocess tests confirm exclusion and physical release on normal exit or
+Real subprocess tests confirm exclusion & physical release on normal exit or
 termination. Tests also cover disjoint progress, repeated releases, preserved
 mutex inode, unknown-ID allocation bounds, malformed namespace preservation,
-directory rename, aliases, cancellation and compatible path locks.
+directory rename, aliases, cancellation, & compatible path locks.
 
 Holding an explicit operation fixture proves the protocol contract given an
 active owner. The command-boundary tests additionally prove actual Store callers
 hold it during work. These are not claims of an observed production incident.
 
 Local author tests/security analysis, hosted native checks, independent review
-and full-series acceptance remain distinct gates.
+& full-series acceptance remain distinct gates.
 
 ## 中文说明
 

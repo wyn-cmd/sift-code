@@ -1,6 +1,6 @@
 ---
-owner: @SivanCola
-backup: @esengine
+owner: "@wyn-cmd"
+backup: "@SivanCola"
 status: active
 reviewed: 2026-10-25
 ---
@@ -21,23 +21,23 @@ cannot acquire B even though this call never entered a hook or Execute.
 
 真实 boot.Build 回归通过通道固定该顺序，同时确认 A 的确已写入、B 未创建。
 
-## Ownership and authority / 所有权与权限
+## Ownership & authority / 所有权与权限
 
-- The existing workspacelease Owner keeps a retained extent and a set of
+- The existing workspacelease Owner keeps a retained extent & a set of
   identified provisional calls. An unset extent differs from the existing
   empty-path representation of the whole workspace.
-- Active retention and retention parked for a user are separate. Aborting a
+- Active retention & retention parked for a user are separate. Aborting a
   call cannot retake parked files or expire an unrelated same-run user wait.
 - Run generations end when the last participating run ends, independently of
   physical claim release. A late expired grant cleans its provisional contribution.
 - PreparePaths admits the entire normalized set through the existing registrar.
-  Retain runs before possibly writing PreToolUse hooks and concrete execution;
-  success, failure and partial execution then preserve legacy run retention.
-- Close removes only its identified call and computes the union of retained
-  paths and remaining calls. It serializes registration changes, publishes a
-  smaller claim under the same registration guard and keeps the same OS lock.
-  It never releases and reacquires valid older paths to shrink a claim.
-- Publication failure keeps the old extent and returns an error. Agent cleanup
+  Retain runs before possibly writing PreToolUse hooks & concrete execution;
+  success, failure & partial execution then preserve legacy run retention.
+- Close removes only its identified call & computes the union of retained
+  paths & remaining calls. It serializes registration changes, publishes a
+  smaller claim under the same registration guard & keeps the same OS lock.
+  It never releases & reacquires valid older paths to shrink a claim.
+- Publication failure keeps the old extent & returns an error. Agent cleanup
   exposes that error in the tool result instead of claiming resource cleanup
   succeeded. Cancellation while another registration is active also closes the
   call's in-flight identity, conservatively retaining its extent on failure.
@@ -60,23 +60,23 @@ cannot acquire B even though this call never entered a hook or Execute.
 发布失败保守保留旧范围并报告错误。取消不能留下失去所有者的 in-flight 计数。
 等待用户后的恢复保留每次调用身份；旧回调不能释放新一轮的资源。
 
-## Entry points and evidence / 入口与证据
+## Entry points & evidence / 入口与证据
 
-- The common Agent execution owner covers parent/child, direct tools and resolved
+- The common Agent execution owner covers parent/child, direct tools & resolved
   capabilities without changing their schemas. Controller frontends inherit it.
-- The boot regression keeps the parent and background task alive in actual model
+- The boot regression keeps the parent & background task alive in actual model
   requests, then admits an independent session to B while requiring A to remain
-  protected. Direct and use_capability calls both exercise this sequence.
-- Owner tests cover overlapping preparations, concurrent retention and upgrades,
+  protected. Direct & use_capability calls both exercise this sequence.
+- Owner tests cover overlapping preparations, concurrent retention & upgrades,
   complete-set refusal in opposite order, cancellation, whole versus no extent,
-  explicit legacy acquisition, Yield/resume, repeated cleanup and newer runs.
+  explicit legacy acquisition, Yield/resume, repeated cleanup, & newer runs.
 - Separate OS processes verify that a pending path is excluded, an aborted path
-  becomes available and a previously written path remains protected. The existing
-  owner suite also exercises process death and legacy exclusive-lock exclusion.
-- Execution tests physically change a file and then return a tool error or hook
+  becomes available & a previously written path remains protected. The existing
+  owner suite also exercises process death & legacy exclusive-lock exclusion.
+- Execution tests physically change a file & then return a tool error or hook
   denial. Neither outcome is treated as an unexecuted write for lease cleanup.
-- Serialized real provider requests compare tool definitions and system prefixes.
-  Local results, hosted platform checks and independent review are recorded
+- Serialized real provider requests compare tool definitions & system prefixes.
+  Local results, hosted platform checks & independent review are recorded
   separately in the PR; author analysis is not independent approval.
 
 统一执行所有者覆盖父子代理和动态工具，不按名称增加旁路。真实装配验证被拒绝的 B
@@ -87,12 +87,12 @@ cannot acquire B even though this call never entered a hook or Execute.
 
 | Contract / 合约 | Existing reader/writer / 既有行为 | New behavior / 新行为 |
 | --- | --- | --- |
-| Claim JSON and locks | Same paths/holder/sessionId fields and OS locks | Same format; only the current record's admitted extent may shrink |
+| Claim JSON & locks | Same paths/holder/sessionId fields & OS locks | Same format; only the current record's admitted extent may shrink |
 | AcquirePaths, HoldPaths | Retain paths until the final participating run | Retention preserved; active call also protects against premature EndRun |
-| Whole/optimistic/folder policy | Existing normalization and undeclared-write rules | Rules unchanged; an aborted whole claim can restore an earlier named extent |
-| Mixed processes | Legacy shared/exclusive workspace protocol and live records | Existing exclusion retained; old processes may still hold long claims |
+| Whole/optimistic/folder policy | Existing normalization & undeclared-write rules | Rules unchanged; an aborted whole claim can restore an earlier named extent |
+| Mixed processes | Legacy shared/exclusive workspace protocol & live records | Existing exclusion retained; old processes may still hold long claims |
 | Yield | Release while asking, restore on resume | Restore current retained/provisional union; aborted calls do not reappear |
-| Configuration, wire, tools | Existing fields, defaults and permissions | No field, schema, default or authorization change |
+| Configuration, wire, tools | Existing fields, defaults & permissions | No field, schema, default or authorization change |
 
 没有新增持久格式或迁移；不改写其他会话的记录。旧进程继续遵守原有锁协议，但旧程序
 自己的未执行占用缺陷不会被新版单方面修复。未声明范围、额外目录和路径身份的既有
@@ -102,14 +102,14 @@ cannot acquire B even though this call never entered a hook or Execute.
 
 This is admission cleanup in the current policy, not short transactions after
 successful writes. A genuinely entered write still retains legacy protection
-through its run, and unknown hooks still require their conservative extent.
+through its run, & unknown hooks still require their conservative extent.
 
 It does not implement CAS, fair queues, automatic worktrees, frozen validation,
 integration journals or crash-recoverable isolated task lifecycles. External
 writers can bypass this cooperation protocol. No new default is enabled.
 
 Retention after a hook-side failure is conservative lock protection. Unified
-mutation outcomes and hook-side frontend/evidence invalidation remain in the
+mutation outcomes & hook-side frontend/evidence invalidation remain in the
 later effect layer; this slice does not make tool Executed describe hook work.
 
 本批只清理未进入写入阶段的临时申请。已执行写入仍遵守旧的任务保留周期，不宣称完成

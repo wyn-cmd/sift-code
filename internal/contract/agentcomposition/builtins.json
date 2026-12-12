@@ -31,7 +31,9 @@
         {"id": "secret_scan"}, {"id": "log_triage"}, {"id": "config_audit"},
         {"id": "pcap_inspect"}, {"id": "sift_tool"},
         {"id": "semgrep_scan"}, {"id": "trivy_scan"}, {"id": "yara_scan"}, {"id": "tshark_inspect"},
-        {"id": "osquery_query"}
+        {"id": "osquery_query"}, {"id": "gitleaks_scan"}, {"id": "kube_bench"}, {"id": "sigma_check"},
+        {"id": "ioc_extract"}, {"id": "binary_triage"}, {"id": "crypto_decode"},
+        {"id": "file_carve"}
       ]
     },
     "skills": {"mode":"inherit","members":[]}, "mcp": {"mode":"inherit","members":[]},
@@ -54,7 +56,7 @@
         {"id": "update_goal"}, {"id": "web_fetch", "optional": true},
         {"id": "secret_scan"}, {"id": "log_triage"}, {"id": "config_audit"},
         {"id": "net_calc"}, {"id": "net_config_lint"}, {"id": "pcap_inspect"}, {"id": "sift_tool"},
-        {"id": "trivy_scan"}, {"id": "tshark_inspect"}, {"id": "osquery_query"}, {"id": "suzieq_query"},
+        {"id": "trivy_scan"}, {"id": "tshark_inspect"}, {"id": "osquery_query"}, {"id": "ioc_extract"}, {"id": "suzieq_query"},
         {"id": "batfish_query"}, {"id": "nornir_get"}
       ]
     },

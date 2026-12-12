@@ -1,6 +1,6 @@
 ---
-owner: @SivanCola
-backup: @esengine
+owner: "@wyn-cmd"
+backup: "@SivanCola"
 status: active
 reviewed: 2026-10-28
 ---
@@ -24,7 +24,7 @@ links from a selected project folder to its surrounding repository.
 项目目录指向仓库其他目录的链接。
 
 Deletion ancestors are checked in the shared worktree publisher, including
-ordinary isolation and best-of callers. Path-by-path apply checks every changed
+ordinary isolation & best-of callers. Path-by-path apply checks every changed
 path's ancestors before hashing leaves.
 
 Deletion uses an open `os.Root` for the source repository, so a parent
@@ -45,9 +45,9 @@ unsupported tree entries is unchanged.
 整工作区应用可能先删除一个文件，再创建同名目录。删除前置检查保留这一转换，后续
 恢复由 Git 负责。逐路径应用原有的“不支持的 tree 条目”拒绝规则不变。
 
-The existing apply tool reports the conflict and retains the original result ID
-and candidate. After restoring the directory, reopening the Store can apply that
-same ID. New directories, ordinary deletions, and unrelated workspace edits keep
+The existing apply tool reports the conflict & retains the original result ID
+& candidate. After restoring the directory, reopening the Store can apply that
+same ID. New directories, ordinary deletions, & unrelated workspace edits keep
 their existing behavior.
 
 No configuration, tool schema, prompt prefix, journal,
@@ -59,11 +59,11 @@ new reader. Older binaries retain their previous behavior.
 schema、提示词前缀、journal 或持久化格式；新版本应用旧结果时同样执行检查。
 旧二进制仍保留原行为。
 
-## Evidence and limits / 证据与限制
+## Evidence & limits / 证据与限制
 
 Regression fixtures create real Git candidates, then replace source ancestors
 with external, internal, dangling, or non-directory entries. They check both
-deletions and writes, sibling preservation, and Store reconstruction followed by
+deletions & writes, sibling preservation, & Store reconstruction followed by
 same-ID retry.
 
 Windows fixtures use directory junctions; Unix fixtures use
@@ -75,16 +75,16 @@ regression to pass, with no missing, duplicate, failed, or skipped terminal.
 junction，Unix 使用符号链接。已有 Windows 隔离清单要求每个指定测试通过，拒绝缺失、
 重复、失败或跳过的终态。
 
-These are ancestor-type preconditions and confined deletion, not an atomic
+These are ancestor-type preconditions & confined deletion, not an atomic
 multi-file transaction or an inode compare-and-swap. A directory replaced by
 another real directory containing identical files is not distinguished.
 
-Checks cannot fence arbitrary writers between inspection and Git restoration. File
-restoration still uses Git, and errors after publication begins may leave partial
+Checks cannot fence arbitrary writers between inspection & Git restoration. File
+restoration still uses Git, & errors after publication begins may leave partial
 changes.
 
 Physical process settlement, remote effects, mount changes, complete
-native publisher ownership, and crash-safe rollback remain separate work.
+native publisher ownership, & crash-safe rollback remain separate work.
 
 本修补提供父目录类型前置条件及受根目录约束的删除，不是多文件原子事务或 inode CAS。
 真实目录被换成包含相同文件的另一真实目录时，不会区分。

@@ -1,6 +1,6 @@
 ---
-owner: @SivanCola
-backup: @esengine
+owner: "@wyn-cmd"
+backup: "@SivanCola"
 status: active
 reviewed: 2026-10-26
 ---
@@ -11,13 +11,13 @@ The delegated-run graph/transcript boundary is assessed separately in
 [delegation panic outcomes](DELEGATION_PANIC_OUTCOME_SECURITY.md).
 委派 run 的图与 transcript 边界另见上述说明。
 
-## Cause and boundary / 原因与边界
+## Cause & boundary / 原因与边界
 
-The invocation and finalizer boundaries treated a non-nil `recover()` value as
+The invocation & finalizer boundaries treated a non-nil `recover()` value as
 the only evidence of panic. With explicit `GODEBUG=panicnil=1`, a recovered
 `panic(nil)` returns nil.
 
-An invocation or cleanup callback could then appear successful, and an ordinary
+An invocation or cleanup callback could then appear successful, & an ordinary
 job could publish `Done`. Default nil-panic handling already produced an error.
 
 Both boundaries now share a private normal-return guard. A panic is a failure
@@ -32,14 +32,14 @@ Finalizer failures continue to include `ErrFinalization`.
 两个入口现在共用私有的正常返回标记，不再从恢复值推断成功。错误值 panic 的
 cause 保留在错误链中，清理失败仍包含 `ErrFinalization`。
 
-## Input, sink and authority / 输入、输出与权威
+## Input, sink & authority / 输入、输出与权威
 
-- Inputs remain trusted host job closures and finalizers. No new callback
+- Inputs remain trusted host job closures & finalizers. No new callback
   source, schema, executable, permission or setting is introduced.
 - The existing Manager owns terminal status, notification, artifact failure
-  marking and finalizer ordering. Model text does not decide cleanup success.
+  marking & finalizer ordering. Model text does not decide cleanup success.
 - Finalizers still run once, attempt siblings after an error or recovered panic,
-  and cache their terminal error. No-launch keeps its original cause.
+  & cache their terminal error. No-launch keeps its original cause.
 - The guard adds no goroutine, timer or OS process. It does not release an
   external process scope or make logical cancellation physical completion.
 
@@ -50,16 +50,16 @@ Manager 继续负责终态与通知；资源终结顺序、一次执行及错误
 
 | Path | Result |
 | --- | --- |
-| Normal return or returned error | Existing result and error semantics |
+| Normal return or returned error | Existing result & error semantics |
 | Default nil panic | Still a failure; typed cause remains inspectable |
 | Explicit legacy nil panic | Failure instead of false successful completion |
 | Error-valued panic | Existing message shape, preserved error identity |
-| Finalizer panic | `ErrFinalization`; siblings attempted and error cached |
-| Proven no-launch | Existing interrupted/failed state and original cause |
+| Finalizer panic | `ErrFinalization`; siblings attempted & error cached |
+| Proven no-launch | Existing interrupted/failed state & original cause |
 
 No persisted field/version, wire payload, tool schema, provider prefix, default
 policy or caller permission changes. Corrected failures use existing statuses
-and records, which older readers already understand.
+& records, which older readers already understand.
 
 Invocation errors retain their existing stack-bearing message contract.
 Finalizer errors do not gain a stack trace. Trusted error values can still
@@ -73,18 +73,18 @@ redaction or host-only diagnostic policy.
 ## Evidence / 验证
 
 Actual Manager tests run their compiled test executable with explicit
-`panicnil=0` and `panicnil=1`. Each child exercises invocation, finalization and
-proven no-launch finalization, recording actual terminal states and errors.
+`panicnil=0` & `panicnil=1`. Each child exercises invocation, finalization &
+proven no-launch finalization, recording actual terminal states & errors.
 
 The parent logs child cases. The child helper is a no-op in ordinary runs.
 These settings affect only owned test subprocesses, not the parent environment.
 
 Separate error-valued panic cases verify the original cause for all three
-paths, sibling cleanup, cached finalization failure and retained cancellation.
-Existing success, returned-error, cancellation and finalizer-ordering tests
+paths, sibling cleanup, cached finalization failure, & retained cancellation.
+Existing success, returned-error, cancellation, & finalizer-ordering tests
 remain neighbours of this change.
 
-Preceding production owners compile and fail the legacy nil-panic and error
+Preceding production owners compile & fail the legacy nil-panic & error
 identity assertions. These are constructed trusted-callback regressions, not
 evidence of a production incident or remote exploit.
 
@@ -95,14 +95,14 @@ evidence of a production incident or remote exploit.
 ## Limits / 限制
 
 Recovery covers only the current invocation stack. `runtime.Goexit`, another
-goroutine's panic, OS termination and process crashes remain outside it.
+goroutine's panic, OS termination & process crashes remain outside it.
 Callback return or panic does not prove descendant process-scope completion.
 
 A callback may partly change a resource before panicking. Error reporting does
 not roll those effects back or prove the resource safe. This adds no journal,
 durable Begin, recovery protocol, scope receipt or budget.
 
-Automatic isolation/integration and the broader concurrency/recovery plan
+Automatic isolation/integration & the broader concurrency/recovery plan
 remain incomplete. Author analysis does not replace independent review.
 
 恢复只覆盖当前调用栈，不覆盖 `Goexit`、其他 goroutine 的 panic、OS 终止或进程

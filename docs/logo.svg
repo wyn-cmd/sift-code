@@ -71,7 +71,7 @@
   </g>
 
   <!-- REASONIX wordmark with shifting gradient. The x1 offset animates
-       so the gradient crawls left-to-right across the letters — a
+       so the gradient crawls left-to-right across the letters, a
        slow rainbow sweep that gives the logo life without being noisy. -->
   <text x="170" y="102"
         font-family="ui-monospace, SFMono-Regular, 'Cascadia Code', Menlo, Consolas, 'DejaVu Sans Mono', monospace"

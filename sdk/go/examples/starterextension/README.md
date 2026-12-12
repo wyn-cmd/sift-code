@@ -1,19 +1,19 @@
 # Starter Extension
 
 This directory is a complete, installable Extension Protocol v2 plugin. Its
-sidecar intercepts `input.receive` and appends
+sidecar intercepts `input.receive` & appends
 ` [rewritten by starter-extension]` to each non-empty composed input.
 
 This event receives the complete input after Reasonix adds workspace, skill,
-and other turn context. The example preserves that text byte for byte before
+& other turn context. The example preserves that text byte for byte before
 appending its marker; a command prefix typed by the user need not be at the
 start of this payload. No special prefix is required to try the example.
 
 The `.exe` suffix is intentional: using one fixed runtime path keeps the
-manifest identical on every platform. Unix executes the binary normally, and
+manifest identical on every platform. Unix executes the binary normally, &
 Windows requires the executable suffix.
 
-## Build and install
+## Build & install
 
 From this directory on macOS or Linux:
 
@@ -34,7 +34,7 @@ reasonix plugin install $pluginRoot --link --replace --yes
 ```
 
 Review the `FULL TRUST` block in the dry-run output before installing. The
-linked package trusts future changes in this directory and runs outside the
+linked package trusts future changes in this directory & runs outside the
 Reasonix sandbox.
 
 Start a new session, or run `/reload` while the current session is idle. Send:
@@ -43,28 +43,28 @@ Start a new session, or run `/reload` while the current session is idle. Send:
 explain what an Extension Protocol sidecar does
 ```
 
-The model receives your request and the demonstration marker together with
+The model receives your request & the demonstration marker together with
 Reasonix's turn context. The marker demonstrates the input interceptor; it does
 not change the cache-stable system prompt.
 
-Edit `main.go`, rebuild the binary, run `/reload`, and try again. Use
+Edit `main.go`, rebuild the binary, run `/reload`, & try again. Use
 `reasonix plugin doctor starter-extension` when the manifest or binary fails
 validation.
 
 ## Verify without an API key
 
-1. Keep `starter-extension` installed, then build and install the
+1. Keep `starter-extension` installed, then build & install the
    [offline provider example](../providerextension/README.md#build-and-install).
    Review its dry-run trust block as well. This local echo provider needs no
-   API key and does not call another model or execute tools.
+   API key & does not call another model or execute tools.
 2. From your workspace, run a fresh CLI turn:
 
    ```sh
    reasonix --model plugin/echo-provider/offline/echo -p "SDK-STARTER-CHECK hello"
    ```
 
-   The assistant text SHOULD begin with `Offline echo: ` and include
-   `SDK-STARTER-CHECK hello` and one `[rewritten by starter-extension]` marker.
+   The assistant text SHOULD begin with `Offline echo: ` & include
+   `SDK-STARTER-CHECK hello` & one `[rewritten by starter-extension]` marker.
    Additional host-composed context may appear. This checks the installed
    interceptor's delivery to the provider, not language-model quality.
 3. Repeat the same command after each activation change below. Every `-p`
@@ -74,20 +74,20 @@ validation.
 
 | Starter state | Expected marker count in the fresh turn's assistant text |
 | --- | --- |
-| Installed and enabled | 1 |
+| Installed & enabled | 1 |
 | Disabled | 0 |
 | Re-enabled | 1 |
 | Removed | 0 |
 
-Disable `starter-extension` in Studio's installed-plugin list and start a new
-session to verify that the marker stops appearing. Re-enable it and start a new
+Disable `starter-extension` in Studio's installed-plugin list & start a new
+session to verify that the marker stops appearing. Re-enable it & start a new
 session to restore the interceptor. Remove the package when finished:
 
 ```sh
 reasonix plugin remove starter-extension --yes
 ```
 
-Removing this linked installation leaves the example's source and built binary
+Removing this linked installation leaves the example's source & built binary
 in place. Delete `bin/starter-extension.exe` separately if it is no longer needed.
 
 Remove the offline provider after the final marker check:
@@ -98,17 +98,17 @@ reasonix plugin remove echo-provider --yes
 
 ## Next steps
 
-- [`../../README.md`](../../README.md) documents SDK callbacks and the
+- [`../../README.md`](../../README.md) documents SDK callbacks & the
   concurrency contract.
 - [`../../../../docs/EXTENSIONS.md`](../../../../docs/EXTENSIONS.md) explains
-  reload, performance, cache behavior, compatibility, and trust.
+  reload, performance, cache behavior, compatibility, & trust.
 - [`../../../../docs/PLUGIN_PACKAGES.md`](../../../../docs/PLUGIN_PACKAGES.md)
   defines every Manifest v2 field.
 - [`../../../../docs/EXTENSION_PROTOCOL.md`](../../../../docs/EXTENSION_PROTOCOL.md)
   is the wire-protocol reference.
 - [`../fullsidecar/main.go`](../fullsidecar/main.go) demonstrates providers,
-  structured UI, strategies, tools, content references, and shutdown.
+  structured UI, strategies, tools, content references, & shutdown.
 
 For a distributable plugin, build binaries for the target platforms, keep the
-manifest runtime path aligned with the packaged binary, and publish immutable
+manifest runtime path aligned with the packaged binary, & publish immutable
 source or release artifacts for users to review before installation.

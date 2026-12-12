@@ -1,25 +1,25 @@
 ---
-owner: @SivanCola
-backup: @esengine
+owner: "@wyn-cmd"
+backup: "@SivanCola"
 status: active
 reviewed: 2026-10-25
 ---
 
 # Mutation record members / 写入事务记录字段
 
-## Scope and cause / 范围与根因
+## Scope & cause / 范围与根因
 
 The coordination reader must distinguish a supported record from bytes whose
 meaning it cannot establish. Go's struct decoder accepts repeated JSON members
-and matches field names without regard to case. Unknown-field rejection alone
+& matches field names without regard to case. Unknown-field rejection alone
 does not close either ambiguity.
 
 A constructed record containing `"version":99,"version":1` is read as version
 1. An unrelated public acquisition can then proceed; once the record's OS
-owner is dead, the same scan deletes it. Repeated resource members and aliases
+owner is dead, the same scan deletes it. Repeated resource members & aliases
 such as `Version` or capacity `Units` have the same decoding boundary.
 
-Normal shipped writers use `json.Marshal` and do not generate these shapes.
+Normal shipped writers use `json.Marshal` & do not generate these shapes.
 Tests deliberately alter host-selected coordination records. This is protocol
 hardening within trusted private state, not evidence of a production incident
 or remote access to the registry.
@@ -31,20 +31,20 @@ or remote access to the registry.
 正常写入器不会生成这些形状；测试主动修改可信状态目录中的记录，不代表线上事故
 或远程攻击者能够写入注册表。
 
-## Source, authority and sink / 输入、权威与副作用
+## Source, authority & sink / 输入、权威与副作用
 
 - Input remains `mutations-v1/*.json` in the host-selected state directory.
   No tool argument gains authority over that directory.
 - Before typed decoding, the common reader requires one JSON object with
-  unique decoded member names and exact declared field spelling. Each capacity
+  unique decoded member names & exact declared field spelling. Each capacity
   object follows the same rule.
 - A unique escaped spelling such as `\u0076ersion` still denotes `version`.
-  Repeating it alongside `version` is refused. Whitespace and field order
+  Repeating it alongside `version` is refused. Whitespace & field order
   remain unrestricted; this is not a canonical-byte JSON format.
-- Existing version, identity, effect, absolute-path and capacity validation
-  still runs before liveness checks and dead-owner scavenging.
+- Existing version, identity, effect, absolute-path, & capacity validation
+  still runs before liveness checks & dead-owner scavenging.
 - Refusal is `ErrProtocol` with the existing quoted record filename. The
-  offending bytes are preserved, the request is not published, and another
+  offending bytes are preserved, the request is not published, & another
   owner's OS lock is not released.
 
 字段校验发生在类型解码、存活探测和回收之前。顶层和容量对象均要求字段唯一、名称
@@ -60,8 +60,8 @@ or remote access to the registry.
 | Shipped v1/v2 encoding, including omitted v1 effect | Recognized | Recognized |
 | Unique exact names, reordered or spaced JSON | Recognized | Recognized |
 | Unique escaped exact name | Recognized | Recognized |
-| Duplicate top-level or capacity member | Refuse; preserve | May merge and scavenge |
-| Differently cased declared name | Refuse; preserve | May accept and scavenge |
+| Duplicate top-level or capacity member | Refuse; preserve | May merge & scavenge |
+| Differently cased declared name | Refuse; preserve | May accept & scavenge |
 | Unknown field/version or trailing JSON value | Refuse; preserve | Already refuses |
 
 Even identical repeated values are refused: interpreting a duplicated authority
@@ -76,16 +76,16 @@ activation changes.
 值相同也拒绝；旧程序仍可能接受歧义记录，本次不能单方面约束旧进程。不改变写入
 格式、协议版本或默认运行策略。
 
-## Evidence and limits / 验证与边界
+## Evidence & limits / 验证与边界
 
-Public path and capacity admission tests cover live and dead owners, repeated
-version/effect/path/active/capacity fields and case aliases. A real subprocess
-publishes a normal record; tests alter it, check refusal, kill and join that
+Public path & capacity admission tests cover live & dead owners, repeated
+version/effect/path/active/capacity fields & case aliases. A real subprocess
+publishes a normal record; tests alter it, check refusal, kill, & join that
 child, then check preservation again. Known records retain normal reclamation.
 
 The preceding production decoder compiles with these behavior tests. It admits
 requests or removes ambiguous records, while unambiguous JSON controls pass.
-Native and hosted evidence belongs to the exact PR head; compilation does not
+Native & hosted evidence belongs to the exact PR head; compilation does not
 establish native execution.
 
 公共申请覆盖具名路径和额度、存活与死亡持有者，以及重复版本、影响、路径、活跃状态

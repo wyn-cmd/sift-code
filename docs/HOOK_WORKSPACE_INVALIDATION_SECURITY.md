@@ -1,13 +1,13 @@
 ---
-owner: @SivanCola
-backup: @esengine
+owner: "@wyn-cmd"
+backup: "@SivanCola"
 status: active
 reviewed: 2026-10-25
 ---
 
 # Hook workspace invalidation / Hook 工作区失效通知
 
-## Scope and root cause
+## Scope & root cause
 
 `Executed` answers whether the concrete tool was entered. A user-configured
 PreToolUse callback can change files before denying that tool. Post callbacks
@@ -18,20 +18,20 @@ bypassed publication because it belonged to the batch caller.
 
 The common invocation exit now publishes invalidation after its cleanup. An
 entered tool-hook callback with possible writes independently widens that
-invocation's invalidation to workspace content, tree and Git metadata.
+invocation's invalidation to workspace content, tree & Git metadata.
 
 Unknown hook scope uses `AllPaths`, without attributing the hook's changes to
 the tool's declared file. Nested results carry the same existing metadata as
-batch results. Tool execution, error and refusal remain independent.
+batch results. Tool execution, error & refusal remain independent.
 
-## Sources, sinks and authority
+## Sources, sinks & authority
 
-| Boundary | Input and treatment |
+| Boundary | Input & treatment |
 | --- | --- |
 | Hook configuration | Existing user-approved shell hooks; no new discovery, permission or launch path |
-| Callback entry | Host records possible effects before entering PreToolUse, covering subsequent post callbacks and partial failures |
+| Callback entry | Host records possible effects before entering PreToolUse, covering subsequent post callbacks & partial failures |
 | Optional capability report | Empty/non-tool runners report no tool mutation capability; legacy custom hooks remain conservatively unknown |
-| Concrete target | Existing direct/proxy resolution and target-access checks run before hooks |
+| Concrete target | Existing direct/proxy resolution & target-access checks run before hooks |
 | Host sink | Existing `WorkspaceMutationSink`, serialized by the existing publication mutex |
 | Tool result | Existing mutation metadata; `Executed` stays false when a pre-hook denies the tool |
 
@@ -43,23 +43,23 @@ Broad invalidation is preferable to retaining stale resource state when effects
 are unknown. No contents, shell output, environment values or credentials are
 added to this notification.
 
-Publication occurs after invocation cleanup, on normal, refused and panic exits.
+Publication occurs after invocation cleanup, on normal, refused, & panic exits.
 It no longer depends on the batch completing or a parallel peer finishing.
-The sink contract remains synchronous and serialized; expensive refresh work
+The sink contract remains synchronous & serialized; expensive refresh work
 belongs to the sink's existing scheduling boundary.
 
-## Compatibility and limits
+## Compatibility & limits
 
 There are no new persisted fields, event fields, RPC schemas, dependencies,
 permissions, launch commands, configuration defaults or provider-visible tool
-definitions. Empty hooks and calls rejected before hook entry do not gain false
+definitions. Empty hooks & calls rejected before hook entry do not gain false
 hook invalidations. Ordinary writer invalidation retains its existing scope.
 
 This change covers the tool-use callback sequence, not every lifecycle hook or
 arbitrary external process. It does not sandbox approved hooks, enlarge their
 authorization, or claim to observe exact paths they changed.
 
-Workspace leases, checkpoint preimages, delivery receipts and verification
+Workspace leases, checkpoint preimages, delivery receipts, & verification
 evidence have separate owners. Their complete hook-effect accounting remains a later series slice;
 this host invalidation is not a verification receipt or a new transaction mode.
 
@@ -71,12 +71,12 @@ is not exported through the ordinary wire transport.
 ## Verification contract
 
 Real `boot.Build` tests launch a disposable helper that writes outside the tool's
-declared path. Direct and deferred-capability cases cover refused readers/writers,
-a post-reader hook, and a failure hook after an edit error.
+declared path. Direct & deferred-capability cases cover refused readers/writers,
+a post-reader hook, & a failure hook after an edit error.
 
-They assert actual bytes, broad sink invalidation, result metadata and the denied
+They assert actual bytes, broad sink invalidation, result metadata, & the denied
 tool's unchanged `Executed` value. Owner tests cover panic, successful writers
-and readers, absent/non-tool hooks, access refusal and nested writers.
+& readers, absent/non-tool hooks, access refusal, & nested writers.
 
 A compiling overlay of original owners must fail the effect assertions;
 compilation failure is not a negative control. The PR separates local platform

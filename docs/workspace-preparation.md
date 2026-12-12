@@ -1,6 +1,6 @@
 ---
-owner: @SivanCola
-backup: @esengine
+owner: "@wyn-cmd"
+backup: "@SivanCola"
 status: active
 reviewed: 2026-10-17
 ---
@@ -9,38 +9,38 @@ reviewed: 2026-10-17
 
 ## User flow / 用户流程
 
-In a new conversation, **Configure workspace** offers **Current folder** and
+In a new conversation, **Configure workspace** offers **Current folder** &
 **Isolated worktree** choices.
 
 In Current folder mode, the branch picker switches local branches
 immediately through the existing guarded branch API. Branches checked out in
-another worktree remain visible with their occupied path and cannot be selected.
+another worktree remain visible with their occupied path & cannot be selected.
 
 新会话中的「配置工作目录」保留「当前目录 / 独立工作树」双选项，并标明选中项。选择当前目录时，
 分支选择器通过既有受保护接口立即切换本地分支；其他 worktree 占用的分支显示
 占用路径，并禁止切换。
 
-The same entry stays available after the first message and inside an existing
-worktree. Its panel shows the full branch and folder path, and keeps branch
+The same entry stays available after the first message & inside an existing
+worktree. Its panel shows the full branch & folder path, & keeps branch
 switching available. Creating another worktree starts from a new source session.
 
 首条消息发送后和已有 worktree 内仍保留同一入口。面板显示完整分支名、目录路径，
 并继续支持切换分支。需要另建 worktree 时，从源目录新会话开始。
 
-The palette exposes search and branch choices immediately. Full paths are
-collapsed by default and can be revealed or copied. Typography uses the existing
-UI, metadata and helper tokens, shared with the preparation states.
+The palette exposes search & branch choices immediately. Full paths are
+collapsed by default & can be revealed or copied. Typography uses the existing
+UI, metadata & helper tokens, shared with the preparation states.
 
 面板直接展示搜索与分支列表，完整路径默认折叠，可展开或复制。创建、成功、失败和
 取消页统一使用现有正文、元信息、辅助说明字号；完整诊断按需展开。
 
 Worktree mode selects a local or remote-tracking starting ref without switching
 the source checkout. Sending starts preparation from its committed version.
-The preparation screen retains the task and attachment names, shows actual
-host phases, and exposes details and cancellation.
+The preparation screen retains the task & attachment names, shows actual
+host phases, & exposes details & cancellation.
 
 Only a ready workspace can
-receive the original task. Failure and cancellation preserve the draft.
+receive the original task. Failure & cancellation preserve the draft.
 
 worktree 模式可以选择本地或远程跟踪分支作为起点，不会切换原目录。发送消息时
 基于起点的已提交版本创建目录。准备页面保留任务和附件名称，显示后端真实阶段，
@@ -70,27 +70,27 @@ silently creates a replacement.
 保留最近 32 次已完成操作；重启或淘汰后未知的 ID 需要人工核对。
 
 Host phases include `validating`, `creating`, `checking_out`,
-`copying_attachments`, `binding`, `cleaning`, and `cancelling`. Terminal phases
-are `ready`, `failed`, `cancelled`, and `cleanup_failed`.
+`copying_attachments`, `binding`, `cleaning`, & `cancelling`. Terminal phases
+are `ready`, `failed`, `cancelled`, & `cleanup_failed`.
 
 Error identities use
 typed `workspace.*` codes. The frontend additionally represents unreachable
-status and a published workspace retained after a late cancellation.
+status & a published workspace retained after a late cancellation.
 
 后端阶段包括校验、创建、检出、复制附件、绑定、清理和取消中；终态包括成功、失败、
 已取消和清理失败。错误通过 `workspace.*` 类型码传递。前端另行展示状态不可达，
 以及取消晚于目录绑定时保留已创建目录的状态。
 
-## Ownership and bounds / 所有权与时限
+## Ownership & bounds / 所有权与时限
 
-Cancellation and runtime publication share one commit boundary. Cancellation
-before publication stops construction and rolls back only the unpublished
-worktree and its unchanged task branch. `cancelled` is acknowledged only after
+Cancellation & runtime publication share one commit boundary. Cancellation
+before publication stops construction & rolls back only the unpublished
+worktree & its unchanged task branch. `cancelled` is acknowledged only after
 cleanup.
 
 If publication wins, the workspace stays ready; a user cancellation
 still prevents automatic task submission. Cleanup uncertainty blocks replacement
-creation and exposes diagnostics instead of claiming success.
+creation & exposes diagnostics instead of claiming success.
 
 取消与运行时发布共用一个提交边界。发布前取消会停止构建，只回收尚未发布的
 worktree 及其未变化的任务分支；清理完成后才确认「已取消」。
@@ -117,12 +117,12 @@ to the controller. Changing panes or workspaces invalidates old client attempts.
 
 `cleanup_failed` deliberately blocks another preparation in the same runtime.
 
-1. Save the task and attachments, and reveal or copy the retained path.
-2. Reconcile that directory and task branch using Git in a terminal. Preserve
+1. Save the task & attachments, & reveal or copy the retained path.
+2. Reconcile that directory & task branch using Git in a terminal. Preserve
    any external changes.
-3. Once reconciled, choose **Close conversation** from its menu and start a new
+3. Once reconciled, choose **Close conversation** from its menu & start a new
    conversation in the source folder to retry. Closing retires the old runtime
-   and its operation registry.
+   & its operation registry.
 
 `cleanup_failed` 会阻止同一运行时再次创建目录。先保存任务与附件，展开或复制保留
 目录的路径，再在终端使用 Git 核对该目录与任务分支，保留外部产生的修改。确认处理
@@ -133,11 +133,11 @@ to the controller. Changing panes or workspaces invalidates old client attempts.
 
 Regression coverage lives in `workspace_preparation_test.go`,
 `workspace_prepare_test.go`, `build_lifetime_test.go`, worktree `cancel_test.go`,
-and the frontend worktree composer and hook tests.
+& the frontend worktree composer & hook tests.
 
 These cover publication versus
 cancellation, cleanup before acknowledgement, retry after failure, lost
-acknowledgements, real checkout descendant termination, and stale pane results.
+acknowledgements, real checkout descendant termination, & stale pane results.
 
 上述测试覆盖发布与取消的先后顺序、清理后确认、失败重试、响应丢失、真实 Git 检出
 子进程终止，以及旧页面结果失效。真实浏览器验证使用临时仓库与独立 Reasonix

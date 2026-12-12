@@ -1,6 +1,6 @@
 ---
-owner: @esengine
-backup: @SivanCola
+owner: "@wyn-cmd"
+backup: "@esengine"
 status: active
 reviewed: 2026-10-22
 ---
@@ -9,7 +9,7 @@ reviewed: 2026-10-22
 
 How to feed a real session, such as a user-reported loop, to
 `loopmetrics.py`. It covers what each source holds, which metrics it can
-answer, and what must be checked first. Nothing here contacts anyone: a
+answer, & what must be checked first. Nothing here contacts anyone: a
 session file is analysed only after the owner has it.
 
 ## Sources the analyzer reads
@@ -17,7 +17,7 @@ session file is analysed only after the owner has it.
 | source | where it comes from | shape |
 | --- | --- | --- |
 | trajectory | `reasonix run --trajectory FILE` | one JSON object per line, `{"event": {...}}` |
-| session wire log | `*.wire.jsonl` next to the session file under `~/.reasonix` (Studio and `serve` write it) | one flat event per line |
+| session wire log | `*.wire.jsonl` next to the session file under `~/.reasonix` (Studio & `serve` write it) | one flat event per line |
 
 ## What each source can answer
 
@@ -30,13 +30,13 @@ session file is analysed only after the owner has it.
 | M5 cost covariates | yes | yes |
 
 A wire log keeps only the event kinds its pane draws (the allow-list in
-`internal/frontend/serve/wirelog.go`). Streamed reasoning and text arrive in
-chunks and are not kept, so a wire log can never show a within-reply loop at
+`internal/frontend/serve/wirelog.go`). Streamed reasoning & text arrive in
+chunks & are not kept, so a wire log can never show a within-reply loop at
 block level. M4 prints `-` for it: that is "not measurable", not "no repeat".
 
 ## Check the file is complete
 
-- A wire log stops growing at 8 MiB and drops later frames; it never truncates
+- A wire log stops growing at 8 MiB & drops later frames; it never truncates
   earlier ones, so what is on disk is a prefix of the session.
 - The sidecar `<session>.wire.meta.json` says so with `"truncated": true`. The
   analyzer prints `wire_truncated` (and lists truncated logs in a cell). `null`
@@ -48,11 +48,11 @@ block level. M4 prints `-` for it: that is "not measurable", not "no repeat".
 
 ## Steps
 
-1. Keep the file local. It holds prompts, tool output and paths; do not paste
+1. Keep the file local. It holds prompts, tool output & paths; do not paste
    it into an issue or commit it. The analyzer prints aggregates only.
-2. Run `python3 tools/loopmetrics/loopmetrics.py run FILE --json` and read
-   `wire_truncated`, `turns`, `m1.unresolved` and `m2.source` first.
-3. Read M1 and M2 against `experiments/phase1/results.md`. In 60 runs on
+2. Run `python3 tools/loopmetrics/loopmetrics.py run FILE --json` & read
+   `wire_truncated`, `turns`, `m1.unresolved`, & `m2.source` first.
+3. Read M1 & M2 against `experiments/phase1/results.md`. In 60 runs on
    short read-only work no cell had a redundant call, a cross-block overlap
    above 0.314 or a within-block repeat above 0.287.
 4. State what the file cannot show (the tables above) next to any number.
@@ -61,5 +61,5 @@ block level. M4 prints `-` for it: that is "not measurable", not "no repeat".
 
 One session is an observation, not a result: a cell needs 5 runs of one
 condition. A reported loop that shows nothing by these definitions is also
-information. M1 cannot see a loop that varies its arguments each round, and M2
+information. M1 cannot see a loop that varies its arguments each round, & M2
 is character overlap, so a paraphrased loop is under-counted.

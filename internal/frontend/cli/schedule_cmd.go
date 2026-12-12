@@ -33,6 +33,9 @@ func unknownCommand(cmd string, rest []string) int {
 	if cmd == "nornir" {
 		return nornirCommand(rest, os.Stdout, os.Stderr)
 	}
+	if cmd == "intel" {
+		return intelCommand(rest, os.Stdout, os.Stderr)
+	}
 	fmt.Fprintf(os.Stderr, i18n.M.UnknownCommandFmt+"\n\n", cmd)
 	usage()
 	return 2

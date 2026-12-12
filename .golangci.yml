@@ -27,16 +27,16 @@ linters:
         - (*net/http.Response).Body.Close
         - golang.org/x/term.Restore
         # Win32: CloseHandle in a defer mirrors the Close exclusions above, and
-        # LazyProc.Call always returns a non-nil errno — the caller reads r1.
+        # LazyProc.Call always returns a non-nil errno; the caller reads r1.
         - golang.org/x/sys/windows.CloseHandle
         - (*syscall.LazyProc).Call
         - (*golang.org/x/sys/windows.LazyProc).Call
     staticcheck:
       checks:
         - all
-        - -ST1005 # error strings ending with punctuation — too strict for initial adoption
-        - -ST1018 # Unicode format characters — intentional in TUI code
-        - -QF1001 # De Morgan's law — readability preference
+        - -ST1005 # error strings ending with punctuation: too strict for initial adoption
+        - -ST1018 # Unicode format characters: intentional in TUI code
+        - -QF1001 # De Morgan's law: readability preference
   exclusions:
     generated: lax
     presets:

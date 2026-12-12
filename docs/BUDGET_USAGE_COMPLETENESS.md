@@ -1,6 +1,6 @@
 ---
-owner: @SivanCola
-backup: @esengine
+owner: "@wyn-cmd"
+backup: "@SivanCola"
 status: active
 reviewed: 2026-10-26
 ---
@@ -8,22 +8,22 @@ reviewed: 2026-10-26
 # Budget usage completeness / 预算用量完整性
 
 Shared quote/ledger provenance is covered in
-[Estimated usage and quote completeness](ESTIMATED_USAGE_QUOTE_SECURITY.md).
+[Estimated usage & quote completeness](ESTIMATED_USAGE_QUOTE_SECURITY.md).
 共享报价及账本来源的后续边界见该双语说明。
 
-`RunBudgetTotals.Priced` requires reported usage and a price table for every
+`RunBudgetTotals.Priced` requires reported usage & a price table for every
 observed round. A missing record or an existing `Usage.Estimated` record keeps
-the turn and continuing task incomplete. `Cost` retains only their known priced
+the turn & continuing task incomplete. `Cost` retains only their known priced
 subtotal; unknown spend is not zero spend.
 
 `RunBudgetTotals.Priced` 要求每个已观察轮次都有供应商用量及价格表。缺失记录或
 已有的 `Usage.Estimated` 记录会让 turn 和继续执行的 task 保持成本不完整状态。
 `Cost` 仅保留已知且已定价的部分；未知费用不等于零费用。
 
-## Producer and observer / 生产者与观察者
+## Producer & observer / 生产者与观察者
 
 The shared HTTP-attempt helper preserves the exact request count when the
-provider returns no usage, and marks that synthesized record with the existing
+provider returns no usage, & marks that synthesized record with the existing
 `Estimated` flag. It does not invent token counts or change a provider-reported
 zero record. Existing estimated records remain estimated; inputs are copied.
 
@@ -31,7 +31,7 @@ zero record. Existing estimated records remain estimated; inputs are copied.
 `Estimated` 标记说明补出的记录缺少供应商计量。它不编造 token 数，也不改写供应商
 明确报告的零用量。原有估算记录仍是估算；输入记录通过复制保留。
 
-The Agent budget observer counts available requests and tokens as before, but
+The Agent budget observer counts available requests & tokens as before, but
 excludes estimated or unpriced costs from its known subtotal. Missing rounds
 remain visible in `Rounds`. An aggregate marked estimated is excluded as a
 whole; this layer cannot recover its exact partial charges.
@@ -47,7 +47,7 @@ Agent 预算观察者仍统计可用的请求次数及 token，但不会把估�
 完全未知的费用不会触发金额门禁；已知金额达到
 显式阈值时，即使另有未知轮次，也仍会触发既有的软收尾。
 
-## Lifetime and compatibility / 寿命与兼容
+## Lifetime & compatibility / 寿命与兼容
 
 The incomplete marker belongs to the existing turn/task budget. A continuation
 keeps task uncertainty while its own fully reported turn can be priced. A new
@@ -59,19 +59,19 @@ repair historical totals or infer whether an unreported request was billed.
 这不会追溯修正历史统计，也不会推断未报告用量的请求是否产生了账单。
 
 No field, serialized shape, configuration, tool schema or permission changes.
-Existing readers already accept `Estimated` and `Priced`; old records missing
+Existing readers already accept `Estimated` & `Priced`; old records missing
 those flags retain their old zero values. Request-only records now say they
-are incomplete, and estimated costs no longer certify the Agent money gate.
+are incomplete, & estimated costs no longer certify the Agent money gate.
 
 没有新增字段、序列化形状、配置、工具 schema 或权限。既有读取方已支持
 `Estimated` 和 `Priced`；历史记录缺少这些标记时仍使用旧零值。仅含请求次数的
 新记录现在明确其不完整性，估算金额也不再成为 Agent 金额门禁的确定依据。
 
-## Evidence and limits / 验证与边界
+## Evidence & limits / 验证与边界
 
-Real `boot.Build` tests use the OpenAI HTTP adapter, one actual fixture read and
+Real `boot.Build` tests use the OpenAI HTTP adapter, one actual fixture read &
 two SSE responses, omitting usage from either response or neither. Agent tests
-cover explicit zero usage, known-cost landing, unknown estimates and task lifetime.
+cover explicit zero usage, known-cost landing, unknown estimates, & task lifetime.
 
 The continuation fixture selects the existing host continuation flag;
 it is not a frontend interaction test.
@@ -82,11 +82,11 @@ it is not a frontend interaction test.
 不冒充前端交互测试。
 
 This is honest local accounting, not a root money reservation or hard cap.
-In-flight work and the existing finalization round can exceed a soft limit.
+In-flight work & the existing finalization round can exceed a soft limit.
 
 Root currency aggregation, auxiliary-call budget admission, durable accounting
-and physical process cancellation remain separate work. Provider-visible prompt
-prefixes and default limits are unchanged.
+& physical process cancellation remain separate work. Provider-visible prompt
+prefixes & default limits are unchanged.
 
 This author assessment is not an independent review.
 

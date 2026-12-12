@@ -1,6 +1,6 @@
 ---
-owner: @SivanCola
-backup: @esengine
+owner: "@wyn-cmd"
+backup: "@SivanCola"
 status: active
 reviewed: 2026-10-26
 ---
@@ -14,7 +14,7 @@ from the root task's start after its tool round. Defaults remain unlimited.
 host 显式传入的 `agent.TaskBudget.Wall` 现在跟随 Agent 根委派 scope。既有局部
 时间门禁保留；子任务在工具轮结束后，也会检查从根任务起点累计的耗时。默认仍不限。
 
-## Clock and authority / 时钟与权限
+## Clock & authority / 时钟与权限
 
 The opaque scope carries an immutable start/limit pair alongside the existing
 token counter. The start comes from the root's existing task/turn clock.
@@ -25,9 +25,9 @@ root limit. Local narrower limits still apply first.
 既有 task/turn 时钟。派生 context 共享它；子任务 override 不能放宽继承的根阈值，
 更严格的局部门禁仍优先适用。
 
-The existing `InheritRootTokenBudget` API name is retained. Task and fleet job
+The existing `InheritRootTokenBudget` API name is retained. Task & fleet job
 producers already copy the opaque scope, so they carry the wall bound too.
-They retain Job Manager cancellation and deadlines; a parent turn ending or
+They retain Job Manager cancellation & deadlines; a parent turn ending or
 being canceled does not cancel those contexts.
 
 保留既有 `InheritRootTokenBudget` API 名称。task 与 fleet 的 job producer 已复制
@@ -45,18 +45,18 @@ handed to older jobs.
 原来的不可变起点与阈值。新根 turn 捕获当前显式阈值，不会改写此前已交给旧 job
 的阈值。
 
-Elapsed time includes queueing and gaps between continuations while the same
-ledger remains active. It is not CPU time. The scope is process-local and is
+Elapsed time includes queueing & gaps between continuations while the same
+ledger remains active. It is not CPU time. The scope is process-local & is
 not a durable deadline across restart. An unknown start cannot prove expiry.
 
 同一账本存续时，耗时包含排队及 continuation 间隔，不是 CPU 时间。scope 仅在
 进程内有效，不是跨重启的持久截止时间。未知起点不能证明已经超时。
 
-## Landing and compatibility / 收尾与兼容
+## Landing & compatibility / 收尾与兼容
 
-Expiry uses the existing host-owned time pause and finalization round.
+Expiry uses the existing host-owned time pause & finalization round.
 It does not cancel requests, install a timer, reject queued work before launch
-or terminate processes. Each child can execute an in-flight round and its
+or terminate processes. Each child can execute an in-flight round & its
 existing finalization before landing.
 
 超时沿用既有 host-owned time pause 与收尾轮，不取消请求、不安装 timer、不在
@@ -65,7 +65,7 @@ existing finalization before landing.
 No new configuration field, public API, persisted shape, wire, tool schema or
 permission is added. This uses existing host Options/context budgets; it does
 not add a user-facing wall-budget setting or change provider-visible prefixes.
-Local cost telemetry and token accounting remain unchanged.
+Local cost telemetry & token accounting remain unchanged.
 
 没有新增配置字段、公共 API、持久化形状、wire、工具 schema 或权限。使用既有
 host Options/context 预算，不新增面向用户的耗时设置，也不改写供应商可见前缀。
@@ -73,10 +73,10 @@ host Options/context 预算，不新增面向用户的耗时设置，也不改�
 
 ## Evidence boundary / 验证边界
 
-Agent regressions exercise foreground/nested/concurrent calls and disabled
+Agent regressions exercise foreground/nested/concurrent calls & disabled
 limits. Clock lifetime tests select the existing host continuation flag.
-Real boot runs task, capability task and fleet background jobs after the parent
-has returned and been canceled, with actual fixture reads.
+Real boot runs task, capability task & fleet background jobs after the parent
+has returned & been canceled, with actual fixture reads.
 
 Agent 回归覆盖前台、嵌套、并发调用及禁用阈值。时钟寿命测试选择既有 host
 continuation 标记。真实 boot 让后台 task、capability task、fleet 在父 turn

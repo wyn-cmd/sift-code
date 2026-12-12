@@ -1,6 +1,6 @@
 ---
-owner: @SivanCola
-backup: @esengine
+owner: "@wyn-cmd"
+backup: "@SivanCola"
 status: active
 reviewed: 2026-10-28
 ---
@@ -8,29 +8,29 @@ reviewed: 2026-10-28
 # Model connection checks / 模型连接检测
 
 Automatic checks are **off by default**. Enable **Automatically check connections
-and balances** in model connection settings to opt in. Opening Studio's chat
+& balances** in model connection settings to opt in. Opening Studio's chat
 model picker then checks authorized user-global connections in the background.
 
 Rows show connection/authentication failures, payment or quota refusals, temporary
-rate limits, and insufficient balance reported by a configured wallet endpoint.
+rate limits, & insufficient balance reported by a configured wallet endpoint.
 
-Checks keep every model and the current selection; use **Manage models and
+Checks keep every model & the current selection; use **Manage models &
 connections** to repair a connection or run an explicit model trial.
 
 The picker keeps its existing account groups, visible endpoint hosts, row density
-and current-selection behavior. Opting in adds one status chip to each model row;
+& current-selection behavior. Opting in adds one status chip to each model row;
 hovering the row or reading its accessible description reveals the full diagnostic.
 
-The switch applies to every authorized global connection and sits outside the
+The switch applies to every authorized global connection & sits outside the
 individual service editor. Older servers show an upgrade hint with a disabled
-switch; a failed settings read shows a connection/permission hint and runs no probes.
+switch; a failed settings read shows a connection/permission hint & runs no probes.
 
-The automatic check reads the model listing and configured wallet only. It sends
+The automatic check reads the model listing & configured wallet only. It sends
 no completion requests. A reachable listing does not verify that a particular
 model can generate; an unsupported, unreadable, or unconfigured wallet stays
 unknown.
 
-Resolver-backed and extension catalogs are not checked against local
+Resolver-backed & extension catalogs are not checked against local
 credentials. Servers without provider-edit permission do not run these probes.
 
 Project configuration cannot opt in or change probe destinations or proxies;
@@ -38,9 +38,9 @@ project-only connections must first be saved globally. All redirects are refused
 including same-origin redirects.
 
 Cached entries contain only a credential/config
-digest, status classes and timestamps, never raw keys, responses or balances.
+digest, status classes & timestamps, never raw keys, responses or balances.
 
-Checks run up to three connections at a time in the picker and share an in-flight
+Checks run up to three connections at a time in the picker & share an in-flight
 request within one runtime. Results are cached for one minute; reopening the
 picker refreshes expired results. Changing credentials, connection settings, or
 proxy configuration invalidates the cache. Results are kept in memory only.
@@ -75,7 +75,7 @@ proxy configuration invalidates the cache. Results are kept in memory only.
 | Health settings API / 检测设置 API | Missing route / 无路由 | Missing/error means no automatic probes / 缺失或错误时不发自动检测 |
 | `desktop.provider_health_checks` | Absent means off / 缺省关闭 | User-global opt-in only / 仅用户全局配置可开启 |
 
-Requirements and scope decisions / 需求与范围记录:
+Requirements & scope decisions / 需求与范围记录:
 [Discussion #14617](https://github.com/esengine/DeepSeek-Reasonix/issues/14617).
 The grouped layout is retained per maintainer feedback / 按维护者反馈保留分组布局:
 [Review](https://github.com/esengine/DeepSeek-Reasonix/pull/14634#issuecomment-6449927590).

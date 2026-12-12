@@ -1,6 +1,6 @@
 ---
-owner: @SivanCola
-backup: @esengine
+owner: "@wyn-cmd"
+backup: "@SivanCola"
 status: active
 reviewed: 2026-10-25
 ---
@@ -11,18 +11,18 @@ reviewed: 2026-10-25
 
 `entry.json` survives a Store rebuild. Previously discovery checked only its
 claimed workspace, then trusted embedded snapshot/candidate paths for inspection,
-application and removal. Discovery now checks each record against the actual
-managed slot and the repository identity opened by the host.
+application & removal. Discovery now checks each record against the actual
+managed slot & the repository identity opened by the host.
 
 `entry.json` 会跨 Store 重建保留。以前发现流程只检查记录声称的工作区，随后信任其中的
 快照和候选路径。本批将实际托管槽位、宿主已解析的仓库身份与记录绑定后再允许恢复或清理。
 
-## Reachability and authority / 可达性与权限
+## Reachability & authority / 可达性与权限
 
 - Normal `Begin`/`Finish` writes matching fields. The counterexamples deliberately
   copy or edit a real published record before constructing a new Store. They do
   not show ordinary execution generating mismatched metadata.
-- Restart recovery and boot's age sweeper consume these records. This is local
+- Restart recovery & boot's age sweeper consume these records. This is local
   persistence hardening, not evidence of a remote exploit. A principal able to
   modify arbitrary host files already has broader authority.
 
@@ -32,25 +32,25 @@ Store；不能据此声称正常执行会产生错配。实际消费者是重启
 
 ## Checked boundaries / 已检查边界
 
-- The marker must be a regular file; its immediate slot and candidate must be
+- The marker must be a regular file; its immediate slot & candidate must be
   directories, without a leaf symlink. The slot belongs to the configured
-  managed root and contains the claimed candidate, using existing file identity.
-- The snapshot root and optional pinned Repo must match the Store's opened
+  managed root & contains the claimed candidate, using existing file identity.
+- The snapshot root & optional pinned Repo must match the Store's opened
   checkout. The prefix must map both tool roots inside their respective trees.
-- The candidate's checked Git identity must belong to that candidate and share
+- The candidate's checked Git identity must belong to that candidate & share
   the source common directory, with a distinct linked-worktree administrative
   directory. Stored identities are not accepted merely because they are valid
   identities of some other repository.
 - The administrative backlink must name the actual candidate directory. A
   hard-linked `.git` file cannot make another candidate's backlink authoritative
   merely by sharing its file identity.
-- Marker enumeration and reads use a host-opened managed directory. Identity
-  stats and candidate/common metadata reads use scoped os.Root handles. A
+- Marker enumeration & reads use a host-opened managed directory. Identity
+  stats & candidate/common metadata reads use scoped os.Root handles. A
   stored administrative path is bounded to the opened common directory before
   its backlink is read. Literal brackets in the managed path are not globs.
 - All durable consumers use this admission: pending discovery, path discovery,
-  recovery for apply/discard, and the existing sweep. Invalid records are left
-  byte-for-byte on disk and are not offered as recoverable results. Lookup uses
+  recovery for apply/discard, & the existing sweep. Invalid records are left
+  byte-for-byte on disk & are not offered as recoverable results. Lookup uses
   its existing unknown-ID refusal; a dedicated quarantine diagnostic is deferred.
 
 标记必须为普通文件，槽位和候选目录不能是末端符号链接；按实际目录身份校验所属关系。
@@ -80,18 +80,18 @@ records are retained rather than repaired or deleted.
 没有新增文件格式、wire、工具定义、权限或默认策略。旧进程不会自动获得新检查。
 文件缺失或旧身份无法解析时保留记录，不能据此修复或删除。
 
-## Evidence and limits / 证据与限制
+## Evidence & limits / 证据与限制
 
 - Real-Git regressions cover copied-record path/apply/discard/sweep, identity
   mismatch, symlinked slots/markers, hard-linked Git markers, old records, unknown fields, subdirectory
-  projects and linked source checkouts.
+  projects & linked source checkouts.
 - Selected unchanged behavior tests compile against the original discovery owner
-  and fail there. Platform evidence and exact commands are recorded in the PR.
+  & fail there. Platform evidence & exact commands are recorded in the PR.
 
 - Scoped metadata handles are not authentication, a task sandbox, transaction-wide
   filesystem pinning, settlement locks or protection against external check/use races.
 - Pending-result expiration, first-publication loss, inspector failures, content
-  snapshots, duplicate-ID reconciliation and journaling remain separate units.
+  snapshots, duplicate-ID reconciliation & journaling remain separate units.
 - No CodeQL alert is dismissed by this author assessment. Independent
   code-owner/security review remains required for delivery.
 

@@ -1,14 +1,14 @@
 ---
-owner: @SivanCola
-backup: @esengine
+owner: "@wyn-cmd"
+backup: "@SivanCola"
 status: active
 reviewed: 2026-10-26
 ---
 
 # Auxiliary usage in root token budgets / 根 token 预算中的辅助用量
 
-Summary and failure-diagnosis requests made inside an active Agent root context
-now charge that context's existing token counter. Their usage events and
+Summary & failure-diagnosis requests made inside an active Agent root context
+now charge that context's existing token counter. Their usage events &
 compaction receipts were already recorded; the root counter omitted them.
 
 在活跃 Agent 根 context 内执行的摘要与失败诊断请求，现在计入该 context 既有
@@ -17,7 +17,7 @@ token counter。此前用量事件与压缩收据已有记录，但根计数漏�
 ## Accounting boundary / 计账边界
 
 Each auxiliary terminal folds its usage once, beside the existing usage-event
-owner. Positive prompt and completion counts use the same saturating counter as
+owner. Positive prompt & completion counts use the same saturating counter as
 normal rounds, including positive estimates under that existing rule. Missing
 counts remain unknown; request counts do not imply token counts.
 
@@ -28,7 +28,7 @@ counts remain unknown; request counts do not imply token counts.
 Usage received before a summary or diagnosis fails still counts, even when its
 answer is discarded. Provider retries retain their existing aggregate-usage
 semantics. No extra charge is generated from a compaction receipt or ledger
-replay. Normal-round local telemetry remains separate and unchanged.
+replay. Normal-round local telemetry remains separate & unchanged.
 
 摘要或诊断失败前已收到的用量仍计入，即使答案被舍弃。供应商重试保留既有聚合
 用量语义，不通过压缩收据或账本重放再次扣计。正常轮次的局部遥测保持独立且不变。
@@ -42,7 +42,7 @@ scope 来自请求 context，不读取 Agent 当前 task 字段。仅投射预�
 在新任务开始后仍保留原 scope。没有根 context 的手动维护仍上报用量，但不会
 创建或扣计无关的根任务。
 
-## Cooperative limits and compatibility / 协作式阈值与兼容
+## Cooperative limits & compatibility / 协作式阈值与兼容
 
 The explicit token gate remains cooperative after a tool round, with the
 existing finalization. An auxiliary request can cross the threshold before a
@@ -53,8 +53,8 @@ Zero limits still leave execution unbounded.
 请求或工具执行前已经越线；本改动不做提前预留或拒绝。零阈值仍不限执行。
 
 No public API, configuration, persisted format, wire, permission or default is
-added. Compaction timing, request construction, schemas and prefix reuse are
-unchanged. Cost completeness and currency ledgers retain their existing rules.
+added. Compaction timing, request construction, schemas, & prefix reuse are
+unchanged. Cost completeness & currency ledgers retain their existing rules.
 
 没有新增公共 API、配置、持久化格式、wire、权限或默认值。压缩时机、请求构造、
 schema 和前缀复用保持不变。费用完整性与币种账本沿用既有规则。
@@ -62,8 +62,8 @@ schema 和前缀复用保持不变。费用完整性与币种账本沿用既有�
 ## Evidence boundary / 验证边界
 
 Agent regressions exercise automatic pressure compaction, manual maintenance
-and protected-failure diagnosis inside a real root Run. They cover billed
-failure, missing usage, disabled limits and original-scope projection after a
+& protected-failure diagnosis inside a real root Run. They cover billed
+failure, missing usage, disabled limits, & original-scope projection after a
 new task. The late-scope fixture is constructed, not a production job incident.
 
 Agent 回归通过真实根 Run 覆盖自动压力压缩、手动维护与受保护失败诊断，并检查
@@ -71,7 +71,7 @@ Agent 回归通过真实根 Run 覆盖自动压力压缩、手动维护与受保
 构造控制，不是生产 job 事故复现。
 
 Real boot HTTP/SSE fixtures start with existing public transcript history,
-trigger automatic compaction and verify actual file reads and usage provenance.
+trigger automatic compaction & verify actual file reads & usage provenance.
 Existing cache-prefix regressions remain required; their mock results do not
 measure a live provider's cache hit rate.
 

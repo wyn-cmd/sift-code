@@ -1,28 +1,28 @@
 ---
-owner: @SivanCola
-backup: @esengine
+owner: "@wyn-cmd"
+backup: "@SivanCola"
 status: active
 reviewed: 2026-10-25
 ---
 
 # Worktree entry identity / 工作副本条目身份
 
-## Cause and owner
+## Cause & owner
 
 ApplyPaths compared blob IDs alone. Executable-mode changes keep the same blob;
-regular files and symbolic links can also have identical stored bytes. This
+regular files & symbolic links can also have identical stored bytes. This
 could discard a candidate's metadata or overwrite a source metadata change.
-The shared reconciliation owner now compares Git mode and blob together.
+The shared reconciliation owner now compares Git mode & blob together.
 
 This is a file identity repair, not an atomic comparison-and-swap or filesystem
 sandbox. It does not introduce transaction activation, journaling or a new
 collaboration policy.
 
-## Source, sink and authority
+## Source, sink & authority
 
-| Input | Validation and use |
+| Input | Validation & use |
 | --- | --- |
-| Snapshot/candidate trees | Existing host-resolved repository; ls-tree mode and blob form one comparable identity |
+| Snapshot/candidate trees | Existing host-resolved repository; ls-tree mode & blob form one comparable identity |
 | Live paths | Existing ChangePaths scope checks, Lstat kind, Git hashing with the snapshot's filter rules |
 | Real symlink | Hash the link target without regular-file filters; never identify it as a regular file with equal bytes |
 | Executable bit | Git's owner executable bit, not group/other bits or arbitrary permission flags |
@@ -31,8 +31,8 @@ collaboration policy.
 | Write sink | Existing Git restore/deletion implementation, after every changed path passes reconciliation |
 
 No new shell, command resolver, network endpoint or grant is added. Config keys
-are host constants. Tree IDs and scoped paths keep their existing authority
-checks. The user's index is read when needed and remains byte-for-byte unchanged.
+are host constants. Tree IDs & scoped paths keep their existing authority
+checks. The user's index is read when needed & remains byte-for-byte unchanged.
 
 ## Checkout compatibility
 
@@ -42,44 +42,44 @@ do not pretend every ordinary Windows checkout lost its tracked executable mode.
 
 A regular file representing an indexed symlink uses the same regular-file
 filter path as Git's snapshot staging. Actual symlink targets use raw hashing.
-Tests distinguish these policies with CRLF payloads and text attributes. This
+Tests distinguish these policies with CRLF payloads & text attributes. This
 is Git's logical identity; it is not a promise of unfiltered snapshot bytes.
 
 When a new mode/type transition cannot be represented without changing the
 source index under those preferences, refuse before writing any path. Preserve
-already-target idempotence and existing-mode content edits. Never report an
+already-target idempotence & existing-mode content edits. Never report an
 unmaterialized transition as applied.
 
 | Surface | Compatibility |
 | --- | --- |
-| Result and snapshot records | No schema changes; existing and unknown fields retain their existing handling |
+| Result & snapshot records | No schema changes; existing & unknown fields retain their existing handling |
 | Tool/public APIs | No schema, definition, prefix or signature changes |
 | Existing regular content edits | Same blob/filter semantics, with mode now included |
 | Executable/link transitions | Applied when representable, refused when checkout policy cannot safely materialize them |
 | Unsupported Git entries | Explicit error; no silent equivalence with an absent file |
 | User configuration/index | Read only; no migration, default rewrite or staging |
 
-## Evidence and limits
+## Evidence & limits
 
 Real Git candidates reproduce chmod-only loss, source chmod overwrite,
-same-byte regular/link loss and source link overwrite. Public apply-tool tests
-also assert conflicted identity/candidate retention and no sibling mutation.
+same-byte regular/link loss & source link overwrite. Public apply-tool tests
+also assert conflicted identity/candidate retention & no sibling mutation.
 Positive cases check already-target idempotence.
 
 Compatibility tests cover ignored file modes, changed index modes, ordinary
-content writes, unsupported transitions, index preservation, link emulation and
+content writes, unsupported transitions, index preservation, link emulation &
 owner-only executable bits. Gitlink refusal checks no sibling was written.
 
-POSIX fixtures and portable checkout-emulation cases have separate platform
+POSIX fixtures & portable checkout-emulation cases have separate platform
 boundaries. A skipped POSIX test is not native Windows evidence.
 
-The prior shared owner compiles with the behavior regressions and fails them.
-Author tests and this assessment do not substitute for independent security
+The prior shared owner compiles with the behavior regressions & fails them.
+Author tests & this assessment do not substitute for independent security
 review or new-head hosted/native checks.
 
 The snapshot's cache correctness remains a separate pending repair. Shared
 source-path leases, actual-byte CAS, hostile path aliases, external writers,
-partial application, crash recovery and validation evidence remain separate
+partial application, crash recovery & validation evidence remain separate
 work. This change does not close the comparison-to-write race window.
 
 ## 中文说明

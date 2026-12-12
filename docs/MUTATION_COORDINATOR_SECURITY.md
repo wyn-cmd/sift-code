@@ -1,19 +1,19 @@
 ---
-owner: @SivanCola
-backup: @esengine
+owner: "@wyn-cmd"
+backup: "@SivanCola"
 status: active
 reviewed: 2026-10-24
 ---
 
 # Mutation coordinator security review / 写入事务协调器安全审查
 
-## Scope and decision / 范围与结论
+## Scope & decision / 范围与结论
 
 This is the author's security analysis of the first review slice of #14133,
 extracted from source commit `467a61668a0781cab171536158536283d931e4d9`.
 It is not an independent approval or a disposition of that PR's CodeQL findings.
 
-The slice adds `internal/state/mutation`, content-version reads, and the minimum
+The slice adds `internal/state/mutation`, content-version reads, & the minimum
 non-blocking `workspacelease` compatibility claim API. It introduces no production
 callers, shell launcher, hooks, worktree integration, settings or default change.
 
@@ -21,7 +21,7 @@ callers, shell launcher, hooks, worktree integration, settings or default change
 CodeQL 告警已解决。本批只增加事务基础库、内容版本读取和旧协议兼容申请接口；
 没有接入生产调用者、命令执行、hooks、worktree 整合或设置，默认行为保持原样。
 
-## Threat model and authority / 威胁模型与授权
+## Threat model & authority / 威胁模型与授权
 
 The protected property is exclusion among cooperating Reasonix processes that
 share one trusted state directory. A caller may request conflicting paths,
@@ -31,12 +31,12 @@ queued/active.
 The coordinator must not grant partial sets, steal a live lease,
 release a successor, silently accept stale versions, or erase unreadable records.
 
-`New(root, stateDir, ...)` is a host API. Both arguments and admission callbacks
+`New(root, stateDir, ...)` is a host API. Both arguments & admission callbacks
 must come from the authorized host, not directly from model-controlled JSON.
 
 `Intent.Paths` may contain authorized paths outside `root`: root is a resolution
 base, not an access-control boundary. Canonicalization establishes identity,
-**not permission**. The host must resolve the actual effect and complete grants
+**not permission**. The host must resolve the actual effect & complete grants
 before acquisition.
 
 `Options.AdmissionCheck` can reject admission under the
@@ -67,27 +67,27 @@ constrain such aliases or add conservative coordination before claiming it.
 替换、系统故障及外部服务。不同状态目录不互相协调；不能删除锁文件制造并发。
 状态目录不得作为执行工作区，也不得放在不可信的共享可写目录中。
 
-## Data flows and checks / 数据流及检查
+## Data flows & checks / 数据流及检查
 
-| Input / 输入 | Sink and guard / 访问位置及约束 |
+| Input / 输入 | Sink & guard / 访问位置及约束 |
 | --- | --- |
-| Host `stateDir` | `New` creates `mutations-v1` with mode 0700; records use 0600 and atomic replacement. Existing directory ownership/ACLs are a host precondition, not revalidated here. Windows modes are not an ACL sandbox. |
-| Host root and intent paths | `resources` uses existing `CanonicalWritePath`, resolves existing ancestors, refuses ambiguous leaf links/Windows spellings, sorts and deduplicates. The locked validation repeats resolution and compares the complete set. It intentionally permits authorized extra roots. |
-| Expected-content map | Keys must be absolute and covered by held resources. `heldWithin` accepts case-folded coverage only when the filesystem confirms the same existing prefix; conflict detection may conservatively over-serialize. `validateExpected` fully hashes inputs again after grant, regardless of the metadata-only waiting optimization. |
-| Content read path | `ReadContentVersion` is a low-level arbitrary-path read API, not a permission boundary. It hashes regular bytes with cancellation, identifies absent/directory/link objects and rejects unsupported kinds. File identity/size/mtime changes during reads refuse. Link versions hash link text; mutation path resolution refuses ambiguous leaf links. A directory version is not a recursive snapshot. |
-| Transaction filenames | IDs originate from `crypto/rand.Text`, not session/execution/call IDs. Registry filenames come from directory entries, whose path components cannot contain separators. A loaded record must match its filename, supported resource schema and nonzero queue order before any stale-owner removal. Diagnostic identities are serialized as JSON, never evaluated as commands. |
+| Host `stateDir` | `New` creates `mutations-v1` with mode 0700; records use 0600 & atomic replacement. Existing directory ownership/ACLs are a host precondition, not revalidated here. Windows modes are not an ACL sandbox. |
+| Host root & intent paths | `resources` uses existing `CanonicalWritePath`, resolves existing ancestors, refuses ambiguous leaf links/Windows spellings, sorts & deduplicates. The locked validation repeats resolution & compares the complete set. It intentionally permits authorized extra roots. |
+| Expected-content map | Keys must be absolute & covered by held resources. `heldWithin` accepts case-folded coverage only when the filesystem confirms the same existing prefix; conflict detection may conservatively over-serialize. `validateExpected` fully hashes inputs again after grant, regardless of the metadata-only waiting optimization. |
+| Content read path | `ReadContentVersion` is a low-level arbitrary-path read API, not a permission boundary. It hashes regular bytes with cancellation, identifies absent/directory/link objects & rejects unsupported kinds. File identity/size/mtime changes during reads refuse. Link versions hash link text; mutation path resolution refuses ambiguous leaf links. A directory version is not a recursive snapshot. |
+| Transaction filenames | IDs originate from `crypto/rand.Text`, not session/execution/call IDs. Registry filenames come from directory entries, whose path components cannot contain separators. A loaded record must match its filename, supported resource schema & nonzero queue order before any stale-owner removal. Diagnostic identities are serialized as JSON, never evaluated as commands. |
 | Capacity identity | Opaque bounded strings, positive units/limits, no duplicates; inconsistent limits refuse. IDs do not become filesystem paths. Admission is atomic with paths; path-blocked requests do not consume execution slots. |
-| Legacy claims | `TryClaimPaths` rejects empty/unresolvable sets, uses the existing workspace and claim locks, publishes all paths as one claim and returns an idempotent release. Probe requests publish nothing. Failure/panic before handoff removes only the newly created claim. |
-| Continuation | Copies resource identities into a fresh acquisition; it does not transfer a live lease or reuse expected versions/approval. The future caller must re-establish its authorization and content preconditions. |
+| Legacy claims | `TryClaimPaths` rejects empty/unresolvable sets, uses the existing workspace & claim locks, publishes all paths as one claim & returns an idempotent release. Probe requests publish nothing. Failure/panic before handoff removes only the newly created claim. |
+| Continuation | Copies resource identities into a fresh acquisition; it does not transfer a live lease or reuse expected versions/approval. The future caller must re-establish its authorization & content preconditions. |
 
 上表逐项区分宿主路径、预期版本、随机事务身份及容量身份。文件访问 API 并不
 自行形成权限边界。等待期间的元数据优化不能替代获得租约后的完整内容校验。
 目录版本不是递归快照，续跑对象也不携带旧授权或旧审批。
 
-## Ordering, liveness and failure / 顺序、存活及失败
+## Ordering, liveness & failure / 顺序、存活及失败
 
-The registry guard covers queue inspection and publication, not tool execution.
-Compatibility discovery runs outside it and is followed by a locked recheck.
+The registry guard covers queue inspection & publication, not tool execution.
+Compatibility discovery runs outside it & is followed by a locked recheck.
 
 Earlier overlapping requests retain priority; disjoint resources may proceed.
 Read-only/external effects cannot smuggle paths or expected versions through an
@@ -97,7 +97,7 @@ A unique live OS lock, not a PID or elapsed timeout, establishes transaction
 liveness. A wait timeout abandons the waiter only. Process death releases OS
 ownership; a later registry pass removes a structurally valid dead record.
 
-Unknown/corrupt schemas refuse and retain the bytes, even if apparently stale.
+Unknown/corrupt schemas refuse & retain the bytes, even if apparently stale.
 No migration or repair is attempted.
 
 Nested leases cannot widen their parent's
@@ -120,14 +120,14 @@ runtime/integration PR must establish those additional contracts explicitly.
 本层不代写文件，不保存写前映像，也不恢复部分变更。结果枚举是调用者报告，
 不是提交、回滚或验证成功的证明；这些保证属于后续运行时及整合层。
 
-## Compatibility and security gates / 兼容及安全门禁
+## Compatibility & security gates / 兼容及安全门禁
 
 | Contract / 协议 | Existing behavior / 旧行为 | This slice / 本批行为 |
 | --- | --- | --- |
-| Legacy workspace claims | Existing long-lived owners and optimistic bypasses | Format unchanged; independent short claims interoperate when callers opt in. An old bypass cannot be repaired by this library alone. |
+| Legacy workspace claims | Existing long-lived owners & optimistic bypasses | Format unchanged; independent short claims interoperate when callers opt in. An old bypass cannot be repaired by this library alone. |
 | Mutation record v1 | Absent on older studio | Path-only records; live/dead checked using OS lock. |
-| Mutation record v2 | Unsupported by v1-only readers | Carries capacities; unsupported versions fail closed and retain records. No active mixed-version safety claim beyond these readers. |
-| Settings, transcripts, results and wire | Existing schemas | Untouched; no new defaults or automatic migration. |
+| Mutation record v2 | Unsupported by v1-only readers | Carries capacities; unsupported versions fail closed & retain records. No active mixed-version safety claim beyond these readers. |
+| Settings, transcripts, results & wire | Existing schemas | Untouched; no new defaults or automatic migration. |
 
 Required review includes actual first-slice CodeQL results; inherited #14133
 alerts are not blanket false positives. This slice has no production command
@@ -135,7 +135,7 @@ execution sink. The two old command-sink discussions remain obligations of the
 later shell/hook PRs.
 
 Before runtime activation, independently review all effect
-resolvers, access checks, snapshot/version provenance and physical completion
+resolvers, access checks, snapshot/version provenance, & physical completion
 callers; passing this library's tests is insufficient for that activation.
 
 必须核对本批实际 CodeQL 结果，不能把原 PR 的告警批量认定为误报。命令及 hook
@@ -144,15 +144,15 @@ callers; passing this library's tests is insufficient for that activation.
 
 ## Verification map / 验证对应表
 
-- Complete-set cancellation and no widening: `coordinator_test.go`,
+- Complete-set cancellation & no widening: `coordinator_test.go`,
   `capacity_scope_test.go`, `try_test.go`.
-- Conflict fairness and independent progress: `fairness_test.go`,
+- Conflict fairness & independent progress: `fairness_test.go`,
   `capacity_test.go`, `compatibility_phase_test.go`.
-- Stale reads, aliases and file identity: `stale_wait_test.go`,
+- Stale reads, aliases & file identity: `stale_wait_test.go`,
   `case_fold_test.go`, `workspace_resources_test.go`, `content_version_test.go`.
-- Refusal/panic and completion ownership: `callback_failure_test.go`,
+- Refusal/panic & completion ownership: `callback_failure_test.go`,
   `completion_test.go`, `workspacelease/claim_panic_test.go`.
-- Real subprocess death and protocol preservation: `process_test.go`,
+- Real subprocess death & protocol preservation: `process_test.go`,
   `capacity_process_test.go`, `compatibility_test.go`.
 
 上述测试分别验证完整资源申请、公平排队、旧视图拒绝、别名身份、异常清理、

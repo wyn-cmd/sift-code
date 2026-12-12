@@ -41,7 +41,7 @@
     <text x="28" y="44" class="section-title">1. Bash：精简为前缀授权</text>
     <text x="28" y="104" class="muted">Allow tool call</text>
     <rect x="28" y="124" width="664" height="58" rx="10" fill="#15181b" stroke="#333942"/>
-    <text x="44" y="158" class="mono">bash — go test ./...</text>
+    <text x="44" y="158" class="mono">bash: go test ./...</text>
 
     <g transform="translate(28 210)">
       <rect width="142" height="54" rx="9" fill="#5f4630" stroke="#ca8b45"/>
@@ -95,7 +95,7 @@
     <text x="28" y="44" class="section-title">3. 文件修改：session 共享，持久化按路径</text>
     <text x="28" y="104" class="muted">Allow tool call</text>
     <rect x="28" y="124" width="664" height="58" rx="10" fill="#15181b" stroke="#333942"/>
-    <text x="44" y="158" class="mono">edit_file — src/app.go</text>
+    <text x="44" y="158" class="mono">edit_file: src/app.go</text>
     <g transform="translate(28 218)">
       <rect width="142" height="54" rx="9" fill="#5f4630" stroke="#ca8b45"/>
       <circle cx="27" cy="27" r="13" fill="#f4a84b"/>
@@ -132,7 +132,7 @@
     <text x="28" y="44" class="section-title">4. 危险 Bash：不提供前缀授权</text>
     <text x="28" y="104" class="muted">Allow tool call</text>
     <rect x="28" y="124" width="664" height="58" rx="10" fill="#15181b" stroke="#63363f"/>
-    <text x="44" y="158" class="mono">bash — rm -rf /tmp/build</text>
+    <text x="44" y="158" class="mono">bash: rm -rf /tmp/build</text>
     <g transform="translate(28 218)">
       <rect width="142" height="54" rx="9" fill="#5f4630" stroke="#ca8b45"/>
       <circle cx="27" cy="27" r="13" fill="#f4a84b"/>

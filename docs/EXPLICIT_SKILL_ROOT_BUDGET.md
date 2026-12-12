@@ -1,6 +1,6 @@
 ---
-owner: @SivanCola
-backup: @esengine
+owner: "@wyn-cmd"
+backup: "@SivanCola"
 status: active
 reviewed: 2026-10-27
 ---
@@ -9,26 +9,26 @@ reviewed: 2026-10-27
 
 ## Behavior / 行为
 
-Explicit subagent slash commands and composer selections share the executor's
-existing token/wall root. Preparation occurs after checkpoint and blocking
-prompt hooks. An active Goal uses its existing budget and usage recorder.
+Explicit subagent slash commands & composer selections share the executor's
+existing token/wall root. Preparation occurs after checkpoint & blocking
+prompt hooks. An active Goal uses its existing budget & usage recorder.
 
 显式子代理 slash 命令和 composer 选择共享 executor 已有的 token/wall 根预算。
 在检查点及可阻止提交的 hook 之后准备；活跃 Goal 使用已有预算和用量 recorder。
 
-Synchronous CLI profile run and preview use the Controller's existing blocking
-turn admission before root preparation. Busy, closed and draining controllers
+Synchronous CLI profile run & preview use the Controller's existing blocking
+turn admission before root preparation. Busy, closed & draining controllers
 refuse entry; Controller cancellation reaches the admitted profile. Existing
-workspace activity and write-authority checks now apply to this entry too.
+workspace activity & write-authority checks now apply to this entry too.
 
 同步 CLI profile run 和 preview 在准备根预算前走 Controller 已有同步准入。
 忙碌、关闭或 draining 时拒绝进入；Controller 取消传给已准入的 profile。
 这一入口也遵守已有工作区活动和写入 authority 检查。
 
-## Lifetime and limits / 生命周期与边界
+## Lifetime & limits / 生命周期与边界
 
 Same delivery scope retains accumulated spend. New tasks, sessions, scope IDs
-and explicit budget resets start a fresh root. An inherited root remains the
+& explicit budget resets start a fresh root. An inherited root remains the
 owner; projecting an old context into a job retains the old counter without
 copying its cancellation. Multiple selected skills share one root.
 
@@ -37,7 +37,7 @@ copying its cancellation. Multiple selected skills share one root.
 一次选择的多个技能共享同一根。
 
 Zero remains unlimited, including an explicit context override. Checks are
-cooperative after tools and keep existing finalization.
+cooperative after tools & keep existing finalization.
 
 A paused child returns
 its existing typed error; subsequent selected skills are not started after
@@ -50,7 +50,7 @@ spent root. This is not request admission or a hard reservation.
 
 The clock starts at preparation, not boot or earlier queueing. Local Agent
 budgets remain stricter independent gates. Money, durable recovery, all
-auxiliary consumers and physical process quiescence remain separate work.
+auxiliary consumers & physical process quiescence remain separate work.
 
 时钟从准备根开始，不含 boot 或更早排队。Agent 本地额度仍是独立的更严格 gate。
 金额、持久恢复、全部辅助消费者及物理进程静默仍是独立工作。
@@ -58,11 +58,11 @@ auxiliary consumers and physical process quiescence remain separate work.
 ## Evidence / 证据
 
 Boot HTTP/SSE tests exercise profile, preview, slash, composer multi-selection
-and Goal against real file reads. Zero configuration and explicit zero remain
+& Goal against real file reads. Zero configuration & explicit zero remain
 controls.
 
 Real Controller/Agent sequences cover root lifetime, old job
-projection and cancellation/admission. These are constructed local tests, not
+projection & cancellation/admission. These are constructed local tests, not
 an observed production incident, frontend interaction or restart proof.
 
 Boot HTTP/SSE 测试通过真实文件读取覆盖 profile、preview、slash、composer
@@ -70,7 +70,7 @@ Boot HTTP/SSE 测试通过真实文件读取覆盖 profile、preview、slash、c
 旧 job 投射及取消/准入。这些是本机构造测试，不是线上事故、前端交互或重启证明。
 
 No new API, configuration, wire or persisted schema is introduced. Model
-selection, tool permissions and request construction stay with their owners.
+selection, tool permissions & request construction stay with their owners.
 The HTTP fixture checks stable child prefix/schema bytes within a run; it does
 not measure live provider cache hit rate. The complete #14025 plan remains open.
 

@@ -8,9 +8,21 @@ import (
 	"reasonix/internal/safety/sandbox"
 )
 
-// Register adds the sift-code triage tools to reg, confined to workspaceRoot. External scanners launch under sb (the same OS sandbox spec as bash), suzieq_query talks only to the user-configured endpoint sq, batfish_query talks only to the loopback container bf describes, nuclei_scan reaches only targets nu's scope or a person allows, and the
-// Nornir tools reach only devices inside no's scope.
-func Register(reg *tool.Registry, workspaceRoot string, sb sandbox.Spec, sq SuzieQEndpoint, bf BatfishEndpoint, nu NucleiEndpoint, no NornirEndpoint) {
+// Endpoints is what each live-system tool may reach: suzieq_query only the
+// configured server, batfish_query only its loopback container, nuclei_scan only
+// targets in scope or approved, the Nornir tools only devices in scope, and the
+// intel readers only the local feed cache.
+type Endpoints struct {
+	SuzieQ  SuzieQEndpoint
+	Batfish BatfishEndpoint
+	Nuclei  NucleiEndpoint
+	Nornir  NornirEndpoint
+	Intel   IntelEndpoint
+}
+
+// Register adds the sift-code triage tools to reg, confined to workspaceRoot.
+// External scanners launch under sb, the same OS sandbox spec as bash.
+func Register(reg *tool.Registry, workspaceRoot string, sb sandbox.Spec, ep Endpoints) {
 	if reg == nil {
 		return
 	}
@@ -24,14 +36,21 @@ func Register(reg *tool.Registry, workspaceRoot string, sb sandbox.Spec, sq Suzi
 	reg.Add(newPcapInspectTool(root))
 	scanners := scannerHost{root: root, sb: sb}
 	reg.Add(newSemgrepScanTool(scanners))
-	reg.Add(newTrivyScanTool(scanners))
+	reg.Add(newTrivyScanTool(scanners, ep.Intel))
 	reg.Add(newYaraScanTool(scanners))
 	reg.Add(newTsharkInspectTool(scanners))
 	reg.Add(newOsqueryQueryTool(scanners))
-	reg.Add(newSuzieQQueryTool(sq))
-	reg.Add(newBatfishQueryTool(root, bf))
-	reg.Add(newNucleiScanTool(scanners, nu))
-	nornir := nornirHost{h: scanners, ep: no}
+	reg.Add(newGitleaksScanTool(scanners))
+	reg.Add(newKubeBenchTool(scanners))
+	reg.Add(newSigmaCheckTool(root))
+	reg.Add(newIOCExtractTool(root, ep.Intel))
+	reg.Add(newBinaryTriageTool(root))
+	reg.Add(newCryptoDecodeTool(root))
+	reg.Add(newFileCarveTool(root))
+	reg.Add(newSuzieQQueryTool(ep.SuzieQ))
+	reg.Add(newBatfishQueryTool(root, ep.Batfish))
+	reg.Add(newNucleiScanTool(scanners, ep.Nuclei))
+	nornir := nornirHost{h: scanners, ep: ep.Nornir}
 	reg.Add(newNornirGetTool(nornir))
 	reg.Add(newNornirChangeTool(nornir))
 }

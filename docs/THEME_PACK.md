@@ -1,37 +1,37 @@
 # Reasonix Theme Pack V2
 
-**Status:** this describes the retired Wails desktop and its `.reasonix-theme`
+**Status:** this describes the retired Wails desktop & its `.reasonix-theme`
 archives. What Reasonix Studio reads instead:
 
-- one directory per pack, holding a `theme.json` (`schemaVersion: 1`) and
-  optional `background` and `preview` images, read by `internal/ext/theme`;
+- one directory per pack, holding a `theme.json` (`schemaVersion: 1`) &
+  optional `background` & `preview` images, read by `internal/ext/theme`;
 - plugin themes are packs of that shape, listed as
   `plugin:<plugin>:<directory>` (see `docs/PLUGIN_PACKAGES.md`).
 
-For the current format, a directly installable starter, and its management
+For the current format, a directly installable starter, & its management
 lifecycle, use the [Studio theme author guide](THEME_AUTHOR_GUIDE.md).
 
 Native theme packs for the Reasonix desktop app. Packs are controlled skins:
-semantic color tokens, density/corner recipes, and optional local images for
-the home and task/workspace scenes. They **cannot** run CSS, JavaScript, fonts,
-remote URLs, or SVG scripts. V1 packs remain valid and use the home image in
+semantic color tokens, density/corner recipes, & optional local images for
+the home & task/workspace scenes. They **cannot** run CSS, JavaScript, fonts,
+remote URLs, or SVG scripts. V1 packs remain valid & use the home image in
 both scenes.
 
 ## Goals (first release)
 
 - Built-in styles, user themes, backgrounds, live preview, import/export, local library
 - Full background on the home (empty) scene; reduced opacity + directional overlay on task scenes
-- Works with Classic / Workbench / Creation and `auto` / `light` / `dark`
+- Works with Classic / Workbench / Creation & `auto` / `light` / `dark`
 - **No** online marketplace, cloud sync, or script plugins
 
 ## Theme experience (settings IA)
 
 Appearance is split into two surfaces (no third entry):
 
-1. **Appearance overview** — current theme summary, light/dark mode, **one** base-style
-   control, fonts and zoom. Primary action: **Browse themes**.
-2. **Theme gallery** — official / my themes / base styles tabs, select-to-inspect cards,
-   detail panel with isolated preview, temporary full-app preview, and a single
+1. **Appearance overview**: current theme summary, light/dark mode, **one** base-style
+   control, fonts & zoom. Primary action: **Browse themes**.
+2. **Theme gallery**: official / my themes / base styles tabs, select-to-inspect cards,
+   detail panel with isolated preview, temporary full-app preview, & a single
    **Apply theme** action. Immersive preview is part of the gallery detail flow.
 
 State model (schema v2 of `desktop-theme-state.json`):
@@ -56,23 +56,23 @@ The gallery has four groups:
 | **Base styles** | Six visual directions (Graphite, Aurora, Slate, Carbon, Nocturne, Amber), token-less | no (duplicate first) | no | no |
 | **Official themes** | Eight read-only packs embedded in the installer (manifest + original background + thumbnail, MIT) | no (duplicate first) | no | no |
 | **User themes** | Created in the editor, duplicated, or imported as `.reasonix-theme` | yes | yes | yes |
-| **Plugin themes** | `.reasonix-theme` packs contributed by enabled plugins (Manifest v2 `contributes.themes`), read straight from the plugin root — never copied into the user library | no | no (disable/uninstall the plugin) | no |
+| **Plugin themes** | `.reasonix-theme` packs contributed by enabled plugins (Manifest v2 `contributes.themes`), read straight from the plugin root, never copied into the user library | no | no (disable/uninstall the plugin) | no |
 
 - All 14 built-in ids (6 base + 8 official) are **reserved**: save, import, copy-over
-  and delete all refuse collisions.
-- Activating an official theme stores only its id in `desktop-theme-state.json` —
+  & delete all refuse collisions.
+- Activating an official theme stores only its id in `desktop-theme-state.json`:
   assets are read from the embedded copy at runtime.
 - "Duplicate" on a base/official theme creates an ordinary editable user theme
   (the official background is copied into the user library); the duplicate can
   then be edited or exported.
 - v1 states that stored a base id as `activeThemeId` are migrated to `desktop.theme_style`
-  and cleared on load.
+  & cleared on load.
 - Plugin theme ids are external names of the form `plugin:<plugin>:<theme>`; the
   pack's own `id` keeps following the usual id rules. Invalid contributed files
   are skipped with a warning in the theme views, never fatal. When the plugin
   behind the active id is missing, disabled or uninstalled, rendering falls back
   to the configured base style but the id is **preserved** in
-  `desktop-theme-state.json` — reinstalling the same plugin restores the theme.
+  `desktop-theme-state.json`; reinstalling the same plugin restores the theme.
   Save/delete/duplicate/export reject plugin theme ids as read-only.
 
 ### The eight official themes
@@ -90,7 +90,7 @@ The gallery has four groups:
 
 Previews are shown inside the app's theme library (Settings → Appearance) from
 real Reasonix builds. **Screenshots of the app must not be imported as theme
-backgrounds.** Asset provenance, hashes and licence ledger:
+backgrounds.** Asset provenance, hashes & licence ledger:
 [THEME_ASSETS.md](./THEME_ASSETS.md) · generator scripts in
 `scripts/official-theme-art/` (procedural, fixed seeds, reproducible).
 
@@ -163,7 +163,7 @@ JSON Schema: [theme-pack.schema.json](./theme-pack.schema.json)
 | `id` | Lowercase `[a-z][a-z0-9-]*`, reserved: `graphite`, `aurora`, `slate`, `carbon`, `nocturne`, `amber` |
 | `baseStyle` | One of the six built-in directions; uncovered tokens inherit it |
 | `tokens.light` / `tokens.dark` | Optional maps of semantic keys → `#RRGGBB` or `#RRGGBBAA` only |
-| `recipes.density` | `compact` (gutters and control heights step to 0.85×) \| `comfortable` (as written) |
+| `recipes.density` | `compact` (gutters & control heights step to 0.85×) \| `comfortable` (as written) |
 | `recipes.corners` | `square` (0×) \| `soft` (as written) \| `round` (1.5×) |
 | `background.image` | Bare file name only (png/jpeg/webp) |
 | `background.focusX/Y` | 0–1 focal point |
@@ -184,27 +184,27 @@ JSON Schema: [theme-pack.schema.json](./theme-pack.schema.json)
 `bg`, `bgSoft`, `bgElev`, `panel`, `sidebar`, `chat`, `workspace`, `workspaceFiles`,
 `border`, `borderSoft`, `fg`, `fgDim`, `fgFaint`, `accent`, `accentFg`, `ok`, `warn`, `err`
 
-Studio also reads `link`, `brand`, `halo` and `labelAgent` (hyperlinks, the product tint, hover emphasis, agent names). `net`, `deleg` and the other status colours are not tokens and are dropped with a warning.
+Studio also reads `link`, `brand`, `halo`, & `labelAgent` (hyperlinks, the product tint, hover emphasis, agent names). `net`, `deleg` & the other status colours are not tokens & are dropped with a warning.
 
-`shadowFloat` sets the shadow menus, popovers and dialogs cast; unset, it keeps the built-in one.
+`shadowFloat` sets the shadow menus, popovers & dialogs cast; unset, it keeps the built-in one.
 
 - Value: `none`, or up to four comma-separated layers.
-- A layer is an optional `inset`, two to four `px` lengths (offsets, then blur, then spread) and a `#RRGGBB` or `#RRGGBBAA` colour.
+- A layer is an optional `inset`, two to four `px` lengths (offsets, then blur, then spread) & a `#RRGGBB` or `#RRGGBBAA` colour.
 - Example: `0 0 0 1px #00000040, 0 8px 24px -8px #00000033`.
 
 `accentInk` optionally supplies accent-coloured text independently of the
-`accent` fill and `accentFg` button text. See the [current author guide](THEME_AUTHOR_GUIDE.md#current-token-vocabulary)
-for runtime vocabulary and fallback behaviour.
+`accent` fill & `accentFg` button text. See the [current author guide](THEME_AUTHOR_GUIDE.md#current-token-vocabulary)
+for runtime vocabulary & fallback behaviour.
 
 Colors must **not** include `url()`, gradients, or arbitrary CSS.
 
 ## Engine behavior
 
-1. Apply global `auto` / `light` / `dark` and the base visual style.
-2. Apply the pack overlay (CSS custom properties) **after** stylesheets so it wins over trailing `:root` and Creation locals.
+1. Apply global `auto` / `light` / `dark` & the base visual style.
+2. Apply the pack overlay (CSS custom properties) **after** stylesheets so it wins over trailing `:root` & Creation locals.
 3. Root gets `data-theme-pack="<id>"`; the app container gets `data-theme-scene="home|task"`.
-4. Scene is derived only from whether the current session has content — it does not change chat lifecycle.
-5. Background is a fixed, non-interactive layer. Task scene dims the image and paints a directional wash (**no** `backdrop-filter`).
+4. Scene is derived only from whether the current session has content; it does not change chat lifecycle.
+5. Background is a fixed, non-interactive layer. Task scene dims the image & paints a directional wash (**no** `backdrop-filter`).
 
 ## Storage
 
@@ -213,18 +213,18 @@ Colors must **not** include `url()`, gradients, or arbitrary CSS.
 | `desktop-theme-state.json` | Versioned active theme pointer (not `config.toml`) |
 | `themes/<id>/` | User theme library (`theme.json` + up to two optional scene images) |
 
-Legacy installs without theme state keep the previous appearance. Old app versions ignore the new directory. CLI theme, prompts, provider requests, and cache keys are unchanged.
+Legacy installs without theme state keep the previous appearance. Old app versions ignore the new directory. CLI theme, prompts, provider requests, & cache keys are unchanged.
 
 ## Desktop bridge (frontend)
 
 List / activate / reset / save / delete / copy / import / export / pick background.
-The UI only receives temporary asset URLs (`/__reasonix_theme_asset/...`) or data URLs — never absolute host paths.
+The UI only receives temporary asset URLs (`/__reasonix_theme_asset/...`) or data URLs, never absolute host paths.
 
-Import: same id is rejected until the user confirms atomic replace. Built-ins cannot be overwritten or deleted. Corrupt / missing packs fall back to the Graphite path. `/theme reset` and the command palette restore entry clear the pack.
+Import: same id is rejected until the user confirms atomic replace. Built-ins cannot be overwritten or deleted. Corrupt / missing packs fall back to the Graphite path. `/theme reset` & the command palette restore entry clear the pack.
 
 ## Authoring tips
 
-1. Start from a built-in direction and override only the tokens you need.
+1. Start from a built-in direction & override only the tokens you need.
 2. Prefer WCAG AA contrast (≈ 4.5:1 body text). The editor warns but does not block save.
 3. Before sharing a pack with a photo or portrait, confirm redistribution rights.
 4. Do not ship third-party or copyrighted reference assets from other products.

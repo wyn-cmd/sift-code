@@ -1,17 +1,17 @@
 ---
-owner: @SivanCola
-backup: @esengine
+owner: "@wyn-cmd"
+backup: "@SivanCola"
 status: active
 reviewed: 2026-10-25
 ---
 
 # Literal Git file selection / Git 字面文件选择
 
-## Root cause and reachability
+## Root cause & reachability
 
 An admitted filesystem name is not a Git pathspec. The `--` separator ends
-option parsing but still permits wildcards, bracket patterns and pathspec magic.
-ApplyPaths passed the same string to validation, inspection and restore, yet
+option parsing but still permits wildcards, bracket patterns & pathspec magic.
+ApplyPaths passed the same string to validation, inspection & restore, yet
 Git interpreted a wider set than the host's declared write paths.
 
 A real candidate named `*.txt` restored unrelated a.txt baseline content over a
@@ -19,15 +19,15 @@ later user edit. The public apply tool declared only the wildcard's literal
 filename. A leading pathspec-magic filename could instead be silently dropped.
 These are disposable local regressions, not claims of an observed user incident.
 
-## Repair owner and data flow
+## Repair owner & data flow
 
 | Boundary | Contract |
 | --- | --- |
 | Path scope | Existing ChangePaths remains the permission-scope owner |
 | Git tree inspection | Every admitted path becomes an explicit `:(literal)` selection |
 | Logical mode lookup | Index paths use the same literal selection rule |
-| File hashing input | Each filename is Git byte-oriented C-quoted, preserving quotes, backslashes, control bytes and UTF-8 |
-| Source restore | One shared writeChanges owner serves path-wise and whole-workspace application, with literal selections |
+| File hashing input | Each filename is Git byte-oriented C-quoted, preserving quotes, backslashes, control bytes & UTF-8 |
+| Source restore | One shared writeChanges owner serves path-wise & whole-workspace application, with literal selections |
 | Deletion | Existing exact filesystem path deletion; no pattern expansion |
 
 No shell interpolation is introduced. Git receives argument arrays through its
@@ -36,17 +36,17 @@ This prevents a filename from becoming a second selection program inside Git.
 
 The shared host launcher removes four ambient pathspec-selection variables.
 In particular, inherited case-insensitive selection must not widen a literal
-host request. Explicit host-selected command flags and intentional exclusions
+host request. Explicit host-selected command flags & intentional exclusions
 remain available; the parent shell's environment is not modified.
 
-Hash-object's stdin-paths protocol is line-delimited and understands C quoting.
+Hash-object's stdin-paths protocol is line-delimited & understands C quoting.
 Joining raw filenames with newlines can split one authorized path or invoke
 quote interpretation. Encode bytes, including non-ASCII/control bytes, rather
 than using Go Unicode escapes that Git's parser does not implement.
 
 ## Compatibility
 
-Valid filenames keep their literal meaning, including brackets on Windows and
+Valid filenames keep their literal meaning, including brackets on Windows &
 wildcards, colons or newlines where the OS permits them. They are not globally
 banned to work around Git semantics. Names the OS cannot represent are explicit
 test boundaries, not a claim of Windows support for POSIX-only names.
@@ -57,33 +57,33 @@ overrides; no persisted format, tool definition, grant or default changes.
 
 | Surface | Behavior |
 | --- | --- |
-| Ordinary names | Existing application, deletion and conflict semantics |
-| Special names | Exact file selected and hashed; no expansion to siblings |
+| Ordinary names | Existing application, deletion & conflict semantics |
+| Special names | Exact file selected & hashed; no expansion to siblings |
 | Quotes/newlines/UTF-8 | Quoted hashing input retains one filename per record |
 | Source index/config | Unchanged by application |
-| Old result records | Same schema and identity admission |
+| Old result records | Same schema & identity admission |
 | Whole-workspace Apply | Reuses the shared literal write owner after its existing whole-baseline check |
 
-## Evidence and limits
+## Evidence & limits
 
 Real Git tests cover literal wildcards, brackets, leading magic/quotes/dashes,
-spaces, embedded newlines/tabs, backslashes and Unicode. Repeat application
-checks idempotence; source conflicts check no sibling write. Both trusted and
+spaces, embedded newlines/tabs, backslashes, & Unicode. Repeat application
+checks idempotence; source conflicts check no sibling write. Both trusted &
 index-derived modes run, so the mode-reader sibling is exercised too.
 
 Public Store/tool tests assert the exact declared path, preservation of an
-undeclared source edit and correct literal result bytes. Whole-workspace Apply
+undeclared source edit & correct literal result bytes. Whole-workspace Apply
 uses the same write path. Compiling predecessor owners reproduce the failures;
-ordinary and already-correct cases remain controls.
+ordinary & already-correct cases remain controls.
 
 Literal selection does not supply path-alias confinement, symlink-parent safety,
 atomic content CAS or coordination with arbitrary external writers. Existing
-ChangePaths restrictions and their hardening are separate work.
+ChangePaths restrictions & their hardening are separate work.
 
-Multi-file partial failures, journals, conditional rollback, crash recovery and
+Multi-file partial failures, journals, conditional rollback, crash recovery &
 snapshot-bound verification remain open. No sandbox claim is made.
 
-Author analysis and local tests do not substitute for independent security
+Author analysis & local tests do not substitute for independent security
 review, CodeQL or actual new-head native platform execution.
 
 ## 中文说明

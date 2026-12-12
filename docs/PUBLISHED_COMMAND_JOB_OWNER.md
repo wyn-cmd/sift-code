@@ -1,6 +1,6 @@
 ---
-owner: @SivanCola
-backup: @esengine
+owner: "@wyn-cmd"
+backup: "@SivanCola"
 status: active
 reviewed: 2026-10-27
 ---
@@ -19,7 +19,7 @@ Windows 跟踪命令重复取消时保留同一个已发布 `TrackedJob`。Job O
 成功分配 Job Object 后，也不再启动额外的 PID 树扫描器。
 
 The shared owner is `proc.RunCommand`, used by the shell tool. Cancellation,
-bounded cleanup retries and shell reaping all reach `TrackedCommand.Kill`.
+bounded cleanup retries & shell reaping all reach `TrackedCommand.Kill`.
 
 Keeping the released guard matters after `cmd.Wait`: a PID can eventually be
 reused after its process object is released. See Microsoft's
@@ -34,14 +34,14 @@ reused after its process object is released. See Microsoft's
 | Route | Contract / 约定 |
 | --- | --- |
 | Published Windows Job Object | Keep its one-shot owner; no auxiliary PID walker / 保留一次性 owner，不启动额外 PID 扫描 |
-| Late published Job Object after cancellation | Retain and release that same owner / 保存并释放同一 owner |
-| Unix process group or unavailable Windows Job Object | Existing fallback and retry behavior remains / 沿用原回退与重试 |
-| Untracked command and direct KillTree | Existing PID-based Windows fallback remains / 原按 PID 回退仍在 |
-| Standalone TreeTracker | Generation refresh, identity checks and termination handles need separate work / 代际刷新、身份检查与终止句柄另需闭环 |
+| Late published Job Object after cancellation | Retain & release that same owner / 保存并释放同一 owner |
+| Unix process group or unavailable Windows Job Object | Existing fallback & retry behavior remains / 沿用原回退与重试 |
+| Untracked command & direct KillTree | Existing PID-based Windows fallback remains / 原按 PID 回退仍在 |
+| Standalone TreeTracker | Generation refresh, identity checks & termination handles need separate work / 代际刷新、身份检查与终止句柄另需闭环 |
 | Launch failure before owner publication | Existing cleanup remains / 沿用原启动失败清理 |
 
 This does not establish complete descendant quiescence or a recovery receipt.
-Unknown execution scope still needs retention and diagnosis. No permission,
+Unknown execution scope still needs retention & diagnosis. No permission,
 configuration, API, persisted format, cancellation budget, model request or
 cache-stable prefix changes. There is no demonstrated PID-reuse incident here.
 
@@ -56,7 +56,7 @@ A renamed test executable records `taskkill` arguments without terminating any
 PID.
 
 After normal or canceled waiting returns the published owner, the probe is
-reset and repeated reaping must leave no marker. Stop attempts before that
+reset & repeated reaping must leave no marker. Stop attempts before that
 returned-owner boundary are outside this assertion. An explicit legacy fallback
 control must create a marker.
 
@@ -65,7 +65,7 @@ Windows 回归只通过 `RunCommand` 启动测试自有子进程。重命名的�
 重复收尾不得产生标记；该返回边界之前的停止尝试不在此断言范围。显式旧回退对照
 必须产生标记。
 
-The dedicated Windows gate runs unchanged fixtures against the new owner and an
+The dedicated Windows gate runs unchanged fixtures against the new owner & an
 overlay reversing the ownership changes. It records the reconstructed SHA-256.
 
 For this unit that digest must match the exact preceding owner,
@@ -76,10 +76,10 @@ Later unrelated owner edits remain in the reconstruction. Its digest then
 describes an ownership counterfactual, not this complete historical file.
 
 It requires seven named
-pass events for the new owner, four expected fail events and three passing controls
+pass events for the new owner, four expected fail events & three passing controls
 for the preceding owner, plus each package terminal.
 
-Parent and helper events are
+Parent & helper events are
 included; these are not seven independent cases. Cross-compilation alone does not
 qualify this native behavior.
 
@@ -87,7 +87,7 @@ The recorder identifies its executable path, not argv[0], because the bare
 `taskkill` command can omit the executable suffix in that argument. A dedicated
 alias probe uses only the inert helper-test selector if recorder detection fails.
 
-The fixture requires LookPath to select that same file. The alias probe and
+The fixture requires LookPath to select that same file. The alias probe &
 KillTree use synchronous Run/Wait before temporary-directory cleanup. Unexpected
 recorder entry fails closed instead of starting the complete package suite.
 

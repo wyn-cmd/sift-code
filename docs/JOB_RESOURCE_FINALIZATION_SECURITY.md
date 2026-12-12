@@ -1,20 +1,20 @@
 ---
-owner: @SivanCola
-backup: @esengine
+owner: "@wyn-cmd"
+backup: "@SivanCola"
 status: active
 reviewed: 2026-10-25
 ---
 
 # Job resource finalization / 后台任务资源终结
 
-See [job panic results](JOB_PANIC_RESULT_SECURITY.md) for legacy nil-panic and
-typed-cause handling at invocation and finalization boundaries.
+See [job panic results](JOB_PANIC_RESULT_SECURITY.md) for legacy nil-panic &
+typed-cause handling at invocation & finalization boundaries.
 
 执行与清理边界的 legacy nil panic 和错误身份处理，另见上述说明。
 
-## Cause and owner
+## Cause & owner
 
-Task and fleet prepared checkpoint writer registrations before calling the job
+Task & fleet prepared checkpoint writer registrations before calling the job
 Manager, then released them only inside the supplied job closure. Task also put
 its transcript release there; fleet handed its progress merger to that closure.
 
@@ -28,52 +28,52 @@ boundary. It invokes them after a managed closure returns, including errors or
 panic, or after proving that closure will not be invoked. It finishes cleanup
 before closing the job completion channel or publishing completion to its observer.
 
-## Inputs, decisions and sinks
+## Inputs, decisions & sinks
 
-| Boundary | Authority and meaning |
+| Boundary | Authority & meaning |
 | --- | --- |
 | Registration | Host code supplies `WithFinalizer`; no model field or tool argument installs callbacks |
 | `Finalization.Invoked` | Manager called the managed closure, or proved it would not; not a process-scope receipt |
 | `Finalization.Err` | Original closure error/panic result, or the Manager's no-launch cause |
 | Cleanup | Once per job, without Manager/Job mutexes; every callback is attempted |
 | Failure | `ErrFinalization` preserves callback error identities; panic becomes a cleanup error |
-| Completion | Cleanup failures join the original error and invalidate artifact-complete claims |
+| Completion | Cleanup failures join the original error & invalidate artifact-complete claims |
 
 Repeated internal finalization returns the same terminal cleanup error. Callback
-errors and panic do not skip sibling resources or leave completion unclosed.
+errors & panic do not skip sibling resources or leave completion unclosed.
 Callbacks may query the Manager; they must not synchronously wait for their own
-job to complete. Cleanup itself can block, and the job remains unfinished then.
+job to complete. Cleanup itself can block, & the job remains unfinished then.
 
 Existing logical cancellation can publish a cancelled status before the closure
 returns. That status does not authorize finalization: the Manager retains the
-closure completion channel and waits for actual return. A bounded Close timeout
+closure completion channel & waits for actual return. A bounded Close timeout
 likewise does not finalize a still-live closure.
 
-## Task and fleet integration
+## Task & fleet integration
 
 The background task's finalizers settle a never-invoked delegation/progress card,
-save its existing failed/cancelled transcript status, release its transcript and
+save its existing failed/cancelled transcript status, release its transcript &
 retire its checkpoint writer. Normal execution keeps its existing result handling.
 
 Fleet finalizers publish a never-invoked group's terminal progress, close the
-progress merger and retire its checkpoint reservation. The real job manager owns
+progress merger & retire its checkpoint reservation. The real job manager owns
 these releases even when it declines launch; caller status/list heuristics do not.
 
 This slice uses the accepted registry API. The separate pending admission
-and token-cleanup change is [#14464](https://github.com/esengine/DeepSeek-Reasonix/pull/14464).
+& token-cleanup change is [#14464](https://github.com/esengine/DeepSeek-Reasonix/pull/14464).
 
 Adapting the finalizer to that returned token is a separate composition step;
 this slice does not retroactively give legacy ID-only cleanup generation safety.
 
-## Compatibility and limits
+## Compatibility & limits
 
-The new callbacks and invocation receipt are process-local Go values. No persisted
+The new callbacks & invocation receipt are process-local Go values. No persisted
 schema, cross-process record, RPC field, tool definition, provider prefix,
 permission grant or default policy changes. Existing artifact metadata records
 the original status/error fields; no callback or authority is recovered from disk.
 
-Existing callers without finalizers keep their execution and error contracts.
-The background tool's existing start-response shape and status values remain;
+Existing callers without finalizers keep their execution & error contracts.
+The background tool's existing start-response shape & status values remain;
 completion results provide the terminal outcome when a Manager declines launch.
 
 This is managed-closure lifetime, not root command Wait, descendant/sandbox scope
@@ -83,36 +83,36 @@ enforcement.
 A process that outlives its managed closure needs its own completion
 protocol before its physical resources can safely use this finalizer boundary.
 
-Arbitrary host StartOptions and lifecycle sinks remain trusted Go code under
+Arbitrary host StartOptions & lifecycle sinks remain trusted Go code under
 their existing contracts. This change contains finalizer panic; it does not claim
 to make arbitrary event sinks or startup option functions panic-safe.
 
 ## Verification
 
 Manager tests cover successful/error/panic closure return, invalid identifiers,
-an already closed Manager, Close between publication and launch, repeated and
+an already closed Manager, Close between publication & launch, repeated &
 concurrent cleanup, sibling cleanup after errors/panic, lock-free callback queries,
-completion ordering and logical cancellation before actual closure return.
+completion ordering & logical cancellation before actual closure return.
 
 Real task/fleet tests assert no child request, no stranded writer/transcript lock,
-one terminal progress event and saved cancelled/failed metadata.
+one terminal progress event & saved cancelled/failed metadata.
 
 Real `boot.Build`
-tests keep direct and dynamic capability dispatch. They close only the public job
+tests keep direct & dynamic capability dispatch. They close only the public job
 Manager after the parent turn is bound, not a simulated full Controller shutdown.
 
 An existing liveness test assumed a 30ms sleep always resumes before its 60ms
 warning threshold. A loaded local race run disproved that assumption; the warning
-correctly described the observed quiet interval. The progress and silence controls
+correctly described the observed quiet interval. The progress & silence controls
 now run on a controlled clock without changing production thresholds.
 
-The deterministic pair is repeated under race, and a compiling owner overlay
+The deterministic pair is repeated under race, & a compiling owner overlay
 that stops refreshing activity fails the active-progress test while preserving
-the real-silence control. Final package inventories and platform/review evidence
+the real-silence control. Final package inventories & platform/review evidence
 are reported in the PR; author analysis is not independent approval.
 
-Windows PR CI runs complete jobs/delegation packages and retains a JSON inventory
-requiring both terminal package passes and fifteen new portable case passes.
+Windows PR CI runs complete jobs/delegation packages & retains a JSON inventory
+requiring both terminal package passes & fifteen new portable case passes.
 Pure delegation changes also select native platform legs. Linux PR race coverage
 includes delegation. Workflow configuration is not native execution evidence.
 

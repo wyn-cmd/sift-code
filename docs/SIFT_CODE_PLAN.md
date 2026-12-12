@@ -1,32 +1,31 @@
 ---
-owner: "@SivanCola"
-backup: "@esengine"
+owner: "@wyn-cmd"
 status: active
 reviewed: 2026-12-12
 ---
 
 # `sift-code` Architecture & Development Plan
 
-> **For contributors and AI coding agents:** This document is the source of truth for `sift-code`'s architecture, non-negotiable invariants, completed phases, and remaining work. Always use a **feature branch → Pull Request → merge into `main`** workflow.
+> **For contributors & AI coding agents:** This document is the source of truth for `sift-code`'s architecture, non-negotiable invariants, completed phases, & remaining work. Always use a **feature branch → Pull Request → merge into `main`** workflow.
 
 ## Vision & Core Invariants
 
-`sift-code` is a terminal-first Go 2.x coding, cybersecurity, and network engineering agent forked from [`esengine/DeepSeek-Reasonix`](https://github.com/esengine/DeepSeek-Reasonix) (`studio` branch, final upstream release `v2.61.0`, MIT License preserved).
+`sift-code` is a terminal-first Go 2.x coding, cybersecurity, & network engineering agent forked from [`esengine/DeepSeek-Reasonix`](https://github.com/esengine/DeepSeek-Reasonix) (`studio` branch, final upstream release `v2.61.0`, MIT License preserved).
 
 Every change must uphold four non-negotiable invariants:
 
 1. **DeepSeek Prefix-Cache Efficiency (0-Token Default Regression):**
    - Never inflate the unconditional built-in tool schema budget (`internal/tools/builtin/schema_budget.json`, 7,185 tokens) for default coding sessions.
    - Scope cybersecurity & network engineering tools strictly to opt-in agent compositions (`builtin:sec-triage`, `builtin:net-diag`), on-demand embedded skills (`invocation: manual` in `internal/ext/skill/builtincontent/`), or `use_capability` / MCP.
-   - Verify with `go test ./internal/assembly/boot -run TestCompositionUnselectedAndStandardPreserveWireBytesAndLegacyStorage` and `go test ./internal/tools/builtin -run Budget`.
+   - Verify with `go test ./internal/assembly/boot -run TestCompositionUnselectedAndStandardPreserveWireBytesAndLegacyStorage` & `go test ./internal/tools/builtin -run Budget`.
 2. **Single Static Binary (`CGO_ENABLED=0`):**
    - Core native Go tools compile into `bin/sift-code` with zero CGo or external runtime dependencies (`make build`).
    - External CLIs (e.g. `wyn-cmd` tools, `tshark`, `semgrep`, `trivy`) integrate via allowlisted adapters (`sift_tool`) or MCP servers when present on `PATH`.
 3. **Drop-In Compatibility:**
-   - Preserve `~/.reasonix`, `REASONIX.md` / `AGENTS.md` / `CLAUDE.md`, `REASONIX_*` env vars, and **VS Code / editor ACP v1** (`sift-code acp` + `_reasonix.io` metadata).
+   - Preserve `~/.reasonix`, `REASONIX.md` / `AGENTS.md` / `CLAUDE.md`, `REASONIX_*` env vars, & **VS Code / editor ACP v1** (`sift-code acp` + `_reasonix.io` metadata).
    - Every new `config.toml` key must be declared with its security class in `internal/contract/settings/declare.go`.
 4. **Safe-by-Default Artifact Handling:**
-   - Security and network triage compositions (`builtin:sec-triage`, `builtin:net-diag`) exclude all file-mutation tools and enable automatic deterministic secret/PII redaction before LLM egress.
+   - Security & network triage compositions (`builtin:sec-triage`, `builtin:net-diag`) exclude all file-mutation tools & enable automatic deterministic secret/PII redaction before LLM egress.
 
 ---
 
@@ -36,63 +35,63 @@ Every change must uphold four non-negotiable invariants:
 | --- | --- | --- |
 | Built-in Compositions | `internal/contract/agentcomposition/builtins.json` | Defines `builtin:general`, `builtin:minimal`, `builtin:sec-triage`, `builtin:net-diag` (+ `builtin-revisions.json`) |
 | LLM-Egress Redaction | `internal/base/secrets/egress_redactor.go` | Session-scoped deterministic secret/PII redactor (`[REDACTED:KIND:N]`) |
-| Runtime Choke Point | `internal/runtime/agent/run_loop.go` | Applies `EgressRedactor` to tool `Content` and `RawContent` before model history |
-| Boot Wiring | `internal/assembly/boot/build.go` | Activates `sift.Register()` and auto-redaction for hardened compositions |
+| Runtime Choke Point | `internal/runtime/agent/run_loop.go` | Applies `EgressRedactor` to tool `Content` & `RawContent` before model history |
+| Boot Wiring | `internal/assembly/boot/build.go` | Activates `sift.Register()` & auto-redaction for hardened compositions |
 | Native Domain Tools | `internal/tools/sift/` | `secret_scan`, `log_triage`, `config_audit`, `sift_tool`, `net_calc`, `net_config_lint`, `pcap_inspect`, `osquery_query`, `suzieq_query`, `batfish_query` |
 | External Scanner Adapters | `internal/tools/sift/scanner_exec.go` + `*_scan.go`, `tshark_inspect.go` | `semgrep_scan`, `trivy_scan`, `yara_scan`, `tshark_inspect`: typed arguments, no shell, workspace-confined paths, launched under the bash OS sandbox spec |
 | Embedded Skills | `internal/ext/skill/builtincontent/` | Manual-invocation read-only playbooks (`/sec-audit`, `/incident-triage`, `/net-review`, `/pcap-hunt`, `/linux-net-diag`) |
-| CLI & TUI Controls | `internal/frontend/cli/`, `internal/session/control/slash_settings.go` | `--agent-composition`, `--redact`, and live `/redact [on\|off]` |
+| CLI & TUI Controls | `internal/frontend/cli/`, `internal/session/control/slash_settings.go` | `--agent-composition`, `--redact`, & live `/redact [on\|off]` |
 
 ---
 
 ## Status & Phased Roadmap
 
 ### Phase 1: Presets & Hardened Egress Redaction (Done, `8ac5cbe58`)
-- [x] Added `builtin:sec-triage` and `builtin:net-diag` compositions (read-only toolsets, excluding all file-mutation tools).
+- [x] Added `builtin:sec-triage` & `builtin:net-diag` compositions (read-only toolsets, excluding all file-mutation tools).
 - [x] Implemented session-scoped deterministic `EgressRedactor` (`internal/base/secrets/egress_redactor.go`) wired into `internal/runtime/agent/run_loop.go`.
 - [x] Added `Guarded` user-global `[secrets]` config keys (`egress_redaction = "auto" | "always" | "off"`, `redact_private_ips`, `redact_emails`).
-- [x] Added `--redact` CLI flag and live `/redact [on|off]` TUI slash command with session redaction count.
+- [x] Added `--redact` CLI flag & live `/redact [on|off]` TUI slash command with session redaction count.
 
 ### Phase 2: Hybrid Triage Tools, Skills & Registry Cleanup (Done, `5181a5ae4`)
-- [x] Removed retired upstream hosted registry (`internal/ext/market/` and `serve/market*.go`).
-- [x] Built native Go triage tools (`secret_scan`, `log_triage`, `config_audit`) and allowlisted `wyn-cmd` CLI bridge (`sift_tool`) in `internal/tools/sift/`.
-- [x] Scoped registration strictly to `builtin:sec-triage` and `builtin:net-diag` in `internal/assembly/boot/build.go`.
-- [x] Added embedded read-only skills `/sec-audit` and `/incident-triage` (`invocation: manual`).
+- [x] Removed retired upstream hosted registry (`internal/ext/market/` & `serve/market*.go`).
+- [x] Built native Go triage tools (`secret_scan`, `log_triage`, `config_audit`) & allowlisted `wyn-cmd` CLI bridge (`sift_tool`) in `internal/tools/sift/`.
+- [x] Scoped registration strictly to `builtin:sec-triage` & `builtin:net-diag` in `internal/assembly/boot/build.go`.
+- [x] Added embedded read-only skills `/sec-audit` & `/incident-triage` (`invocation: manual`).
 
 ### Phase 3: Network Engineering Helpers & Read-Only SSH Safety (Done, [PR #3](https://github.com/wyn-cmd/sift-code/pull/3))
 - [x] Implemented `net_calc` (IPv4/IPv6 CIDR/subnet info, containment, overlap, splitting, well-known port lookup).
-- [x] Implemented `net_config_lint` across Linux (`nftables`/`iptables`/WireGuard), Enterprise (Cisco IOS/NX-OS, Junos, Arista), Cloud/K8s (`NetworkPolicy`, VPC SG), and Proxy (`nginx`/HAProxy).
-- [x] Implemented zero-dependency pure-Go `pcap_inspect` for classic `.pcap` and `.pcapng` captures (flows, protocols, TCP SYN/RST, DNS queries).
-- [x] Added embedded read-only skills `/net-review`, `/pcap-hunt`, and `/linux-net-diag`.
+- [x] Implemented `net_config_lint` across Linux (`nftables`/`iptables`/WireGuard), Enterprise (Cisco IOS/NX-OS, Junos, Arista), Cloud/K8s (`NetworkPolicy`, VPC SG), & Proxy (`nginx`/HAProxy).
+- [x] Implemented zero-dependency pure-Go `pcap_inspect` for classic `.pcap` & `.pcapng` captures (flows, protocols, TCP SYN/RST, DNS queries).
+- [x] Added embedded read-only skills `/net-review`, `/pcap-hunt`, & `/linux-net-diag`.
 
-### Phase 4: TUI Polish, Branding, `v0.1.0` Release & Post-Release Self-Update (Done)
-- [x] **CLI Branding:** Updated `--version` output (`sift-code <version>`) and `version --verbose` / `--json` (`upstream_base: DeepSeek-Reasonix v2.61.0`).
-- [x] **`sift-code doctor sift` Extensions:** Reports `[secrets]` egress redaction policy, detected `wyn-cmd` CLIs (`sift.DetectInstalledTools()`), system net/sec CLIs (`tshark`, `tcpdump`, `mtr`, `dig`, `ss`, `nft`, `iptables`, `wg`, `semgrep`, `trivy`, `yara`, `osqueryi`, `nuclei`, `nmap`), and SSH config (`--json`).
-- [x] **First Working Release (`v0.1.0`):** Published cross-compiled static archives (`darwin`, `linux`, and unsigned `windows` CLI `.zip` builds for `amd64`/`arm64` + `SHA256SUMS`) to `wyn-cmd/sift-code` GitHub Releases.
-- [x] **CLI Self-Upgrade:** Re-pointed `internal/frontend/cli/upgrade.go` (`sift-code upgrade` / `--check`) directly at `https://api.github.com/repos/wyn-cmd/sift-code/releases` with `sift-code-<os>-<arch>` + `SHA256SUMS` verification and removed the retired `crash.reasonix.io` gateway fallback.
+### Phase 4: TUI Polish, Branding, `v0.1.0` Release, & Post-Release Self-Update (Done)
+- [x] **CLI Branding:** Updated `--version` output (`sift-code <version>`) & `version --verbose` / `--json` (`upstream_base: DeepSeek-Reasonix v2.61.0`).
+- [x] **`sift-code doctor sift` Extensions:** Reports `[secrets]` egress redaction policy, detected `wyn-cmd` CLIs (`sift.DetectInstalledTools()`), system net/sec CLIs (`tshark`, `tcpdump`, `mtr`, `dig`, `ss`, `nft`, `iptables`, `wg`, `semgrep`, `trivy`, `yara`, `osqueryi`, `nuclei`, `nmap`), & SSH config (`--json`).
+- [x] **First Working Release (`v0.1.0`):** Published cross-compiled static archives (`darwin`, `linux`, & unsigned `windows` CLI `.zip` builds for `amd64`/`arm64` + `SHA256SUMS`) to `wyn-cmd/sift-code` GitHub Releases.
+- [x] **CLI Self-Upgrade:** Re-pointed `internal/frontend/cli/upgrade.go` (`sift-code upgrade` / `--check`) directly at `https://api.github.com/repos/wyn-cmd/sift-code/releases` with `sift-code-<os>-<arch>` + `SHA256SUMS` verification & removed the retired `crash.reasonix.io` gateway fallback.
 - [ ] **Post-Release Follow-ups (Optional):** Polish direct GitHub/local installer (`internal/ext/installsource/`).
-- [x] **Studio subsystems removed:** the self-updater (`update`, `appupdate`, `delta`, `installlayout`), computer use, and the serve hub's desktop-host features (ask broker, hosted browser, device share and pairing, loopback gate).
-- [x] **Upstream reporting removed:** feedback, CLI telemetry, crash reports and reasonix.io accounts (`login`, `whoami`, `logout`, `report`).
-- [x] **Network frontends removed:** the `web` and `serve` commands and SSH remote hosts (`remote`, `/remote`, remote panes, WSL, the provider broker). The serve hub stays as the TUI's in-process backend.
+- [x] **Studio subsystems removed:** the self-updater (`update`, `appupdate`, `delta`, `installlayout`), computer use, & the serve hub's desktop-host features (ask broker, hosted browser, device share, & pairing, loopback gate).
+- [x] **Upstream reporting removed:** feedback, CLI telemetry, crash reports, & reasonix.io accounts (`login`, `whoami`, `logout`, `report`).
+- [x] **Network frontends removed:** the `web` & `serve` commands & SSH remote hosts (`remote`, `/remote`, remote panes, WSL, the provider broker). The serve hub stays as the TUI's in-process backend.
 - [x] **OpenRouter preset** sends no attribution headers, & an install still holding the shipped ones has them dropped on load.
 
-### Phase 5: Cybersec & NetEng Ecosystem Expansion (In progress)
+### Phase 5: Cybersec & NetEng Ecosystem Expansion (Groups 1 to 5 done; Volatility planned)
 Optional integrations, never bloating default schemas. The ten candidates ship in four groups ordered by risk.
-Each group is one release, and a group does not start until the one before it is merged.
+Each group is one release, & a group does not start until the one before it is merged.
 
 Every external CLI adapter has:
-- typed arguments, never free-form argv, and workspace-confined paths;
+- typed arguments, never free-form argv, & workspace-confined paths;
 - failure causes carried as sentinels: `ErrScannerMissing`, `ErrScannerTimeout`, `ErrScannerUnconfined`, `ErrPathOutsideWorkspace`, `ErrScannerOutput`;
 - the bash OS sandbox spec around the launched process.
 
 #### Group 1 -> `v0.2.0`: Local artifact scanners (Done)
-Read-only scanners over files already in the workspace. Registered only for hardened compositions; `sec-triage` gets all four, `net-diag` gets `trivy_scan` (IaC) and `tshark_inspect`.
+Read-only scanners over files already in the workspace. Registered only for hardened compositions; `sec-triage` gets all four, `net-diag` gets `trivy_scan` (IaC) & `tshark_inspect`.
 - [x] **Semgrep** → `semgrep_scan`: `--metrics=off`, `--disable-version-check`; rules from a workspace path or a `p/<pack>` only (`auto`, URLs, `r/`, `s/` refused with `ErrRuleSource`).
-- [x] **Trivy** → `trivy_scan`: modes `vuln`, `misconfig`, `secret`, `license`, `sbom` (CycloneDX). Offline and telemetry-off by default through `TRIVY_*` env, so older releases ignore options they lack; `update_db: true` opts into downloads. Secret `Match` text and passing checks never reach the model.
-- [x] **YARA** → `yara_scan`: `yara -w -N [-r] [-s]` (YARA ≥ 4.0); reports rule → file and string ids/offsets, never matched bytes.
-- [x] **tshark** → `tshark_inspect`: `-n -r` only (no live capture, no name resolution, no `-w`); fixed modes `protocols`, `conversations`, `endpoints`, `http`, `dns`, `tls_sni`, plus `packets`/`fields` with a validated display filter and field names.
+- [x] **Trivy** → `trivy_scan`: modes `vuln`, `misconfig`, `secret`, `license`, `sbom` (CycloneDX). Offline & telemetry-off by default through `TRIVY_*` env, so older releases ignore options they lack; `update_db: true` opts into downloads. Secret `Match` text & passing checks never reach the model.
+- [x] **YARA** → `yara_scan`: `yara -w -N [-r] [-s]` (YARA ≥ 4.0); reports rule → file & string ids/offsets, never matched bytes.
+- [x] **tshark** → `tshark_inspect`: `-n -r` only (no live capture, no name resolution, no `-w`); fixed modes `protocols`, `conversations`, `endpoints`, `http`, `dns`, `tls_sni`, plus `packets`/`fields` with a validated display filter & field names.
 - [x] Skills `/sec-audit`, `/incident-triage`, `/pcap-hunt` point at the new tools.
-- Verified against real binaries: Semgrep 1.189.0 and Trivy 0.77.0. **Not yet run against real binaries:** YARA and tshark (covered by fake-binary argv and parser tests only).
+- Verified against real binaries: Semgrep 1.189.0 & Trivy 0.77.0. **Not yet run against real binaries:** YARA & tshark (covered by fake-binary argv & parser tests only).
 - Known gaps carried forward: YARA-X (`yr`) is not supported; tshark still loads the user's own Wireshark Lua plugins; `sift_tool` itself still runs unsandboxed.
 
 #### Group 2 -> `v0.3.0` Live read-only state (Done)
@@ -100,34 +99,34 @@ Read-only scanners over files already in the workspace. Registered only for hard
 **osquery -> `osquery_query`** (`sec-triage`, `net-diag`)
 - Accepts exactly one `SELECT` with an optional leading `WITH`. A SQLite tokeniser (`sqlselect.go`) enforces this so `'; ATTACH'` inside a string or a `replace()` call is fine.
 - Refuses with `ErrQueryRejected` before `osqueryi` starts on a second statement, `ATTACH`, `PRAGMA`, DML, `WITH ... DELETE`, bound parameters, `load_extension`, `readfile`, or `writefile`.
-- Launched under the bash sandbox spec with extensions, events, the database, logging, and the carver disabled.
-- Disables network-reaching tables (`curl`, `curl_certificate`, `carves`, `prometheus_metrics`, and the cloud metadata tables).
+- Launched under the bash sandbox spec with extensions, events, the database, logging, & the carver disabled.
+- Disables network-reaching tables (`curl`, `curl_certificate`, `carves`, `prometheus_metrics`, & the cloud metadata tables).
 - Wraps the query in `LIMIT max_rows+1` (default 200, max 1000) with a 30 s timeout (max 120 s).
 
 **NetBox MCP -> `sift-code mcp add --preset netbox [--as <name>]`**
-- Installs a pinned `uvx netbox-mcp-server@1.5.1` with `read_only = true` and `load = "always"` and caches its schema during the install probe.
-- Stores `NETBOX_URL` and `NETBOX_TOKEN` only as `${VAR}` references and checks them before the install probe.
-- Enforces the new per-server `read_only` key in `[[plugins]]` and `.mcp.json`, both live and from the schema cache.
-- Registers only tools the server annotates with `readOnlyHint` (and not `destructiveHint`) under `read_only`, and `mcp trust` cannot accept the others.
+- Installs a pinned `uvx netbox-mcp-server@1.5.1` with `read_only = true` & `load = "always"` & caches its schema during the install probe.
+- Stores `NETBOX_URL` & `NETBOX_TOKEN` only as `${VAR}` references & checks them before the install probe.
+- Enforces the new per-server `read_only` key in `[[plugins]]` & `.mcp.json`, both live & from the schema cache.
+- Registers only tools the server annotates with `readOnlyHint` (and not `destructiveHint`) under `read_only`, & `mcp trust` cannot accept the others.
 - Raises a `mcp_tools_read_only_withheld` operator notice naming any withheld tools.
 - Keeps `mcp: inherit` in `net-diag` so a configured NetBox server is visible without becoming a startup requirement (`optional` applies to tools only).
 - Keeps an always-loaded server pinned in a live `select` composition's schema once cached, since `net-diag` has no `use_capability` to reach a deferred server.
 
 **SuzieQ -> native `suzieq_query`** (`net-diag` only, since no official SuzieQ MCP server exists)
-- Sends GET-only requests against the SuzieQ REST API v2. Tables, per-table verbs, and filters are validated before any request (`ErrSuzieQRejected`).
+- Sends GET-only requests against the SuzieQ REST API v2. Tables, per-table verbs, & filters are validated before any request (`ErrSuzieQRejected`).
 - Reads the server URL from user-only `[sift.suzieq] url` so a project `reasonix.toml` cannot set the section.
-- Resolves the API key from credential sources under `api_key_env` (default `SUZIEQ_API_KEY`) and sends it in the `access_token` header, never in the URL.
-- Keeps `verify_tls` enabled by default and refuses redirects because Go forwards custom headers such as the key on a redirect.
-- Reports typed failure causes via `ErrSuzieQNotConfigured`, `ErrSuzieQKeyMissing`, `ErrSuzieQUnauthorized`, `ErrSuzieQRequest`, and `ErrSuzieQUnavailable`.
+- Resolves the API key from credential sources under `api_key_env` (default `SUZIEQ_API_KEY`) & sends it in the `access_token` header, never in the URL.
+- Keeps `verify_tls` enabled by default & refuses redirects because Go forwards custom headers such as the key on a redirect.
+- Reports typed failure causes via `ErrSuzieQNotConfigured`, `ErrSuzieQKeyMissing`, `ErrSuzieQUnauthorized`, `ErrSuzieQRequest`, & `ErrSuzieQUnavailable`.
 
 **Also**
-- `sift-code doctor sift` reports the SuzieQ endpoint (credentials stripped), whether its key is set, and the `read_only` MCP servers.
-- Skills `/linux-net-diag`, `/net-review`, and `/incident-triage` point at the new tools.
-- Verified by unit tests, a bubblewrap run (a forbid-read root stays unreadable to `osqueryi`), and a `boot.Build` effect test.
-- The effect test drives `net-diag` model calls to a fake `osqueryi` and a stub SuzieQ server, verifying that results reach the provider with a planted token redacted.
-- A second effect test puts a read-only NetBox server's tools in the `net-diag` schema and calls one while its write and destructive tools stay out.
-- The built binary was run end to end against stand-ins (`mcp add --preset netbox`, then `net-diag` calling NetBox, SuzieQ, and `osqueryi`, with secrets redacted in every result).
-- Not yet run against real services (osqueryi 5.x, `netbox-mcp-server` 1.5.1 against NetBox, and a live SuzieQ server).
+- `sift-code doctor sift` reports the SuzieQ endpoint (credentials stripped), whether its key is set, & the `read_only` MCP servers.
+- Skills `/linux-net-diag`, `/net-review`, & `/incident-triage` point at the new tools.
+- Verified by unit tests, a bubblewrap run (a forbid-read root stays unreadable to `osqueryi`), & a `boot.Build` effect test.
+- The effect test drives `net-diag` model calls to a fake `osqueryi` & a stub SuzieQ server, verifying that results reach the provider with a planted token redacted.
+- A second effect test puts a read-only NetBox server's tools in the `net-diag` schema & calls one while its write & destructive tools stay out.
+- The built binary was run end to end against stand-ins (`mcp add --preset netbox`, then `net-diag` calling NetBox, SuzieQ, & `osqueryi`, with secrets redacted in every result).
+- Not yet run against real services (osqueryi 5.x, `netbox-mcp-server` 1.5.1 against NetBox, & a live SuzieQ server).
 - Known gap where the `/mcp` TUI panel has no preset picker, so presets are CLI only.
 - Known gap where `read_only` trusts the server's own annotations. It narrows a well-behaved server rather than containing a hostile one.
 
@@ -136,16 +135,16 @@ Read-only scanners over files already in the workspace. Registered only for hard
 **Batfish -> native `batfish_query`** (`net-diag` only)
 - Speaks the Batfish v2 coordinator API directly from Go so no `pybatfish` or Python runs on the host.
 - Zips a workspace folder (`config_dir`, plus `before_dir` for a before/after comparison) into a content-addressed snapshot. A folder already in Batfish's layout (`configs/`, `hosts/`, ...) is kept as it is, otherwise every file is treated as a device config.
-- The folder must resolve inside the workspace after symlinks, and symlinks and dot-entries inside it are skipped rather than followed. Limits are 5000 files, 16MB per file, and 128MB total.
+- The folder must resolve inside the workspace after symlinks, & symlinks & dot-entries inside it are skipped rather than followed. Limits are 5000 files, 16MB per file, & 128MB total.
 - Runs one of 26 allow-listed analysis questions. Parameters may only set the variables the server's own template declares, so a call cannot reach a question's assertion, exclusions, or class.
 - Refuses bad input with `ErrBatfishRejected` or `ErrBatfishSnapshot` before anything is started.
-- Uses whatever Batfish already answers on `127.0.0.1:<port>`. When nothing answers, it asks for a fresh `container_start` approval. No approval mode answers it, no session grant is offered, and a session with no approver (headless or sub-agents) gets `ErrBatfishApprovalRequired`.
-- Starts `batfish/batfish` 2026.08.27.3685 pinned by digest with podman (else docker), published only on `127.0.0.1`, with no host mounts, `--cap-drop ALL`, `no-new-privileges`, a memory limit, a pids limit, and the label `io.sift-code.managed=batfish`.
-- `sift-code batfish status` reports the service and container state, and `sift-code batfish stop` removes only containers carrying that label.
-- User-only `[sift.batfish]` holds `runtime`, `port` (default 9996), and `memory` (default `8g`), and `doctor sift` reports them.
-- Typed failures include `ErrBatfishNoRuntime`, `ErrBatfishConfig`, `ErrBatfishStartDenied`, `ErrBatfishStart`, `ErrBatfishUnavailable`, `ErrBatfishQuestion`, and `ErrBatfishTimeout`.
-- Verified by unit tests against a stub coordinator and a fake runtime, a control test showing YOLO does not answer the start prompt, and two `boot.Build` effect tests (answers reach the provider redacted, and a headless run never asks the runtime to run anything).
-- Not yet run against a real Batfish container. The question templates and endpoints were checked against Batfish's own source.
+- Uses whatever Batfish already answers on `127.0.0.1:<port>`. When nothing answers, it asks for a fresh `container_start` approval. No approval mode answers it, no session grant is offered, & a session with no approver (headless or sub-agents) gets `ErrBatfishApprovalRequired`.
+- Starts `batfish/batfish` 2026.08.27.3685 pinned by digest with podman (else docker), published only on `127.0.0.1`, with no host mounts, `--cap-drop ALL`, `no-new-privileges`, a memory limit, a pids limit, & the label `io.sift-code.managed=batfish`.
+- `sift-code batfish status` reports the service & container state, & `sift-code batfish stop` removes only containers carrying that label.
+- User-only `[sift.batfish]` holds `runtime`, `port` (default 9996), & `memory` (default `8g`), & `doctor sift` reports them.
+- Typed failures include `ErrBatfishNoRuntime`, `ErrBatfishConfig`, `ErrBatfishStartDenied`, `ErrBatfishStart`, `ErrBatfishUnavailable`, `ErrBatfishQuestion`, & `ErrBatfishTimeout`.
+- Verified by unit tests against a stub coordinator & a fake runtime, a control test showing YOLO does not answer the start prompt, & two `boot.Build` effect tests (answers reach the provider redacted, & a headless run never asks the runtime to run anything).
+- Not yet run against a real Batfish container. The question templates & endpoints were checked against Batfish's own source.
 
 #### Group 4 -> `v0.5.0` Active, approval-gated tools (Done)
 - [x] **Nuclei** (`nuclei_scan`, new `builtin:sec-active` composition, while `sec-triage` stays read-only)
@@ -161,6 +160,42 @@ Read-only scanners over files already in the workspace. Registered only for hard
   - Reads allow only listed NAPALM getters (no `get_users`) & `show` commands with output filters.
   - Changes support NAPALM core drivers only. Each device computes the diff of the candidate, & the user approves that diff every time (no session or saved grants, & auto-approve cannot answer).
   - Commit re-checks the diff & skips any device whose diff changed. `revert_in` (default 300 s) rolls a device back if it stops answering, & every change is recorded under `.sift/changes/`.
+
+#### Group 5 -> `v0.6.0` Detection, exposure, & intelligence (Done)
+- [x] **Gitleaks** (`gitleaks_scan` in `sec-triage`)
+  - Scans git history (`mode: "git"`, optional `max_commits`) or a folder (`mode: "dir"`) in the OS sandbox with `--redact`.
+  - Never renders the secret or the author's email. Honours the repo's `.gitleaks.toml`, & needs gitleaks 8.19 or later.
+- [x] **Exploitation intelligence**
+  - `sift-code intel update` downloads the CISA KEV catalogue & the EPSS scores into the user cache through the configured proxy, & checks each feed's shape before saving.
+  - The directory is recorded in user-only `[sift.intel] dir`, while `sift-code intel status` & `doctor sift` report feed versions.
+  - `trivy_scan` (vuln mode) lists KEV entries first & tags each finding with KEV, ransomware use, & EPSS, & `ioc_extract` does the same for CVEs.
+  - Lookups are local, so no CVE list leaves the machine.
+- [x] **Sigma** (`sigma_check` in `sec-triage`)
+  - Validates required fields, enums, the UUID, ATT&CK tag form, logsource, modifiers, & the condition grammar.
+  - Optionally tests rules against JSON, JSON-lines, or text logs. Aggregations after `|` are refused, & encoding modifiers are reported as untested.
+  - The `/detection-rule` skill drafts, validates, & tests a rule.
+- [x] **Kubernetes** (`kube_bench` in `sec-triage`)
+  - Runs the CIS benchmark on the current node with only enumerated targets & a validated benchmark name, & lists FAIL & WARN checks with their remediation.
+  - The `/k8s-audit` skill pairs it with `trivy_scan` misconfig scanning & an RBAC review.
+- [x] **Indicators** (`ioc_extract` in `sec-triage` & `net-diag`)
+  - Offline extraction of URLs, domains, IPv4 & IPv6, emails, hashes, & CVEs, refanging inputs & defanging outputs.
+  - Private ranges & file-name look-alikes are excluded by default.
+- Verified by unit tests against fixtures & fake binaries, & by the `boot.Build` effect test showing each tool reaches the provider only for its compositions.
+- Not yet run against real gitleaks or kube-bench binaries, or a live cluster.
+
+#### Group 6 -> `v0.6.0` Static binary analysis & CTF readiness (Done)
+- [x] **`binary_triage`** in `sec-triage` performs native (no subprocess) static analysis of a workspace binary, never executing it.
+  - Reports ELF class/arch/type, mitigations (NX, PIE, RELRO, canary, FORTIFY, RPATH, stripped), memory-unsafe imports, interesting symbols, W+X sections, bucketed strings, & a factual attack-surface summary.
+  - Other formats get magic detection & strings.
+- [x] **CTF skills** route a challenge via `/ctf` to `/ctf-rev` (static RE & pwn bug explanation), `/ctf-crypto` (scheme & weakness-class analysis), or `/ctf-forensics` (pcap, stego, carving, & artifact recovery).
+  - `doctor sift` now reports common RE/forensics CLIs (`objdump`, `readelf`, `nm`, `binwalk`, `exiftool`, `steghide`, `foremost`, `radare2`, `gdb`, & `john`).
+- [x] **`crypto_decode`** in `sec-triage` provides offline decoding (base64, base32, hex, url, ascii85, base58), Caesar & single-byte XOR brute force scored for English, frequency & index of coincidence, & hash-shape identification without recovering real cryptographic keys.
+- [x] **`file_carve`** in `sec-triage` builds a read-only structure map of embedded signatures, the container's logical end (PNG, JPEG, PDF, ZIP), appended data with a preview & the `dd` command to carve it, & a hexdump op without writing anything.
+- Scope is static analysis & vulnerability explanation only. Exploit generation is deliberately not built, so the skills name & locate a bug class & explain why it is reachable while stopping short of a working payload.
+- `sift-code` is model-agnostic, so the analysis output is available to whatever model the user configures.
+
+#### Group 7 -> `v0.7.0` Memory forensics (Planned)
+- [ ] **Volatility memory forensics** will parse large, untrusted memory images with its own sandbox design (read-only image mount, no network, CPU & memory limits, an allow-list of plugins, & capped output) before any adapter is written.
 
 ---
 

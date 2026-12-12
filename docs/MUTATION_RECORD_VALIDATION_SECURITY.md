@@ -1,13 +1,13 @@
 ---
-owner: @SivanCola
-backup: @esengine
+owner: "@wyn-cmd"
+backup: "@SivanCola"
 status: active
 reviewed: 2026-10-25
 ---
 
 # Mutation registry validation / 写入事务注册表校验
 
-## Scope and cause / 范围与根因
+## Scope & cause / 范围与根因
 
 This change does not activate the transaction primitive in the shared agent
 runtime. Its registry must distinguish a recognized dead owner from a record
@@ -27,7 +27,7 @@ registry.
 测试人为构造输入，证明协议边界缺口；不代表正常运行已产生此类记录，也不声称
 远程攻击者能够写注册表。
 
-## Source, authority and sink / 输入、权威与副作用
+## Source, authority & sink / 输入、权威与副作用
 
 - Input remains `mutations-v1/*.json` in the host-selected state directory.
   Model tool arguments do not choose a new registry location.
@@ -38,7 +38,7 @@ registry.
 - Version 1 accepts omitted/empty effect, `named_paths`, `workspace` or
   `git_metadata`; other effects cannot describe path-owning records.
 - Existing version-2 capacity/resource validation remains authoritative.
-  Writers keep exactly the same encoding and resource semantics.
+  Writers keep exactly the same encoding & resource semantics.
 - Unsupported input returns `ErrProtocol` with a quoted record filename.
   It neither rewrites/removes that record nor admits the new request.
 - Failed acquisition cleans up only its own request. Recognized dead-owner
@@ -54,24 +54,24 @@ registry.
 
 | Input | New reader | Preceding reader |
 | --- | --- | --- |
-| Version 1, omitted effect and absolute paths | Recognized | Recognized |
+| Version 1, omitted effect & absolute paths | Recognized | Recognized |
 | Version 1, known path effects | Recognized | Recognized |
 | Version 2, known capacities/path effects | Recognized | Recognized |
-| Unknown top-level/capacity fields | Refuse; preserve | May ignore and scavenge |
+| Unknown top-level/capacity fields | Refuse; preserve | May ignore & scavenge |
 | Future version or malformed JSON | Refuse; preserve | Already refuses |
 | Version 1, future/read-only/external effect with paths | Refuse; preserve | May admit/scavenge |
 
 An unfamiliar field deliberately blocks admission, even if it appears merely
 informational. Its compatibility needs an explicit decision; no rewrite strips
-it. A compatible implementation must interpret and settle the record.
+it. A compatible implementation must interpret & settle the record.
 
 Older programs can still ignore these fields. This reader cannot retroactively
 fence them or establish complete cross-version coordination. Deleting an
 unfamiliar record is not a recovery instruction.
 
-Exact field names and duplicate-member rejection are documented in
+Exact field names & duplicate-member rejection are documented in
 [record member validation](MUTATION_RECORD_MEMBERS_SECURITY.md). Legal spacing,
-member order and unique escaped names remain supported; this is not a
+member order & unique escaped names remain supported; this is not a
 canonical-byte JSON protocol.
 
 即使未知字段看似仅用于展示，本版也保守拒绝，等待明确的兼容性决策，不通过删字段
@@ -83,14 +83,14 @@ canonical-byte JSON protocol.
 
 ## Evidence / 验证
 
-- Public `TryAcquire` covers path and capacity-only requests against unfamiliar
-  records with live and dead OS owners.
-- Refusal retains bytes, leaves no new publication and preserves another
+- Public `TryAcquire` covers path & capacity-only requests against unfamiliar
+  records with live & dead OS owners.
+- Refusal retains bytes, leaves no new publication & preserves another
   owner's OS lock.
 - A real subprocess publishes a normal transaction; the fixture adds an
-  unknown field, checks refusal, kills/joins only that process and checks again.
-- Known version-1/2 records remain readable while live and reclaimable after
-  release, including omitted-effect and capacity-only records.
+  unknown field, checks refusal, kills/joins only that process, & checks again.
+- Known version-1/2 records remain readable while live & reclaimable after
+  release, including omitted-effect & capacity-only records.
 - Preceding production owners compile with the same tests. Unfamiliar-record
   tests fail by admitting requests or deleting records; known-shape controls pass.
 
@@ -107,11 +107,11 @@ The state directory must remain trusted. This author's assessment is not
 independent security approval or disposition of the original large PR's alerts.
 
 File authentication, bounded registry reads, rooted namespace hardening,
-arbitrary external writes, tree-external hardlinks and complete old-writer
+arbitrary external writes, tree-external hardlinks & complete old-writer
 compatibility remain outside this change.
 
 A scan may reclaim other understood dead records before encountering an
-unsupported record. Preservation and refusal are guaranteed for the unsupported
+unsupported record. Preservation & refusal are guaranteed for the unsupported
 record; the scan is not atomic across all records.
 
 The separate wait-observation proposal may defer a retry but must return to

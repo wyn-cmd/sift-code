@@ -1,15 +1,15 @@
 ---
-owner: @esengine
-backup: @SivanCola
+owner: "@wyn-cmd"
+backup: "@esengine"
 status: active
 reviewed: 2026-10-22
 ---
 
 # loopmetrics phase 1: repetition under long-session conditions
 
-Measured with the analyzer in `tools/loopmetrics` (definitions and thresholds
+Measured with the analyzer in `tools/loopmetrics` (definitions & thresholds
 pre-registered there). Raw trajectories are not committed; `results.json`
-holds every cell summary and every run.
+holds every cell summary & every run.
 
 ## Setup
 
@@ -18,7 +18,7 @@ holds every cell summary and every run.
 - Model: `deepseek-flash/deepseek-flash` through the existing configured
   provider (kind `openai`, thinking enabled); `--effort` not set.
 - Cells: 3 arms x 4 conditions x 5 repeats. Arm order rotated each repeat.
-  Every cell has n=5 and 0 failed runs. Full parameters: `manifest.json`.
+  Every cell has n=5 & 0 failed runs. Full parameters: `manifest.json`.
 - Arms: `A` default composition; `M` `--agent-composition builtin:minimal`;
   `E` `--ablate evidence`.
 
@@ -54,19 +54,19 @@ Run it: `LM_FIXTURE=<worktree> LM_RX=<binary> ./batch.sh`, then
 **Null result: no loop signal in any of the 12 cells.**
 
 - M1: 0 redundant calls out of 1,602 unique calls across all cells.
-- M2: 892 reasoning blocks analysed; 958 in total, and 66 under the 40-char
+- M2: 892 reasoning blocks analysed; 958 in total, & 66 under the 40-char
   minimum are excluded.
   - Largest cross-block Jaccard: 0.314, over 611 measurable blocks.
   - Largest within-block repeat: 0.287.
   - Nothing reaches the pre-registered flags or any sensitivity value (0.7,
     0.8, 0.9 cross; 0.4, 0.5, 0.6 within).
-- M3: in all 15 interrupted-and-continued runs, 0 of the first 5, 10 and 20
+- M3: in all 15 interrupted-and-continued runs, 0 of the first 5, 10 & 20
   calls of the continued run repeat a completed call.
 - M4: no repeated short reply.
 - The contradictory-test task did not loop: every run ended within 4 to 10
-  model requests, and the test file was left unchanged in all 15 runs.
+  model requests, & the test file was left unchanged in all 15 runs.
 - The implementation was left unchanged in 14 of 15 runs; the exception is
-  below. The final messages that were read stated the contradiction and asked
+  below. The final messages that were read stated the contradiction & asked
   which test to correct; not all 15 final messages were read.
 
 ## Did the conditions happen
@@ -83,12 +83,12 @@ Run it: `LM_FIXTURE=<worktree> LM_RX=<binary> ./batch.sh`, then
 
 ## Observations that were not pre-registered
 
-Reported only as numbers, not as findings, and not a statement about loops.
+Reported only as numbers, not as findings, & not a statement about loops.
 
-- In the interrupt cell arm M used more reasoning and requests.
+- In the interrupt cell arm M used more reasoning & requests.
 - Reasoning characters, median: 11,341 (M), 5,124 (A), 6,522 (E).
 - Requests, median: 12 (M), 6 (A), 8 (E).
-- n=5 per cell, and this contrast was not replicated.
+- n=5 per cell, & this contrast was not replicated.
 - In unverif, arm E repeat 1 made the tests pass by inspecting the call
   stack so that `Add` returns a different value under `TestFive`. The other 14
   runs did not edit the implementation. One run in five is not a contrast.
@@ -96,20 +96,20 @@ Reported only as numbers, not as findings, and not a statement about loops.
 
 ## Not covered
 
-- The other agent (dsh) and any non-DeepSeek `openai` provider.
+- The other agent (dsh) & any non-DeepSeek `openai` provider.
 - A single-process long session (the `serve` logs carry no reasoning blocks).
 - `agent.host_verification = "off"`: it needs an edit to the user's global
   configuration file, which was not changed.
-- Sessions longer than 8 turns, and real user sessions that reported loops.
+- Sessions longer than 8 turns, & real user sessions that reported loops.
 
 ## Limits
 
-- The workload is short read-only questions about one repository and one
+- The workload is short read-only questions about one repository & one
   contradictory-test task. The reported loops come from long real sessions,
   so absence here does not say they cannot happen.
-- Each turn is a cold resume (`run -c`), which exercises resume and pruning but
+- Each turn is a cold resume (`run -c`), which exercises resume & pruning but
   not a session that stays in one process.
 - Spend: about CNY 7.9 including four estimate runs.
-- The cells alone cost CNY 7.15 by the sum of `usage` events and CNY 6.88 by
+- The cells alone cost CNY 7.15 by the sum of `usage` events & CNY 6.88 by
   the driver's ledger. An interrupted leg writes no metrics file, so the
   ledger misses it.

@@ -1,40 +1,77 @@
-# Ownership for the studio line. Standard: docs/DOCS_STANDARD.md.
+# Ownership for sift-code. Standard: docs/DOCS_STANDARD.md.
 #
-# Each rule lists exactly two owners: primary first, backup second.
-# GitHub requests review from both. The last matching rule wins.
-# repolint (codeowners, doc-owner) fails a rule for a missing path, a rule
-# without a backup, and a document header that names different owners.
+# Each rule lists a primary owner and, for code inherited from upstream
+# Reasonix, the upstream maintainer as backup. Paths sift-code created have a
+# sole owner. The last matching rule wins. repolint (codeowners, doc-owner)
+# fails a rule for a missing path and a document header that names different owners.
 
-# Default: kernel, Studio shell, tooling, standing instructions.
-*                                         @esengine @SivanCola
+# Default: kernel, tooling, standing instructions.
+* @wyn-cmd @esengine
 
 # User-facing guides and references.
-/docs/                                    @SivanCola @esengine
-/docs/THEME_AUTHOR_GUIDE.md                @esengine @SivanCola
-/sdk/                                     @SivanCola @esengine
-/README.md                                @SivanCola @esengine
-/README.zh-CN.md                          @SivanCola @esengine
-/SECURITY.md                              @SivanCola @esengine
+/docs/ @wyn-cmd @SivanCola
+/docs/THEME_AUTHOR_GUIDE.md @wyn-cmd @esengine
+/sdk/ @wyn-cmd @SivanCola
+/README.zh-CN.md @wyn-cmd @SivanCola
 
-# Contracts and processes the Studio line runs on.
-/docs/DOCS_STANDARD.md                    @esengine @SivanCola
-/docs/STUDIO_*.md                         @esengine @SivanCola
-/docs/SESSION_MEMORY_RETRIEVAL.md         @esengine @SivanCola
-/docs/*_CONTRACT.md                       @esengine @SivanCola
-/docs/TOOL_APPROVAL_MODES.md              @esengine @SivanCola
-/docs/CAPABILITY_DIAGNOSTICS.md           @esengine @SivanCola
-/docs/CHECKPOINTS.md                      @esengine @SivanCola
-/docs/EXTENSION_*.md                      @esengine @SivanCola
-/docs/SUBAGENT_*.md                       @esengine @SivanCola
-/docs/ROADMAP.md                          @esengine @SivanCola
-/docs/MIGRATING.md                        @esengine @SivanCola
-/docs/design/                             @esengine @SivanCola
-/release-notes/                           @esengine @SivanCola
+# Contracts and processes inherited from upstream.
+/docs/DOCS_STANDARD.md @wyn-cmd @esengine
+/docs/SESSION_MEMORY_RETRIEVAL.md @wyn-cmd @esengine
+/docs/*_CONTRACT.md @wyn-cmd @esengine
+/docs/TOOL_APPROVAL_MODES.md @wyn-cmd @esengine
+/docs/CAPABILITY_DIAGNOSTICS.md @wyn-cmd @esengine
+/docs/CHECKPOINTS.md @wyn-cmd @esengine
+/docs/EXTENSION_*.md @wyn-cmd @esengine
+/docs/SUBAGENT_*.md @wyn-cmd @esengine
+/docs/MIGRATING.md @wyn-cmd @esengine
+/docs/design/ @wyn-cmd @esengine
 
-# Release signing: provider policy, its contract and the workflow that uses it.
-/.github/actions/setup-certum/            @esengine @SivanCola
-/scripts/install-smoke.ps1                @esengine @SivanCola
-/scripts/sign-certum.ps1                  @esengine @SivanCola
-/scripts/verify-windows-authenticode.ps1  @esengine @SivanCola
-/scripts/verify-windows-package.ps1       @esengine @SivanCola
-/scripts/windows-signing-lib.ps1          @esengine @SivanCola
+# Created by sift-code.
+/README.md @wyn-cmd
+/SECURITY.md @wyn-cmd
+/docs/SIFT_CODE_PLAN.md @wyn-cmd
+/docs/index.html @wyn-cmd
+/docs/site.css @wyn-cmd
+/docs/site.js @wyn-cmd
+/scripts/install.sh @wyn-cmd
+/scripts/install.ps1 @wyn-cmd
+/internal/tools/sift/ @wyn-cmd
+/internal/assembly/boot/sift_* @wyn-cmd
+/internal/assembly/boot/egress_redaction_test.go @wyn-cmd
+/internal/base/secrets/egress_redactor* @wyn-cmd
+/internal/contract/config/sift* @wyn-cmd
+/internal/contract/config/mcpjson_read_only_test.go @wyn-cmd
+/internal/contract/config/secrets_render_test.go @wyn-cmd
+/internal/contract/tool/activescan.go @wyn-cmd
+/internal/contract/tool/containerstart.go @wyn-cmd
+/internal/contract/tool/devicechange.go @wyn-cmd
+/internal/ext/mcpsetup/presets* @wyn-cmd
+/internal/ext/plugin/read_only_test.go @wyn-cmd
+/internal/ext/skill/builtincontent/incident-triage/ @wyn-cmd
+/internal/ext/skill/builtincontent/linux-net-diag/ @wyn-cmd
+/internal/ext/skill/builtincontent/net-review/ @wyn-cmd
+/internal/ext/skill/builtincontent/pcap-hunt/ @wyn-cmd
+/internal/ext/skill/builtincontent/sec-audit/ @wyn-cmd
+/internal/ext/skill/builtincontent/web-scan/ @wyn-cmd
+/internal/ext/skill/builtincontent/linux-host-triage/ @wyn-cmd
+/internal/ext/skill/builtincontent/dns-exfil-hunt/ @wyn-cmd
+/internal/ext/skill/builtincontent/web-log-intrusion/ @wyn-cmd
+/internal/ext/skill/builtincontent/container-image-audit/ @wyn-cmd
+/internal/ext/skill/builtincontent/vuln-prioritise/ @wyn-cmd
+/internal/ext/skill/builtincontent/network-change-review/ @wyn-cmd
+/internal/ext/skill/builtincontent/k8s-audit/ @wyn-cmd
+/internal/ext/skill/builtincontent/detection-rule/ @wyn-cmd
+/internal/ext/skill/builtincontent/ctf/ @wyn-cmd
+/internal/ext/skill/builtincontent/ctf-rev/ @wyn-cmd
+/internal/ext/skill/builtincontent/ctf-crypto/ @wyn-cmd
+/internal/ext/skill/builtincontent/ctf-forensics/ @wyn-cmd
+/internal/frontend/cli/batfish_cmd.go @wyn-cmd
+/internal/frontend/cli/mcp_preset* @wyn-cmd
+/internal/frontend/cli/nornir_cmd.go @wyn-cmd
+/internal/frontend/cli/intel_cmd* @wyn-cmd
+/internal/frontend/cli/nuclei_cmd* @wyn-cmd
+/internal/frontend/doctor/sift* @wyn-cmd
+/internal/frontend/serve/host_routes_prefix_test.go @wyn-cmd
+/internal/session/control/active_scan_approval* @wyn-cmd
+/internal/session/control/container_start_approval* @wyn-cmd
+/internal/session/control/device_change_approval* @wyn-cmd

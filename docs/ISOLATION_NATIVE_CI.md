@@ -1,13 +1,13 @@
 ---
-owner: @SivanCola
-backup: @esengine
+owner: "@wyn-cmd"
+backup: "@SivanCola"
 status: active
 reviewed: 2026-10-25
 ---
 
 # Isolation CI coverage / 隔离机制 CI 覆盖
 
-## Gap and repair
+## Gap & repair
 
 An all-green CI summary did not mean the isolation owners ran on native
 Windows. PRs used a smoke package list; the extra worktree step selected only
@@ -15,15 +15,15 @@ rollback tests. The PR race list also omitted both full owning packages.
 
 Pure internal/runtime/isolation changes could additionally be classified as
 platform-neutral because that package has no OS-constrained file. Its Git,
-filesystem and process contracts are nevertheless platform-specific.
+filesystem & process contracts are nevertheless platform-specific.
 
 The path gate now names that owner explicitly. Windows PRs execute complete
-isolation, worktree and mutation packages with JSON terminal inventory; Linux PR
+isolation, worktree & mutation packages with JSON terminal inventory; Linux PR
 race checks include all three owners. The full worktree run replaces the redundant
 rollback-only step.
 
 The mutation primitive originally passed PR checks without its Windows package
-running. A subsequent full push exposed an exact-path case-folding defect and a
+running. A subsequent full push exposed an exact-path case-folding defect & a
 one-second test latency assumption. The package now joins the native inventory;
 the case-folding product repair is reviewed separately in #14424.
 
@@ -32,28 +32,28 @@ the case-folding product repair is reviewed separately in #14424.
 | Surface | PR coverage |
 | --- | --- |
 | Platform decision | Isolation production/test paths request native legs; existing neutral/unknown-path policies stay intact |
-| Linux and macOS | Existing full root suites, when the native leg is required |
+| Linux & macOS | Existing full root suites, when the native leg is required |
 | Windows isolation/worktree/mutation | Native uncached complete package runs, with all three package-pass terminals required |
 | Windows file locks | Existing full filelock package in the broad smoke command |
 | Linux race | All three complete owning packages join the existing concurrency suite |
-| Windows inventory | Uploaded JSON includes individual outcomes and conditional skips |
+| Windows inventory | Uploaded JSON includes individual outcomes & conditional skips |
 | Full push suite | Existing full root Windows/race checks remain unchanged |
 
-Windows owner tests use the established 18-minute package and 25-minute step
-bounds, with -count=1 and package concurrency four. Product deadlines, the
-broad smoke timeout, workflow permissions and runner labels are unchanged.
+Windows owner tests use the established 18-minute package & 25-minute step
+bounds, with -count=1 & package concurrency four. Product deadlines, the
+broad smoke timeout, workflow permissions & runner labels are unchanged.
 Record observed durations before making future capacity adjustments.
 
-The inventory requires terminal passes for all three packages and ten portable
+The inventory requires terminal passes for all three packages & ten portable
 ownership/checkout cases. Package passes with those cases skipped cannot pass
 the gate. An earlier failing step leaves the job failed; a missing upload never
 establishes a passing owner result.
 
-## Regression and security scope
+## Regression & security scope
 
 Real path-gate tests fail on the preceding classifier for pure isolation paths.
 The existing YAML test owner now also checks that unfiltered PR commands select
-all three complete packages on native Windows and with race enabled. A focused
+all three complete packages on native Windows & with race enabled. A focused
 rollback command cannot satisfy that coverage contract.
 
 The legacy-wait regression pins the waiting callback outside the registry lock,
@@ -63,19 +63,19 @@ impersonating exhaustion. The suite timeout still detects a stuck process.
 
 No production Go, data format, tool permission or default is changed. No new
 secret, credential, privileged trigger or write scope is introduced. Artifact
-upload reuses the existing pinned action and seven-day retention; its input is
+upload reuses the existing pinned action & seven-day retention; its input is
 only the disposable test inventory.
 
 ## Evidence limits
 
-Workflow configuration and local tests do not prove a native run happened.
-Read the actual checkout, job outcome and JSON before claiming platform evidence.
+Workflow configuration & local tests do not prove a native run happened.
+Read the actual checkout, job outcome & JSON before claiming platform evidence.
 POSIX-only skips do not count as Windows behavior coverage; Windows amd64
 functional tests do not prove Windows ARM64 or Windows race support.
 
 Individual package passes do not establish the full concurrency/isolation plan.
 Crash recovery, safe retention, snapshot-bound verification, compatibility,
-performance and complete combined-tree acceptance remain separate requirements.
+performance & complete combined-tree acceptance remain separate requirements.
 
 ## 中文说明
 

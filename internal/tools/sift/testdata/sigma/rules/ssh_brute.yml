@@ -1,0 +1,17 @@
+title: SSH login failures from one source
+id: 5f4b2a5e-8c1d-4f8e-9b3a-2c6d7e8f9a01
+status: test
+level: medium
+logsource:
+  product: linux
+  service: sshd
+tags:
+  - attack.credential-access
+  - attack.t1110.001
+detection:
+  selection:
+    process: sshd
+    message|contains: 'Failed password'
+  filter_internal:
+    src_ip|cidr: 10.0.0.0/8
+  condition: selection and not filter_internal

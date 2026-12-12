@@ -139,7 +139,7 @@ const trivyFixture = `{"Results":[
 func TestTrivyScanDefaultsOfflineAndSkipsPassingChecks(t *testing.T) {
 	root := workspace(t, "main.tf")
 	argsFile, envFile := fakeScanner(t, "trivy", trivyFixture, 0, "TRIVY_SKIP_DB_UPDATE", "TRIVY_DISABLE_TELEMETRY", "TRIVY_OFFLINE_SCAN")
-	out, err := newTrivyScanTool(scannerHost{root: root}).Execute(context.Background(), json.RawMessage(`{"mode":"misconfig","severity":["HIGH","CRITICAL"]}`))
+	out, err := newTrivyScanTool(scannerHost{root: root}, IntelEndpoint{}).Execute(context.Background(), json.RawMessage(`{"mode":"misconfig","severity":["HIGH","CRITICAL"]}`))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -162,12 +162,12 @@ func TestTrivyScanDefaultsOfflineAndSkipsPassingChecks(t *testing.T) {
 func TestTrivyUnparsableOutputNamesOfflineCause(t *testing.T) {
 	root := workspace(t)
 	fakeScanner(t, "trivy", "", 1)
-	_, err := newTrivyScanTool(scannerHost{root: root}).Execute(context.Background(), json.RawMessage(`{}`))
+	_, err := newTrivyScanTool(scannerHost{root: root}, IntelEndpoint{}).Execute(context.Background(), json.RawMessage(`{}`))
 	if !errors.Is(err, ErrScannerOutput) || !strings.Contains(err.Error(), "update_db=true") {
 		t.Fatalf("err = %v", err)
 	}
 	_, env := fakeScanner(t, "trivy", `{"components":[{"type":"library","name":"x","version":"1","purl":"pkg:golang/x@1"}]}`, 0, "TRIVY_SKIP_DB_UPDATE")
-	out, err := newTrivyScanTool(scannerHost{root: root}).Execute(context.Background(), json.RawMessage(`{"mode":"sbom","update_db":true}`))
+	out, err := newTrivyScanTool(scannerHost{root: root}, IntelEndpoint{}).Execute(context.Background(), json.RawMessage(`{"mode":"sbom","update_db":true}`))
 	if err != nil || !strings.Contains(out, "1 components") || !strings.Contains(out, "pkg:golang/x@1") {
 		t.Fatalf("sbom out=%q err=%v", out, err)
 	}

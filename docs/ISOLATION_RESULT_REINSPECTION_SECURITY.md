@@ -1,6 +1,6 @@
 ---
-owner: @SivanCola
-backup: @esengine
+owner: "@wyn-cmd"
+backup: "@SivanCola"
 status: active
 reviewed: 2026-10-25
 ---
@@ -18,10 +18,10 @@ applied again from that stale tree. No concurrent interleaving is necessary.
 操作依据。Git 对象不会随 worktree 删除，旧 tree 因此仍可再次写回主工作区。
 顺序操作即可复现，不依赖竞态时序。
 
-## Owner and authority / 所有者与权限
+## Owner & authority / 所有者与权限
 
 All result lookups now use the existing durable discovery, rooted record
-admission and candidate inspector. In-memory trees no longer authorize a
+admission & candidate inspector. In-memory trees no longer authorize a
 settlement or supply missing results to Pending.
 
 Missing or malformed publication cannot be bypassed by a previously populated
@@ -38,29 +38,29 @@ Unknown JSON fields retain the existing no-rewrite behavior.
 
 Reinspection must not silently widen an earlier path declaration. If the
 inspected baseline, candidate identity or target tree differs from the Store's
-previous observation, this operation refuses and requires fresh path admission.
+previous observation, this operation refuses & requires fresh path admission.
 The refreshed observation is available for a subsequent operation.
 
 The tool regression declares one path, adds another file to the candidate,
-and verifies that Execute refuses without changing the source. Declaring paths
+& verifies that Execute refuses without changing the source. Declaring paths
 again sees both files; the subsequent execution applies their current content.
 
 重新检查不能静默扩大旧路径声明。基线、候选身份或目标 tree 发生变化时，本次操作
 拒绝并要求重新检查路径。工具回归先声明一个文件，再向候选增加文件，确认执行拒绝且
 源文件不变；重新准入后声明两个文件并应用当前内容。
 
-## Compatibility and verification / 兼容与验证
+## Compatibility & verification / 兼容与验证
 
 No persisted format, tool definition, permission, configuration, default or
 provider prefix changes. The existing record inspector remains authoritative;
 there is no second JSON decoder or new directory authorization mechanism.
 
-The regression uses real Git worktrees and two public Store instances for
+The regression uses real Git worktrees & two public Store instances for
 apply/discard followed by stale paths/apply/discard. A deliberately malformed
 record is separately labelled as external metadata replacement.
 
 Each lookup now pays the existing inspector's cost. No performance improvement
-or native-platform result is inferred from local tests. Complete-tree and
+or native-platform result is inferred from local tests. Complete-tree &
 platform results must identify their tested source separately.
 
 不改持久格式、工具定义、权限、配置、默认值或 provider 前缀，也不新增 JSON 解析器。
@@ -70,11 +70,11 @@ platform results must identify their tested source separately.
 ## Remaining limits / 尚未闭合的边界
 
 - Reinspection is not a cross-process settlement lock. A writer can still race
-  after inspection; apply/discard serialization and journals remain separate.
+  after inspection; apply/discard serialization & journals remain separate.
 - Git's actual-byte snapshot fidelity remains the independent snapshot-content
   repair. This change does not upgrade a Git tree to a complete content receipt.
 - Failed-first-Finish recovery, running identity, safe expiration, frozen
-  verification and automatic integration retain their own review units.
+  verification & automatic integration retain their own review units.
 - This does not authenticate local state against an arbitrary hostile process
   or sandbox external writers. Author analysis is not independent approval.
 

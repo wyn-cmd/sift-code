@@ -1,6 +1,6 @@
 ---
-owner: @SivanCola
-backup: @esengine
+owner: "@wyn-cmd"
+backup: "@SivanCola"
 status: active
 reviewed: 2026-10-24
 ---
@@ -18,22 +18,22 @@ the transaction-library PR #14368. It is not independent security approval.
 
 ## Reference tables / 边界对照
 
-| Value / 输入 | Owner and use / 所有者及用途 |
+| Value / 输入 | Owner & use / 所有者及用途 |
 | --- | --- |
-| Repository and Git index path | Existing resolved `gitcmd.Repo` and `rev-parse --git-path index`. Existing copy reads that index. No model-provided arbitrary index path is added. |
-| Private index | Existing `os.MkdirTemp` directory and fixed `index` leaf. `GIT_INDEX_FILE` is passed as environment data to every new Git command. Only this private index is removed/rebuilt. |
+| Repository & Git index path | Existing resolved `gitcmd.Repo` & `rev-parse --git-path index`. Existing copy reads that index. No model-provided arbitrary index path is added. |
+| Private index | Existing `os.MkdirTemp` directory & fixed `index` leaf. `GIT_INDEX_FILE` is passed as environment data to every new Git command. Only this private index is removed/rebuilt. |
 | Tree identity | `write-tree` output from the private index is passed as one argument to `read-tree`. No shell string concatenation or new shell executable is introduced. |
 | Workspace bytes | Existing `Repo.StageAll` reads the authorized source through the established Git driver. Git configuration/filter policy is not broadened. |
-| Source Git state | The real index, HEAD and refs are not updated. Writing unreachable tree/commit objects remains an existing snapshot side effect governed by Git's own object publication. |
+| Source Git state | The real index, HEAD & refs are not updated. Writing unreachable tree/commit objects remains an existing snapshot side effect governed by Git's own object publication. |
 
 各路径来自现有宿主解析的仓库身份或新建的私有临时目录。新命令仍经现有 Git
 驱动执行；参数不作为 shell 脚本拼接。真实索引和 refs 不参与私有索引重建。
 
-The existing driver disables Git hooks/fsmonitor and submodule recursion for
-`read-tree`. The extra invocations inherit that policy. Index rebuilding and
+The existing driver disables Git hooks/fsmonitor & submodule recursion for
+`read-tree`. The extra invocations inherit that policy. Index rebuilding &
 rehashing add work; this slice makes no capture-latency improvement claim.
 
-## Rules and failure / 规则与失败
+## Rules & failure / 规则与失败
 
 1. The copied index MUST first preserve its staged tree, including explicitly
    staged ignored files. Rebuild from that tree before staging current bytes,
@@ -41,7 +41,7 @@ rehashing add work; this slice makes no capture-latency improvement claim.
 2. An unmerged copied index MUST be staged from working bytes before its tree
    can be written. This records conflict markers as bytes; it does not resolve
    or rewrite the user's actual conflicted index.
-3. Every new Git invocation MUST retain the existing driver and deadline.
+3. Every new Git invocation MUST retain the existing driver & deadline.
    Failure returns an error. The temporary directory is removed by its existing
    owner; Git object cleanup remains ordinary Git garbage collection.
 4. Callers MUST still coordinate the source during capture. This repair does
@@ -57,16 +57,16 @@ rehashing add work; this slice makes no capture-latency improvement claim.
 ## Verification / 验证
 
 1. `TestSnapshotHashesBytesDespiteTrustedCachedStat` covers trusted size/mtime,
-   `assume-unchanged` and `core.ignorestat`. Old code captures old bytes; fixed
-   code captures new bytes, keeps staged ignored input, and preserves index/HEAD.
-2. `TestSnapshotRecordsAWorkspaceMidConflict` uses a real merge conflict and
-   checks both captured conflict-marker bytes and unchanged real index bytes.
+   `assume-unchanged` & `core.ignorestat`. Old code captures old bytes; fixed
+   code captures new bytes, keeps staged ignored input, & preserves index/HEAD.
+2. `TestSnapshotRecordsAWorkspaceMidConflict` uses a real merge conflict &
+   checks both captured conflict-marker bytes & unchanged real index bytes.
 3. The complete worktree race suite covers neighbouring creation, cancellation,
-   filtering, relative roots, application and rollback behavior. Platform and
+   filtering, relative roots, application, & rollback behavior. Platform &
    broader assembly results are reported separately in the PR.
 4. `TestApplyRejectsStatCacheHiddenSourceEdit` reproduces an actual stale
    candidate overwriting a hidden user edit with the old code. The repair
-   returns `ErrWorkspaceMoved` and keeps the user's bytes.
+   returns `ErrWorkspaceMoved` & keeps the user's bytes.
 
 回归先证明旧实现在真实 Git 仓库中捕获旧内容，再验证修复后内容、忽略文件、
 索引及 HEAD 均符合预期。其他平台和装配层结论按各自实际测试结果记录。

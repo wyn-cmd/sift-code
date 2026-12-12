@@ -1,6 +1,6 @@
 ---
-owner: @SivanCola
-backup: @esengine
+owner: "@wyn-cmd"
+backup: "@SivanCola"
 status: active
 reviewed: 2026-10-26
 ---
@@ -11,34 +11,34 @@ reviewed: 2026-10-26
 
 `Store.Prepare` captures one Git snapshot. Its process-local `Preparation`
 creates independent candidates from that snapshot through `Begin`. The source,
-workspace, managed root and result IDs come from the Store and its existing
+workspace, managed root & result IDs come from the Store & its existing
 creation owner; callers do not pass an arbitrary snapshot or candidate path.
 
 Existing `Store.Begin` still captures a fresh snapshot per call. Its snapshot
-and candidate creation bodies share private helpers with the new entry point.
+& candidate creation bodies share private helpers with the new entry point.
 No runtime caller uses the new preparation API in this change.
 
 宿主可先捕获一次 Git 快照，再从同一个结果 Store 创建多个独立候选。调用者不能向
 准备对象传入任意快照或候选路径。原 `Store.Begin` 仍逐次捕获新快照，仅提取了共享
 私有实现；本次没有运行时接线或默认策略变更。
 
-## Input, authority and effects / 输入、权威与副作用
+## Input, authority & effects / 输入、权威与副作用
 
-- The host constructs a Store with its selected Git repository, workspace and
+- The host constructs a Store with its selected Git repository, workspace &
   managed root. `Prepare` takes only a context. The returned object's fields
-  are private; nil and zero preparations refuse creation.
+  are private; nil & zero preparations refuse creation.
 - Preparation checks that the Store workspace is the captured source's actual
   directory or selected subdirectory using the existing rooted identity helper.
   Mismatched host configuration is refused before creating a candidate.
 - It records filesystem identities for source, selected workspace, Git common
-  and Git administrative directories. `Begin` rechecks them before creating a
+  & Git administrative directories. `Begin` rechecks them before creating a
   candidate; matching path spelling alone does not accept replaced directories.
 - Existing Git repository/backlink validation still runs in candidate creation.
-  Context cancellation is checked before capture and before candidate creation.
+  Context cancellation is checked before capture & before candidate creation.
 - A snapshot operation writes dangling Git objects. Candidate creation writes
-  a managed worktree and its Git administration. This is not a pure read or a
+  a managed worktree & its Git administration. This is not a pure read or a
   filesystem transaction, although it does not apply work into the source.
-- Each candidate gets its own existing result ID and worktree. There is no
+- Each candidate gets its own existing result ID & worktree. There is no
   group-wide abort, automatic Finish or publication of running results.
 
 源目录、所选工作区域与 Git 元数据目录会核对实际目录身份，创建候选前再次检查。
@@ -51,10 +51,10 @@ No runtime caller uses the new preparation API in this change.
 
 | Surface | Behaviour |
 | --- | --- |
-| Existing `Store.Begin` | Fresh capture per call; existing arguments and error policy |
-| Prepared candidates | One captured Git commit/tree, distinct IDs and worktrees |
-| Finished `entry.json` | Existing encoding, readers, apply/discard and discovery |
-| Failed inspection | Existing inspection-v1 owner and fence; no new state |
+| Existing `Store.Begin` | Fresh capture per call; existing arguments & error policy |
+| Prepared candidates | One captured Git commit/tree, distinct IDs & worktrees |
+| Finished `entry.json` | Existing encoding, readers, apply/discard & discovery |
+| Failed inspection | Existing inspection-v1 owner & fence; no new state |
 | A preparation during restart | No persisted representation; not discoverable |
 | Returned `Entry` | Existing trusted-host mutable type; no new unforgeability claim |
 
@@ -69,15 +69,15 @@ Begin、运行中恢复或新的权限协议。
 
 ## Evidence / 验证
 
-Tests create two candidates after the source changes and assert their original
+Tests create two candidates after the source changes & assert their original
 captured Git baseline. An ordinary Begin beside them sees the new source.
-Concurrent creation yields separate IDs and candidate state; a write in one
+Concurrent creation yields separate IDs & candidate state; a write in one
 candidate reaches neither its sibling nor the source.
 
 Selected-subdirectory identity, mismatched Store configuration, nil/zero
-objects, cancellation and real directory replacement are covered. Finished
+objects, cancellation & real directory replacement are covered. Finished
 prepared results are discovered by a reconstructed Store, refuse an ordinary
-stale apply and remain available for existing discard.
+stale apply & remain available for existing discard.
 
 Unsafe compiled controls can deliberately refresh the baseline or ignore
 recorded directory identity. These test the new API's promises; the previous
@@ -87,10 +87,10 @@ release has no preparation API, so they are not preceding-product defects.
 取消和真实目录替换。准备出的完成记录可由重建 Store 发现，普通变化导致的过期应用
 仍拒绝，随后可用既有 discard 处理。故意削弱新接口的编译对照不冒充旧版缺陷复现。
 
-## Limits and next owner / 边界与下一层所有者
+## Limits & next owner / 边界与下一层所有者
 
 A captured Git tree is not a complete immutable filesystem view. Existing stat
-cache, hidden edit, ignored-file, filter, symlink and native metadata boundaries
+cache, hidden edit, ignored-file, filter, symlink, & native metadata boundaries
 remain; [snapshot content work](https://github.com/esengine/DeepSeek-Reasonix/pull/14371)
 is a separate pending review.
 
@@ -108,8 +108,8 @@ repair the separate ignored-cleanup-error, retention or settlement-journal
 gaps. Capturing once does not implement budgets, CAS or a short transaction.
 
 Best-of has not been connected. Its runner panic still needs a separate
-goroutine boundary and an uninspected-result owner before uncertain work can
-be kept out of judging and automatic cleanup. This preparation API alone
+goroutine boundary & an uninspected-result owner before uncertain work can
+be kept out of judging & automatic cleanup. This preparation API alone
 neither catches that panic nor makes a result durable before execution.
 
 Git 快照不等于完整冻结的文件系统；隐藏编辑、过滤器、忽略文件和原生元数据等边界

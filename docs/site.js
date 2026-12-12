@@ -1,4 +1,34 @@
 (() => {
+  function randBetween(a, b) {
+    return a + Math.random() * (b - a);
+  }
+
+  function mountAmbientField() {
+    if (!document.body || document.querySelector(".ambient-field")) return;
+    const field = document.createElement("div");
+    field.className = "ambient-field";
+    field.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < 4; i++) {
+      const c = document.createElement("span");
+      c.className = "ambient-circle";
+      c.style.setProperty("--tone", "var(--tone-" + ((i % 3) + 1) + ")");
+      c.style.setProperty("--a", Math.round(randBetween(24, 34)) + "%");
+      c.style.setProperty("--s", randBetween(38, 56).toFixed(1) + "vmax");
+      for (let k = 0; k < 4; k++) {
+        c.style.setProperty("--x" + k, randBetween(0, 100).toFixed(1) + "vw");
+        c.style.setProperty("--y" + k, randBetween(0, 100).toFixed(1) + "vh");
+      }
+      const pace = randBetween(18, 28);
+      const start = Math.random();
+      c.style.setProperty("--cd", pace.toFixed(1) + "s");
+      c.style.setProperty("--cs", (-start * pace).toFixed(1) + "s");
+      field.appendChild(c);
+    }
+    document.body.prepend(field);
+  }
+
+  mountAmbientField();
+
   const heroInstallCommands = {
     unix: "curl -fsSL https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.sh | bash",
     windows: "irm https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.ps1 | iex"

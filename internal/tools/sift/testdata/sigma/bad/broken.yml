@@ -1,0 +1,11 @@
+title: Broken
+status: final
+level: severe
+logsource:
+  foo: bar
+tags:
+  - attack.t11
+detection:
+  selection:
+    CommandLine|containz: x
+  condition: selection or missing | count() > 5

@@ -1,6 +1,6 @@
 ---
-owner: @SivanCola
-backup: @esengine
+owner: "@wyn-cmd"
+backup: "@SivanCola"
 status: active
 reviewed: 2026-10-15
 ---
@@ -28,15 +28,15 @@ reviewed: 2026-10-15
 Start a new conversation in a Git project with a commit, then click the branch name in the composer's bottom toolbar:
 
 1. Choose **Isolated worktree** instead of **Current folder**. Select **Current folder** to return to working directly in the project folder.
-2. Open **Base branch** and search local or fetched remote-tracking branches.
-3. Send the task. Reasonix creates a separate directory and automatically named task branch before submitting the first message there.
+2. Open **Base branch** & search local or fetched remote-tracking branches.
+3. Send the task. Reasonix creates a separate directory & automatically named task branch before submitting the first message there.
 
 Choosing a branch does not check it out in the source folder. A branch used by another worktree is still a valid starting point. Remote branches come from local Git refs; fetch in a terminal to refresh them.
 
-Only committed code is checked out. Uncommitted edits, installed dependencies and environment files are not copied. Uploaded draft attachments retain their relative references in the new directory.
+Only committed code is checked out. Uncommitted edits, installed dependencies & environment files are not copied. Uploaded draft attachments retain their relative references in the new directory.
 
-Model, reasoning effort, plan mode and explicitly chosen approval mode are retained; default approval based on folder trust is recalculated for the new directory.
+Model, reasoning effort, plan mode, & explicitly chosen approval mode are retained; default approval based on folder trust is recalculated for the new directory.
 
-Preparation failures preserve the original conversation and draft and roll back unpublished worktrees. Retrying a refused message reuses the prepared directory. Published worktrees remain in the workspace list and survive closing the conversation.
+Preparation failures preserve the original conversation & draft & roll back unpublished worktrees. Retrying a refused message reuses the prepared directory. Published worktrees remain in the workspace list & survive closing the conversation.
 
-The control is unavailable in non-Git folders, repositories without commits, existing conversations and already managed worktrees. Existing conversations retain the branch switcher. Worktrees isolate code directories, not ports, databases or runtime environments.
+The control is unavailable in non-Git folders, repositories without commits, existing conversations, & already managed worktrees. Existing conversations retain the branch switcher. Worktrees isolate code directories, not ports, databases or runtime environments.

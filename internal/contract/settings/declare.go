@@ -251,6 +251,7 @@ var table = []Entry{
 	{ID: "sift.nornir.username_env", Class: Guarded, Effect: OnOpen},
 	{ID: "sift.nornir.password_env", Class: Guarded, Effect: OnOpen},
 	{ID: "sift.nornir.secret_env", Class: Guarded, Effect: OnOpen},
+	{ID: "sift.intel.dir", Class: Guarded, Effect: OnOpen},
 	{ID: "remote.import_ssh_config", Class: Guarded, Effect: OnOpen},
 	{ID: "remote.hosts", Class: Guarded, Effect: OnOpen},
 	{ID: "auto_submit", Class: Preference, Effect: OnOpen},

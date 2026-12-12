@@ -1,6 +1,6 @@
 ---
-owner: @esengine
-backup: @SivanCola
+owner: "@wyn-cmd"
+backup: "@esengine"
 status: active
 reviewed: 2026-10-01
 ---
@@ -12,9 +12,9 @@ This native plugin bundles a small Go MCP server. It exposes one tool,
 read files, write files, use credentials, or access the network.
 
 The server uses only the Go standard library; it is separate from the Reasonix extension
-SDK and declares no extension runtime, skills, hooks, or themes.
+SDK & declares no extension runtime, skills, hooks, or themes.
 
-## Build and check the server
+## Build & check the server
 
 From this example directory, with Go installed:
 
@@ -24,8 +24,8 @@ go test main.go main_test.go
 go build -o bin/line-counter.exe main.go
 ```
 
-The same output filename works on macOS, Linux, and Windows: `.exe` is a
-required suffix on Windows and an ordinary filename suffix elsewhere.
+The same output filename works on macOS, Linux, & Windows: `.exe` is a
+required suffix on Windows & an ordinary filename suffix elsewhere.
 
 In PowerShell, create the directory with
 `New-Item -ItemType Directory -Force bin`, then run the same Go commands.
@@ -49,12 +49,12 @@ printf '%s\n' \
   | ./bin/line-counter.exe
 ```
 
-Expect three JSON response lines: initialization, one listed tool, and a
+Expect three JSON response lines: initialization, one listed tool, & a
 text content item containing `Line count: 2`. The notification has no
 response. The process exits when its input closes.
 
 The example negotiates
-MCP `2025-03-26` and uses newline-delimited JSON-RPC on stdio; it does not
+MCP `2025-03-26` & uses newline-delimited JSON-RPC on stdio; it does not
 implement HTTP transport, prompts, resources, or server-initiated requests.
 
 ## Install a copy or develop through a link
@@ -69,9 +69,9 @@ reasonix plugin show mcp-line-counter-kit
 ```
 
 The preview must describe a plugin install. `show` should list one stdio
-MCP server, `line_counter`, and no other contributed capabilities. A healthy
+MCP server, `line_counter`, & no other contributed capabilities. A healthy
 manifest or successful copy does not prove the child process can start:
-check the connection and tool result as described below.
+check the connection & tool result as described below.
 
 For local development, use a link after reviewing its preview:
 
@@ -86,10 +86,10 @@ editing Go source.
 Restart the Reasonix session to load the new binary;
 changing an executable on disk does not replace a child already running.
 A copied install is independent of the source directory. Rebuild first,
-then use `install . --replace --dry-run` and `install . --replace --yes`
-to update that copy, and start a new session.
+then use `install . --replace --dry-run` & `install . --replace --yes`
+to update that copy, & start a new session.
 
-## Connect and verify through Reasonix
+## Connect & verify through Reasonix
 
 Start a fresh Reasonix session in a test workspace. In the MCP management
 view, connect the configured `line_counter` server. The manifest leaves
@@ -99,7 +99,7 @@ Installing the package does
 not make its tool a top-level provider tool or promise that it has already
 started. An explicit connection verifies that the executable is launchable.
 
-Ask the model to call `count_lines` with these JSON arguments and report
+Ask the model to call `count_lines` with these JSON arguments & report
 the tool result:
 
 ```json
@@ -109,21 +109,21 @@ the tool result:
 The host exposes the connected tool as
 `mcp__line_counter__count_lines`; the capability catalog identifies it as
 `mcp-tool:line_counter/count_lines`. A model can discover it with
-`use_capability` search and call it through that capability id.
+`use_capability` search & call it through that capability id.
 
 Verify the returned content says `Line count: 2`. Count newline-separated
-records, including blank lines; an empty string has zero lines, and one
+records, including blank lines; an empty string has zero lines, & one
 trailing newline adds no extra record.
 
 CRLF input follows the same count
 because the separator is the newline character. This is a record count,
 not a word count or a count of visual wrapped lines.
 
-Ordinary model configuration and tool authorization still apply. The
-offline tests use a scripted provider and do not establish that a live
+Ordinary model configuration & tool authorization still apply. The
+offline tests use a scripted provider & do not establish that a live
 model chose the right tool or interpreted a user's task correctly.
 
-## Disable, restore, and remove
+## Disable, restore, & remove
 
 Close the test session before changing the package from a separate terminal:
 
@@ -137,24 +137,24 @@ Check each state in a fresh session. A disabled package retains its copied
 files but contributes no configured server.
 
 Re-enabling restores the
-declaration; connect again if needed. Removal deletes a copied install and
+declaration; connect again if needed. Removal deletes a copied install &
 its package registration; a linked source directory is left in place.
 Closing the session shuts down the child process.
 
 If connection fails, check the `show` launch path, confirm the binary exists
-and matches the host platform, then run the local protocol check.
+& matches the host platform, then run the local protocol check.
 
 Keep logs
 on stderr: a banner or debug print on stdout corrupts the JSON-RPC stream.
-Malformed JSON, unknown methods, and invalid tool arguments receive JSON-RPC
+Malformed JSON, unknown methods, & invalid tool arguments receive JSON-RPC
 errors.
 
 The input scanner has a 1 MiB limit. The process exits with a stderr
 diagnostic when reading or writing the stream fails.
 
 The host regression builds this exact server offline, copies the package
-through an approved install plan, deletes the original source, and checks
-discovery and tool output at the provider boundary across its lifecycle.
+through an approved install plan, deletes the original source, & checks
+discovery & tool output at the provider boundary across its lifecycle.
 
 These tests validate the local package path; they do not publish an MCP
 registry entry or verify a downloadable release for every platform.

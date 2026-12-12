@@ -1,6 +1,6 @@
 ---
-owner: @SivanCola
-backup: @esengine
+owner: "@wyn-cmd"
+backup: "@SivanCola"
 status: active
 reviewed: 2026-10-18
 ---
@@ -8,7 +8,7 @@ reviewed: 2026-10-18
 # System persona / 系统人设
 
 The user configuration may declare `[agent.persona]` with `prefix`, `suffix`
-and `include_runtime_context`. Prefix and suffix supplement first-party guidance;
+& `include_runtime_context`. Prefix & suffix supplement first-party guidance;
 they cannot replace it. The retired `complete` field has no execution effect.
 An absent persona preserves the existing default prompt.
 
@@ -17,17 +17,17 @@ An absent persona preserves the existing default prompt.
 字段不再影响执行。未配置人设时保持原有默认提示词。
 
 Project `reasonix.toml` cannot set these fields. Loading restores the user's
-values and reports an ignored user-only setting. This applies even when the
+values & reports an ignored user-only setting. This applies even when the
 user has no persona configured.
 
 项目 `reasonix.toml` 不能设置这些字段。加载时恢复用户配置，并报告忽略了项目中
 的用户级设置；用户未配置人设时也同样如此。
 
-`GET /persona` returns the user values and built-in starting points.
-`POST /persona` saves `prefix`, `suffix` and optional `include_runtime_context`.
-The text is trimmed and limited to 32 KiB per field, 64 KiB combined.
+`GET /persona` returns the user values & built-in starting points.
+`POST /persona` saves `prefix`, `suffix` & optional `include_runtime_context`.
+The text is trimmed & limited to 32 KiB per field, 64 KiB combined.
 
-Saving does not rebuild a running session. New sessions and the next rebuild
+Saving does not rebuild a running session. New sessions & the next rebuild
 of an existing session (for example, a model switch) read the saved persona.
 
 `GET /persona` 返回用户设置和内置起始模板。`POST /persona` 保存 `prefix`、
@@ -38,7 +38,7 @@ of an existing session (for example, a model switch) read the saved persona.
 ## Can different projects use different personas? / 不同项目能使用不同人设吗？
 
 **The system persona is user-scoped, not project-scoped.** Use it for preferences
-you want across projects. For project-specific roles, terminology and working
+you want across projects. For project-specific roles, terminology & working
 conventions, use standing instructions instead; this supplements the system
 persona rather than configuring a separate `[agent.persona]`.
 
@@ -75,10 +75,10 @@ supported instruction files are loaded too, not replaced by `REASONIX.md`.
 `REASONIX.local.md` 中（如不希望提交，请自行将其排除在版本控制之外）。
 其他受支持的指令文件也会加载，不会被 `REASONIX.md` 替换。
 
-### When do edits apply, and what can they override? / 何时生效，能覆盖什么？
+### When do edits apply, & what can they override? / 何时生效，能覆盖什么？
 
 Standing instructions are rediscovered from disk for each turn. Save the file
-before sending the next message; no `/reload` or new session is needed, and an
+before sending the next message; no `/reload` or new session is needed, & an
 already-running turn is not retroactively changed. This differs from saving the
 user persona, which takes effect only at the next session build described above.
 
@@ -88,8 +88,8 @@ user persona, which takes effect only at the next session build described above.
 
 Project instructions do not replace built-in or higher-priority guidance, change
 the user-only persona boundary, or grant tool permissions or sandbox access.
-See the [Guide](./GUIDE.md) and [中文指南](./GUIDE.zh-CN.md) for hierarchical
-standing instructions, rules, and permissions.
+See the [Guide](./GUIDE.md) & [中文指南](./GUIDE.zh-CN.md) for hierarchical
+standing instructions, rules, & permissions.
 
 项目指令不能替换内置或更高优先级的指令，不能改变人设仅限用户级配置的边界，
 也不能授予工具权限或沙箱访问权限。指令层级、规则和权限说明见

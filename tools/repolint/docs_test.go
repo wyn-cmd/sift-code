@@ -66,19 +66,20 @@ func TestOwnerPatternFollowsCodeOwnersAnchoring(t *testing.T) {
 	}
 }
 
-func TestCodeOwnersNeedsALivePathAndTwoPeople(t *testing.T) {
+func TestCodeOwnersNeedsALivePathAndDistinctPeople(t *testing.T) {
 	root := docRepo(t, map[string]string{
-		".github/CODEOWNERS": "* @a @b\n/docs/ @a\n/gone.yml @a @b\n/kept.md @a @a\n",
+		".github/CODEOWNERS": "* @a @b\n/docs/ @a\n/gone.yml @a @b\n/kept.md @a @a\n/crowd.md @a @b @c\n",
 		"docs/x.md":          "x",
 		"kept.md":            "x",
+		"crowd.md":           "x",
 	})
 	got := ruleFindings(checkCodeOwners(root), ruleCodeOwners)
 	lines := map[int]bool{}
 	for _, f := range got {
 		lines[f.Line] = true
 	}
-	if len(got) != 3 || !lines[2] || !lines[3] || !lines[4] {
-		t.Fatalf("findings = %+v, want the single owner (2), the dead path (3) and the repeated owner (4)", got)
+	if len(got) != 3 || !lines[3] || !lines[4] || !lines[5] {
+		t.Fatalf("findings = %+v, want the dead path (3), the repeated owner (4) and the third owner (5); a sole owner (2) is allowed", got)
 	}
 }
 
@@ -109,6 +110,18 @@ func TestADocumentNamesItsOwnersAsCodeOwnersDoes(t *testing.T) {
 	}
 	if !strings.Contains(flagged["docs/swapped.md"], "CODEOWNERS line 2") {
 		t.Fatalf("the finding must point at the rule it disagrees with: %s", flagged["docs/swapped.md"])
+	}
+}
+
+func TestASoleOwnerDocumentCarriesNoBackup(t *testing.T) {
+	rules := []ownerRule{{line: 1, pattern: "*", owners: []string{"@a"}, match: ownerPattern("*")}}
+	sole := strings.Split("---\nowner: @a\nstatus: active\nreviewed: 2026-09-17\n---\n", "\n")
+	if got := checkDocMetadata("x.md", sole, rules); len(got) != 0 {
+		t.Fatalf("findings = %+v, want none for a sole owner with no backup", got)
+	}
+	stray := strings.Split("---\nowner: @a\nbackup: @b\nstatus: active\nreviewed: 2026-09-17\n---\n", "\n")
+	if got := checkDocMetadata("x.md", stray, rules); len(got) != 1 {
+		t.Fatalf("findings = %+v, want the backup CODEOWNERS does not name", got)
 	}
 }
 
