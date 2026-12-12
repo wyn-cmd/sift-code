@@ -491,22 +491,17 @@ func runAgent(args []string, version string) int {
 	if strings.TrimSpace(*f.effort) != "" {
 		effortOverride = f.effort
 	}
-	// `reasonix run` is headless: there is no key loop to answer approval or ask
-	// prompts, and the approval timeout defaults to infinite. Installing the
-	// interactive approver/asker here would let an Ask rule, the `ask` tool, or a
-	// sandbox/config approval wedge the run forever. Map the mode onto a
-	// non-blocking headless gate instead — passed into boot.Build so every
-	// headless-only gate it constructs (task/read_only_task, writer-capable
-	// skill sub-agents, the planner runner) gets the same contract as the parent
-	// executor, not just the top-level one. Ask fails closed because no UI can
-	// answer; with no mode named, the build's sandbox claim and the folder's
-	// trust decide between that and auto once the controller exists.
+	// `reasonix run` is headless: nothing answers approval or ask prompts, and the
+	// approval timeout defaults to infinite, so an interactive approver would let
+	// an Ask rule, the `ask` tool or a sandbox/config approval wedge the run.
+	// The mode maps onto a non-blocking headless gate passed into boot.Build, so
+	// every headless gate it builds (task/read_only_task, writer-capable skill
+	// sub-agents, the planner runner) shares the parent executor's contract. Ask
+	// fails closed because no UI can answer; with no mode named, the build's
+	// sandbox claim and the folder's trust decide between that and auto.
 	overrides := runBuildOverrides(effortOverride, allowedTools, f.additionalDirs, workspaceRoot, permissions.approval, cliSessionRecoveredHandler(leases), ablated)
 	overrides.Version = version
-	if f.fs.Changed("redact") {
-		v := *f.redact
-		overrides.RedactOverride = &v
-	}
+	overrides.RedactOverride = f.redactOverride()
 	overrides = withComposition(overrides, *f.agentComposition, resumeSession)
 	ctrl, err := setupProfileWithOverrides(ctx, *f.model, *f.maxSteps, true, sink, profile, overrides)
 	if err != nil {

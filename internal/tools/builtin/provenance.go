@@ -35,14 +35,6 @@ func (b browserAct) Provenance(args json.RawMessage) tool.Provenance {
 	return browserProvenance(b.session, browserTabArg(args))
 }
 
-func (computerRead) Provenance(json.RawMessage) tool.Provenance {
-	return tool.Provenance{Kind: tool.ProvenanceDesktop}
-}
-
-func (computerAct) Provenance(json.RawMessage) tool.Provenance {
-	return tool.Provenance{Kind: tool.ProvenanceDesktop}
-}
-
 func browserTabArg(args json.RawMessage) string {
 	var p struct {
 		Tab string `json:"tab"`

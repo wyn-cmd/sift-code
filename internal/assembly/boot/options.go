@@ -17,7 +17,6 @@ import (
 	"reasonix/internal/contract/surface"
 	"reasonix/internal/ext/plugin"
 	"reasonix/internal/model/billing"
-	"reasonix/internal/platform/computer"
 	"reasonix/internal/runtime/taskmonitor"
 	"reasonix/internal/safety/sandbox"
 	"reasonix/internal/session/control"
@@ -38,7 +37,6 @@ type Options struct {
 	SummarizeFolds   bool
 	AgentComposition string
 	Composition      *agentcomposition.Binding
-	ComputerDriver   *computer.Driver
 	// Version is the host declaring a real installation, which is what lets an
 	// assembly record the last-known-good config snapshot recovery reads back.
 	Version        string

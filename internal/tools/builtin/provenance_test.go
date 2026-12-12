@@ -17,7 +17,6 @@ func TestExternalToolsDeclareWhereTheirContentCameFrom(t *testing.T) {
 		{"web_fetch", webFetch{}, `{"url":"https://docs.example.com/page"}`, tool.Provenance{Kind: tool.ProvenanceWeb, Source: "docs.example.com"}},
 		{"browser_open with url", browserOpen{}, `{"url":"http://intra.corp:8080/"}`, tool.Provenance{Kind: tool.ProvenanceBrowser, Source: "intra.corp"}},
 		{"browser_read without session", browserRead{}, `{}`, tool.Provenance{Kind: tool.ProvenanceBrowser}},
-		{"computer_read", computerRead{}, `{}`, tool.Provenance{Kind: tool.ProvenanceDesktop}},
 		{"read_file", readFile{}, `{"path":"a.go"}`, tool.Provenance{Kind: tool.ProvenanceWorkspace}},
 	}
 	for _, c := range cases {

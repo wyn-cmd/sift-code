@@ -9,7 +9,6 @@ const (
 	tsCompositionFile        = "desktop/frontend-next/src/port/composition.ts"
 	tsContextCompositionFile = "desktop/frontend-next/src/port/context_composition.ts"
 	tsHookFile               = "desktop/frontend-next/src/port/hook.ts"
-	tsMarketFile             = "desktop/frontend-next/src/port/market.ts"
 	tsMemoryFile             = "desktop/frontend-next/src/port/memory.ts"
 	tsNetworkFile            = "desktop/frontend-next/src/port/network.ts"
 	tsSkillFile              = "desktop/frontend-next/src/port/skill.ts"
@@ -75,15 +74,6 @@ var mirroredWireTypesTail = []wireMirror{
 	// look
 	{"internal/frontend/serve/appearance.go", "wallpaperLayerView", tsLookFile, "WallpaperLayer"},
 	{"internal/frontend/serve/appearance.go", "wallpaperAudioView", tsLookFile, "WallpaperAudioTrack"},
-	// market
-	// MarketList is absent: /market/packages assembles a map, so market.Page is not the writer.
-	{"internal/frontend/serve/market.go", "marketInstalled", tsMarketFile, "MarketInstalled"},
-	{"internal/ext/market/client.go", "Version", tsMarketFile, "MarketVersion"},
-	{"internal/ext/market/cache.go", "CacheNote", tsMarketFile, "MarketCache"},
-	{"internal/frontend/serve/market.go", "marketDetailView", tsMarketFile, "MarketDetail"},
-	{"internal/ext/market/install.go", "Request", tsMarketFile, "MarketRequest"},
-	{"internal/ext/market/publish.go", "Submission", tsMarketFile, "MarketSubmission"},
-	{"internal/ext/market/publish.go", "Published", tsMarketFile, "MarketPublished"},
 	// mcp
 	// McpDraft is absent: /mcp/parse assembles a map of servers and risks.
 	{"internal/frontend/serve/catalog.go", "mcpTool", tsMcpFile, "McpTool"},
@@ -128,9 +118,6 @@ var mirroredWireTypesTail = []wireMirror{
 	{"internal/session/control/approval_orchestration.go", "PostureReport", tsSessionFile, "ApprovalDefault"},
 	{"internal/frontend/serve/balance.go", "walletLine", tsSessionFile, "WalletLine"},
 	{"internal/frontend/serve/balance.go", "walletBody", tsSessionFile, "WalletReading"},
-	// share
-	{"internal/frontend/serve/cloud_presence.go", "CloudControllerView", tsShareFile, "CloudDevice"},
-	{"internal/frontend/serve/device_share.go", "CloudShareOffer", tsShareFile, "CloudShareOffer"},
 	// shell
 	{"internal/session/control/shell.go", "ShellOption", tsShellFile, "ShellOption"},
 	{"internal/session/control/shell.go", "ShellSettings", tsShellFile, "ShellSettings"},

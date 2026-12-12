@@ -53,3 +53,11 @@ func newRunFlags() *runFlags {
 	fs.StringArrayVar(&f.allowedToolValues, "allowedTools", nil, "alias for --allowed-tools")
 	return f
 }
+
+func (f *runFlags) redactOverride() *bool {
+	if !f.fs.Changed("redact") {
+		return nil
+	}
+	v := *f.redact
+	return &v
+}

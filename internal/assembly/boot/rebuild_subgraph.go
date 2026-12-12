@@ -321,7 +321,6 @@ func finishRebuildPublish(res *BuildResult, drainMgr *sidecar.Manager, start tim
 
 func reusedBuildResult(previous *BuildResult, owner *extension.RuntimeOwner, gen uint64, plan *extension.RuntimePlan) *BuildResult {
 	return &BuildResult{
-		ComputerDriver:       previous.ComputerDriver,
 		Controller:           previous.Controller,
 		Snapshot:             previous.Snapshot.WithGeneration(gen),
 		Runtime:              extension.NewRuntimeSet(gen),

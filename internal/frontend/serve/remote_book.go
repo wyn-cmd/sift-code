@@ -365,7 +365,7 @@ func (h *Hub) remoteLink(r *http.Request, host string) (RemoteEndpoint, func(), 
 	if ep, ok := h.remotePane(host, workspace); ok {
 		return ep, func() {}, nil
 	}
-	ep, release, err := h.opts.Remote.Attach(operationContext(r), host, workspace)
+	ep, release, err := h.opts.Remote.Attach(r.Context(), host, workspace)
 	if err != nil {
 		return RemoteEndpoint{}, nil, err
 	}

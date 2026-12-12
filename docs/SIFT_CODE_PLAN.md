@@ -64,7 +64,6 @@ Every change must uphold four non-negotiable invariants:
 - [x] Implemented `net_calc` (IPv4/IPv6 CIDR/subnet info, containment, overlap, splitting, well-known port lookup).
 - [x] Implemented `net_config_lint` across Linux (`nftables`/`iptables`/WireGuard), Enterprise (Cisco IOS/NX-OS, Junos, Arista), Cloud/K8s (`NetworkPolicy`, VPC SG), and Proxy (`nginx`/HAProxy).
 - [x] Implemented zero-dependency pure-Go `pcap_inspect` for classic `.pcap` and `.pcapng` captures (flows, protocols, TCP SYN/RST, DNS queries).
-- [x] Added `shellsafe.IsReadOnlyRemoteNetDiag` allowlist with chaining/injection rejection tests.
 - [x] Added embedded read-only skills `/net-review`, `/pcap-hunt`, and `/linux-net-diag`.
 
 ### Phase 4: TUI Polish, Branding, `v0.1.0` Release & Post-Release Self-Update (Done)
@@ -72,7 +71,8 @@ Every change must uphold four non-negotiable invariants:
 - [x] **`sift-code doctor sift` Extensions:** Reports `[secrets]` egress redaction policy, detected `wyn-cmd` CLIs (`sift.DetectInstalledTools()`), system net/sec CLIs (`tshark`, `tcpdump`, `mtr`, `dig`, `ss`, `nft`, `iptables`, `wg`, `semgrep`, `trivy`, `yara`, `osqueryi`, `nuclei`, `nmap`), and SSH config (`--json`).
 - [x] **First Working Release (`v0.1.0`):** Published cross-compiled static archives (`darwin`, `linux`, and unsigned `windows` CLI `.zip` builds for `amd64`/`arm64` + `SHA256SUMS`) to `wyn-cmd/sift-code` GitHub Releases.
 - [x] **CLI Self-Upgrade:** Re-pointed `internal/frontend/cli/upgrade.go` (`sift-code upgrade` / `--check`) directly at `https://api.github.com/repos/wyn-cmd/sift-code/releases` with `sift-code-<os>-<arch>` + `SHA256SUMS` verification and removed the retired `crash.reasonix.io` gateway fallback.
-- [ ] **Post-Release Follow-ups (Optional):** Polish direct GitHub/local installer (`internal/ext/installsource/`) and prune unused Studio-only `internal/platform/update/` package.
+- [ ] **Post-Release Follow-ups (Optional):** Polish direct GitHub/local installer (`internal/ext/installsource/`).
+- [x] **Studio subsystems removed:** the self-updater (`update`, `appupdate`, `delta`, `installlayout`), computer use, and the serve hub's desktop-host features (ask broker, hosted browser, device share and pairing, loopback gate).
 
 ### Phase 5: Cybersec & NetEng Ecosystem Expansion (In progress)
 Optional integrations, never bloating default schemas. The ten candidates ship in four groups ordered by risk.

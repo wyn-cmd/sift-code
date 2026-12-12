@@ -6,7 +6,6 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
-	"testing/fstest"
 
 	"reasonix/internal/contract/config"
 	"reasonix/internal/session/control"
@@ -102,21 +101,6 @@ func TestHubAuthDisabledRefusesForeignHost(t *testing.T) {
 	}
 }
 
-// The device gate pins Host to its own origin, so a stranger loading the page
-// over the LAN is not a rebound request even though no pairing exists yet.
-func TestHubAuthDisabledServesThePageThroughTheDeviceGate(t *testing.T) {
-	hub := NewHub(HubOptions{Page: fstest.MapFS{"index.html": {Data: []byte("<title>studio</title>")}}})
-	defer hub.Shutdown()
-	gate := NewDeviceGate(hub.Handler(), DeviceGateOptions{Registry: NewDeviceRegistry(), Origin: "http://192.168.1.5:9000", Page: hub.opts.Page})
-	req := httptest.NewRequest(http.MethodGet, "/", nil)
-	req.Host = "192.168.1.5:9000"
-	rec := httptest.NewRecorder()
-	gate.ServeHTTP(rec, req)
-	if rec.Code != http.StatusOK {
-		t.Fatalf("unpaired device page load = %d %s, want 200", rec.Code, rec.Body)
-	}
-}
-
 // A wildcard bind answers for this machine's interface addresses, not for any
 // name: a rebound page on 0.0.0.0 is still a foreign Host.
 func TestAuthDisabledWildcardBindAdmitsOnlyInterfaceAddresses(t *testing.T) {
@@ -134,37 +118,6 @@ func TestAuthDisabledWildcardBindAdmitsOnlyInterfaceAddresses(t *testing.T) {
 	} {
 		if got := hosts.admits(host); got != want {
 			t.Errorf("wildcard bind admits %q = %v, want %v", host, got, want)
-		}
-	}
-}
-
-// An unpaired phone installs the page before it pairs, so the manifest and the
-// icons it names have to load with no credential, and the manifest has to say
-// what it is.
-func TestUnpairedDeviceLoadsTheManifestAndItsIcons(t *testing.T) {
-	page := fstest.MapFS{
-		"index.html":                  {Data: []byte("<title>studio</title>")},
-		"manifest.webmanifest":        {Data: []byte(`{"name":"Reasonix Studio"}`)},
-		"icons/icon-192.png":          {Data: []byte("png")},
-		"icons/icon-maskable-512.png": {Data: []byte("png")},
-	}
-	hub := NewHub(HubOptions{Page: page})
-	defer hub.Shutdown()
-	gate := NewDeviceGate(hub.Handler(), DeviceGateOptions{Registry: NewDeviceRegistry(), Origin: "http://192.168.1.5:9000", Page: page})
-	for path, wantType := range map[string]string{
-		"/manifest.webmanifest":        "application/manifest+json",
-		"/icons/icon-192.png":          "image/png",
-		"/icons/icon-maskable-512.png": "image/png",
-	} {
-		req := httptest.NewRequest(http.MethodGet, path, nil)
-		req.Host = "192.168.1.5:9000"
-		rec := httptest.NewRecorder()
-		gate.ServeHTTP(rec, req)
-		if rec.Code != http.StatusOK {
-			t.Errorf("unpaired GET %s = %d, want 200", path, rec.Code)
-		}
-		if got := rec.Header().Get("Content-Type"); !strings.HasPrefix(got, wantType) {
-			t.Errorf("GET %s Content-Type = %q, want %q", path, got, wantType)
 		}
 	}
 }

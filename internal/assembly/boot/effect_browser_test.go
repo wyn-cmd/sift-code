@@ -87,9 +87,6 @@ model = "x"
 `)
 	approveWorkspace(t, dir)
 	opts := Options{Sink: event.Discard}
-	if len(options) > 0 {
-		opts.ComputerDriver = options[0].ComputerDriver
-	}
 	ctrl, err := Build(context.Background(), opts)
 	if err != nil {
 		t.Fatalf("Build: %v", err)

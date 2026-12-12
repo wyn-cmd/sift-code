@@ -328,10 +328,6 @@ func ValidateRepairPlan(plan RepairPlan) error {
 			if action.Scope != "" || action.SnapshotID != "" {
 				return fmt.Errorf("repair action %d: rebuild_derived_state has unexpected parameters", i+1)
 			}
-		case "rollback_update":
-			if action.Scope != "" || action.SnapshotID != "" || action.Target != "" {
-				return fmt.Errorf("repair action %d: rollback_update takes no parameters", i+1)
-			}
 		default:
 			return fmt.Errorf("repair action %d: type %q is not allowed", i+1, action.Type)
 		}
@@ -415,13 +411,6 @@ func PreviewRepairPlan(plan RepairPlan, opts ApplyPlanOptions) ([]RepairPlanPrev
 		case "rebuild_derived_state":
 			preview.Description = "Quarantine and rebuild derived desktop state: " + action.Target
 			preview.StateID, preview.fileStates = repairPlanDerivedStateSnapshot(action.Target)
-		case "rollback_update":
-			tx, err := ReadPendingUpdate()
-			if err != nil {
-				return nil, fmt.Errorf("action %d: no rollback-ready update: %w", i+1, err)
-			}
-			preview.Description = fmt.Sprintf("Restore Reasonix %s over probationary %s", tx.FromVersion, tx.ToVersion)
-			preview.StateID, preview.fileStates = pendingUpdateBoundPreview(tx)
 		}
 		previews = append(previews, preview)
 	}
@@ -475,28 +464,6 @@ func applyRepairPlanAction(
 	planTx *RepairTransaction,
 	enforcePreview bool,
 ) ([]string, error) {
-	if action.Type == "rollback_update" {
-		// Target locks are taken inside rollback under the pending-update
-		// lock so Guard and the updater serialize on the same release-unit
-		// paths. Re-check the bound preview after those locks are held.
-		var rollback UpdateRollbackResult
-		var err error
-		if enforcePreview {
-			rollback, err = rollbackPendingUpdateState(bound.StateID, bound.fileStates)
-		} else {
-			rollback, err = RollbackPendingUpdate()
-		}
-		if err != nil {
-			return nil, err
-		}
-		if !rollback.RolledBack {
-			if enforcePreview {
-				return nil, fmt.Errorf("repair plan preview changed since confirmation; re-preview and re-confirm")
-			}
-			return nil, nil
-		}
-		return []string{"rolled back update to " + rollback.ToVersion}, nil
-	}
 
 	paths, err := repairPlanActionMutationPaths(action, opts)
 	if err != nil {
@@ -565,53 +532,6 @@ func applyRepairPlanAction(
 	default:
 		return nil, fmt.Errorf("unsupported repair action %q", action.Type)
 	}
-}
-
-// pendingUpdateBoundPreview binds the pending transaction identity and the
-// live release-unit nodes that rollback would displace. The transaction alone
-// is not enough: another installer can replace the current binaries while the
-// pending JSON stays unchanged. App bundles bind a full tree digest for both
-// the live bundle and its backup so interior executable drift invalidates the
-// confirmation.
-func pendingUpdateBoundPreview(tx *UpdateTransaction) (string, map[string]string) {
-	if tx == nil {
-		return "", nil
-	}
-	files := pendingUpdateFiles(tx)
-	type unitState struct {
-		State string `json:"state"`
-	}
-	current := make([]unitState, 0, len(files)+2)
-	fileStates := make(map[string]string, len(files)+2)
-	bind := func(path string) {
-		path = strings.TrimSpace(path)
-		if path == "" {
-			return
-		}
-		if _, ok := fileStates[path]; ok {
-			return
-		}
-		stateID := repairPlanReleaseNodeState(path)
-		fileStates[path] = stateID
-		current = append(current, unitState{State: stateID})
-	}
-	for _, f := range files {
-		bind(f.TargetPath)
-		if strings.TrimSpace(f.BackupPath) != "" {
-			bind(f.BackupPath)
-		}
-	}
-	if tx.TargetKind == "file" {
-		bind(installedFileUpdateStatePath(tx))
-	}
-	bind(tx.TargetPath)
-	if strings.EqualFold(strings.TrimSpace(tx.TargetKind), "app-bundle") || strings.TrimSpace(tx.BackupPath) != "" {
-		bind(tx.BackupPath)
-	}
-	return repairPlanStateID(struct {
-		Transaction string      `json:"transaction"`
-		Current     []unitState `json:"current"`
-	}{repairPlanStateID(tx), current}), fileStates
 }
 
 // repairPlanReleaseNodeState binds either a single-file identity or a full
@@ -696,33 +616,6 @@ func repairPlanTreeEntries(root string) ([]repairPlanTreeEntry, error) {
 	return entries, walkErr
 }
 
-// repairPlanTreeContentStateID hashes a directory tree without binding its
-// root path. This lets an update handoff prove that the staged bundle and the
-// installed bundle contain the same bytes even though they live at different
-// paths.
-func repairPlanTreeContentStateID(root string) (string, error) {
-	info, err := os.Lstat(root)
-	if err != nil {
-		return "", err
-	}
-	if !info.IsDir() {
-		return "", fmt.Errorf("expected directory, got %s", info.Mode().Type())
-	}
-	entries, err := repairPlanTreeEntries(root)
-	if err != nil {
-		return "", err
-	}
-	for _, entry := range entries {
-		switch entry.Kind {
-		case "unreadable", "file-unreadable", "symlink-unreadable":
-			return "", fmt.Errorf("cannot read bundle entry %q", entry.Rel)
-		case "other":
-			return "", fmt.Errorf("unsupported bundle entry %q", entry.Rel)
-		}
-	}
-	return repairPlanStateID(entries), nil
-}
-
 func repairPlanTreeStateIDFor(readRoot, identityRoot string) string {
 	entries, err := repairPlanTreeEntries(readRoot)
 	if err != nil {
@@ -732,49 +625,6 @@ func repairPlanTreeStateIDFor(readRoot, identityRoot string) string {
 		Target  string                `json:"target"`
 		Entries []repairPlanTreeEntry `json:"entries"`
 	}{repairPlanTargetIdentity(identityRoot), entries})
-}
-
-func pendingUpdateFiles(tx *UpdateTransaction) []UpdateTransactionFile {
-	if tx == nil {
-		return nil
-	}
-	if len(tx.Files) > 0 {
-		return tx.Files
-	}
-	return []UpdateTransactionFile{{
-		TargetPath: tx.TargetPath,
-		BackupPath: tx.BackupPath,
-		SHA256:     tx.BackupSHA256,
-	}}
-}
-
-func pendingUpdateTargetPaths(tx *UpdateTransaction) []string {
-	if tx == nil {
-		return nil
-	}
-	files := pendingUpdateFiles(tx)
-	paths := make([]string, 0, len(files)+1)
-	seen := map[string]struct{}{}
-	add := func(path string) {
-		path = strings.TrimSpace(path)
-		if path == "" {
-			return
-		}
-		if _, ok := seen[path]; ok {
-			return
-		}
-		seen[path] = struct{}{}
-		paths = append(paths, path)
-	}
-	for _, f := range files {
-		add(f.TargetPath)
-	}
-	add(tx.TargetPath)
-	if strings.EqualFold(strings.TrimSpace(tx.TargetKind), "app-bundle") {
-		add(tx.BackupPath)
-		add(tx.OrphanedBackupPath)
-	}
-	return paths
 }
 
 func repairPlanActionMutationPaths(action RepairPlanAction, opts ApplyPlanOptions) ([]string, error) {
@@ -841,4 +691,17 @@ func configSnapshotByID(id string) (ConfigSnapshot, error) {
 
 func projectConfigPath(root string) string {
 	return config.ProjectConfigPath(root)
+}
+
+func hashFile(path string) (string, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return "", err
+	}
+	defer f.Close()
+	h := sha256.New()
+	if _, err := io.Copy(h, f); err != nil {
+		return "", err
+	}
+	return hex.EncodeToString(h.Sum(nil)), nil
 }

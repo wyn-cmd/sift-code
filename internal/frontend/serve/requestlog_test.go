@@ -22,7 +22,7 @@ func captureInfoLog(t *testing.T) *bytes.Buffer {
 
 func TestRoutineRequestsStayOutOfTheInfoLog(t *testing.T) {
 	t.Setenv("REASONIX_HOME", testenv.TempDir(t))
-	h := NewHub(HubOptions{BrowserHost: NewBrowserHost()})
+	h := NewHub(HubOptions{})
 	rt := hubRuntime(t, h, testenv.TempDir(t))
 	srv := httptest.NewServer(operatorHandler(h))
 	defer srv.Close()
@@ -40,7 +40,6 @@ func TestRoutineRequestsStayOutOfTheInfoLog(t *testing.T) {
 	}
 
 	for _, req := range []struct{ method, path, body string }{
-		{http.MethodPost, "/browser-host/frames", "[]"},
 		{http.MethodGet, "/rt/" + rt.ID + "/status", ""},
 		{http.MethodGet, "/status", ""},
 	} {
@@ -52,15 +51,22 @@ func TestRoutineRequestsStayOutOfTheInfoLog(t *testing.T) {
 		t.Fatalf("successful routine requests reached the INFO log:\n%s", got)
 	}
 
-	if code := do(http.MethodPost, "/browser-host/frames", "not json"); code < 400 {
-		t.Fatalf("malformed frames = %d, want a refusal", code)
-	}
 	do(http.MethodGet, "/sessions", "")
 	got := logged.String()
-	if !strings.Contains(got, "path=/browser-host/frames") || !strings.Contains(got, "status=400") {
-		t.Fatalf("a refused routine request must still be logged, got:\n%s", got)
-	}
 	if !strings.Contains(got, "path=/sessions") {
 		t.Fatalf("an ordinary request must still be logged, got:\n%s", got)
+	}
+}
+
+// A routine route that refuses is no longer routine: the refusal is what a
+// reader of the INFO log is there to see.
+func TestARefusedRoutineRequestIsStillLogged(t *testing.T) {
+	logged := captureInfoLog(t)
+	refusing := logMiddleware(routine(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusBadRequest)
+	}))
+	refusing.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "/status", nil))
+	if got := logged.String(); !strings.Contains(got, "path=/status") || !strings.Contains(got, "status=400") {
+		t.Fatalf("a refused routine request must still be logged, got:\n%s", got)
 	}
 }

@@ -1,7 +1,6 @@
 package serve
 
 import (
-	"context"
 	"crypto/subtle"
 	"net/http"
 	"strings"
@@ -11,21 +10,10 @@ import (
 // launch token while serve authentication is turned off.
 const codeLaunchTokenRequired = "auth.launch_token_required"
 
-type hostGatedKey struct{}
-
-// withHostGated marks a request that already proved the host's launch
-// credential at a gate in front of this package's own.
-func withHostGated(r *http.Request) *http.Request {
-	return r.WithContext(context.WithValue(r.Context(), hostGatedKey{}, true))
-}
-
 // provenOperator reports a request some boundary already authenticated: the
-// in-process transport, the loopback gate, or a paired device.
+// in-process transport or a paired device.
 func provenOperator(r *http.Request) bool {
 	if fromInProcess(r) {
-		return true
-	}
-	if v, _ := r.Context().Value(hostGatedKey{}).(bool); v {
 		return true
 	}
 	id, ok := DeviceOf(r.Context())

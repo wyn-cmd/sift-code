@@ -1,6 +1,11 @@
 package serve
 
-import "path/filepath"
+import (
+	"net/http"
+	"path/filepath"
+)
+
+const codeNotADevice = "device.not_a_device"
 
 // deviceMayOpenRoot reports whether a paired device may open a pane on root: the
 // default folder, or one the window already lists. A folder the device names
@@ -26,4 +31,10 @@ func (h *Hub) knownRoots() []string {
 		roots = append(roots, v.Root)
 	}
 	return roots
+}
+
+// notADevice answers the device routes: nothing in this build pairs a device,
+// so every client reached the kernel through the host's own boundary.
+func notADevice(w http.ResponseWriter, _ *http.Request) {
+	refuse(w, http.StatusNotFound, codeNotADevice, "this client is not a paired device", nil)
 }

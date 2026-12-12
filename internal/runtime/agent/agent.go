@@ -706,7 +706,7 @@ func New(prov provider.Provider, tools *tool.Registry, session *sessionstore.Ses
 			path:         strings.TrimSpace(opts.SessionPath),
 			win:          windowState{cacheState: CacheStateUnknown},
 		},
-		task:        newTaskRuntime(opts.TaskBudget),
+		task:           newTaskRuntime(opts.TaskBudget),
 		role:           newAgentRole(opts),
 		eventSource:    opts.EventSource,
 		egressRedactor: opts.EgressRedactor,
