@@ -66,6 +66,7 @@ type heldScope struct {
 	videoNativeMax int64
 	// videoURLPass has a vendor visit an address, so only the user turns it on.
 	videoURLPass bool
+	sift         SiftConfig
 }
 
 func holdUserScope(c *Config) heldScope {
@@ -115,6 +116,7 @@ func holdUserScope(c *Config) heldScope {
 		webFetchPaid:      slices.Clone(c.Tools.WebFetchPaidAllowed),
 		videoNativeMax:    c.Tools.VideoNativeMaxBytes,
 		videoURLPass:      c.Tools.VideoURLPassthrough,
+		sift:              cloneSift(c.Sift),
 	}
 }
 
@@ -210,6 +212,7 @@ func (h heldScope) narrow(c *Config, r Roots, root string, projectMeta toml.Meta
 	h.narrowPeers(c)
 	h.narrowObservability(c)
 	h.narrowMods(c)
+	h.narrowSift(c)
 	// Letting the model read what a server publishes widens what a third party
 	// can put in front of it, so a cloned repo must not turn it on.
 	if c.Tools.MCPResources != h.mcpResources {

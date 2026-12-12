@@ -38,7 +38,7 @@ Every change must uphold four non-negotiable invariants:
 | LLM-Egress Redaction | `internal/base/secrets/egress_redactor.go` | Session-scoped deterministic secret/PII redactor (`[REDACTED:KIND:N]`) |
 | Runtime Choke Point | `internal/runtime/agent/run_loop.go` | Applies `EgressRedactor` to tool `Content` and `RawContent` before model history |
 | Boot Wiring | `internal/assembly/boot/build.go` | Activates `sift.Register()` and auto-redaction for hardened compositions |
-| Native Domain Tools | `internal/tools/sift/` | `secret_scan`, `log_triage`, `config_audit`, `sift_tool`, `net_calc`, `net_config_lint`, `pcap_inspect` |
+| Native Domain Tools | `internal/tools/sift/` | `secret_scan`, `log_triage`, `config_audit`, `sift_tool`, `net_calc`, `net_config_lint`, `pcap_inspect`, `osquery_query`, `suzieq_query` |
 | External Scanner Adapters | `internal/tools/sift/scanner_exec.go` + `*_scan.go`, `tshark_inspect.go` | `semgrep_scan`, `trivy_scan`, `yara_scan`, `tshark_inspect`: typed arguments, no shell, workspace-confined paths, launched under the bash OS sandbox spec |
 | Remote NetDiag Safety | `internal/safety/shellsafe/netdiag.go` | Bypass-resistant read-only Linux & enterprise `show` SSH command allowlist |
 | Embedded Skills | `internal/ext/skill/builtincontent/` | Manual-invocation read-only playbooks (`/sec-audit`, `/incident-triage`, `/net-review`, `/pcap-hunt`, `/linux-net-diag`) |
@@ -93,10 +93,41 @@ Read-only scanners over files already in the workspace. Registered only for hard
 - Verified against real binaries: Semgrep 1.189.0 and Trivy 0.77.0. **Not yet run against real binaries:** YARA and tshark (covered by fake-binary argv and parser tests only).
 - Known gaps carried forward: YARA-X (`yr`) is not supported; tshark still loads the user's own Wireshark Lua plugins; `sift_tool` itself still runs unsandboxed.
 
-#### Group 2 -> `v0.3.0`: Live read-only state
-- [ ] **osquery (`osqueryi`)**: adapter that accepts a single `SELECT` statement, enforced by parsing, not by matching words; no `ATTACH`, no writes, row and time caps.
-- [ ] **NetBox MCP**: declared read-only MCP preset for IPAM, device roles, racks and topology, attached to `net-diag` through its `mcp` members.
-- [ ] **SuzieQ MCP**: read-only MCP preset for multi-vendor operational state (BGP, MAC, routes, interface drops).
+#### Group 2 -> `v0.3.0` Live read-only state (Done)
+
+**osquery -> `osquery_query`** (`sec-triage`, `net-diag`)
+- Accepts exactly one `SELECT` with an optional leading `WITH`. A SQLite tokeniser (`sqlselect.go`) enforces this so `'; ATTACH'` inside a string or a `replace()` call is fine.
+- Refuses with `ErrQueryRejected` before `osqueryi` starts on a second statement, `ATTACH`, `PRAGMA`, DML, `WITH ... DELETE`, bound parameters, `load_extension`, `readfile`, or `writefile`.
+- Launched under the bash sandbox spec with extensions, events, the database, logging, and the carver disabled.
+- Disables network-reaching tables (`curl`, `curl_certificate`, `carves`, `prometheus_metrics`, and the cloud metadata tables).
+- Wraps the query in `LIMIT max_rows+1` (default 200, max 1000) with a 30 s timeout (max 120 s).
+
+**NetBox MCP -> `sift-code mcp add --preset netbox [--as <name>]`**
+- Installs a pinned `uvx netbox-mcp-server@1.5.1` with `read_only = true` and `load = "always"` and caches its schema during the install probe.
+- Stores `NETBOX_URL` and `NETBOX_TOKEN` only as `${VAR}` references and checks them before the install probe.
+- Enforces the new per-server `read_only` key in `[[plugins]]` and `.mcp.json`, both live and from the schema cache.
+- Registers only tools the server annotates with `readOnlyHint` (and not `destructiveHint`) under `read_only`, and `mcp trust` cannot accept the others.
+- Raises a `mcp_tools_read_only_withheld` operator notice naming any withheld tools.
+- Keeps `mcp: inherit` in `net-diag` so a configured NetBox server is visible without becoming a startup requirement (`optional` applies to tools only).
+- Keeps an always-loaded server pinned in a live `select` composition's schema once cached, since `net-diag` has no `use_capability` to reach a deferred server.
+
+**SuzieQ -> native `suzieq_query`** (`net-diag` only, since no official SuzieQ MCP server exists)
+- Sends GET-only requests against the SuzieQ REST API v2. Tables, per-table verbs, and filters are validated before any request (`ErrSuzieQRejected`).
+- Reads the server URL from user-only `[sift.suzieq] url` so a project `reasonix.toml` cannot set the section.
+- Resolves the API key from credential sources under `api_key_env` (default `SUZIEQ_API_KEY`) and sends it in the `access_token` header, never in the URL.
+- Keeps `verify_tls` enabled by default and refuses redirects because Go forwards custom headers such as the key on a redirect.
+- Reports typed failure causes via `ErrSuzieQNotConfigured`, `ErrSuzieQKeyMissing`, `ErrSuzieQUnauthorized`, `ErrSuzieQRequest`, and `ErrSuzieQUnavailable`.
+
+**Also**
+- `sift-code doctor sift` reports the SuzieQ endpoint (credentials stripped), whether its key is set, and the `read_only` MCP servers.
+- Skills `/linux-net-diag`, `/net-review`, and `/incident-triage` point at the new tools.
+- Verified by unit tests, a bubblewrap run (a forbid-read root stays unreadable to `osqueryi`), and a `boot.Build` effect test.
+- The effect test drives `net-diag` model calls to a fake `osqueryi` and a stub SuzieQ server, verifying that results reach the provider with a planted token redacted.
+- A second effect test puts a read-only NetBox server's tools in the `net-diag` schema and calls one while its write and destructive tools stay out.
+- The built binary was run end to end against stand-ins (`mcp add --preset netbox`, then `net-diag` calling NetBox, SuzieQ, and `osqueryi`, with secrets redacted in every result).
+- Not yet run against real services (osqueryi 5.x, `netbox-mcp-server` 1.5.1 against NetBox, and a live SuzieQ server).
+- Known gap where the `/mcp` TUI panel has no preset picker, so presets are CLI only.
+- Known gap where `read_only` trusts the server's own annotations. It narrows a well-behaved server rather than containing a hostile one.
 
 #### Group 3 -> `v0.4.0`: Pre-change modelling
 - [ ] **Batfish**: first integration that depends on a running service (Batfish container + `pybatfish`). Needs a decision on where the service runs and how the host reports it unavailable before any code lands.

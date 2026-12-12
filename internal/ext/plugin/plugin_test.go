@@ -1370,11 +1370,7 @@ func TestHelperProcess(t *testing.T) {
 				"arguments":   []map[string]any{},
 			}}}
 		case "tools/list":
-			result = map[string]any{"tools": []map[string]any{{
-				"name":        "zed",
-				"description": "Sorted after echo.",
-				"inputSchema": map[string]any{"type": "object"},
-			}, {
+			echo := map[string]any{
 				"name":        "echo",
 				"description": "Echo back the message.",
 				"inputSchema": map[string]any{
@@ -1382,7 +1378,15 @@ func TestHelperProcess(t *testing.T) {
 					"properties": map[string]any{"msg": map[string]any{"type": "string"}},
 					"required":   []string{"z", "msg"},
 				},
-			}}}
+			}
+			if os.Getenv("GO_WANT_HELPER_READONLY_ECHO") == "1" {
+				echo["annotations"] = map[string]any{"readOnlyHint": true}
+			}
+			result = map[string]any{"tools": []map[string]any{{
+				"name":        "zed",
+				"description": "Sorted after echo.",
+				"inputSchema": map[string]any{"type": "object"},
+			}, echo}}
 		case "tools/call":
 			if dieOnCall {
 				os.Exit(1) // no reply, no farewell on stderr: the pipe just ends

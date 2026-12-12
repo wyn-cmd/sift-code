@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"reasonix/internal/base/testenv"
 )
 
 func TestNetCalcInfoContainsOverlapSplitAndPort(t *testing.T) {
@@ -46,7 +48,7 @@ func TestNetCalcInfoContainsOverlapSplitAndPort(t *testing.T) {
 }
 
 func TestNetConfigLintAcrossAllFourDomains(t *testing.T) {
-	dir := t.TempDir()
+	dir := testenv.TempDir(t)
 	cfg := strings.Join([]string{
 		"enable password 7 0822455D0A16",
 		"snmp-server community public RO",
@@ -79,7 +81,7 @@ func TestNetConfigLintAcrossAllFourDomains(t *testing.T) {
 }
 
 func TestPcapInspectParsesClassicPcapWithTCPAndDNS(t *testing.T) {
-	dir := t.TempDir()
+	dir := testenv.TempDir(t)
 	var buf bytes.Buffer
 	// Classic PCAP global header (little-endian, linktype 1 = Ethernet)
 	binary.Write(&buf, binary.LittleEndian, uint32(0xa1b2c3d4))

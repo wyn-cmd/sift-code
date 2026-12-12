@@ -199,10 +199,7 @@ func formatPrefixSplit(p netip.Prefix, newBits int) (string, error) {
 	}
 	count := 1 << shift
 	const capDisplay = 64
-	show := count
-	if show > capDisplay {
-		show = capDisplay
-	}
+	show := min(count, capDisplay)
 
 	var b strings.Builder
 	fmt.Fprintf(&b, "net_calc(split): %s -> %d x /%d subnets", m, count, newBits)
@@ -215,7 +212,7 @@ func formatPrefixSplit(p netip.Prefix, newBits int) (string, error) {
 		a4 := m.Addr().As4()
 		base := binary.BigEndian.Uint32(a4[:])
 		step := uint32(1) << (32 - newBits)
-		for i := 0; i < show; i++ {
+		for i := range show {
 			var cur [4]byte
 			binary.BigEndian.PutUint32(cur[:], base+uint32(i)*step)
 			fmt.Fprintf(&b, "- %s\n", netip.PrefixFrom(netip.AddrFrom4(cur), newBits))
@@ -227,7 +224,7 @@ func formatPrefixSplit(p netip.Prefix, newBits int) (string, error) {
 	a16 := m.Addr().As16()
 	base := new(big.Int).SetBytes(a16[:])
 	step := new(big.Int).Lsh(big.NewInt(1), uint(128-newBits))
-	for i := 0; i < show; i++ {
+	for i := range show {
 		cur := new(big.Int).Add(base, new(big.Int).Mul(big.NewInt(int64(i)), step))
 		var buf [16]byte
 		cur.FillBytes(buf[:])

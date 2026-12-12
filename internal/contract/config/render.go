@@ -313,12 +313,22 @@ func RenderTOMLForScope(c *Config, scope RenderScope) string {
 		if !c.Secrets.ProtectCredentialFiles {
 			b.WriteString("protect_credential_files = false   # opt-out; lets bash read raw SSH private keys and cloud credential files\n")
 		}
+		if mode := c.Secrets.NormalizedEgressRedaction(); mode != "auto" {
+			fmt.Fprintf(&b, "egress_redaction = %q   # auto (default: hardened compositions), always, or off\n", mode)
+		}
+		if c.Secrets.RedactPrivateIPs {
+			b.WriteString("redact_private_ips = true\n")
+		}
+		if c.Secrets.RedactEmails {
+			b.WriteString("redact_emails = true\n")
+		}
 		b.WriteString("\n")
 
 		// [remote] is user/global only like [secrets]: LoadForRoot discards project
 		// values so a cloned repo can never inject SSH hosts. Rendered so saved hosts
 		// survive full-file config rewrites.
 		renderRemoteSection(&b, c.Remote)
+		renderSift(&b, c.Sift)
 	}
 
 	b.WriteString("# External MCP servers. type: \"stdio\" (default, a subprocess) | \"http\" | \"sse\".\n")

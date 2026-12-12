@@ -17,6 +17,8 @@ type PluginEntry struct {
 	Headers map[string]string `toml:"headers"`
 	// DisabledTools excludes exact raw names returned by this server in tools/list.
 	DisabledTools []string `toml:"disabled_tools"`
+	// ReadOnly admits only tools the server annotates readOnlyHint and not destructiveHint.
+	ReadOnly bool `toml:"read_only"`
 	// StartupTimeoutSeconds overrides [tools].mcp_startup_timeout_seconds for
 	// initialize + tools/list. Zero keeps the global/default cap.
 	StartupTimeoutSeconds int `toml:"startup_timeout_seconds"`

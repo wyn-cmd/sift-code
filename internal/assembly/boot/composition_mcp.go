@@ -112,7 +112,7 @@ func applyCompositionMCPParameters(entry config.PluginEntry, raw json.RawMessage
 }
 
 func compositionMCPEntry(spec plugin.Spec) config.PluginEntry {
-	return config.PluginEntry{Name: spec.Name, Type: spec.Type, Command: spec.Command, Args: spec.Args, URL: spec.URL, Env: spec.Env, Headers: spec.Headers, DisabledTools: spec.DisabledTools, CallTimeoutSeconds: int(spec.CallTimeout / time.Second), StartupTimeoutSeconds: int(spec.StartupTimeout / time.Second)}
+	return config.PluginEntry{Name: spec.Name, Type: spec.Type, Command: spec.Command, Args: spec.Args, URL: spec.URL, Env: spec.Env, Headers: spec.Headers, DisabledTools: spec.DisabledTools, ReadOnly: spec.ReadOnly, CallTimeoutSeconds: int(spec.CallTimeout / time.Second), StartupTimeoutSeconds: int(spec.StartupTimeout / time.Second)}
 }
 
 func splitCompositionMCP(selected []config.PluginEntry, available []plugin.Spec, root string) ([]config.PluginEntry, []plugin.Spec) {

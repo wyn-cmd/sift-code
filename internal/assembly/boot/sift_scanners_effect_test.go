@@ -32,14 +32,14 @@ func TestSiftScannerToolsReachProviderOnlyForHardenedCompositions(t *testing.T) 
 	writeFile(t, root, "reasonix.toml", fmt.Sprintf("default_model = \"test-model\"\n[[providers]]\nname=\"test-model\"\nkind=\"openai\"\nbase_url=%q\nmodel=\"x\"\n", server.URL+"/v1"))
 	approveWorkspaceAt(t, home, root)
 
-	all := []string{"semgrep_scan", "trivy_scan", "yara_scan", "tshark_inspect"}
+	all := []string{"semgrep_scan", "trivy_scan", "yara_scan", "tshark_inspect", "osquery_query", "suzieq_query"}
 	cases := []struct {
 		selection string
 		want      []string
 	}{
 		{"", nil},
-		{"builtin:sec-triage", all},
-		{"builtin:net-diag", []string{"trivy_scan", "tshark_inspect"}},
+		{"builtin:sec-triage", all[:5]},
+		{"builtin:net-diag", []string{"trivy_scan", "tshark_inspect", "osquery_query", "suzieq_query"}},
 	}
 	for _, c := range cases {
 		ctrl, err := Build(t.Context(), Options{Home: home, WorkspaceRoot: root, AgentComposition: c.selection, resolvedShell: pinnedEffectShell()})

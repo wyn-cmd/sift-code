@@ -55,6 +55,8 @@ const (
 	NoticeCodeProjectMCPAwaitingApproval, NoticeCodeProjectMCPChanged = "project_mcp_awaiting_approval", "project_mcp_changed"
 	// MCP tools whose definitions are new or changed since approval, withheld from the model; Detail lists them.
 	NoticeCodeMCPToolsHeld = "mcp_tools_held"
+	// Tools a read_only MCP server lists without readOnlyHint or with destructiveHint, never registered. Detail lists them.
+	NoticeCodeMCPToolsReadOnlyWithheld = "mcp_tools_read_only_withheld"
 	// Definitions of a server the user follows that changed and were taken without asking; Detail lists them.
 	NoticeCodeMCPToolsFollowed = "mcp_tools_followed"
 	// An MCP server refused a call for want of access the user did not grant; Detail is the server name.

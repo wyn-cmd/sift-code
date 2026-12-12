@@ -18,6 +18,7 @@ You are triaging incident artifacts in a **strictly read-only** posture. Never e
    - Run `log_triage` on large log files first to surface severity spikes, auth failures, HTTP 4xx/5xx bursts, top source IPs, and deduplicated anomalous lines.
    - Run `secret_scan` if credential exposure is suspected.
    - Run `yara_scan` with the user's rules file against suspicious samples or dumps, and `tshark_inspect` on captures after `pcap_inspect` (modes `dns`, `http`, `tls_sni`, `conversations`) when payload detail matters.
+   - On a live host, use `osquery_query` (one `SELECT` per call) for processes, `listening_ports`, `process_open_sockets`, `logged_in_users`, `crontab`, `startup_items` and `kernel_modules` instead of ad-hoc shell parsing.
    - Run `sift_tool` (`action: "list"`) to check for installed `wyn-cmd` forensics tools (`pcap-triage`, `evtx-triage`, `logsentinel`, `authlog-sessions`, `incident-timeline`, `har-sanitize`) and use them for binary/specialized formats.
 3. **Correlate & report:**
    - Build a concise **UTC timeline** of key events with exact `file:line` references.

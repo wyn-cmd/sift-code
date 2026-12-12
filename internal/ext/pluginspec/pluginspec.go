@@ -71,6 +71,7 @@ func FromEntry(e config.PluginEntry, workspaceRoot string, opts Options) plugin.
 		URL:                           e.URL,
 		Headers:                       e.Headers,
 		DisabledTools:                 append([]string(nil), e.DisabledTools...),
+		ReadOnly:                      e.ReadOnly,
 		DefaultStartupTimeout:         opts.DefaultStartupTimeout,
 		StartupTimeout:                secondsDuration(e.StartupTimeoutSeconds),
 		DefaultCallTimeout:            opts.DefaultCallTimeout,

@@ -434,11 +434,18 @@ func redactMCPConfigValue(key, value string) string { return mcpsetup.Redact(key
 func redactMCPURL(raw string) string { return mcpsetup.RedactURL(raw) }
 
 func mcpAddCLI(args []string) int {
+	if len(args) > 0 && (args[0] == "--preset" || strings.HasPrefix(args[0], "--preset=")) {
+		return mcpAddPresetCLI(args)
+	}
 	entry, err := parseMCPAdd(args)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		return 2
 	}
+	return mcpAddEntry(entry)
+}
+
+func mcpAddEntry(entry config.PluginEntry) int {
 	cfg, err := config.Load()
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
@@ -520,6 +527,7 @@ Usage:
   reasonix mcp add https://example.com/mcp           remote HTTP
   reasonix mcp add <name> --http <url> [--header K=V]
   reasonix mcp add <name> --sse  <url>
+  reasonix mcp add --preset <preset> [--as <name>]    pinned, read_only server (presets: netbox)
   reasonix mcp enable <name>
   reasonix mcp disable <name>
   reasonix mcp retry <name>

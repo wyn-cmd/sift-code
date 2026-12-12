@@ -195,6 +195,7 @@ func (h *Host) AcceptHeldTools(server, digest string) ([]string, error) {
 func (h *Host) announceHeld(c *Client) {
 	c.owner.Store(h)
 	h.announceFollowed(c)
+	h.announceReadOnlyWithheld(c)
 	c.toolsMu.Lock()
 	held := append([]HeldTool(nil), c.held...)
 	c.toolsMu.Unlock()
@@ -344,4 +345,27 @@ func trustCommand(name string) string {
 		return "`reasonix mcp trust " + name + "`"
 	}
 	return "`reasonix mcp trust` with this server's name"
+}
+
+// announceReadOnlyWithheld tells the operator which tools a read_only server
+// listed but the host refused to register, so their absence has a cause.
+func (h *Host) announceReadOnlyWithheld(c *Client) {
+	c.toolsMu.Lock()
+	withheld := append([]string(nil), c.withheld...)
+	c.toolsMu.Unlock()
+	if len(withheld) == 0 {
+		return
+	}
+	h.statusMu.RLock()
+	sink := h.statusSink
+	h.statusMu.RUnlock()
+	if sink == nil {
+		return
+	}
+	sink.Emit(event.Event{
+		Kind: event.Notice, Audience: event.NoticeAudienceOperator, Level: event.LevelWarn,
+		Code:   event.NoticeCodeMCPToolsReadOnlyWithheld,
+		Text:   fmt.Sprintf("MCP server %q is read_only: %d tool(s) it lists are not annotated readOnlyHint (or are destructive) and were not given to the model.", textutil.ShownLocator(c.spec.Name), len(withheld)),
+		Detail: textutil.ShownLocator(strings.Join(withheld, ", ")),
+	})
 }

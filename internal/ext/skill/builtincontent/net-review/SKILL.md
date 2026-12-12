@@ -18,4 +18,8 @@ Review network configurations across Linux (`nftables`, `iptables`, WireGuard), 
    - **Lockout risks:** default-drop rules without explicit SSH/management allow, WireGuard `0.0.0.0/0` without route exceptions, BGP/OSPF peer resets.
    - **Shadowed or overly broad rules:** `permit ip any any`, `0.0.0.0/0` on management/DB ports, K8s `ingress: [{}]`.
    - **Security hygiene:** plaintext/Type-7 passwords, SNMPv1/v2c defaults, legacy TLS (< 1.2), disabled upstream cert verification.
-4. Report findings grouped by severity with exact `file:line`, blast-radius assessment, and rollback-safe recommendations.
+4. **Intended vs running state** (when available):
+   - Intended IPAM, prefixes, VLANs and device roles: the `netbox` MCP server (`netbox_get_objects`, `netbox_search_objects`).
+   - Live state: `suzieq_query`, e.g. `bgp`/`ospf`/`interface` with verb `assert`, or `route` with verb `lpm` for an address.
+   - Flag every drift between config, NetBox and SuzieQ.
+5. Report findings grouped by severity with exact `file:line`, blast-radius assessment, and rollback-safe recommendations.

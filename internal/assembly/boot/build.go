@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"maps"
 	"net/http"
 	"os"
 	"strings"
@@ -370,7 +371,11 @@ func (b *builder) wireTools() error {
 	addViewImage(t.reg, cfg, b.model.entry, env, root)
 	addPresentFiles(t.reg, cfg, env, root)
 	if b.isHardenedComposition() {
-		sift.Register(t.reg, root, env.bash)
+		sq := cfg.Sift.SuzieQ
+		sift.Register(t.reg, root, env.bash, sift.SuzieQEndpoint{URL: sq.URL, KeyEnv: sq.KeyEnv(), VerifyTLS: sq.TLSVerified(), Key: func() (string, bool) {
+			r := config.ResolveCredentialForRoot(root, sq.KeyEnv())
+			return r.Value, r.Set
+		}})
 	}
 	bindFileViews(t.reg, cfg.Tools.ChangedFilesProtected())
 	t.peerLink, t.peerTools = peerTools(t.reg, cfg)
@@ -488,8 +493,8 @@ func (b *builder) controller() (*control.Controller, error) {
 	// snapshot freezes registry schemas for cache diagnostics.
 	if b.opts.Observe == nil {
 		pinned := pinnedMCPServers(t.mcp.alwaysLoad, t.mcpSchemaKnown)
-		if b.opts.Composition.Live() {
-			pinned = nil
+		if binding := b.opts.Composition; binding.Live() {
+			maps.DeleteFunc(pinned, func(name string, _ bool) bool { return !member(binding.Resolved.MCP, name) })
 		}
 		applyUnifiedProviderToolSurface(t.reg, b.opts.GoalTurnsUnreachable, b.opts.Ablation, pinned)
 	}

@@ -4,12 +4,14 @@ import (
 	"bufio"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io/fs"
 	"math"
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 )
 
@@ -116,7 +118,7 @@ func (t *secretScanTool) Execute(ctx context.Context, raw json.RawMessage) (stri
 		scanFileForSecrets(p, rel, args.MinEntropy, args.MaxFindings, &findings)
 		return nil
 	})
-	if walkErr != nil && walkErr != fs.SkipAll {
+	if walkErr != nil && !errors.Is(walkErr, fs.SkipAll) {
 		return "", walkErr
 	}
 
@@ -146,10 +148,8 @@ func scanFileForSecrets(absPath, relPath string, minEntropy float64, limit int, 
 	// Skip likely binary files by sniffing first 512 bytes for NUL.
 	head := make([]byte, 512)
 	n, _ := f.Read(head)
-	for _, c := range head[:n] {
-		if c == 0 {
-			return
-		}
+	if slices.Contains(head[:n], 0) {
+		return
 	}
 	if _, err := f.Seek(0, 0); err != nil {
 		return
@@ -207,7 +207,7 @@ func shannonEntropy(s string) float64 {
 		return 0
 	}
 	var counts [256]int
-	for i := 0; i < len(s); i++ {
+	for i := range len(s) {
 		counts[s[i]]++
 	}
 	var h float64
@@ -224,7 +224,7 @@ func shannonEntropy(s string) float64 {
 
 func hasMixedClasses(s string) bool {
 	var lower, upper, digit bool
-	for i := 0; i < len(s); i++ {
+	for i := range len(s) {
 		c := s[i]
 		switch {
 		case c >= 'a' && c <= 'z':

@@ -14,6 +14,9 @@ func renderPluginPolicy(b *strings.Builder, pl PluginEntry) {
 	if len(pl.DisabledTools) > 0 {
 		fmt.Fprintf(b, "disabled_tools = %s\n", renderStringArray(pl.DisabledTools))
 	}
+	if pl.ReadOnly {
+		b.WriteString("read_only = true\n")
+	}
 	if c := strings.TrimSpace(pl.Concurrency); c != "" {
 		fmt.Fprintf(b, "concurrency = %q\n", c)
 	}
