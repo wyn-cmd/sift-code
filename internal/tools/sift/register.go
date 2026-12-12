@@ -5,10 +5,12 @@ import (
 	"strings"
 
 	"reasonix/internal/contract/tool"
+	"reasonix/internal/safety/sandbox"
 )
 
-// Register adds all sift-code Phase 2 triage tools to reg, confined to workspaceRoot.
-func Register(reg *tool.Registry, workspaceRoot string) {
+// Register adds the sift-code triage tools to reg, confined to workspaceRoot.
+// External scanners launch under sb, the same OS sandbox spec as bash.
+func Register(reg *tool.Registry, workspaceRoot string, sb sandbox.Spec) {
 	if reg == nil {
 		return
 	}
@@ -20,6 +22,11 @@ func Register(reg *tool.Registry, workspaceRoot string) {
 	reg.Add(newNetCalcTool())
 	reg.Add(newNetConfigLintTool(root))
 	reg.Add(newPcapInspectTool(root))
+	scanners := scannerHost{root: root, sb: sb}
+	reg.Add(newSemgrepScanTool(scanners))
+	reg.Add(newTrivyScanTool(scanners))
+	reg.Add(newYaraScanTool(scanners))
+	reg.Add(newTsharkInspectTool(scanners))
 }
 
 // resolveConfinedPath resolves rel (or abs) inside workspaceRoot and rejects traversal outside it.
