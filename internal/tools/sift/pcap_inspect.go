@@ -212,9 +212,10 @@ func inspectPacket(linkType uint32, pkt []byte, st *pcapStats) {
 		if len(pkt) < 1 {
 			return
 		}
-		if pkt[0]>>4 == 4 {
+		switch pkt[0] >> 4 {
+		case 4:
 			etherType = 0x0800
-		} else if pkt[0]>>4 == 6 {
+		case 6:
 			etherType = 0x86dd
 		}
 	default:

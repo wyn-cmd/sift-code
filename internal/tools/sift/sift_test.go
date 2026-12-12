@@ -7,10 +7,12 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"reasonix/internal/base/testenv"
 )
 
 func TestSecretScanMasksRawValuesAndFindsPatterns(t *testing.T) {
-	dir := t.TempDir()
+	dir := testenv.TempDir(t)
 	sample := filepath.Join(dir, "app.env")
 	rawKey := "ghp_1234567890abcdefghijklmnopqrstuv"
 	rawHigh := "X9kL2mP8qR4tV7wZ1yB5nC3fH6jD0sA2"
@@ -33,7 +35,7 @@ func TestSecretScanMasksRawValuesAndFindsPatterns(t *testing.T) {
 }
 
 func TestLogTriageSummarizesSeveritiesAndTopIPs(t *testing.T) {
-	dir := t.TempDir()
+	dir := testenv.TempDir(t)
 	logFile := filepath.Join(dir, "auth.log")
 	content := strings.Join([]string{
 		"Dec 12 01:00:01 host sshd[1]: Failed password for invalid user admin from 203.0.113.10 port 50001",
@@ -59,7 +61,7 @@ func TestLogTriageSummarizesSeveritiesAndTopIPs(t *testing.T) {
 }
 
 func TestConfigAuditFindsWorkflowAndMCPIssues(t *testing.T) {
-	dir := t.TempDir()
+	dir := testenv.TempDir(t)
 	wfDir := filepath.Join(dir, ".github", "workflows")
 	if err := os.MkdirAll(wfDir, 0o755); err != nil {
 		t.Fatal(err)
@@ -89,7 +91,7 @@ func TestConfigAuditFindsWorkflowAndMCPIssues(t *testing.T) {
 }
 
 func TestCLIBridgeListAndAllowlistEnforcement(t *testing.T) {
-	dir := t.TempDir()
+	dir := testenv.TempDir(t)
 	tool := newCLIBridgeTool(dir)
 
 	out, err := tool.Execute(context.Background(), json.RawMessage(`{"action":"list"}`))

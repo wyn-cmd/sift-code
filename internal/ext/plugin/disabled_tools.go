@@ -12,12 +12,19 @@ func (s Spec) ToolEnabled(rawName string) bool {
 	return !slices.Contains(s.DisabledTools, rawName)
 }
 
+// AdmitsAnnotations reports whether a read_only server may register a tool carrying these server-declared hints. Any other server admits every tool.
+func (s Spec) AdmitsAnnotations(readOnlyHint, destructiveHint bool) bool {
+	return !s.ReadOnly || readOnlyHint && !destructiveHint
+}
+
 // EnabledCachedTools applies current policy even to a stale schema snapshot.
 func (s Spec) EnabledCachedTools(tools []CachedTool) []CachedTool {
-	if len(s.DisabledTools) == 0 {
+	if len(s.DisabledTools) == 0 && !s.ReadOnly {
 		return tools
 	}
-	return slices.DeleteFunc(slices.Clone(tools), func(t CachedTool) bool { return !s.ToolEnabled(t.Name) })
+	return slices.DeleteFunc(slices.Clone(tools), func(t CachedTool) bool {
+		return !s.ToolEnabled(t.Name) || !s.AdmitsAnnotations(t.ReadOnly, t.Destructive)
+	})
 }
 
 func disabledToolNames(names []string) []string {

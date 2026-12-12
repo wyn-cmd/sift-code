@@ -92,7 +92,7 @@ func (t *yaraScanTool) argv(rules, path string, recursive, showStrings bool) ([]
 // parseYara reads "RULE FILE" lines; with -s, "0xOFF:$id: data" lines follow their match.
 func parseYara(out string) []yaraMatch {
 	var ms []yaraMatch
-	for _, line := range strings.Split(out, "\n") {
+	for line := range strings.SplitSeq(out, "\n") {
 		line = strings.TrimRight(line, "\r")
 		if line == "" {
 			continue

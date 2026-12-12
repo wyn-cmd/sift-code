@@ -380,6 +380,7 @@ func mcpIdentitySpec(e config.PluginEntry, root string) plugin.Spec {
 		URL:           exp.URL,
 		Headers:       exp.Headers,
 		DisabledTools: append([]string(nil), exp.DisabledTools...),
+		ReadOnly:      exp.ReadOnly,
 		WorkspaceRoot: root,
 		ConfigSource:  strings.TrimSpace(string(exp.Source)),
 	}, root)

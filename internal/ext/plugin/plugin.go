@@ -80,6 +80,8 @@ type Spec struct {
 	Headers map[string]string
 	// DisabledTools excludes exact server-local names before schema registration.
 	DisabledTools []string
+	// ReadOnly admits only tools the server itself annotates readOnlyHint and not destructiveHint. Everything else is withheld before registration.
+	ReadOnly bool
 	// DefaultStartupTimeout is the background initialize + tools/list safety cap
 	// for this server. Zero keeps Reasonix's built-in default.
 	DefaultStartupTimeout time.Duration
@@ -625,6 +627,7 @@ type Client struct {
 	toolsListed  bool
 	toolAdapters []tool.Tool
 	held         []HeldTool
+	withheld     []string
 	followed     []HeldTool
 	// toolsFingerprint covers the published catalog, so a re-read after a
 	// list_changed notice can tell a real change from the same tools again.
@@ -875,6 +878,7 @@ type mcpRuntimeSpecIdentity struct {
 	CallTimeout             time.Duration
 	ToolTimeouts            map[string]time.Duration
 	DisabledTools           []string
+	ReadOnly                bool
 	Dir                     string
 	WorkspaceRoot           string
 	LaunchWorkspace         string
@@ -913,6 +917,7 @@ func mcpRuntimeSpecIdentityOf(s Spec) mcpRuntimeSpecIdentity {
 		CallTimeout:             s.CallTimeout,
 		ToolTimeouts:            nonEmptyDurationMap(s.ToolTimeouts),
 		DisabledTools:           disabledToolNames(s.DisabledTools),
+		ReadOnly:                s.ReadOnly,
 		Dir:                     s.Dir,
 		WorkspaceRoot:           s.WorkspaceRoot,
 		LaunchWorkspace:         launchWorkspace,
@@ -1345,17 +1350,6 @@ type mcpTool struct {
 	// classification; destructiveHint remains destructive even when another hint
 	// claims the tool is read-only. Approval policy is applied separately.
 	Annotations json.RawMessage `json:"annotations,omitempty"`
-}
-
-// hints reads the two annotations that drive safety classification; a missing
-// or malformed object declares neither.
-func (t mcpTool) hints() (readOnly, destructive bool) {
-	var a struct {
-		ReadOnlyHint    bool `json:"readOnlyHint"`
-		DestructiveHint bool `json:"destructiveHint"`
-	}
-	_ = json.Unmarshal(t.Annotations, &a)
-	return a.ReadOnlyHint, a.DestructiveHint
 }
 
 func (c *Client) listTools(ctx context.Context) ([]tool.Tool, error) {

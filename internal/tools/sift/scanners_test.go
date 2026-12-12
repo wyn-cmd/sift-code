@@ -26,12 +26,13 @@ func fakeScanner(t *testing.T, bin, stdout string, code int, envKeys ...string) 
 	if err := os.WriteFile(filepath.Join(dir, "out"), []byte(stdout), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	script := "#!/bin/sh\nprintf '%s\\n' \"$@\" > " + argsFile + "\n: > " + envFile + "\n"
+	var script strings.Builder
+	script.WriteString("#!/bin/sh\nprintf '%s\\n' \"$@\" > " + argsFile + "\n: > " + envFile + "\n")
 	for _, k := range envKeys {
-		script += "echo " + k + "=$" + k + " >> " + envFile + "\n"
+		script.WriteString("echo " + k + "=$" + k + " >> " + envFile + "\n")
 	}
-	script += "cat " + filepath.Join(dir, "out") + "\nexit " + string(rune('0'+code)) + "\n"
-	if err := os.WriteFile(filepath.Join(dir, bin), []byte(script), 0o700); err != nil {
+	script.WriteString("cat " + filepath.Join(dir, "out") + "\nexit " + string(rune('0'+code)) + "\n")
+	if err := os.WriteFile(filepath.Join(dir, bin), []byte(script.String()), 0o700); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))

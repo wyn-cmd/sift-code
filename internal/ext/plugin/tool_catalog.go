@@ -22,6 +22,7 @@ type toolCatalog struct {
 	tools       []tool.Tool
 	held        []HeldTool
 	followed    []HeldTool
+	withheld    []string
 	fingerprint [sha256.Size]byte
 }
 
@@ -47,7 +48,18 @@ func (c *Client) readToolCatalog(ctx context.Context, settle bool) (toolCatalog,
 	out = slices.DeleteFunc(out, func(t mcpTool) bool {
 		return slices.ContainsFunc(held, func(h HeldTool) bool { return h.RawName == t.Name })
 	})
-	held = slices.DeleteFunc(held, func(h HeldTool) bool { return !c.spec.ToolEnabled(h.RawName) })
+	var withheld []string
+	out = slices.DeleteFunc(out, func(t mcpTool) bool {
+		if c.spec.AdmitsAnnotations(t.hints()) {
+			return false
+		}
+		withheld = append(withheld, t.Name)
+		return true
+	})
+	held = slices.DeleteFunc(held, func(h HeldTool) bool {
+		return !c.spec.ToolEnabled(h.RawName) || slices.Contains(withheld, h.RawName)
+	})
+	slices.Sort(withheld)
 
 	toolInfos, sortedTools := c.buildToolCatalog(out)
 	fingerprint := toolCatalogFingerprint(toolInfos, sortedTools, held)
@@ -55,7 +67,7 @@ func (c *Client) readToolCatalog(ctx context.Context, settle bool) (toolCatalog,
 		return toolCatalog{}, err
 	}
 	return toolCatalog{
-		infos: toolInfos, tools: sortedTools, held: held, followed: followed,
+		infos: toolInfos, tools: sortedTools, held: held, followed: followed, withheld: withheld,
 		fingerprint: fingerprint,
 	}, nil
 }
@@ -66,6 +78,7 @@ func (c *Client) readToolCatalog(ctx context.Context, settle bool) (toolCatalog,
 func (c *Client) publishToolCatalogLocked(cat toolCatalog) {
 	c.tools = cat.infos
 	c.held = cat.held
+	c.withheld = cat.withheld
 	c.followed = cat.followed
 	c.toolAdapters = append([]tool.Tool(nil), cat.tools...)
 	c.toolsFingerprint = cat.fingerprint
@@ -126,4 +139,14 @@ func (c *Client) buildToolCatalog(out []mcpTool) ([]ToolInfo, []tool.Tool) {
 	}
 	sort.SliceStable(toolInfos, func(i, j int) bool { return toolInfos[i].Name < toolInfos[j].Name })
 	return toolInfos, sortToolsByName(tools)
+}
+
+// hints reads the two annotations that drive safety classification. A missing or malformed object declares neither.
+func (t mcpTool) hints() (readOnly, destructive bool) {
+	var a struct {
+		ReadOnlyHint    bool `json:"readOnlyHint"`
+		DestructiveHint bool `json:"destructiveHint"`
+	}
+	_ = json.Unmarshal(t.Annotations, &a)
+	return a.ReadOnlyHint, a.DestructiveHint
 }

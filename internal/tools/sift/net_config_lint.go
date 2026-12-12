@@ -48,12 +48,12 @@ var (
 	iptablesOpenSSHPat = regexp.MustCompile(`(?i)-A\s+INPUT\b.*--dport\s+(?:22|23|3389)\b.*-j\s+ACCEPT\b`)
 
 	// Cloud / K8s / Proxy patterns
-	cloudCIDRAllPat    = regexp.MustCompile(`(?:0\.0\.0\.0/0|::/0)`)
-	cloudSensPortPat   = regexp.MustCompile(`(?i)(?:from_port|to_port|port)\s*[:=]\s*(?:22|23|3389|5432|3306|6379|27017)\b`)
-	k8sAllowAllIngPat  = regexp.MustCompile(`^\s*ingress:\s*\[\s*\{\s*\}\s*\]`)
-	proxyWeakTLSPat    = regexp.MustCompile(`(?i)\b(?:ssl_protocols|ssl-min-ver)\b.*\b(?:SSLv2|SSLv3|TLSv1(?:\.0|\.1)?)\b`)
-	proxyNoVerifyPat   = regexp.MustCompile(`(?i)\bproxy_ssl_verify\s+off\b`)
-	proxyServerTokPat  = regexp.MustCompile(`(?i)\bserver_tokens\s+on\b`)
+	cloudCIDRAllPat   = regexp.MustCompile(`(?:0\.0\.0\.0/0|::/0)`)
+	cloudSensPortPat  = regexp.MustCompile(`(?i)(?:from_port|to_port|port)\s*[:=]\s*(?:22|23|3389|5432|3306|6379|27017)\b`)
+	k8sAllowAllIngPat = regexp.MustCompile(`^\s*ingress:\s*\[\s*\{\s*\}\s*\]`)
+	proxyWeakTLSPat   = regexp.MustCompile(`(?i)\b(?:ssl_protocols|ssl-min-ver)\b.*\b(?:SSLv2|SSLv3|TLSv1(?:\.0|\.1)?)\b`)
+	proxyNoVerifyPat  = regexp.MustCompile(`(?i)\bproxy_ssl_verify\s+off\b`)
+	proxyServerTokPat = regexp.MustCompile(`(?i)\bserver_tokens\s+on\b`)
 )
 
 func (t *netConfigLintTool) Execute(_ context.Context, raw json.RawMessage) (string, error) {

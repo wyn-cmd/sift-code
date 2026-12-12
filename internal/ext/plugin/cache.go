@@ -122,6 +122,9 @@ func schemaCacheKeyForURL(s Spec, urlValue string) string {
 	for _, name := range disabledToolNames(s.DisabledTools) {
 		writeField(h, "disabled_tool", name)
 	}
+	if s.ReadOnly {
+		writeField(h, "read_only", "true")
+	}
 	writeKeys(h, "env", s.Env)
 	writeKeys(h, "headers", s.Headers)
 	return hex.EncodeToString(h.Sum(nil))
