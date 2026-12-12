@@ -1,6 +1,6 @@
 ---
-owner: @esengine
-backup: @SivanCola
+owner: "@wyn-cmd"
+backup: "@esengine"
 status: active
 reviewed: 2026-09-17
 ---
@@ -8,14 +8,14 @@ reviewed: 2026-09-17
 # Documentation standard
 
 Scope: every Markdown file on the `studio` branch outside `benchmarks/`.
-Enforcement: `make check` and CI run `repolint`; rule IDs below name its findings.
+Enforcement: `make check` & CI run `repolint`; rule IDs below name its findings.
 
 ## 1. Ownership
 
 | ID | Rule |
 | --- | --- |
-| O1 | Every path MUST match a `.github/CODEOWNERS` rule listing exactly a primary and a backup. |
-| O2 | The primary MUST review and merge changes to the path; the backup acts when the primary is unavailable. |
+| O1 | Every path MUST match a `.github/CODEOWNERS` rule listing a primary & at most one different backup. A path created by sift-code names its author alone. |
+| O2 | The primary MUST review & merge changes to the path; a backup, where one is named, acts when the primary is unavailable. |
 | O3 | A CODEOWNERS rule MUST match at least one file. Delete the rule with the file. |
 | O4 | Owners MUST have write access to the repository. |
 
@@ -24,11 +24,10 @@ Current areas:
 | Area | Paths | Primary | Backup |
 | --- | --- | --- | --- |
 | Kernel, Studio shell, tooling, standing instructions | `*` | @esengine | @SivanCola |
-| User guides and references | `docs/`, `sdk/`, `README*`, `SECURITY.md` | @SivanCola | @esengine |
-| Studio contracts and processes | `docs/STUDIO_*.md`, `docs/DOCS_STANDARD.md`, `docs/*_CONTRACT.md`, `docs/TOOL_APPROVAL_MODES.md`, `docs/CAPABILITY_DIAGNOSTICS.md`, `docs/CHECKPOINTS.md`, `docs/EXTENSION_*.md`, `docs/SUBAGENT_*.md`, `docs/SESSION_MEMORY_RETRIEVAL.md` | @esengine | @SivanCola |
-| Release lines and moving between them | `docs/ROADMAP.md`, `docs/MIGRATING.md` | @esengine | @SivanCola |
+| User guides & references | `docs/`, `sdk/`, `README*`, `SECURITY.md` | @SivanCola | @esengine |
+| Studio contracts & processes | `docs/STUDIO_*.md`, `docs/DOCS_STANDARD.md`, `docs/*_CONTRACT.md`, `docs/TOOL_APPROVAL_MODES.md`, `docs/CAPABILITY_DIAGNOSTICS.md`, `docs/CHECKPOINTS.md`, `docs/EXTENSION_*.md`, `docs/SUBAGENT_*.md`, `docs/SESSION_MEMORY_RETRIEVAL.md` | @esengine | @SivanCola |
+| Moving between release lines | `docs/MIGRATING.md` | @esengine | @SivanCola |
 | Kernel design proposals | `docs/design/` | @esengine | @SivanCola |
-| Release notes and release signing | `release-notes/`, `.signpath/`, `release-studio.yml` | @esengine | @SivanCola |
 
 ## 2. Document classes
 
@@ -36,7 +35,7 @@ Current areas:
 | --- | --- | --- | --- |
 | Document | everything not listed below | required | 320 |
 | Landing | `README.md`, `README.zh-CN.md` | none (CODEOWNERS) | 320 |
-| Machine-read | `REASONIX.md`, `AGENTS.md`, `CLAUDE.md`, `.github/`, `.reasonix/`, skill and guardian prompts, `docs/EXTENSION_PROTOCOL.generated.md` | none (CODEOWNERS) | 320 |
+| Machine-read | `REASONIX.md`, `AGENTS.md`, `CLAUDE.md`, `.github/`, `.reasonix/`, skill & guardian prompts, `docs/EXTENSION_PROTOCOL.generated.md` | none (CODEOWNERS) | 320 |
 | Release note | `release-notes/` | none (published verbatim) | 200 per item |
 
 The class table lives in `tools/repolint/docs.go`. Change both together.
@@ -48,7 +47,7 @@ A document MUST start with this block:
 ```yaml
 ---
 owner: @github-handle      # CODEOWNERS primary for this path
-backup: @github-handle     # CODEOWNERS backup for this path
+backup: @github-handle     # CODEOWNERS backup; omit when the rule names one owner
 status: active             # active | deprecated
 reviewed: YYYY-MM-DD       # last time the owner confirmed it matches the code
 ---
@@ -56,7 +55,7 @@ reviewed: YYYY-MM-DD       # last time the owner confirmed it matches the code
 
 | ID | Rule |
 | --- | --- |
-| H1 | `owner` and `backup` MUST equal the first and second owner of the matching CODEOWNERS rule. |
+| H1 | `owner` MUST equal the first owner of the matching CODEOWNERS rule, & `backup` the second; a rule with one owner means no `backup` line. |
 | H2 | `status: deprecated` means scheduled for deletion; link the replacement in the first line. |
 | H3 | The owner SHOULD update `reviewed` whenever the described behavior changes. |
 
@@ -66,11 +65,11 @@ reviewed: YYYY-MM-DD       # last time the owner confirmed it matches the code
 | --- | --- |
 | W1 | State content as numbered rules, ordered steps, or tables. |
 | W2 | A paragraph or list item MUST stay within 320 display columns (a CJK character counts as two). |
-| W3 | Use MUST, SHOULD and MAY for requirements. Anything else is information. |
-| W4 | Describe the current behavior. History and rationale belong in commit messages. |
+| W3 | Use MUST, SHOULD & MAY for requirements. Anything else is information. |
+| W4 | Describe the current behavior. History & rationale belong in commit messages. |
 | W5 | Put commands in fenced code blocks so they can be copied as-is. |
 
-## 5. Types and required sections
+## 5. Types & required sections
 
 | Type | File pattern | Required sections, in order |
 | --- | --- | --- |
@@ -78,14 +77,14 @@ reviewed: YYYY-MM-DD       # last time the owner confirmed it matches the code
 | Runbook | `*_RELEASE.md`, `*_RUNBOOK.md` | Owners, Preconditions, Steps, Verification, Recovery |
 | Guide | everything else under `docs/` | Purpose, Steps or Reference tables |
 
-Sections are reviewed by the owner. The gate checks header, width and language only.
+Sections are reviewed by the owner. The gate checks header, width & language only.
 
 ## 6. Language (`doc-language`)
 
 | ID | Rule |
 | --- | --- |
 | L1 | English is the maintained language of every document. |
-| L2 | Only `README.zh-CN.md`, `docs/GUIDE.zh-CN.md` and `docs/CLI.zh-CN.md` MAY keep a Chinese copy. |
+| L2 | Only `README.zh-CN.md`, `docs/GUIDE.zh-CN.md` & `docs/CLI.zh-CN.md` MAY keep a Chinese copy. |
 | L3 | Release notes are written in Chinese, the language Studio users read. |
 
 ## 7. Lifecycle
@@ -94,4 +93,4 @@ Sections are reviewed by the owner. The gate checks header, width and language o
 | --- | --- |
 | C1 | A document describing removed behavior MUST be deleted in the change that removes it. |
 | C2 | Git history is the archive. Do not add `archive/` directories. |
-| C3 | Existing violations are recorded in `tools/repolint/baseline.json` and may only go down. |
+| C3 | Existing violations are recorded in `tools/repolint/baseline.json` & may only go down. |

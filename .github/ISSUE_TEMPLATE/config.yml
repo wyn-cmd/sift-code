@@ -5,7 +5,7 @@ contact_links:
     about: Which line to use, which branch takes which changes, and where Reasonix is heading.
   - name: Questions & discussions
     url: https://github.com/esengine/DeepSeek-Reasonix/discussions
-    about: For usage questions, ideas, and general discussion — please use Discussions instead of opening an issue.
+    about: For usage questions, ideas, & general discussion, please use Discussions instead of opening an issue.
   - name: Discord
     url: https://discord.gg/XF78rEME2D
     about: Bilingual community chat for setup help, workflow showcases, and feature ideas.

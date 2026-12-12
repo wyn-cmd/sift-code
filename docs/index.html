@@ -107,6 +107,83 @@
       </div>
     </section>
 
+    <section class="section section-alt" id="tui-showcase">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker">BubbleTea TUI</p>
+          <h2>Built to live in your terminal</h2>
+          <p class="section-sub">
+            An accurate look at the <code>sift-code</code> interactive TUI with its transcript stream, approval cards, composer, &amp; two-row session status footer.
+          </p>
+        </div>
+
+        <div class="tui-frame" role="region" aria-label="sift-code BubbleTea TUI screen recreation">
+          <div class="tui-titlebar">
+            <div class="terminal-dots" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+            <span class="tui-title">sift-code --agent-composition builtin:sec-triage</span>
+            <span class="tui-dims">112&times;32</span>
+          </div>
+
+          <div class="tui-screen">
+            <div class="tui-banner">
+              <div><span class="tui-diamond">&#9670;</span> <strong>sift-code</strong> <span class="tui-dim">&middot; deepseek-flash &middot; builtin:sec-triage</span></div>
+              <div class="tui-dim tui-tip">Type a message, @file, or /command (/sec-audit, /redact, /model, /rewind)</div>
+            </div>
+
+            <div class="tui-turn">
+              <div class="tui-user"><span class="tui-chevron">&gt;</span> /sec-audit deploy/ &amp; auth/</div>
+
+              <div class="tui-tool-block">
+                <div class="tui-tool-head"><span class="tui-bullet">&#9679;</span> <strong>secret_scan</strong> <span class="tui-dim">(path=&quot;deploy/&quot;)</span> <span class="tui-ok">done in 14ms</span></div>
+                <div class="tui-tool-out">deploy/env.prod:14  AWS_SECRET_ACCESS_KEY=<span class="t-redact">[REDACTED:AWS_SECRET:1]</span></div>
+              </div>
+
+              <div class="tui-tool-block">
+                <div class="tui-tool-head"><span class="tui-bullet">&#9679;</span> <strong>semgrep_scan</strong> <span class="tui-dim">(path=&quot;auth/&quot;, rules=&quot;p/owasp-top-ten&quot;)</span> <span class="tui-ok">done in 1.2s</span></div>
+                <div class="tui-tool-out">auth/jwt.go:88  [High] jwt-none-alg-accepted</div>
+              </div>
+
+              <div class="tui-reply">
+                <div class="tui-reply-head"><strong>Findings (Read-Only Triage)</strong></div>
+                <div class="tui-reply-line"><span class="tui-sev-crit">CRITICAL</span> <code>deploy/env.prod:14</code> Hardcoded credential detected &amp; scrubbed before model egress (<code>[REDACTED:AWS_SECRET:1]</code>). Rotate the key &amp; move it to your runtime secret store.</div>
+                <div class="tui-reply-line"><span class="tui-sev-high">HIGH</span> <code>auth/jwt.go:88</code> Token parser accepts unverified algorithm headers. Pin <code>WithValidMethods([]string{&quot;EdDSA&quot;})</code> in <code>ParseWithClaims</code>.</div>
+              </div>
+            </div>
+
+            <div class="tui-composer">
+              <span class="tui-prompt-char">&#10095;</span>
+              <span class="tui-placeholder">Ask a follow-up, press @ to attach a file, or / for commands...</span>
+              <span class="tui-cursor" aria-hidden="true"></span>
+            </div>
+
+            <div class="tui-footer">
+              <div class="tui-footer-row">
+                <div class="tui-footer-left">
+                  <span class="tui-mode-tag">READ-ONLY</span>
+                  <span class="tui-dim">&middot; ready</span>
+                </div>
+                <div class="tui-footer-right">
+                  <span class="tui-dim">deepseek-flash &middot; ctx 14%</span>
+                </div>
+              </div>
+              <div class="tui-footer-rule" aria-hidden="true"></div>
+              <div class="tui-footer-row tui-footer-tel">
+                <div class="tui-footer-left">
+                  <span class="tui-git">sift-code@main</span>
+                  <span class="tui-git-dirty">~2</span>
+                </div>
+                <div class="tui-footer-right tui-dim">
+                  in 3.8k &middot; out 412 &middot; cache 96% &middot; redacted 1
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="section" id="invariants">
       <div class="container">
         <div class="section-head">

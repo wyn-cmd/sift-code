@@ -1,6 +1,6 @@
 ---
-owner: @SivanCola
-backup: @esengine
+owner: "@wyn-cmd"
+backup: "@SivanCola"
 status: active
 reviewed: 2026-10-01
 ---
@@ -20,14 +20,14 @@ contact a service.
 
 This is a whitespace count, not language-aware segmentation.
 
-The manifest declares the `tools` capability and the `count_words` name,
-description, input schema, and `readOnly` claim.
+The manifest declares the `tools` capability & the `count_words` name,
+description, input schema, & `readOnly` claim.
 
 The SDK advertises the `Options.Tools` keys in its initialize result;
-`Initialize` does not repeat them. Keep the manifest and handler names aligned. The host rejects a
+`Initialize` does not repeat them. Keep the manifest & handler names aligned. The host rejects a
 handshake that exceeds the manifest's declarations.
 
-## Build and install
+## Build & install
 
 From this directory in a Reasonix source checkout, on macOS or Linux:
 
@@ -51,7 +51,7 @@ reasonix plugin install $pluginRoot --link --replace --yes
 reasonix plugin doctor word-counter
 ```
 
-The fixed `.exe` path works on Unix and gives Windows its required suffix.
+The fixed `.exe` path works on Unix & gives Windows its required suffix.
 
 Review the dry-run's `FULL TRUST` block before installing. `readOnly` describes
 this tool's behavior; it does not sandbox the sidecar.
@@ -79,23 +79,23 @@ an extra schema in its cached prefix. The exact calls are:
 
 These are model tool calls, not shell commands or slash commands. Calls still
 pass the host's normal permission check. Missing, null, or non-string text
-returns a tool error; an empty string is valid and returns `0`.
+returns a tool error; an empty string is valid & returns `0`.
 
 `internal/assembly/boot/effect_sdk_tool_test.go` builds this actual example,
-installs a copied package through preview and approved apply, deletes the
-source, and drives discovery and a call through the real host to a scripted
+installs a copied package through preview & approved apply, deletes the
+source, & drives discovery & a call through the real host to a scripted
 recording provider.
 
-It checks absent, installed, disabled, re-enabled, and removed states. This is
+It checks absent, installed, disabled, re-enabled, & removed states. This is
 offline host evidence, not a live model quality test.
 
-## Iterate and remove
+## Iterate & remove
 
 Edit `main.go`, run `go test .`, rebuild the binary, then run `/reload` while
 idle. Callbacks can overlap, so mutable state added to the handler must follow
 the [SDK concurrency contract](../../README.md#concurrency-contract).
 
-Use the callback's context for work; keep stdout exclusively for the protocol and
+Use the callback's context for work; keep stdout exclusively for the protocol &
 write diagnostics to stderr.
 
 Disable or remove the package with the existing CLI:
@@ -111,5 +111,5 @@ removing the package. Uninstalling a linked package preserves this source
 directory.
 
 See [Plugin Packages](../../../../docs/PLUGIN_PACKAGES.md#manifest-v2-extensions)
-for manifest and trust rules, and [Extensions](../../../../docs/EXTENSIONS.md#runtime-reload)
+for manifest & trust rules, & [Extensions](../../../../docs/EXTENSIONS.md#runtime-reload)
 for reload behavior.

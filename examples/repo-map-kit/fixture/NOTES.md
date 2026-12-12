@@ -1,6 +1,6 @@
 ---
-owner: "@esengine"
-backup: "@SivanCola"
+owner: "@wyn-cmd"
+backup: "@esengine"
 status: active
 reviewed: 2026-10-02
 ---

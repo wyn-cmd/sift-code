@@ -42,7 +42,7 @@ lint-install:
 # repolint over what the working tree changed. It exists as a target rather than
 # a command to paste because the host recognizes `make check` as a verification
 # it can read the result of, while an arbitrary `go run ./tools/...` is an
-# unknown program it must assume writes — so only this form can be cited as
+# unknown program it must assume writes; so only this form can be cited as
 # evidence that the standards gate passed.
 check:
 	go run ./tools/repolint -changed
@@ -63,7 +63,7 @@ coverage-gate-update:
 # The vendors publish their rates on pages this reads and compares the table
 # against. It reaches the network, so it stays out of lint and out of CI: run it
 # before touching a rate and when a vendor announces a change. A page it cannot
-# read exits non-zero — unread never counts as agreement.
+# read exits non-zero; unread never counts as agreement.
 pricecheck:
 	go run ./tools/pricecheck
 

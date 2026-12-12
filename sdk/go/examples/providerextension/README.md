@@ -1,6 +1,6 @@
 ---
-owner: @SivanCola
-backup: @esengine
+owner: "@wyn-cmd"
+backup: "@SivanCola"
 status: active
 reviewed: 2026-10-03
 ---
@@ -10,16 +10,16 @@ reviewed: 2026-10-03
 This installable Go SDK example contributes one text-only provider through
 `Options.Provider`. It returns `Offline echo: ` followed by the last user
 message's content, then a done chunk. It needs no API key or network service
-and emits no tool calls. It is an integration example, not a language model.
+& emits no tool calls. It is an integration example, not a language model.
 
-The host may compose workspace context and reminders into that message. The
+The host may compose workspace context & reminders into that message. The
 example echoes the provider-visible content unchanged; it does not extract
 the original typed input. It does not implement vision, reasoning, token
 accounting, or structured response formats.
 
-## Build and install
+## Build & install
 
-From this directory in a Reasonix source checkout, with Go 1.23+ and the
+From this directory in a Reasonix source checkout, with Go 1.23+ & the
 `reasonix` CLI available, on macOS or Linux:
 
 ```sh
@@ -42,7 +42,7 @@ reasonix plugin install $pluginRoot --replace --yes
 reasonix plugin doctor echo-provider
 ```
 
-The fixed `.exe` path works on Unix and gives Windows its required suffix.
+The fixed `.exe` path works on Unix & gives Windows its required suffix.
 Review the dry-run's `FULL TRUST` block before installation. The CLI copies
 the package by default; rebuilding the source does not change that copy.
 For development, add `--link` to authorize changes in the source directory.
@@ -55,7 +55,7 @@ From your workspace, use the installed provider directly:
 reasonix --model plugin/echo-provider/offline/echo -p "SDK-PROVIDER-CHECK hello"
 ```
 
-The assistant text MUST begin with `Offline echo: ` and include
+The assistant text MUST begin with `Offline echo: ` & include
 `SDK-PROVIDER-CHECK hello`. Additional host-composed context may also appear.
 The provider does not call another model or execute tools.
 
@@ -64,11 +64,11 @@ In an existing session, run `/reload` while idle, then use `/model` to choose
 `default_model` in `reasonix.toml`, including on the first runtime build.
 
 `internal/assembly/boot/effect_sdk_provider_test.go` builds this actual
-example, installs a copy through preview and approved apply, deletes the
-source, and checks the first controller turn and a second turn on the same
+example, installs a copy through preview & approved apply, deletes the
+source, & checks the first controller turn & a second turn on the same
 sidecar.
 
-It repeats after re-enabling the package and verifies the typed
+It repeats after re-enabling the package & verifies the typed
 unknown-model error when the configured plugin default is absent, disabled,
 or removed. This is offline host evidence, not model quality evidence.
 
@@ -76,18 +76,18 @@ or removed. This is offline host evidence, not model quality evidence.
 
 | Part | Rule |
 | --- | --- |
-| Manifest | Declare the `providers` runtime capability and `plugin/echo-provider` provider capability with ID `offline/echo`. |
-| Identity | The host sets `REASONIX_PLUGIN_NAME`; both initialize and catalog MUST return the matching `plugin/<id>/offline/echo` reference. |
+| Manifest | Declare the `providers` runtime capability & `plugin/echo-provider` provider capability with ID `offline/echo`. |
+| Identity | The host sets `REASONIX_PLUGIN_NAME`; both initialize & catalog MUST return the matching `plugin/<id>/offline/echo` reference. |
 | Fingerprint | This example's `schemaHash` is SHA-256 of the compact JSON encoding of its default `ProviderDescriptor`, as checked by `go test .`; it is an author capability fingerprint, not the full protocol schema hash. |
-| Streaming | Return promptly, produce chunks on the channel, and close it. `DoneChunk` ends the assistant turn; channel closure lets the SDK emit the stream end. |
+| Streaming | Return promptly, produce chunks on the channel, & close it. `DoneChunk` ends the assistant turn; channel closure lets the SDK emit the stream end. |
 | Cancellation | The producer MUST stop when the callback's context is cancelled, including while waiting to send. |
 | Concurrency | This provider is stateless. Added shared mutable state MUST follow the [SDK concurrency contract](../../README.md#concurrency-contract). |
 | Output | stdout belongs to the SDK protocol. Diagnostics MUST go to stderr. |
 
-## Iterate and remove
+## Iterate & remove
 
-Run `go test .`, rebuild, and replace the installed copy after editing. For a
-linked development install, rebuild and run `/reload` while idle. Start a new
+Run `go test .`, rebuild, & replace the installed copy after editing. For a
+linked development install, rebuild & run `/reload` while idle. Start a new
 session or reload after changing activation:
 
 ```sh
@@ -101,5 +101,5 @@ Select another model before disabling or removing the active provider. A
 that default before starting a new session.
 
 See [Plugin Packages](../../../../docs/PLUGIN_PACKAGES.md#manifest-v2-extensions)
-for manifest and trust rules, and [Extensions](../../../../docs/EXTENSIONS.md#runtime-reload)
+for manifest & trust rules, & [Extensions](../../../../docs/EXTENSIONS.md#runtime-reload)
 for reload behavior.

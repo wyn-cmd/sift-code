@@ -1,16 +1,16 @@
 ---
 name: release-note
 description: Draft a release note from user-selected changes, citing only verified behavior.
-owner: "@esengine"
-backup: "@SivanCola"
+owner: "@wyn-cmd"
+backup: "@esengine"
 status: active
 reviewed: 2026-09-29
 ---
 
 # Release note
 
-Ask which commits, pull requests, or files belong in the release and who will
-read the note. Read the selected changes and the complete
+Ask which commits, pull requests, or files belong in the release & who will
+read the note. Read the selected changes & the complete
 `references/format.md` file next to this skill before drafting. Do not infer
 user-visible behavior from a title alone.
 

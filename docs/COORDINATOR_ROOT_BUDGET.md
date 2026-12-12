@@ -1,6 +1,6 @@
 ---
-owner: @SivanCola
-backup: @esengine
+owner: "@wyn-cmd"
+backup: "@SivanCola"
 status: active
 reviewed: 2026-10-26
 ---
@@ -30,12 +30,12 @@ new monetary ledger is introduced.
 此前两个 Agent 的根计数独立，显式 token 限额下 executor 会多运行一轮工具。
 本地遥测仍按 Agent 分开，金额上限也仍独立；不新增浮点汇总或金额账本。
 
-## Lifetime and authority / 寿命与权限
+## Lifetime & authority / 寿命与权限
 
 | Transition | Root behavior / 根行为 |
 | --- | --- |
-| New ordinary task | Fresh counter and wall start / 新计数和时间起点 |
-| Same host delivery scope | Keep accumulated tokens and original clock / 保留同一宿主任务累计值和时钟 |
+| New ordinary task | Fresh counter & wall start / 新计数和时间起点 |
+| Same host delivery scope | Keep accumulated tokens & original clock / 保留同一宿主任务累计值和时钟 |
 | Explicit preserved continuation | Keep the old counter / 保留已有计数 |
 | Plan-only or denied approval | Preserve planning spend without executing tools / 保留规划支出，不执行工具 |
 | ResetTaskBudget | Next preparation creates a fresh counter / 下次准备新计数 |
@@ -43,7 +43,7 @@ new monetary ledger is introduced.
 | Old projected job | Continue charging its captured old counter / 只计入捕获的旧计数 |
 | Inherited root | Keep parent authority; child limits cannot widen it / 继承父级根，子级不能放宽 |
 
-The session object and host scope identify preparation, independently of the
+The session object & host scope identify preparation, independently of the
 executor's evidence ledger. A no-executor turn persists conversation but never
 calls Agent.Run; it must not lose its planning spend merely because that Run
 has not opened an evidence ledger. No user text is parsed to infer continuation.
@@ -61,34 +61,34 @@ a new limit snapshot over the same counter, leaving an old job's tuple intact.
 根限制不可变，覆盖配置时用同一计数器生成新限制快照，不改旧任务捕获的组合。
 
 PrepareRootTaskBudget is an internal Go host seam, serialized with Run,
-SetSession and ResetTaskBudget. It carries context values, not cancellation or
+SetSession & ResetTaskBudget. It carries context values, not cancellation or
 permission changes. Existing Manager-owned jobs keep their own cancellation
-authority and the accepted budget-only projection.
+authority & the accepted budget-only projection.
 
 PrepareRootTaskBudget 是内部 Go 宿主接口，与 Run、SetSession 和 ResetTaskBudget
 串行调用。它不增加取消或权限能力；Manager 作业保留自己的取消权限和已有预算投射。
 
-## Evidence and limits / 证据与限制
+## Evidence & limits / 证据与限制
 
 Real Boot HTTP/SSE verifies configured, unconfigured, context-disabled,
-missing-planner-usage and executor-only paths. With2,000 tokens and a1,100-token
-plan, executor work now reads once and finalizes, rather than reading twice.
-Request counts and source-specific usage events remain separate.
+missing-planner-usage & executor-only paths. With2,000 tokens & a1,100-token
+plan, executor work now reads once & finalizes, rather than reading twice.
+Request counts & source-specific usage events remain separate.
 
 真实 Boot HTTP/SSE 覆盖显式限制、默认关闭、上下文关闭、planner 缺失用量及仅执行
 路径。2,000 token 限制和 1,100 token 规划支出下，executor 从两次实际文件读取变为
 一次后收尾；请求数和按来源区分的用量事件保留。
 
 Coordinator tests exercise raw/tool planners, failure fallback, plan-only,
-declined approval followed by continuation, and approved execution. Agent tests
+declined approval followed by continuation, & approved execution. Agent tests
 cover reset, conversation replacement, scope replacement, late old-scope
-accounting, immutable overrides and independent job cancellation.
+accounting, immutable overrides & independent job cancellation.
 
 Coordinator 回归覆盖两类 planner、失败回退、仅规划、拒绝审批后继续及批准执行。
 Agent 回归覆盖重置、换会话、换任务、晚到旧作用域记账、不可变覆盖和独立作业取消。
 
 These remain cooperative checks after a tool round plus existing finalization.
-An in-flight first request/tool, concurrent children and approval waiting can
+An in-flight first request/tool, concurrent children & approval waiting can
 exceed a limit. The wall clock starts at Coordinator preparation, not boot or
 earlier frontend queuing. There is no request reservation, timer or kill.
 
@@ -97,8 +97,8 @@ earlier frontend queuing. There is no request reservation, timer or kill.
 定时器或强制终止。
 
 Missing usage remains unknown. Routing/title work before Coordinator.Run,
-cross-currency money, durable accounting and physical process completion are
-not covered. Prefixes, request schemas, permissions, defaults and plan approval
+cross-currency money, durable accounting & physical process completion are
+not covered. Prefixes, request schemas, permissions, defaults, & plan approval
 policy do not change. The complete #14025 plan remains open.
 
 缺失用量仍未知，不覆盖 Coordinator.Run 前的路由和标题、跨币种金额、持久计账或

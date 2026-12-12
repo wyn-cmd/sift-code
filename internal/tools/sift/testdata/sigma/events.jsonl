@@ -1,0 +1,5 @@
+{"process":"sshd","message":"Failed password for root from 203.0.113.9 port 22","src_ip":"203.0.113.9"}
+{"process":"sshd","message":"Failed password for admin from 10.1.2.3 port 22","src_ip":"10.1.2.3"}
+{"process":"sshd","message":"Accepted publickey for alice","src_ip":"203.0.113.9"}
+{"Image":"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe","CommandLine":"powershell /enc SQBFAFgA"}
+plain text line with no json

@@ -1,31 +1,31 @@
 ---
-owner: @SivanCola
-backup: @esengine
+owner: "@wyn-cmd"
+backup: "@SivanCola"
 status: active
 reviewed: 2026-10-25
 ---
 
 # Hook checkpoint admission / Hook 检查点写入准入
 
-## Root cause and repair
+## Root cause & repair
 
 A reader's tool-use hooks can write files. Checkpoint admission previously used
 only the concrete tool's read-only classification, so these callbacks bypassed
-the rewind barrier and omitted the explicit hook coverage gap.
+the rewind barrier & omitted the explicit hook coverage gap.
 
 When an observer is installed, the invocation requires checkpoint write
 admission if either the tool or its hook set may write. Admission stays before
-callbacks. The permit spans synchronous callbacks, execution and failure cleanup.
+callbacks. The permit spans synchronous callbacks, execution & failure cleanup.
 
 An admitted hook set records `GapHookWrite` even around a reader. This reports
 unknown coverage; it does not invent file preimages or make an incomplete
-checkpoint complete. Tool execution and read-only classification are unchanged.
+checkpoint complete. Tool execution & read-only classification are unchanged.
 
-## Authority and data flow
+## Authority & data flow
 
 | Boundary | Contract |
 | --- | --- |
-| Target access | Existing permission and target resolution finish before checkpoint admission |
+| Target access | Existing permission & target resolution finish before checkpoint admission |
 | Hook capability | Existing optional capability report; legacy custom hooks remain conservatively write-capable |
 | Checkpoint owner | `MutationObserver.BeginWriteContext`: enter rewind barrier, durably retire undo, then return permit |
 | Failure | Closed barrier or failed undo retirement refuses the call before hook/tool entry |
@@ -36,11 +36,11 @@ No new hook launch path, permission grant, shell program, dependency, persisted
 field, wire schema, tool definition or configuration default is introduced.
 The repaired caller uses the same checkpoint owner as an ordinary writer.
 
-Empty and non-tool hook runners do not acquire a reader's write permit or
+Empty & non-tool hook runners do not acquire a reader's write permit or
 retire undo. An enabled tool-hook set can conservatively require admission
 even if no individual command matches this invocation.
 
-## Concurrency and compatibility bounds
+## Concurrency & compatibility bounds
 
 The checkpoint barrier excludes rewind; it does not serialize all writers or
 replace file-level, cross-process mutation coordination. Readers with possible
@@ -51,30 +51,30 @@ without releasing the exclusive owner. See [cancellation bounds](CHECKPOINT_CANC
 This does not add a fair queue, global execution mutex or filesystem scan.
 
 Imported asynchronous hooks can outlive their callback. Their process lifetime
-is not covered by this permit; registering and reconciling those background
+is not covered by this permit; registering & reconciling those background
 writers remains a separate lifecycle requirement.
 
-Old records and formats are unchanged. `GapHookWrite` already has supported
+Old records & formats are unchanged. `GapHookWrite` already has supported
 readers; its presence now accurately includes reader-side hooks. A checkpoint
 can therefore advertise incomplete coverage where it previously omitted it.
 
-This slice is independent of #14397's provisional-lease repair and #14398's
+This slice is independent of #14397's provisional-lease repair & #14398's
 optional host invalidation callback. It does not finish delivery-receipt or
 verification-evidence accounting, capture arbitrary hook writes, or sandbox
 the approved program.
 
-## Validation and reachability
+## Validation & reachability
 
 Tests construct an Agent with the same hooks/observer wiring used by boot.
-The callback writes real bytes and attempts a nonblocking exclusive entry:
-it must hold a writer permit, and rewind must be refused until it exits.
+The callback writes real bytes & attempts a nonblocking exclusive entry:
+it must hold a writer permit, & rewind must be refused until it exits.
 
-Pre-success, pre-refusal, post-success and post-failure paths cover direct and
-deferred reader targets. Negative cases cover closed admission and a deliberate
+Pre-success, pre-refusal, post-success, & post-failure paths cover direct &
+deferred reader targets. Negative cases cover closed admission & a deliberate
 durable-retirement I/O fault, plus empty/non-tool hook runners.
 
 Public checkpoint APIs create a real committed rewind/undo offer. The callback
-must see it retired before entry, and reloading must not revive it. Fault fixtures
+must see it retired before entry, & reloading must not revive it. Fault fixtures
 model unavailable storage; they do not claim an observed production disk fault.
 
 The undo fixture enters the Agent invocation directly to test that contract.
@@ -82,7 +82,7 @@ Ordinary visible Controller turns already retire undo when opening a checkpoint;
 the fixture is not evidence that such a turn normally retains an undo offer.
 
 Real `boot.Build` tests run a helper process that writes another file around a
-read, and inspect the actual controller checkpoint's coverage. A compiling
+read, & inspect the actual controller checkpoint's coverage. A compiling
 original-owner overlay must fail these assertions. Author tests do not replace
 independent review or exact-head native CI.
 

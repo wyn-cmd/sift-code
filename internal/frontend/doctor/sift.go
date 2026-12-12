@@ -27,6 +27,7 @@ type SiftReport struct {
 	Batfish          BatfishSettings           `json:"batfish"`
 	Nuclei           NucleiSettings            `json:"nuclei"`
 	Nornir           NornirSettings            `json:"nornir"`
+	Intel            sift.IntelStatus          `json:"intel"`
 }
 
 // NornirSettings is what bounds the Nornir device tools.
@@ -64,7 +65,8 @@ type SuzieQStatus struct {
 
 var systemNetSecTools = []string{
 	"tshark", "tcpdump", "mtr", "dig", "ss", "nft", "iptables", "wg",
-	"semgrep", "trivy", "yara", "osqueryi", "nuclei", "nmap",
+	"semgrep", "trivy", "yara", "osqueryi", "gitleaks", "kube-bench", "nuclei", "nmap",
+	"objdump", "readelf", "nm", "binwalk", "exiftool", "steghide", "foremost", "radare2", "gdb", "john",
 }
 
 // CollectSift probes the local environment for sift-code triage & network tools.
@@ -101,6 +103,7 @@ func CollectSift(cfg *config.Config) SiftReport {
 		Batfish:          batfishSettings(cfg.Sift.Batfish),
 		Nuclei:           nucleiSettings(cfg.Sift.Nuclei),
 		Nornir:           nornirSettings(cfg.Sift.Nornir),
+		Intel:            sift.ProbeIntel(cfg.Sift.Intel.Dir),
 		EgressRedaction:  cfg.Secrets.NormalizedEgressRedaction(),
 		RedactPrivateIPs: cfg.Secrets.RedactPrivateIPs,
 		RedactEmails:     cfg.Secrets.RedactEmails,
@@ -137,6 +140,11 @@ func RenderSiftText(r SiftReport) string {
 	} else {
 		fmt.Fprintf(&b, "  nornir:             %s (found=%v), device scope %v, credentials set=%v\n", r.Nornir.Python, r.Nornir.PythonFound, r.Nornir.Scope, r.Nornir.CredsSet)
 	}
+	if r.Intel.Cached() {
+		fmt.Fprintf(&b, "  exploit intel:      KEV %s, EPSS %s (refresh: sift-code intel update)\n", orNone(r.Intel.KEVVersion), orNone(r.Intel.EPSSDate))
+	} else {
+		b.WriteString("  exploit intel:      not cached (sift-code intel update)\n")
+	}
 	if len(r.ReadOnlyMCP) == 0 {
 		b.WriteString("  read_only MCP:      none (add one with: sift-code mcp add --preset netbox)\n")
 	} else {
@@ -164,6 +172,13 @@ func RenderSiftText(r SiftReport) string {
 	writeGroup("wyn-cmd triage CLIs", r.WynCmdTools)
 	writeGroup("system security & network CLIs", r.SystemTools)
 	return b.String()
+}
+
+func orNone(s string) string {
+	if s == "" {
+		return "none"
+	}
+	return s
 }
 
 func nornirSettings(n config.NornirConfig) NornirSettings {

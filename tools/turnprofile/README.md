@@ -1,6 +1,6 @@
 ---
-owner: @esengine
-backup: @SivanCola
+owner: "@wyn-cmd"
+backup: "@esengine"
 status: active
 reviewed: 2026-11-09
 ---
@@ -23,7 +23,7 @@ Standard library only. Tests:
 
 - **Anchor.** A turn runs from its `turn_started` record to its `turn_done`
   event, or to the `turn_completion` record headless `run` writes instead. A turn
-  with neither is censored and left out of every aggregate.
+  with neither is censored & left out of every aggregate.
 - **Population.** Every turn in the files given. The tool does not sample,
   weigh or trim, so a population of three turns says nothing about a fleet.
 - **Exclusive.** Every millisecond of a turn goes to exactly one bucket, so the

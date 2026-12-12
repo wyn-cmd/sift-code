@@ -1,20 +1,20 @@
 ---
-owner: @esengine
-backup: @SivanCola
+owner: "@wyn-cmd"
+backup: "@esengine"
 status: active
 reviewed: 2026-09-29
 ---
 
-# Task Contracts and Pause Policy
+# Task Contracts & Pause Policy
 
 <a href="./GUIDE.md">Guide</a>
 
-Reasonix works best when nontrivial work is described as a **task contract**: what the work is for, what action is requested, how the result should be delivered, what boundaries must be preserved, and when the agent should pause.
+Reasonix works best when nontrivial work is described as a **task contract**: what the work is for, what action is requested, how the result should be delivered, what boundaries must be preserved, & when the agent should pause.
 
 Some prompt templates call the last section "Checkpoint"; Reasonix documents it as "Pause policy" to avoid confusion with Checkpoints/Rewind snapshots.
 
 This is intentionally not a larger role prompt. Strong coding agents usually do
-not need step-by-step thinking instructions. They need clear boundaries and
+not need step-by-step thinking instructions. They need clear boundaries &
 acceptance criteria.
 
 ## Template
@@ -48,15 +48,15 @@ after the task is complete.
 ## How Reasonix Uses It
 
 - **Normal chat** can use the template directly for one-off work.
-- **Goal mode** treats the goal as a task contract and keeps working until the
-  request, output format, constraints, and verification expectations are
+- **Goal mode** treats the goal as a task contract & keeps working until the
+  request, output format, constraints, & verification expectations are
   satisfied.
-- **Plan mode** is the right choice when you want the model to draft and confirm
+- **Plan mode** is the right choice when you want the model to draft & confirm
   a plan before implementation. It is a workflow instruction, not a read-only
   permission boundary.
 - **Tool approval** remains separate: file writes, shell commands, publishing,
-  credentials, and external effects still follow the configured approval policy.
-- **Checkpoints/Rewind** are file and conversation snapshots. The task contract's
+  credentials, & external effects still follow the configured approval policy.
+- **Checkpoints/Rewind** are file & conversation snapshots. The task contract's
   pause policy is about when the agent should ask the user before continuing.
 
 The Goal-mode task contract rides the provider-visible user turn. It does not

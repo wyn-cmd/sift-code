@@ -1,11 +1,11 @@
 ---
-owner: @esengine
-backup: @SivanCola
+owner: "@wyn-cmd"
+backup: "@esengine"
 status: active
 reviewed: 2026-09-29
 ---
 
-# Extension Runtime v2 — Performance baselines
+# Extension Runtime v2: Performance baselines
 
 Soft CI thresholds live in `internal/ext/extension/bench_threshold_test.go`.
 Benchmarks live in `internal/ext/extension/benchmark_test.go`.
@@ -33,16 +33,16 @@ go test ./internal/assembly/boot/ -run 'TestIntegrationNoOpDoesNotBuildNewContro
 
 ## Cache hit expectation
 
-No-op, UI/interceptor-only, and backend-only Provider/MCP plans keep the frozen system prompt, tool schemas, and `RuntimeSnapshot.CacheHash` byte-stable. Provider capability changes remain visible through `providerChanged` without falsely reporting `prefixChanged`.
+No-op, UI/interceptor-only, & backend-only Provider/MCP plans keep the frozen system prompt, tool schemas, & `RuntimeSnapshot.CacheHash` byte-stable. Provider capability changes remain visible through `providerChanged` without falsely reporting `prefixChanged`.
 
-MCP schema additions, removals, or renames are classified as full rebuilds and intentionally recompute the prefix. Discovery of skills/commands/hooks is skipped while `ReuseAssembly` is retained.
+MCP schema additions, removals, or renames are classified as full rebuilds & intentionally recompute the prefix. Discovery of skills/commands/hooks is skipped while `ReuseAssembly` is retained.
 
 ## Sidecar start / drain
 
-`StartPackagesWithPlan` adopts Unchanged clients (`SidecarAdopts` metric) and only starts Added/Reloaded. Drain uses `Manager.DrainPlan` after publish. Drain TTL defaults to 30s; force-expire fires registered cancel callbacks then writes `drain-timeout-<gen>` receipts.
+`StartPackagesWithPlan` adopts Unchanged clients (`SidecarAdopts` metric) & only starts Added/Reloaded. Drain uses `Manager.DrainPlan` after publish. Drain TTL defaults to 30s; force-expire fires registered cancel callbacks then writes `drain-timeout-<gen>` receipts.
 
 Cold publishes allocate no watcher. While drains exist, rapid publishes share one timer watcher per runtime owner; the watcher sleeps only until the oldest drain reaches its TTL. Expired-generation markers are capped at 256 per owner.
 
-Receipt evidence is process-local and bounded to 32 generations with 256 receipts per generation. Retention truncation is conservative: it prevents a clean-rollback claim instead of hiding missing evidence. Message dedup keys are removed with their matching evicted receipts.
+Receipt evidence is process-local & bounded to 32 generations with 256 receipts per generation. Retention truncation is conservative: it prevents a clean-rollback claim instead of hiding missing evidence. Message dedup keys are removed with their matching evicted receipts.
 
-File-prior retention is bounded to 8 MiB per write and 32 MiB per runtime owner; an oversized prior is not retained and blocks a clean-rollback claim. Completed provider streams remove their drain callbacks immediately, so a long-lived generation retains only active stream cancellation state.
+File-prior retention is bounded to 8 MiB per write & 32 MiB per runtime owner; an oversized prior is not retained & blocks a clean-rollback claim. Completed provider streams remove their drain callbacks immediately, so a long-lived generation retains only active stream cancellation state.

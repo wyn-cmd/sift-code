@@ -1,6 +1,6 @@
 ---
-owner: @SivanCola
-backup: @esengine
+owner: "@wyn-cmd"
+backup: "@SivanCola"
 status: active
 reviewed: 2026-10-12
 ---
@@ -12,19 +12,19 @@ alias beneath its full model ID. Save the connection to apply it. Leave the alia
 empty to show the model ID again. Revert discards unsaved changes with the rest of
 the connection form.
 
-The chat model picker and its active-model button show the alias. The picker keeps
-the full model ID below it and searches both names. Duplicate aliases are allowed:
-the provider and raw model ID still identify the selection.
+The chat model picker & its active-model button show the alias. The picker keeps
+the full model ID below it & searches both names. Duplicate aliases are allowed:
+the provider & raw model ID still identify the selection.
 
-Hovering the active-model button shows the connection's display name and model
+Hovering the active-model button shows the connection's display name & model
 alias, using the picker's account naming. Saved settings refresh both names
 without changing the selected model.
 
 - Without a model alias, the tooltip shows the model ID.
 - If the active model is absent from the catalog, it shows the full reference.
 
-Aliases are scoped to one provider entry and one exact model ID, including case
-and any slash in the model ID. They do not change provider requests, defaults,
+Aliases are scoped to one provider entry & one exact model ID, including case
+& any slash in the model ID. They do not change provider requests, defaults,
 role assignments, saved conversation references, or model availability. Editing
 only aliases does not rebuild or interrupt a running conversation.
 
@@ -39,7 +39,7 @@ models = ["vendor/long-model-id"]
 model_aliases = { "vendor/long-model-id" = "Short name" }
 ```
 
-Aliases use the display-name limit of 64 Unicode characters and cannot contain
+Aliases use the display-name limit of 64 Unicode characters & cannot contain
 control characters. Unselecting a model retains its stored alias for later use;
 clearing a selected model's alias removes it. Clients that omit `modelAliases`
 when editing a provider preserve existing aliases.

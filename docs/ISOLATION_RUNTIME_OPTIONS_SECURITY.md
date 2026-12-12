@@ -1,20 +1,20 @@
 ---
-owner: @SivanCola
-backup: @esengine
+owner: "@wyn-cmd"
+backup: "@SivanCola"
 status: active
 reviewed: 2026-10-25
 ---
 
 # Isolated runtime options / 隔离任务运行参数
 
-## Cause and scope / 根因与范围
+## Cause & scope / 根因与范围
 
 The task tool dispatched `isolation: "worktree"` before ordinary task-spec
-resolution. That branch forwarded the prompt and explicit model, but silently
-dropped `effort`, `max_steps` and the configured subagent model.
+resolution. That branch forwarded the prompt & explicit model, but silently
+dropped `effort`, `max_steps` & the configured subagent model.
 
 Its separate
-kernel could therefore run with a different model/depth and without the requested
+kernel could therefore run with a different model/depth & without the requested
 step cap. This is parameter loss, not evidence of a permission bypass.
 
 An adjacent shared model-resolution defect reloaded a parent-model alias from
@@ -26,14 +26,14 @@ max_steps 和已配置的子代理模型。隔离子内核因此可能使用错�
 这属于参数丢失，不能据此声称权限绕过。相邻的模型别名解析还会重新读取配置，丢失父
 会话已生效的 effort 覆盖；规范模型引用原本会保留该覆盖。
 
-## Source, owner and sink / 来源、所有者与执行端
+## Source, owner & sink / 来源、所有者与执行端
 
-- Task arguments and existing task defaults enter the same model/effort and
+- Task arguments & existing task defaults enter the same model/effort &
   child-budget resolution owners used by ordinary tasks. Vision routing remains
   in the existing child-runtime resolver.
-- The isolated runner receives ephemeral `Run.Effort` and `Run.MaxSteps` values.
+- The isolated runner receives ephemeral `Run.Effort` & `Run.MaxSteps` values.
   Boot resolves a `provider.Selection` through the shared subagent model/effort
-  validation owner, then supplies it and the cap to the unattended child's Build.
+  validation owner, then supplies it & the cap to the unattended child's Build.
   No extra provider is constructed merely to validate a selection.
 - Parent aliases resolving to the same canonical model reuse the runtime parent
   entry. A different model keeps its own defaults; explicit effort still wins.
@@ -52,17 +52,17 @@ max_steps 和已配置的子代理模型。隔离子内核因此可能使用错�
 继承值沿用既有逐模型策略，自定义 resolver 的权限不变。共享 unattended builder
 的 best-of 调用继续使用原先无显式 effort/上限的策略。
 
-## Authority and compatibility / 权限与兼容
+## Authority & compatibility / 权限与兼容
 
 This does not enable isolation in a session that did not offer it. Profiles,
-tool restrictions, write paths, background execution and continuation/fork
+tool restrictions, write paths, background execution, & continuation/fork
 arguments remain explicitly refused by this isolation path before execution.
 
 They are not silently removed or treated as implemented. Existing approvals,
-workspace selection, sandbox policy and apply/discard behavior are unchanged.
+workspace selection, sandbox policy & apply/discard behavior are unchanged.
 
-Only the in-process runner and private builder signatures change. Persisted
-result records, config files, wire messages, public tool schemas and tool order
+Only the in-process runner & private builder signatures change. Persisted
+result records, config files, wire messages, public tool schemas, & tool order
 do not change. The Store Execute signature remains compatible.
 
 Zero MaxSteps
@@ -78,12 +78,12 @@ step cap, not a shared root resource or concurrency budget.
 
 ## Regression boundary / 回归边界
 
-Real `boot.Build` regressions observe actual provider construction and requests
-through both direct task and deferred capability dispatch.
+Real `boot.Build` regressions observe actual provider construction & requests
+through both direct task & deferred capability dispatch.
 
 They cover explicit
-and configured models, supported/incompatible effort, parent runtime overrides,
-parent aliases, explicit/derived/automatic step caps and unchanged system/tool
+& configured models, supported/incompatible effort, parent runtime overrides,
+parent aliases, explicit/derived/automatic step caps & unchanged system/tool
 prefixes over the child run. Finite scripted providers bound the negative
 control even when the old implementation ignores its cap.
 
@@ -100,15 +100,15 @@ are not counted as behavior failures.
 
 Automatic isolation, durable Begin/running identity, background/continuation,
 profile/tool/write-path support, nested/root budgets, environment preparation,
-cross-process settlement, recovery journals, snapshot-bound verification and
+cross-process settlement, recovery journals, snapshot-bound verification &
 automatic integration remain independent series work.
 
 Worktrees do not isolate
 network services, databases, credentials, ports or all shared Git metadata.
 
 This author assessment is not independent security approval or native-platform
-qualification, and does not resolve historical findings from the original large
-PR. Native and hosted evidence must name the tested revision separately.
+qualification, & does not resolve historical findings from the original large
+PR. Native & hosted evidence must name the tested revision separately.
 
 自动隔离、持久运行身份、后台/续跑、profile/工具/路径支持、根预算、环境准备、
 整合日志和快照验证仍独立推进。worktree 不隔离网络、数据库、凭证、端口及全部

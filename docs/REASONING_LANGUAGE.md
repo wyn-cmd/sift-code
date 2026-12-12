@@ -19,7 +19,7 @@ The setting is intentionally small:
 
 - `auto` anchors visible reasoning to Chinese when the raw user prompt is
   clearly Chinese, ignoring injected reference context such as `@file` contents;
-  English and ambiguous turns add no extra instruction.
+  English & ambiguous turns add no extra instruction.
 - `zh` asks visible reasoning to prefer Simplified Chinese.
 - `en` asks visible reasoning to prefer English.
 
@@ -58,7 +58,7 @@ Inside `reasonix`, use the slash command:
 /reasoning-language en
 ```
 
-The slash command writes the user-level setting and updates the current chat
+The slash command writes the user-level setting & updates the current chat
 controller for subsequent turns. It does not rewrite the current project's
 `reasonix.toml`; use the shell command with `--local` for that.
 
@@ -91,7 +91,7 @@ argument.
 
 `auto` is still cache-friendly. When the raw user prompt clearly looks Chinese,
 Reasonix adds the same small transient `<reasoning-language>` block for that
-turn; English and ambiguous turns inject nothing and rely on the existing stable
+turn; English & ambiguous turns inject nothing & rely on the existing stable
 language policy. Injected reference context such as `@file` contents is ignored
 for this auto decision.
 
@@ -110,17 +110,17 @@ preference affect the next model call.
 
 - The setting only matters when visible reasoning text exists.
 - It is a preference, not a hard translation layer.
-- Code, identifiers, file paths, shell commands, and untranslated technical
+- Code, identifiers, file paths, shell commands, & untranslated technical
   terms should remain in their original form.
 - If a user asks for a final answer in a specific language, that request remains
   authoritative for the final answer.
 - The visible-reasoning language is anchored mainly by two signals: the language
-  of the turn's first reasoning segment, and the language of earlier reasoning
+  of the turn's first reasoning segment, & the language of earlier reasoning
   segments that providers receive back during tool-call loops. The injected
   language block works by landing the first segment in the preferred language;
   once the first segment holds, later segments usually sustain it.
 - In long agent turns dominated by another language (for example large English
   build logs, code, or tool output), a later reasoning segment can still drift;
   once it drifts, the rest of the turn usually stays in the drifted language,
-  and restating the preference mid-turn recovers it only partially. This is a
+  & restating the preference mid-turn recovers it only partially. This is a
   model-behavior boundary; the setting stays best-effort by design.

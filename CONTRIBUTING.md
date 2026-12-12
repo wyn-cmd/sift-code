@@ -5,15 +5,15 @@ everything you need to get started.
 
 ## Prerequisites
 
-- **Go 1.26+** — the version `go.mod` requires
-- **Git** — for version control
-- **Node.js 24+ and pnpm 10** (optional) — only if you work on Studio
+- **Go 1.26+**: the version `go.mod` requires
+- **Git**: for version control
+- **Node.js 24+ & pnpm 10** (optional): only if you work on Studio
   (`desktop/`)
 
 ## Getting started
 
 ```bash
-git clone https://github.com/esengine/DeepSeek-Reasonix.git
+git clone https://github.com/wyn-cmd/sift-code.git
 cd DeepSeek-Reasonix
 go build ./cmd/reasonix    # builds the CLI binary
 go test ./...              # runs the full test suite
@@ -68,8 +68,8 @@ make cross          # cross-compile for all 6 targets
 
 A source-built binary shares no on-disk state with a stable release when launched
 with `REASONIX_HOME` set. This gives each build its own self-contained directory
-tree — config, credentials, sessions, cache, skills, commands, hooks, and
-desktop tab state — so the two builds never interfere:
+tree: config, credentials, sessions, cache, skills, commands, hooks, &
+desktop tab state, so the two builds never interfere:
 
 **CLI**
 
@@ -89,9 +89,9 @@ On Windows, use `$env:REASONIX_HOME` in PowerShell or `set REASONIX_HOME=` in
 Command Prompt; the binary extension is `.exe`.
 
 The directory is empty on first launch; the app behaves exactly like a fresh
-install. Every subsequent write — config saves, credential storage, session
-logs — stays under `REASONIX_HOME`. Legacy migration, OS-home convention
-directory scanning, and all other fallback paths are skipped so no production
+install. Every subsequent write (config saves, credential storage, session
+logs) stays under `REASONIX_HOME`. Legacy migration, OS-home convention
+directory scanning, & all other fallback paths are skipped so no production
 data leaks in or out.
 
 ### Cache-first review gate
@@ -103,8 +103,8 @@ serialization, compaction, or MCP/tool registration need explicit cache review.
 
 For these changes:
 
-- Keep system prompt changes low-frequency and require explicit review.
-- Say in the PR what the change does to the provider-visible prefix, and why
+- Keep system prompt changes low-frequency & require explicit review.
+- Say in the PR what the change does to the provider-visible prefix, & why
   that cost is worth paying.
 - Prefer focused guard tests near the changed surface; `scripts/cache-guard.sh`
   remains the broader release-level cache-hit check.
@@ -117,7 +117,7 @@ go test ./internal/runtime/agent/ -v            # verbose, one package
 go test ./internal/tools/builtin/ -run TestGrep  # one test
 ```
 
-`testenv.IsolateUserState` installs a disposable user home and config-edit lock
+`testenv.IsolateUserState` installs a disposable user home & config-edit lock
 scope. Default-path tests can clear `REASONIX_HOME` without losing the test
 registry, while explicitly isolated Reasonix homes retain their own locks.
 
@@ -135,10 +135,10 @@ config-edit locks in the real `.reasonix/locks` directory.
 
 ### Code style
 
-- `gofmt` is enforced by CI — format before committing
+- `gofmt` is enforced by CI: format before committing
 - Follow existing patterns: wrap errors with `fmt.Errorf("...: %w", err)`
 - Library code never calls `os.Exit` or prints to stdout/stderr
-- Only `cli/` and `main/` decide exit codes and user-facing messages
+- Only `cli/` & `main/` decide exit codes & user-facing messages
 - Exported identifiers must have doc comments
 
 ### Commit messages
@@ -159,11 +159,11 @@ ci: add golangci-lint and govulncheck
 2. Implement the `tool.Tool` interface: `Name()`, `Description()`, `Schema()`, `ReadOnly()`, `Execute()`
 3. Register via `func init() { tool.RegisterBuiltin(myTool{}) }`
 4. Add tests in `internal/tools/builtin/builtin_test.go` or a separate `mytool_test.go`
-5. The tool is automatically available — `main` blank-imports `builtin`
+5. The tool is automatically available: `main` blank-imports `builtin`
 
 ## Adding a new model provider
 
-(For MCP tool servers see `internal/ext/plugin` instead — that's a different layer.)
+(For MCP tool servers see `internal/ext/plugin` instead; that's a different layer.)
 
 1. Create `internal/contract/provider/myprovider/`
 2. Implement `provider.Provider`: `Name()`, `Stream()`
@@ -173,29 +173,20 @@ ci: add golangci-lint and govulncheck
 ## Adding i18n strings
 
 1. Add the field to `internal/base/i18n/i18n.go` (`Messages` struct)
-2. Add the value in `internal/base/i18n/messages_en.go` and `messages_zh.go`
+2. Add the value in `internal/base/i18n/messages_en.go` & `messages_zh.go`
 3. The `TestCatalogsComplete` test will fail if you miss a locale
 
 ## Submitting changes
 
-Reasonix ships on two lines (see the
-[version roadmap](https://github.com/esengine/DeepSeek-Reasonix/discussions/10748)),
-and each takes different changes:
-
-| Line | Branch | Takes |
-| --- | --- | --- |
-| 2.x | `studio` | Features and fixes: active development |
-| 1.x | `main-v2` | Bug fixes, provider/API compatibility, release/updater, security, platform stability |
-
-A fix that matters on both lines lands on `main-v2` and is reviewed for
-porting to `studio`; do not open the same PR against both.
+sift-code ships from one line, `main`. Its roadmap & invariants are in
+[docs/SIFT_CODE_PLAN.md](./docs/SIFT_CODE_PLAN.md).
 
 1. Fork the repository
-2. Create a feature branch from the branch your change targets
+2. Create a feature branch from `main`
 3. Make your changes with tests
 4. Ensure `go test ./...` passes
 5. Ensure `gofmt -l .` shows no changes
-6. Submit a pull request to that same branch
+6. Submit a pull request to `main`
 
 ## Pull request policy
 
@@ -205,7 +196,7 @@ tracking issue plus one pull request is easiest to review.
 **Issue first for features.** A change that adds behaviour rather than fixing a
 defect should link an issue the maintainers have agreed to before the work
 starts. A fix for a reproducible defect may open directly, with the failing test
-in the PR. Documentation-only and test-only PRs are reviewed at lower priority.
+in the PR. Documentation-only & test-only PRs are reviewed at lower priority.
 
 **Review tiers.**
 
@@ -215,24 +206,22 @@ in the PR. Documentation-only and test-only PRs are reviewed at lower priority.
   Neighbouring behaviours tested, Why this layer.
 - The new test must fail without the change.
 - A UI change (`desktop/frontend-next/src` or the website pages) fills the
-  template's UI section: screenshots before and after, light and dark, wide
-  and phone width.
+  template's UI section: screenshots before & after, light & dark, wide
+  & phone width.
 - The same section carries the line "Entries moved, hidden or removed".
-- Hiding or removing a visible control needs a linked issue and a release-notes
-  line naming it, and updates `docs/STUDIO_PARITY.md` for a 1.x feature.
 - Review holds these; no check reads them.
 
 **Transparency.** The PR template has an optional checkbox for disclosing AI
-assistance. It is for transparency only and does not change how a change is
+assistance. It is for transparency only & does not change how a change is
 reviewed.
 
 ## Reporting issues
 
 Open an issue on GitHub with:
-- Which line (1.x or 2.x) and the exact version
+- Which line (1.x or 2.x) & the exact version
 - Steps to reproduce
 - Expected vs actual behavior
-- Go version and OS
+- Go version & OS
 - Relevant logs or error messages
 
 ## License

@@ -1,6 +1,6 @@
 ---
-owner: @esengine
-backup: @SivanCola
+owner: "@wyn-cmd"
+backup: "@esengine"
 status: active
 reviewed: 2026-09-29
 ---
@@ -11,9 +11,9 @@ reviewed: 2026-09-29
 &nbsp;·&nbsp;
 <a href="./PLUGIN_PACKAGES.md">Plugin packages</a>
 
-Reasonix ships a read-only capability diagnostics model shared by the CLI and
+Reasonix ships a read-only capability diagnostics model shared by the CLI &
 desktop **Settings → Diagnostics**. It reports Skills, Commands, Hooks, plugin
-packages, MCP servers, and instruction docs (`AGENTS.md` / `REASONIX.md` /
+packages, MCP servers, & instruction docs (`AGENTS.md` / `REASONIX.md` /
 `CLAUDE.md`).
 
 **Write policy**
@@ -34,7 +34,7 @@ packages, MCP servers, and instruction docs (`AGENTS.md` / `REASONIX.md` /
 | Ask the agent to walk through config / fix guidance | `/reasonix-guide` in chat, or ask naturally |
 | GUI health view | Desktop **Settings → Diagnostics** |
 
-**Default is static and safe:** no network, no MCP child processes. Use `--live`
+**Default is static & safe:** no network, no MCP child processes. Use `--live`
 only when you explicitly want to start automatic MCP servers.
 
 Related (unchanged) doctor commands:
@@ -55,10 +55,10 @@ reasonix doctor capabilities --json | jq '.skills.entries, .commands.entries, .i
 
 Look for:
 
-- `skill.shadowed` / `command.shadowed` — a higher-priority path won
-- `skill.disabled` — name is in `[skills].disabled_skills`
-- `skill.missing_description` — skill loads but index quality is weak
-- `command.read_failed` — unreadable or broken markdown
+- `skill.shadowed` / `command.shadowed`: a higher-priority path won
+- `skill.disabled`: name is in `[skills].disabled_skills`
+- `skill.missing_description`: skill loads but index quality is weak
+- `command.read_failed`: unreadable or broken markdown
 
 Then open **Settings → Skills** (or fix the file under `.reasonix/skills` /
 `.reasonix/commands`).
@@ -70,7 +70,7 @@ reasonix doctor capabilities | sed -n '/Hooks/,/Plugins/p'
 ```
 
 Project hooks load automatically from `.reasonix/settings.json`. If they do not
-fire, confirm the active workspace and restart Reasonix after saving. Matchers
+fire, confirm the active workspace & restart Reasonix after saving. Matchers
 are **anchored** regexes: `file` does not match `read_file`.
 
 ### 3. “MCP tools don’t show up”
@@ -92,7 +92,7 @@ Common codes: `mcp.command_not_found`, `mcp.invalid_transport`,
 with “Include current session runtime” to read the **active tab Host** without
 starting a second Host.
 
-Each MCP entry identifies the exact winning configuration with `source`, `source_path`, and `effective`. Startup failures also report `startup_stage` (`launch`, `authorization`, `initialize`, or `tools/list`), `startup_elapsed_ms`, and a bounded, credential-redacted `stderr` tail.
+Each MCP entry identifies the exact winning configuration with `source`, `source_path`, & `effective`. Startup failures also report `startup_stage` (`launch`, `authorization`, `initialize`, or `tools/list`), `startup_elapsed_ms`, & a bounded, credential-redacted `stderr` tail.
 
 This distinguishes duplicate/shadowed registration from a genuinely slow or broken handshake without exposing full process output.
 
@@ -116,7 +116,7 @@ The built-in skill is **inline** (`runAs: inline`). It tells the model to prefer
 reasonix doctor capabilities --json
 ```
 
-and to use `--live` only after you explicitly allow external MCP. Project or
+& to use `--live` only after you explicitly allow external MCP. Project or
 global skills named `reasonix-guide` override the builtin; you can also hide it
 with `[skills].disabled_skills = ["reasonix-guide"]`.
 
@@ -141,7 +141,7 @@ reasonix doctor capabilities [--root PATH] [--json] [--live] [--timeout 5s]
 | **Live (`--live`)** | Stderr risk banner; only servers with automatic start intent; `auto_start=false` → `skipped`; concurrency 4; Host always closed. |
 
 Desktop “include current session runtime” is **not** CLI `--live`: the desktop
-only **reads** the active tab Host and never starts MCP.
+only **reads** the active tab Host & never starts MCP.
 
 ### Exit codes
 
@@ -165,8 +165,8 @@ reasonix doctor capabilities --json
 reasonix doctor capabilities --live --timeout 15s --json 2>live-warn.txt
 ```
 
-Existing `reasonix doctor`, `doctor session`, and `doctor redact-sessions`
-commands keep their own JSON schemas — capability fields are **not** mixed into
+Existing `reasonix doctor`, `doctor session`, & `doctor redact-sessions`
+commands keep their own JSON schemas; capability fields are **not** mixed into
 those reports.
 
 ## Desktop
@@ -192,12 +192,12 @@ Top-level fields:
 - `schema_version` (always `1`)
 - `root` (display path)
 - `live` (bool)
-- `summary` — error/warning/info counts and resource counts
+- `summary`: error/warning/info counts & resource counts
 - `instructions`, `skills`, `commands`, `hooks`, `plugins`, `mcp`
-- `issues[]` — ordered list of findings
+- `issues[]`: ordered list of findings
 
 Plugin package entries are additive for Manifest v2: each package also
-reports `prompts` and `themes` counts and a `runtime` flag when the plugin
+reports `prompts` & `themes` counts & a `runtime` flag when the plugin
 declares a code runtime (see
 <a href="./PLUGIN_PACKAGES.md">Plugin packages</a>). Older readers can ignore
 these fields; `schema_version` stays `1`.
@@ -226,7 +226,7 @@ Stable codes include:
 - `mcp.invalid_transport`, `mcp.command_not_found`, `mcp.missing_command`, `mcp.missing_url`
 - `mcp.start_failed`, `mcp.no_tools`, `mcp.runtime_unavailable`
 
-Array and issue order is deterministic for scripting and tests.
+Array & issue order is deterministic for scripting & tests.
 
 ### Severity
 
@@ -236,7 +236,7 @@ Array and issue order is deterministic for scripting and tests.
 | `warning` | Actionable but non-fatal (e.g. a missing hook command) | `0` |
 | `info` | Shadowing, disabled assets, runtime unavailable | `0` |
 
-## Path and secret safety
+## Path & secret safety
 
 Reports rewrite paths as:
 
@@ -246,7 +246,7 @@ Reports rewrite paths as:
 
 They never intentionally emit usernames, full external paths, environment variable **values**, header **values**, tokens, or URL query strings. MCP entries list env/header **keys** only.
 
-Error text that may carry raw HTTP response bodies or MCP stderr passes through the product-wide secret redactor (Authorization schemes, Bearer/JWT/vendor tokens, `KEY=value` and JSON `"key":"value"` credential forms, Cookie/Set-Cookie values) and is truncated to 400 characters.
+Error text that may carry raw HTTP response bodies or MCP stderr passes through the product-wide secret redactor (Authorization schemes, Bearer/JWT/vendor tokens, `KEY=value`, & JSON `"key":"value"` credential forms, Cookie/Set-Cookie values) & is truncated to 400 characters.
 
 Prefer copying report JSON into issues or chat over pasting raw config files.
 

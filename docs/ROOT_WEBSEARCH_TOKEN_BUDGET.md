@@ -1,6 +1,6 @@
 ---
-owner: @SivanCola
-backup: @esengine
+owner: "@wyn-cmd"
+backup: "@SivanCola"
 status: active
 reviewed: 2026-10-26
 ---
@@ -9,14 +9,14 @@ reviewed: 2026-10-26
 
 Native provider-backed `web_search` now reports finalized usage to the optional
 active-root observer. It uses the accepted provider contract; Agent root
-binding owns the scope and counter, while the search terminal owns one charge.
+binding owns the scope & counter, while the search terminal owns one charge.
 
 原生 provider-backed `web_search` 现在将终态用量上报给可选活跃根 observer。
 它复用已接受的 provider 契约；Agent 根绑定拥有 scope/counter，搜索终态仅扣计一次。
 
 ## Accounting owner / 计账所有权
 
-Observation follows the existing independent HTTP request counter and precedes
+Observation follows the existing independent HTTP request counter & precedes
 the optional usage reporter. A missing reporter does not hide known token
 usage. The observer receives a copy, so it cannot alter the reporter's record.
 
@@ -24,8 +24,8 @@ usage. The observer receives a copy, so it cannot alter the reporter's record.
 不隐藏已知 token；observer 收到副本，不能改写 reporter 的记录。
 
 Known usage received before a stream error or cancellation still counts once.
-Input refusal, pre-cancellation, unavailable factories and missing token usage
-do not invent charges. Request-only records preserve exact HTTP counts and
+Input refusal, pre-cancellation, unavailable factories, & missing token usage
+do not invent charges. Request-only records preserve exact HTTP counts &
 their estimated identity; request counts never imply tokens.
 
 流错误或取消前收到的已知用量仍仅计一次。输入拒绝、预先取消、factory 不可用
@@ -34,14 +34,14 @@ their estimated identity; request counts never imply tokens.
 
 Positive prompt/completion counts follow the existing conservative root rule,
 including positive estimates. Normal-round local telemetry, model/source/
-pricing emission and reporter behavior remain unchanged. Outside an observer
+pricing emission & reporter behavior remain unchanged. Outside an observer
 context, the tool keeps its existing behavior.
 
 正 prompt/completion 沿用既有保守根规则，包括正估算值。正常轮次局部遥测、
 model/source/pricing 上报和 reporter 行为保持不变。没有 observer 的 context
 继续沿用工具原行为。
 
-## Limits and search authority / 阈值与搜索权限
+## Limits & search authority / 阈值与搜索权限
 
 Explicit token limits may land earlier after a search, at the existing
 after-tool check with finalization. Zero stays unbounded. This is not request
@@ -51,9 +51,9 @@ reservation, a monetary ledger, provider cancellation or process termination.
 本机制不是请求预留、金额账本、供应商取消或进程终止。
 
 The ordered-backend `Chain` uses request-priced backends, not this native token
-terminal. Its paid consent, fallback and request billing remain unchanged.
+terminal. Its paid consent, fallback & request billing remain unchanged.
 Search model selection, credentials, redirects, native completion, isolated
-query history and external-content provenance are unchanged.
+query history & external-content provenance are unchanged.
 
 有序 backend `Chain` 使用按请求计费的后端，不经过本原生 token 终态；其付费
 同意、回退与请求计费保持不变。搜索模型选择、凭据、重定向、原生完成边界、
@@ -63,8 +63,8 @@ query history and external-content provenance are unchanged.
 
 Real boot HTTP/SSE drives an OpenAI-compatible worker through the actual
 capability gateway into an Anthropic-native search response. Tests inspect
-the real summary, citation source, usage identity and independent request
-counts, with disabled-limit and missing-usage controls.
+the real summary, citation source, usage identity, & independent request
+counts, with disabled-limit & missing-usage controls.
 
 真实 boot HTTP/SSE 将 OpenAI-compatible worker 经实际 capability gateway 接到
 Anthropic 原生搜索响应。回归检查实际摘要、引用来源、用量身份与独立请求次数，

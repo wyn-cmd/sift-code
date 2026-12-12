@@ -1,24 +1,24 @@
 ---
-owner: @SivanCola
-backup: @esengine
+owner: "@wyn-cmd"
+backup: "@SivanCola"
 status: active
 reviewed: 2026-10-26
 ---
 
 # Background writer admission / 后台写入者准入
 
-## Cause and repair
+## Cause & repair
 
 `MutationObserver.RegisterWriter` held the shared parent/child registry mutex
-while waiting for checkpoint admission, retiring undo on disk and notifying the
+while waiting for checkpoint admission, retiring undo on disk & notifying the
 undo owner. Unregistration also persisted the checkpoint under that mutex.
-Registry queries and unrelated writer retirement could block behind these steps.
+Registry queries & unrelated writer retirement could block behind these steps.
 
-Task and fleet background registration used the context-free method. A cancelled
+Task & fleet background registration used the context-free method. A cancelled
 call could remain waiting behind an exclusive checkpoint operation. Changing only
 the barrier did not pass cancellation through these three registration sites.
 
-The registry now reserves an identified pending registration under its mutex and
+The registry now reserves an identified pending registration under its mutex &
 prepares outside it. Pending entries do not count as active writers.
 
 Publication
@@ -27,24 +27,24 @@ then releases the registry mutex before calling the existing checkpoint Store.
 This prevents an older snapshot from overtaking a newer removal.
 
 The context method returns cleanup bound to that registration's identity. Task
-and fleet transfer this cleanup to the background job. Cancellation bounds
+& fleet transfer this cleanup to the background job. Cancellation bounds
 admission; it does not revoke a successfully handed-off job's writer permit.
 Repeated or old cleanup cannot remove a replacement with the same string ID.
 
-## Source, sink and authority
+## Source, sink & authority
 
-| Boundary | Decision and guarantee |
+| Boundary | Decision & guarantee |
 | --- | --- |
-| Source | Existing host execution ID, writer kind, turn and caller context |
+| Source | Existing host execution ID, writer kind, turn & caller context |
 | Pending reservation | One token per ID; duplicate callers await that token |
-| Preparation | Existing barrier and durable undo retirement, outside registry mutex |
+| Preparation | Existing barrier & durable undo retirement, outside registry mutex |
 | Publication | Existing Store active-writer projection; latest snapshots serialized |
 | Handoff | Task/fleet job owns the returned identified cleanup |
 | Retirement | Remove only the expected token, cancel its preparation, release its permit |
 
 Cancelled followers do not cancel their leader. A retired pending registration
 cannot resurrect after preparation returns. Panic cleanup releases the acquired
-barrier permit, closes duplicate callers' rendezvous and rethrows the panic.
+barrier permit, closes duplicate callers' rendezvous & rethrows the panic.
 Undo already retired durably remains retired after cancellation or panic.
 
 The undo notification callback is an existing host callback, not new untrusted
@@ -52,7 +52,7 @@ executable input. A callback that queries the writer registry is a public-API
 regression fixture; no production callback deadlock is asserted from that fixture.
 The production controller callback emits `RewindChanged`.
 
-## Compatibility and limits
+## Compatibility & limits
 
 Legacy registration remains context-free. Legacy `UnregisterWriter(id)` retains
 its current-ID meaning; new production callers use identified cleanup instead.
@@ -62,15 +62,15 @@ as before.
 This change introduces no persisted format, cross-process protocol,
 path authority, permission grant, tool schema, provider prefix or default policy.
 
-Synchronous Store I/O and ordinary mutex acquisition are not context-abortable.
+Synchronous Store I/O & ordinary mutex acquisition are not context-abortable.
 Cancellation is checked around preparation; queries of the registry stay available
 while Store I/O is blocked. Publication can still serialize behind slow disk I/O.
 Store persistence remains best effort under its existing contract.
 
-The registry and checkpoint barrier are in-process rewind coordination. This is
+The registry & checkpoint barrier are in-process rewind coordination. This is
 not file-level mutual exclusion, process-scope completion, automatic isolation,
 result integration, recovery journaling or root-budget enforcement. Asynchronous
-hooks and processes require their own physical-lifetime integration.
+hooks & processes require their own physical-lifetime integration.
 
 The accepted [job finalization owner](https://github.com/esengine/DeepSeek-Reasonix/pull/14469)
 may prove that a closure will not be invoked.
@@ -84,13 +84,13 @@ publication. This is not proof of descendant process-scope completion.
 ## Verification boundaries
 
 Deterministic tests cover parked exclusive admission, cancellation, duplicate
-followers, pending retirement, replacement generations, panic and durable undo.
-A Store-mutex fixture parks publication and checks that registry access continues;
+followers, pending retirement, replacement generations, panic, & durable undo.
+A Store-mutex fixture parks publication & checks that registry access continues;
 its watchdog detects a stuck fixture, not a product latency requirement.
 
 Real task/fleet calls exercise cancelled background admission. Real `boot.Build`
-tests cover direct and dynamically resolved task/fleet handoff, a completed parent
-turn while children remain live, and final job cleanup.
+tests cover direct & dynamically resolved task/fleet handoff, a completed parent
+turn while children remain live, & final job cleanup.
 
 The fixture installs the
 shared observer through the public Agent setter; it does not claim a concurrent
@@ -100,17 +100,17 @@ Compiling preceding-owner overlays reproduce four observer failures; preceding
 task/fleet callers reproduce two cancellation failures plus their parent test.
 
 The observer overlay adds only a context-shaped adapter to legacy registration
-and ID-only cleanup; it does not assert that the old API offered identified cleanup.
+& ID-only cleanup; it does not assert that the old API offered identified cleanup.
 
-The combined job-owner regression checks both ordinary writer release and a
+The combined job-owner regression checks both ordinary writer release & a
 same-ID replacement admitted before the old job finishes. Its finalizer must
 release only its original token.
 
-Accepted no-launch tests and checkpoint
+Accepted no-launch tests & checkpoint
 admission tests remain part of the combined validation, including real boot
 entry points. These do not establish unknown process-scope termination.
 
-Local race and root results, hosted CI, native platforms and independent review
+Local race & root results, hosted CI, native platforms, & independent review
 are reported separately in the PR.
 
 ## 中文说明

@@ -112,10 +112,34 @@ context_window = 32000
 	if archive == "" {
 		t.Fatalf("the post-compaction request names no archive: %s", messageDigest(reqs[compacted].Messages))
 	}
-	body, err := os.ReadFile(archive)
-	if err != nil || !strings.Contains(string(body), constraint) {
-		t.Fatalf("the archive %s does not hold the constraint verbatim (%v)", archive, err)
+	// Walk the archive chain: a later fold archives the earlier conversation
+	// verbatim, the earlier fold's pointer included, so a first-fold constraint
+	// stays reachable through the pointer the later fold carries.
+	seen := map[string]bool{}
+	queue := []string{archive}
+	var walked []string
+	for len(queue) > 0 {
+		cur := queue[0]
+		queue = queue[1:]
+		if seen[cur] {
+			continue
+		}
+		seen[cur] = true
+		walked = append(walked, cur)
+		body, readErr := os.ReadFile(cur)
+		if readErr != nil {
+			t.Fatalf("the request names archive %s but it cannot be read: %v", cur, readErr)
+		}
+		if strings.Contains(string(body), constraint) {
+			return
+		}
+		for line := range strings.SplitSeq(string(body), "\n") {
+			if _, after, ok := strings.Cut(line, "Archive: "); ok {
+				queue = append(queue, strings.TrimSpace(after))
+			}
+		}
 	}
+	t.Fatalf("the constraint is not reachable verbatim through the archive chain %v", walked)
 }
 
 func messageDigest(msgs []provider.Message) string {

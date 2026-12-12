@@ -13,20 +13,22 @@ import (
 func registerSift(reg *tool.Registry, cfg *config.Config, root string, bash sandbox.Spec, roots config.Roots) {
 	sq, nr := cfg.Sift.SuzieQ, cfg.Sift.Nornir
 	userEnv, passEnv, secretEnv := nr.CredentialEnvs()
-	sift.Register(reg, root, bash,
-		sift.SuzieQEndpoint{URL: sq.URL, KeyEnv: sq.KeyEnv(), VerifyTLS: sq.TLSVerified(), Key: func() (string, bool) {
+	sift.Register(reg, root, bash, sift.Endpoints{
+		SuzieQ: sift.SuzieQEndpoint{URL: sq.URL, KeyEnv: sq.KeyEnv(), VerifyTLS: sq.TLSVerified(), Key: func() (string, bool) {
 			r := config.ResolveCredentialForRoot(root, sq.KeyEnv())
 			return r.Value, r.Set
 		}},
-		sift.BatfishEndpoint{Runtime: cfg.Sift.Batfish.Runtime, Port: cfg.Sift.Batfish.PortOr(), Memory: cfg.Sift.Batfish.MemoryOr()},
-		sift.NucleiEndpoint{RateLimit: cfg.Sift.Nuclei.RateLimitOr(), ListenSocket: listenEgressSocket,
+		Batfish: sift.BatfishEndpoint{Runtime: cfg.Sift.Batfish.Runtime, Port: cfg.Sift.Batfish.PortOr(), Memory: cfg.Sift.Batfish.MemoryOr()},
+		Nuclei: sift.NucleiEndpoint{RateLimit: cfg.Sift.Nuclei.RateLimitOr(), ListenSocket: listenEgressSocket,
 			TemplatesDir: sift.ResolveNucleiTemplatesDir(sandbox.EffectiveGetenv(cfg.Tools.Shell.Env)),
 			Scope:        func() []string { return config.LoadForEdit(roots.UserConfigPath()).Sift.Nuclei.Scope }},
-		sift.NornirEndpoint{Python: nr.Python, CredentialHint: userEnv + " and " + passEnv + " (and " + secretEnv + " for an enable secret)",
+		Nornir: sift.NornirEndpoint{Python: nr.Python, CredentialHint: userEnv + " and " + passEnv + " (and " + secretEnv + " for an enable secret)",
 			Scope: func() []string { return config.LoadForEdit(roots.UserConfigPath()).Sift.Nornir.Scope },
 			Credentials: func() (sift.NornirCredentials, bool) {
 				u, p := config.ResolveCredentialForRoot(root, userEnv), config.ResolveCredentialForRoot(root, passEnv)
 				s := config.ResolveCredentialForRoot(root, secretEnv)
 				return sift.NornirCredentials{Username: u.Value, Password: p.Value, Secret: s.Value}, u.Set && p.Set
-			}})
+			}},
+		Intel: sift.IntelEndpoint{Dir: cfg.Sift.Intel.Dir},
+	})
 }

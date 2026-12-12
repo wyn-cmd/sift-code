@@ -31,7 +31,7 @@ def truncated(log_path):
     """Whether the cap refused a frame in this log.
 
     A refused frame leaves the log a valid prefix, and a lease account is
-    written when a turn ends — so the sessions most likely to lose one are the
+    written when a turn ends, so the sessions most likely to lose one are the
     long, noisy sessions, which are also the ones whose numbers matter most.
     An unreadable witness counts as truncated: it may not be reported as intact.
     """
@@ -116,13 +116,13 @@ def summarise(root):
 
 def render(s):
     def num(v, unit=""):
-        return "—" if v is None else f"{v}{unit}"
+        return "-" if v is None else f"{v}{unit}"
 
     def pct(v):
-        return "—" if v is None else f"{v * 100:.0f}%"
+        return "-" if v is None else f"{v * 100:.0f}%"
 
     contended = s["contended_holds"]
-    share = f"{contended / s['holds'] * 100:.1f}%" if s["holds"] else "—"
+    share = f"{contended / s['holds'] * 100:.1f}%" if s["holds"] else "-"
     lines = [
         "What this counts: one account per release of the workspace write lease.",
         "  anchor      waited, from the first failed acquisition to the last;",
@@ -148,7 +148,7 @@ def render(s):
             "",
             f"  {s['logs_truncated']} log(s) lost frames to the size cap. A lease account is",
             "  written when a turn ends, so what is missing is biased toward the",
-            "  long sessions — read every number above as a floor.",
+            "  long sessions: read every number above as a floor.",
         ]
     if not s["holds"]:
         lines += ["", "  No hold was recorded. Nothing above is a measurement of anything."]

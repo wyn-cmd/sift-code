@@ -1,20 +1,20 @@
 ---
-owner: @SivanCola
-backup: @esengine
+owner: "@wyn-cmd"
+backup: "@SivanCola"
 status: active
 reviewed: 2026-10-25
 ---
 
 # Checkpoint cancellation / 检查点准入取消
 
-## Cause and owner
+## Cause & owner
 
 The checkpoint barrier waited on a condition variable without the invocation's
 context. Cancellation could leave a call waiting behind an exclusive checkpoint
 operation, then allow it to enter tool-use hooks or execution after that owner
 released. The Agent could not finish its deferred admission cleanup until then.
 
-The shared barrier now accepts a context for writer and exclusive admission.
+The shared barrier now accepts a context for writer & exclusive admission.
 Cancellation wakes condition waiters under the same mutex used for admission;
 the loop checks cancellation before changing ownership. A cancelled waiter does
 not decrement active writers, release exclusive access or advance generation.
@@ -22,22 +22,22 @@ not decrement active writers, release exclusive access or advance generation.
 Existing context-free methods retain their background-context behavior.
 
 `MutationObserver.BeginWriteContext` uses this admission, retains the existing
-durable undo retirement, and checks cancellation again after preparation. A
+durable undo retirement, & checks cancellation again after preparation. A
 successful permit has an idempotent release closure: repeated cleanup cannot
 release a second writer.
 
 The Agent passes its current invocation context after
-real target resolution and permission, before synchronous hooks or execution.
+real target resolution & permission, before synchronous hooks or execution.
 
-## Authority and data flow
+## Authority & data flow
 
-| Boundary | Input and decision |
+| Boundary | Input & decision |
 | --- | --- |
-| Target and permission | Existing tool/proxy resolution and permission gates; unchanged grants |
+| Target & permission | Existing tool/proxy resolution & permission gates; unchanged grants |
 | Admission | Invocation context plus current barrier ownership; cancellation only abandons this request |
-| Undo preparation | Existing checkpoint Store and transaction persistence; completed retirement stays retired |
+| Undo preparation | Existing checkpoint Store & transaction persistence; completed retirement stays retired |
 | User code | Starts only after preparation returns a live permit; tool `Executed` is not forged |
-| Cleanup | Existing invocation defer and one permit's idempotent release |
+| Cleanup | Existing invocation defer & one permit's idempotent release |
 
 The context callback only broadcasts the condition variable. It cannot grant
 admission, change another caller's ownership or interrupt an active writer.
@@ -46,7 +46,7 @@ No file path, command, shell launcher, approval bypass or arbitrary callback is
 introduced into the barrier. No persisted format, cross-process claim, wire
 field, tool schema, provider prefix, permission setting or default changes.
 
-## Compatibility and limits
+## Compatibility & limits
 
 The barrier coordinates a Store's writers against rewind. Concurrent writers
 remain supported; this is not file-level exclusion or a cross-process lease.
@@ -56,11 +56,11 @@ uses these nonblocking methods; the new exclusive context method does not turn
 rewind into a queued operation or change its busy refusal.
 
 Cancellation governs admission, not a revocable execution permit. Once user
-code starts, its own cancellation and physical completion rules still apply.
+code starts, its own cancellation & physical completion rules still apply.
 
-Undo persistence and ordinary mutex acquisition are not interrupted. If
+Undo persistence & ordinary mutex acquisition are not interrupted. If
 cancellation occurs during durable preparation, the completed retirement is
-preserved, this permit is released, and the call stops before user code.
+preserved, this permit is released, & the call stops before user code.
 
 Old undo is not restored after another action may have invalidated it.
 
@@ -75,22 +75,22 @@ that process.
 No FIFO, bounded wait, model-capacity separation, complete effect
 receipt, safe isolated integration or whole-series completion is claimed.
 
-## Reachability and validation
+## Reachability & validation
 
-Deterministic Agent tests hold an exclusive barrier, park direct and deferred
+Deterministic Agent tests hold an exclusive barrier, park direct & deferred
 writer/reader-hook calls, cancel, then require completion while the owner still
-holds access. They verify no callback/tool entry or changed user bytes, and no
-leaked writer. Original owners compile and fail these behavioral assertions.
+holds access. They verify no callback/tool entry or changed user bytes, & no
+leaked writer. Original owners compile & fail these behavioral assertions.
 
 A live actor's aborted checkpoint wait must also release its provisional
 workspace paths so a second Owner can acquire them before the actor ends.
 
-Real `boot.Build` tests retain built-in tools, capability resolution and shell
+Real `boot.Build` tests retain built-in tools, capability resolution & shell
 hooks. The fixture injects a Store-bound observer through the public Agent
-binding and cancels at the permission boundary.
+binding & cancels at the permission boundary.
 
 Original reader-hook cases
-remain blocked and attempt hook entry after cleanup releases exclusive access;
+remain blocked & attempt hook entry after cleanup releases exclusive access;
 the shell launcher itself refuses that cancelled command.
 
 Built-in writer
@@ -100,8 +100,8 @@ This is an assembly regression with an explicit collaborator, not evidence
 that production rewind deliberately holds the barrier indefinitely.
 
 Barrier tests cover cancelled/free admission, queued writer/exclusive waits,
-deadline expiry, shutdown, successful legacy/context waiters and preservation
-of another owner and generation. Fake time and `synctest` establish ordering;
+deadline expiry, shutdown, successful legacy/context waiters, & preservation
+of another owner & generation. Fake time & `synctest` establish ordering;
 the boot watchdog only detects a stuck call, not a performance threshold.
 
 Public checkpoint APIs create a committed undo offer. Cancelling before
@@ -112,7 +112,7 @@ cleanup cannot admit rewind while a second writer remains.
 These fixtures
 exercise owner contracts rather than asserting an observed production incident.
 
-Local validation and authored security analysis do not replace exact-head
+Local validation & authored security analysis do not replace exact-head
 hosted platform checks or independent review.
 
 ## 中文说明

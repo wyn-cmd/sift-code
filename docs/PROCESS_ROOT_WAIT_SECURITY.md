@@ -1,27 +1,27 @@
 ---
-owner: @SivanCola
-backup: @esengine
+owner: "@wyn-cmd"
+backup: "@SivanCola"
 status: active
 reviewed: 2026-10-25
 ---
 
 # Root wait observation / 根进程等待观察
 
-## Cause and scope / 根因与范围
+## Cause & scope / 根因与范围
 
 Tracked foreground execution deliberately returns after a cancellation grace
 period even when `cmd.Wait` has not returned. That bounded result is useful for
 responsive cancellation; it cannot also prove physical completion.
 
 `TrackedCommand.RootWaitCompleted` exposes only the registered root wait. Its
-channel closes after the wait function returns and before its result is sent.
-Cancellation and cleanup-retry expiry do not close it. No production lease,
+channel closes after the wait function returns & before its result is sent.
+Cancellation & cleanup-retry expiry do not close it. No production lease,
 tool, hook or resource consumer uses the new method in this unit.
 
 前台取消采用有界返回以保持响应，但返回时 `cmd.Wait` 仍可能未完成。本次保留
 这一行为，新增明确命名的根等待完成信号，不把调用返回等同于物理执行结束。
 
-## Source, sink and authority / 输入、副作用与权威
+## Source, sink & authority / 输入、副作用与权威
 
 - The existing tracked-command owner registers a channel before starting its
   wait goroutine. Access to channel identity uses its existing mutex.
@@ -30,9 +30,9 @@ tool, hook or resource consumer uses the new method in this unit.
   ahead of notification. A blocked result receiver cannot delay notification.
 - The buffered result remains available to the existing foreground or retry
   consumer. The signal adds no goroutine, timer, command, path or OS handle.
-- Root completion preserves success, exit errors and cancellation error
-  identities. Existing launch, tracking, kill and retry policies stay unchanged.
-- Nil handles and handles without a registered wait return nil. Nil is not
+- Root completion preserves success, exit errors & cancellation error
+  identities. Existing launch, tracking, kill, & retry policies stay unchanged.
+- Nil handles & handles without a registered wait return nil. Nil is not
   completion evidence or permission to release a resource.
 
 信号身份沿现有 mutex 发布，在等待返回后、结果发送前关闭。既有取消、重试、
@@ -48,9 +48,9 @@ tool, hook or resource consumer uses the new method in this unit.
 | Method returns nil | No wait was registered on this handle | Command never ran or all effects ended |
 | ProcessState exists | os/exec observed a root process result | Output copies or descendants ended |
 
-A root wait may return an error and still be completed. Conversely a failed
+A root wait may return an error & still be completed. Conversely a failed
 launch can return a tracked handle without registering a wait. In particular,
-Windows launch preparation may start and reap a suspended child before returning
+Windows launch preparation may start & reap a suspended child before returning
 an error. The nil signal makes no stronger claim about that path.
 
 完成可以伴随错误；失败启动也可能产生未登记等待的句柄。Windows 的启动准备
@@ -59,17 +59,17 @@ an error. The nil signal makes no stronger claim about that path.
 ## Verification / 验证
 
 - Deterministic synthetic-time tests keep Wait blocked through cancellation,
-  grace expiry and retry expiry, then release it and observe the same channel.
+  grace expiry & retry expiry, then release it & observe the same channel.
 - An unbuffered receiver control proves completion notification precedes result
   publication without depending on goroutine scheduling speed.
 - Actual portable Go child commands cover success, nonzero exit, missing
-  executable, cancellation before launch and unchanged untracked behavior.
+  executable, cancellation before launch & unchanged untracked behavior.
 - An actual child writes into a deliberately blocked output sink. Bounded
   cancellation returns while `cmd.Wait` remains pending. A test-only consumer
-  binds the signal to an existing mutation lease and ends it logically.
-- Conflicting admission remains busy, disjoint admission proceeds, and releasing
+  binds the signal to an existing mutation lease & ends it logically.
+- Conflicting admission remains busy, disjoint admission proceeds, & releasing
   the output sink lets the lease close. Repeating old cleanup does not release
-  the next transaction. All fixture processes and waits are joined.
+  the next transaction. All fixture processes & waits are joined.
 
 真实子进程测试固定阻塞输出处理，因此不靠时间快慢猜测 Wait 是否完成。将信号
 接到租约的调用仅存在于回归测试，不代表运行时已启用写事务。
@@ -82,7 +82,7 @@ an error. The nil signal makes no stronger claim about that path.
 | Untracked RunCommand | Nil tracked handle | Unchanged |
 | Root wait observation method | Absent | Additive, local-only method |
 | Diagnostics/wire/session records | Existing fields | Unchanged |
-| OS tracking and sandbox policy | Existing backend behavior | Unchanged |
+| OS tracking & sandbox policy | Existing backend behavior | Unchanged |
 
 There is no new persisted field, migration, model-visible schema or prompt
 prefix. This method has no preceding API implementation to compare. Deliberately
@@ -92,7 +92,7 @@ contract; they are not claims that an older API already promised this signal.
 本次没有持久化或 wire 变更。新增接口此前不存在，故意削弱信号规则的对照用于
 验证新测试，不能冒称旧版已经承诺这个接口却违反它。
 
-## Limits and next integration / 边界与后续接入
+## Limits & next integration / 边界与后续接入
 
 Do not use this signal alone to release a lease for an unresolved shell or hook.
 The command may spawn descendants, detach, delegate work to a service or return
@@ -100,7 +100,7 @@ The command may spawn descendants, detach, delegate work to a service or return
 
 Full write-lifetime integration must separately establish the backend's supported
 scope, distinguish unknown termination, retain ownership when completion cannot
-be proved, and provide attributable diagnostics and recovery. Closing every
+be proved, & provide attributable diagnostics & recovery. Closing every
 channel is not a valid substitute for proving completion.
 
 Until those boundaries are implemented, this unit does not activate shared

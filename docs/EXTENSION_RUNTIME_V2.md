@@ -1,6 +1,6 @@
 ---
-owner: @esengine
-backup: @SivanCola
+owner: "@wyn-cmd"
+backup: "@esengine"
 status: active
 reviewed: 2026-09-29
 ---
@@ -9,9 +9,9 @@ reviewed: 2026-09-29
 
 English overview of the Reasonix plugin/runtime v2 model.
 
-## Protocol and manifest
+## Protocol & manifest
 
-- Plugin manifest: exact `apiVersion: reasonix.io/plugin/v2` only (no `v2.0`/`v2.1` aliases; v1 and legacy native rejected).
+- Plugin manifest: exact `apiVersion: reasonix.io/plugin/v2` only (no `v2.0`/`v2.1` aliases; v1 & legacy native rejected).
 - Compatibility boundary: no v1 dual-read or automatic migration. Extension
   manifests were not publicly released on v1, so v2 is the first supported
   runtime manifest.
@@ -53,13 +53,13 @@ reasonix doctor runtime --json
 reasonix plugin doctor <name>
 ```
 
-Reports component status, plan, effect receipts, recoverability, lifecycle metrics, and the process-local `runtimeOwnerFallbacks` count. Product boot binds an isolated owner; a non-zero fallback count identifies compatibility code that reached the shared default owner and needs explicit wiring.
+Reports component status, plan, effect receipts, recoverability, lifecycle metrics, & the process-local `runtimeOwnerFallbacks` count. Product boot binds an isolated owner; a non-zero fallback count identifies compatibility code that reached the shared default owner & needs explicit wiring.
 
-With no live runtime to ask (the CLI's case), recoverability and resume are reported as unknown, which JSON writes as `null`: effect receipts live only in the process that owned the runtime.
+With no live runtime to ask (the CLI's case), recoverability & resume are reported as unknown, which JSON writes as `null`: effect receipts live only in the process that owned the runtime.
 
-Plan diagnostics separate two facts: `prefixChanged` is computed after build by comparing the previous and current snapshot `CacheHash`; `providerChanged` reports provider capability additions, removals, or reloads.
+Plan diagnostics separate two facts: `prefixChanged` is computed after build by comparing the previous & current snapshot `CacheHash`; `providerChanged` reports provider capability additions, removals, or reloads.
 
-A provider-only backend roll therefore reports `prefixChanged=false, providerChanged=true` when the provider-visible system prompt and tool schemas remain byte-identical.
+A provider-only backend roll therefore reports `prefixChanged=false, providerChanged=true` when the provider-visible system prompt & tool schemas remain byte-identical.
 
 ## Effect receipts
 
@@ -67,19 +67,19 @@ Irreversible external work is recorded in the current `RuntimeOwner`'s receipt s
 
 Recovery never claims successful rollback for irreversible effects; use the owner-scoped `AssessRecoverability(generation)` / `DecideResume(generation)` methods.
 
-The receipt ledger supports **in-process rebuild/resume only**. It is not persisted, so recovery after a process crash is outside this runtime-v2 scope. Memory is bounded to the latest 32 generations and 256 receipts per generation.
+The receipt ledger supports **in-process rebuild/resume only**. It is not persisted, so recovery after a process crash is outside this runtime-v2 scope. Memory is bounded to the latest 32 generations & 256 receipts per generation.
 
-Eviction also drops associated file-prior bytes and marks the affected generation's evidence as truncated, so diagnostics refuse to claim a clean rollback when complete evidence is no longer available.
+Eviction also drops associated file-prior bytes & marks the affected generation's evidence as truncated, so diagnostics refuse to claim a clean rollback when complete evidence is no longer available.
 
 Message-send deduplication follows the same receipt retention: evicting a message receipt releases its `(generation, messageID)` key instead of growing a second unbounded ledger.
 
-File priors are capped at 8 MiB per entry and 32 MiB per `RuntimeOwner`; writes beyond either limit record `prior_truncated`, and recovery remains conservative rather than claiming a clean rollback.
+File priors are capped at 8 MiB per entry & 32 MiB per `RuntimeOwner`; writes beyond either limit record `prior_truncated`, & recovery remains conservative rather than claiming a clean rollback.
 
 - Provider stream open records `provider-submit:<id>` (irreversible).
 - Completed provider streams unregister their drain callback; only streams still
   in flight remain retained by the generation gate.
 - Drain timeout force-expire records `drain-timeout:<gen>`. `ScheduleDrainWatch`
-  starts only when a generation is actually draining and coalesces rapid
+  starts only when a generation is actually draining & coalesces rapid
   publishes into one watcher per owner; the doctor sweep remains a fallback.
 - Late-cancel expiry markers retain the latest 256 generations per owner.
 
@@ -100,7 +100,7 @@ Live resources for one generation are tracked on `RuntimeSet` / `EffectScope`:
 
 | Spec acceptance | Status |
 | --- | --- |
-| Clear owner per resource and session lineage | Done (`RuntimeOwner` + EffectScope wiring for sidecar/MCP/UI/LSP/stream/file receipts) |
+| Clear owner per resource & session lineage | Done (`RuntimeOwner` + EffectScope wiring for sidecar/MCP/UI/LSP/stream/file receipts) |
 | Activation failure never leaks / never publishes | Done |
 | Missing deps → Inactive diagnostics | Done (structured missing requirement + Unavailable) |
 | Subgraph-only rebuild (no full BuildRuntime) | Done for None/Interceptor/UI/Provider/MCP |
@@ -114,6 +114,6 @@ Live resources for one generation are tracked on `RuntimeSet` / `EffectScope`:
 ## Phase 5 decisions
 
 - **Compatibility**: v2 is the first supported extension runtime manifest;
-  install/doctor/boot do not dual-read v1 and do not auto-migrate it.
+  install/doctor/boot do not dual-read v1 & do not auto-migrate it.
 - **Performance**: see [EXTENSION_RUNTIME_V2_PERF.md](./EXTENSION_RUNTIME_V2_PERF.md).
 - **README / SDK**: v2 manifest examples under `sdk/go/examples/*`; protocol gen remains the source of truth for wire types.

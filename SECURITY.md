@@ -107,7 +107,7 @@ Static analysis alerts about path expressions should be triaged against these ru
 The following reports are usually out of scope unless they demonstrate a bypass of one of the boundaries above:
 
 - A local user intentionally asks `sift-code` to read, edit, or send their own files to a configured model provider.
-- A local user installs or enables a malicious MCP server, hook, slash command, language server, or shell command & grants it permission.
+- A local user installs or enables a malicious MCP server, hook, slash command, language server, or shell command, & grants it permission.
 - A configured model provider, proxy, or MCP server receives data the user intentionally sent to it.
 - Denial-of-service issues that only affect the local user's own session & do not corrupt files, leak secrets, or bypass permissions.
 - Issues requiring administrator/root access on the user's machine before interacting with `sift-code`.

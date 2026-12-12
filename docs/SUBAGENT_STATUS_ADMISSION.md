@@ -1,6 +1,6 @@
 ---
-owner: @esengine
-backup: @SivanCola
+owner: "@wyn-cmd"
+backup: "@esengine"
 status: active
 reviewed: 2026-10-27
 ---
@@ -9,24 +9,24 @@ reviewed: 2026-10-27
 
 ## Contract / 约定
 
-Continuation and transcript copying accept only the existing `completed` and
+Continuation & transcript copying accept only the existing `completed` &
 `cancelled` states. Existing checks still verify the execution owner, workspace,
-persona, model, effort and tool scope. Running, failed and interrupted records
+persona, model, effort, & tool scope. Running, failed & interrupted records
 retain their existing refusals.
 
 续跑和 transcript 复制仅接受已有 `completed`、`cancelled` 状态。现有校验仍验证
 执行所有者、工作区、persona、模型、effort 和工具范围。running、failed、interrupted
 保留原拒绝行为。
 
-Missing, empty, differently cased and unknown states are refused before a run is
-prepared. Rejection preserves metadata, unknown fields and transcript bytes;
-it creates no copied transcript and releases the per-reference lock.
+Missing, empty, differently cased, & unknown states are refused before a run is
+prepared. Rejection preserves metadata, unknown fields & transcript bytes;
+it creates no copied transcript & releases the per-reference lock.
 
 缺失、空值、大小写不同及未知状态在准备 run 前被拒绝。拒绝保留 metadata、未知字段
 和 transcript 字节，不创建副本，并释放每个 reference 的锁。
 
 The shared check covers direct continuation, copy, ancestor continuation,
-legacy fork conversion and reuse of an existing descendant copy. Loading
+legacy fork conversion & reuse of an existing descendant copy. Loading
 metadata for diagnosis remains possible. Unknown status does not become a
 completed result or grant permission to resume.
 
@@ -37,7 +37,7 @@ metadata。未知状态不会变成已完成结果，也不授予续跑权限。
 
 | Stored input / 存储输入 | Behavior / 行为 |
 | --- | --- |
-| completed, cancelled | Existing identity checks and admission remain / 保留原身份校验与准入 |
+| completed, cancelled | Existing identity checks & admission remain / 保留原身份校验与准入 |
 | running, failed, interrupted | Existing refusal remains / 保留原拒绝 |
 | Missing or empty status | Refuse preparation, retain bytes / 拒绝准备，保留字节 |
 | Unknown future status or changed casing | Refuse preparation, retain bytes / 拒绝准备，保留字节 |
@@ -52,9 +52,9 @@ have the permissive unknown-state behavior; this is not a downgrade fence.
 本改动不声称支持未经证实、会省略状态的旧 writer。此前 reader 仍可能放行未知状态，
 因此本改动不是降级隔离机制。
 
-## Evidence and limits / 证据与限制
+## Evidence & limits / 证据与限制
 
-Tests write real store records, alter status on disk, reopen the store and call
+Tests write real store records, alter status on disk, reopen the store, & call
 the five preparation paths. Known states provide controls. This models damaged
 or future-version input; it is not evidence that the current normal writer
 produces unknown states or that a production incident occurred.

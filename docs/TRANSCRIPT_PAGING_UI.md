@@ -1,6 +1,6 @@
 ---
-owner: @SivanCola
-backup: @esengine
+owner: "@wyn-cmd"
+backup: "@SivanCola"
 status: active
 reviewed: 2026-10-24
 ---
@@ -10,15 +10,15 @@ reviewed: 2026-10-24
 With a paging-capable server, opening a conversation reads the latest 200 raw
 messages. Load earlier messages, scrolling upward near the beginning, or searching
 requests older pages. Search reports incomplete coverage until older history has
-loaded; regex and case-sensitive search remain available.
+loaded; regex & case-sensitive search remain available.
 
 后端支持分页时，打开会话先读取最近 200 条原始消息。点击“加载较早消息”、向上滚动至
 已加载内容起点附近或搜索时读取更早的分页。历史尚未读完时，搜索明确显示覆盖不完整；
 正则与大小写搜索仍然可用。
 
 Prepending pages preserves absolute message positions, the reader's visible
-anchor and mounted extension controls. New reader intent cancels pending anchor
-restoration. Live messages and queued interactions stay owned by the session.
+anchor & mounted extension controls. New reader intent cancels pending anchor
+restoration. Live messages & queued interactions stay owned by the session.
 Responses from a previous binding are discarded; invalidated snapshots reload.
 
 前插分页保留全局消息位置、可见阅读锚点和已挂载扩展控件。新的阅读操作取消待执行的
@@ -28,7 +28,7 @@ The separate history API PR is the functional dependency for bounded reads.
 This UI also works with an older server: a missing endpoint or the explicit
 `history.pagination_unsupported` refusal selects full `/history` for that binding.
 
-Authentication, missing-runtime and server failures remain errors, never a silent
+Authentication, missing-runtime & server failures remain errors, never a silent
 full-history fallback. A port without the optional method uses full history.
 
 Rolling back this UI leaves the additive backend API usable by other clients.

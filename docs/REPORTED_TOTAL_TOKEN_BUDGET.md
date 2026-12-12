@@ -1,17 +1,17 @@
 ---
-owner: @SivanCola
-backup: @esengine
+owner: "@wyn-cmd"
+backup: "@SivanCola"
 status: active
 reviewed: 2026-10-28
 ---
 
-# Reported totals and token budgets / 已报告总量与 token 预算
+# Reported totals & token budgets / 已报告总量与 token 预算
 
 ## Contract / 合同
 
 A completion may report a positive total without an input/output breakdown.
-The Agent's local and shared-root token budgets count the larger of that total
-and the sum of nonnegative input/output counts. These overlapping measures are
+The Agent's local & shared-root token budgets count the larger of that total
+& the sum of nonnegative input/output counts. These overlapping measures are
 never added together. Negative values contribute zero.
 
 一次完成可能报告正的总 token 数而没有输入/输出拆分。Agent 本地与共享根 token 预算
@@ -20,13 +20,13 @@ never added together. Negative values contribute zero.
 Accumulation saturates instead of wrapping. A configured local role cap still
 applies when the role inherits a larger root cap. Root usage belongs to the
 original context: a late auxiliary request after a task reset charges its old
-root, and the new root starts empty.
+root, & the new root starts empty.
 
 累计计数饱和而不回绕。角色继承更大的根额度时，已配置的本地额度仍有效。根用量属于
 原上下文：任务重置后迟到的辅助请求计入旧根，新根从零开始。
 
 No input/output split is invented. Provider usage, its existing normalization,
-pricing, currencies, persisted data and wire formats are unchanged. The optional
+pricing, currencies, persisted data, & wire formats are unchanged. The optional
 RunBudget shadow sample continues to expose reported component counters; it does
 not gain a total field. Budget pause details report the counted total.
 
@@ -34,10 +34,10 @@ not gain a total field. Budget pause details report the counted total.
 不变。可选 RunBudget shadow 样本仍暴露已报告的分项计数，不新增 total 字段；预算暂停
 说明报告用于门禁的总数。
 
-## Effect and limits / 效果与限制
+## Effect & limits / 效果与限制
 
-A real OpenAI HTTP/SSE adapter and Boot fixture issue actual read_file calls.
-With a 1500-token budget and 1100 reported tokens per completion, total-only and
+A real OpenAI HTTP/SSE adapter & Boot fixture issue actual read_file calls.
+With a 1500-token budget & 1100 reported tokens per completion, total-only &
 complete-split records both pause after two reads. The existing finalization
 request still runs. This is a synthetic wire fixture, not a live vendor incident.
 
@@ -45,7 +45,7 @@ request still runs. This is a synthetic wire fixture, not a live vendor incident
 预算 1500 时，仅总数和完整拆分两种记录都在两次读取后暂停，原有收尾请求仍执行。
 这是合成 wire 夹具，不是线上供应商事故。
 
-The budget remains an after-tool soft gate. In-flight requests and finalization
+The budget remains an after-tool soft gate. In-flight requests & finalization
 may exceed it; this adds no hard reservation, monetary root budget or durable
 billing. Missing usage remains unknown. Zero configured limits remain unlimited.
 Older binaries retain their previous handling of total-only records.
@@ -59,7 +59,7 @@ restart-persistent budget enforcement.
 
 计数器保留原有的进程内生命周期，本次不新增跨重启的预算执行能力。
 
-Provider request construction, tool schemas and cache-stable prefixes are
+Provider request construction, tool schemas & cache-stable prefixes are
 unchanged. A run may intentionally pause sooner when previously uncounted known
 tokens reach its configured limit.
 

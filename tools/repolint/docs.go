@@ -138,16 +138,16 @@ func checkDocs(root string) []Finding {
 func checkDocMetadata(rel string, lines []string, rules []ownerRule) []Finding {
 	meta, ok := docMetadata(lines)
 	if !ok {
-		return []Finding{{rel, 1, ruleDocOwner, "no metadata header: start with ---, owner, backup, status, reviewed, ---", 1}}
+		return []Finding{{rel, 1, ruleDocOwner, "no metadata header: start with ---, owner, backup (when CODEOWNERS names one), status, reviewed, ---", 1}}
 	}
 	var problems []string
 	rule, owned := ownersOf(rules, rel)
 	switch {
-	case !owned || len(rule.owners) < 2:
-		problems = append(problems, "no CODEOWNERS rule names a primary and a backup for this path")
-	case meta["owner"] != rule.owners[0] || meta["backup"] != rule.owners[1]:
-		problems = append(problems, fmt.Sprintf("owner/backup %s/%s differ from CODEOWNERS line %d (%s %s)",
-			meta["owner"], meta["backup"], rule.line, rule.owners[0], rule.owners[1]))
+	case !owned || len(rule.owners) == 0:
+		problems = append(problems, "no CODEOWNERS rule names an owner for this path")
+	case meta["owner"] != rule.owners[0] || meta["backup"] != ruleBackup(rule):
+		problems = append(problems, fmt.Sprintf("owner/backup %s/%s differ from CODEOWNERS line %d (%s)",
+			meta["owner"], meta["backup"], rule.line, strings.Join(rule.owners, " ")))
 	}
 	if !slices.Contains(docStatuses, meta["status"]) {
 		problems = append(problems, fmt.Sprintf("status %q is not one of %v", meta["status"], docStatuses))
@@ -159,6 +159,15 @@ func checkDocMetadata(rel string, lines []string, rules []ownerRule) []Finding {
 		return nil
 	}
 	return []Finding{{rel, 1, ruleDocOwner, strings.Join(problems, "; "), len(problems)}}
+}
+
+// ruleBackup is the rule's second owner, or "" for a sole owner, whose
+// document header then carries no backup.
+func ruleBackup(r ownerRule) string {
+	if len(r.owners) < 2 {
+		return ""
+	}
+	return r.owners[1]
 }
 
 func docMetadata(lines []string) (map[string]string, bool) {

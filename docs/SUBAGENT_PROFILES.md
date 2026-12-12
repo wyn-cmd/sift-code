@@ -1,6 +1,6 @@
 ---
-owner: @esengine
-backup: @SivanCola
+owner: "@wyn-cmd"
+backup: "@esengine"
 status: active
 reviewed: 2026-09-29
 ---
@@ -10,10 +10,10 @@ reviewed: 2026-09-29
 Subagent profiles are reusable, explicitly invoked agents for focused work such
 as code review, investigation, or documentation. Each profile is a manual Skill
 with `runAs: subagent`: Reasonix starts an isolated child agent, gives it the
-profile prompt and task, and returns only its final answer to the parent.
+profile prompt & task, & returns only its final answer to the parent.
 
-Profiles are shared by the desktop app, interactive CLI, and headless CLI. They
-use the existing Skill file format and storage rather than a separate database.
+Profiles are shared by the desktop app, interactive CLI, & headless CLI. They
+use the existing Skill file format & storage rather than a separate database.
 
 ## Create a profile
 
@@ -40,7 +40,7 @@ printf '%s\n' 'Review the task and report only actionable findings.' | \
   reasonix subagent create reviewer --description "Code reviewer"
 ```
 
-Names may contain letters, digits, `_`, `-`, and `.`. Reasonix refuses a name
+Names may contain letters, digits, `_`, `-`, & `.`. Reasonix refuses a name
 that already belongs to another project, global, custom, or built-in Skill.
 
 ## Invoke a profile
@@ -52,7 +52,7 @@ In an interactive CLI or desktop chat, use a slash command:
 ```
 
 This is a real isolated subagent run, not prompt text inserted into the parent
-agent. The parent conversation retains the task and the child's final answer,
+agent. The parent conversation retains the task & the child's final answer,
 not the child's full working context.
 
 The parent model can also select a profile at call time without listing profile
@@ -68,20 +68,20 @@ fleet(tasks=[
 
 - `profile` on `task` / `fleet` items resolves a `runAs: subagent` Skill by name
   (explicit names may call `invocation: manual` profiles).
-- The profile body becomes the **full** child system prompt — no implicit
+- The profile body becomes the **full** child system prompt: no implicit
   concise default is stacked on top.
 - `write_paths` declares non-overlapping write targets so parallel writers can
   share one workspace.
-- A writer that omits `write_paths` reserves nothing up front and holds only
+- A writer that omits `write_paths` reserves nothing up front & holds only
   the path it is writing (the default, `optimistic`). With `[agent] write_lease =
   "strict"` in the user config it claims the whole workspace instead,
   serializing against every other writer claim.
 - In `fleet`, multiple whole-workspace claims or any path overlap fail
-  preflight and start nothing.
+  preflight & start nothing.
 - Session defaults: `agent.max_subagent_concurrency = 6`,
   `agent.max_parallel_writers = 3` (both configurable 1–32; writers ≤ total).
 
-For scripts and other headless use, choose an explicit command:
+For scripts & other headless use, choose an explicit command:
 
 ```bash
 # Preview with read-only tools.
@@ -94,9 +94,9 @@ reasonix subagent run reviewer "review and fix the current diff"
 git diff | reasonix subagent run reviewer --max-steps 20
 ```
 
-Put `run`/`try` flags before the task. Both commands also accept `--model REF` and `--dir PATH`. `try` always selects the read-only runner. `run` uses the normal isolated runner; permission `deny` rules and sandbox restrictions still apply.
+Put `run`/`try` flags before the task. Both commands also accept `--model REF` & `--dir PATH`. `try` always selects the read-only runner. `run` uses the normal isolated runner; permission `deny` rules & sandbox restrictions still apply.
 
-Ordinary `reasonix run` remains a plain one-shot task entry point and does not implicitly interpret `/<profile>` syntax.
+Ordinary `reasonix run` remains a plain one-shot task entry point & does not implicitly interpret `/<profile>` syntax.
 
 ## Manage profiles
 
@@ -121,16 +121,16 @@ reasonix subagent edit reviewer --model= --effort= --tools= --color=
 ```
 
 An omitted or empty tool list means the profile adds no tool allowlist; the
-runner's normal availability, permission, sandbox, and read-only rules still
+runner's normal availability, permission, sandbox, & read-only rules still
 apply. `delete` requires `--yes` so it is never an implicit destructive action.
 
 Built-in profiles have no writable Skill file. Their `edit` command accepts
-only `--model` and `--effort`, storing the same per-profile overrides used by
+only `--model` & `--effort`, storing the same per-profile overrides used by
 desktop settings. Clearing either value removes that override.
 
-## File format and advanced profiles
+## File format & advanced profiles
 
-The CLI and desktop profile editors produce a compact Skill file like this:
+The CLI & desktop profile editors produce a compact Skill file like this:
 
 ```yaml
 ---
@@ -153,7 +153,7 @@ actionable findings, ordered by severity.
 `read-only: true` forces the read-only tool registry (writer tools stripped); omitted/`false` keeps the legacy writable default.
 
 You may hand-author richer `runAs: subagent` Skills, including custom Skill
-paths and extra frontmatter. They can be listed and invoked, but the profile
+paths & extra frontmatter. They can be listed & invoked, but the profile
 editors deliberately refuse to edit or delete:
 
 - profiles outside project/global scope;
@@ -164,17 +164,17 @@ editors deliberately refuse to edit or delete:
 This prevents a simplified editor from silently discarding advanced Skill
 content. Manage those profiles as Skill files instead.
 
-## Model and effort selection
+## Model & effort selection
 
-The effective model and effort are selected in this order, from highest to
+The effective model & effort are selected in this order, from highest to
 lowest priority:
 
-1. per-profile entries in `agent.subagent_models` and
+1. per-profile entries in `agent.subagent_models` &
    `agent.subagent_efforts`;
 2. this call's `model` / `effort` arguments on `task` or `fleet`;
-3. the profile's `model` and `effort` frontmatter;
-4. `agent.subagent_model` and `agent.subagent_effort` defaults;
-5. the configured executor/default model and its default effort.
+3. the profile's `model` & `effort` frontmatter;
+4. `agent.subagent_model` & `agent.subagent_effort` defaults;
+5. the configured executor/default model & its default effort.
 
 For example:
 
@@ -190,12 +190,12 @@ The `--model` flag on `subagent run` or `subagent try` selects the default model
 used to initialize that headless command; profile-specific configuration still
 has its documented precedence.
 
-## Desktop and troubleshooting
+## Desktop & troubleshooting
 
-Profiles created in desktop settings and with `reasonix subagent create` share
+Profiles created in desktop settings & with `reasonix subagent create` share
 the same files. Refresh or start a new session after changing profiles so an
 already-running session reloads the Skill registry.
 
-If invocation reports an unknown or disabled profile, check `reasonix subagent list`, the current `--dir`, and `skills.disabled_skills`. If editing reports that a profile is custom or rich, edit its `SKILL.md` directly instead of forcing it through the profile editor.
+If invocation reports an unknown or disabled profile, check `reasonix subagent list`, the current `--dir`, & `skills.disabled_skills`. If editing reports that a profile is custom or rich, edit its `SKILL.md` directly instead of forcing it through the profile editor.
 
-Unknown model references and invalid effort levels are rejected when Reasonix resolves the effective model.
+Unknown model references & invalid effort levels are rejected when Reasonix resolves the effective model.

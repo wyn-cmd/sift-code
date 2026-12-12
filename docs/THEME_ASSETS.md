@@ -10,8 +10,8 @@ fully reproducible). The visual *direction* was inspired by the MIT-licensed
 - All depicted people are **original fictional adults** drawn by the generator: an illustrated
   muse (Rose Dawn), a lucky programmer mascot (Fortune Forge), a reader (Sage Breeze), an anime
   adult (Spark Notebook), a silhouette muse (Violet Starlight), a digital performer (Cyan Stage)
-  and a gentleman (Noir Gold). Crimson Horizon contains no people.
-- Backgrounds contain no windows, sidebars, cards, buttons, inputs or readable text, and are
+  & a gentleman (Noir Gold). Crimson Horizon contains no people.
+- Backgrounds contain no windows, sidebars, cards, buttons, inputs or readable text, & are
   stripped of EXIF/author metadata.
 
 Assets are released under the MIT License as part of the Reasonix repository,

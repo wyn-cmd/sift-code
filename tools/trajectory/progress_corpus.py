@@ -184,7 +184,7 @@ def replan_episodes(transitions, total_tokens, span):
     """Segment the transition stream at every replan.
 
     An episode runs from a replan to the first transition that resolves it, and
-    the resolution is read from the transition's own kind — terminal is not
+    the resolution is read from the transition's own kind; terminal is not
     folded into advance, because "the plan finished" and "the plan moved one
     step" are different answers to what a strategy change bought. An episode
     still open when the sample ends is censored, not dropped: a replan nothing

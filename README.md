@@ -1,33 +1,33 @@
 # sift-code
 
-**A terminal-first 2.x AI coding, cybersecurity, and network engineering agent — built in Go, engineered around DeepSeek prefix-cache stability.**
+**A terminal-first AI agent for coding, cybersecurity, & network engineering. Built in Go & engineered around DeepSeek prefix-cache stability.**
 
 > [!NOTE]
-> **Attribution / Fork Notice:** `sift-code` is an independent, terminal-only continuation forked from [**esengine/DeepSeek-Reasonix**](https://github.com/esengine/DeepSeek-Reasonix) (`studio` branch, final upstream release `v2.61.0`, archived 2026-11-12).
+> **Attribution & fork notice:** `sift-code` is an independent, terminal-only continuation forked from [**esengine/DeepSeek-Reasonix**](https://github.com/esengine/DeepSeek-Reasonix) (`studio` branch, final upstream release `v2.61.0`, archived 2026-11-12).
 >
-> Original copyright and the [MIT License](./LICENSE) are preserved.
+> Original copyright & the [MIT License](./LICENSE) are preserved.
 
 ## Why this fork exists
 
-`sift-code` strips out the Electron desktop GUI (`desktop/`), upstream cloud workers, and signing/telemetry infrastructure to stay a **lean, single-binary Go CLI & TUI** (`CGO_ENABLED=0`) while preserving:
+`sift-code` drops the Electron desktop app, the browser & network server frontends, SSH remote hosts, upstream cloud workers, & every upstream reporting channel (feedback, telemetry, crash reports, & accounts). What remains is a **lean, single-binary Go CLI & TUI** (`CGO_ENABLED=0`) that keeps:
 
-- **DeepSeek prefix-cache efficiency** — stable prompt prefixes, cache-aware context pruning/compaction, and built-in DeepSeek presets alongside any OpenAI-compatible provider.
-- **Full 2.x BubbleTea TUI** — full-screen & `--inline` modes, mouse wheel & drag-select copy, in-flight steering & message queuing, plan mode, per-turn checkpoint rewind, and `-r` session picker.
-- **Drop-in compatibility** — continues reading `~/.reasonix` configs, `REASONIX.md` / `AGENTS.md` / `CLAUDE.md`, skills, hooks, MCP servers, and **VS Code / editor ACP** (`sift-code acp`).
+- **DeepSeek prefix-cache efficiency:** stable prompt prefixes, cache-aware context pruning & compaction, & built-in DeepSeek presets alongside any OpenAI-compatible provider.
+- **The full BubbleTea TUI:** full-screen & `--inline` modes, mouse wheel & drag-select copy, in-flight steering & message queuing, plan mode, per-turn checkpoint rewind, & the `-r` session picker.
+- **Drop-in compatibility:** it still reads `~/.reasonix` configs, `REASONIX.md`, `AGENTS.md`, & `CLAUDE.md`, skills, hooks, MCP servers, & **editor ACP** (`sift-code acp`).
 
 ## Install
 
-Prebuilt static binaries (`darwin`, `linux`, and unsigned `windows` CLI builds for `amd64` and `arm64`) are published on [GitHub Releases](https://github.com/wyn-cmd/sift-code/releases) with `SHA256SUMS`.
+Prebuilt static binaries (`darwin`, `linux`, & unsigned `windows` CLI builds for `amd64` & `arm64`) are published on [GitHub Releases](https://github.com/wyn-cmd/sift-code/releases) with `SHA256SUMS`.
 
-### macOS & Linux (One-Line Installer)
+### macOS & Linux (one-line installer)
 
-Installs the latest release to `~/.local/bin/sift-code` with automatic `SHA256SUMS` verification (and clears macOS quarantine):
+Installs the latest release to `~/.local/bin/sift-code`, verifies it against `SHA256SUMS`, & clears the macOS quarantine flag:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.sh | bash
 ```
 
-Install a specific release version (e.g., `v0.1.0`) or custom directory:
+Install a specific release (e.g. `v0.1.0`) or into another directory:
 
 ```sh
 VERSION=v0.1.0 INSTALL_DIR=/usr/local/bin \
@@ -37,32 +37,32 @@ VERSION=v0.1.0 INSTALL_DIR=/usr/local/bin \
 Or install manually from [GitHub Releases](https://github.com/wyn-cmd/sift-code/releases):
 
 ```sh
-# Example: Linux amd64 (swap linux/amd64 for darwin/arm64, darwin/amd64, linux/arm64)
+# Example: Linux amd64 (swap linux/amd64 for darwin/arm64, darwin/amd64, or linux/arm64)
 curl -fsSLO https://github.com/wyn-cmd/sift-code/releases/download/v0.1.0/sift-code-linux-amd64.tar.gz
 tar -xzf sift-code-linux-amd64.tar.gz sift-code
 install -m 0755 sift-code ~/.local/bin/sift-code
 ```
 
-### Windows (PowerShell / Command Prompt — Unsigned CLI Build)
+### Windows (PowerShell or Command Prompt, unsigned CLI build)
 
-Installs `sift-code.exe` to `%LOCALAPPDATA%\sift-code`, verifies `SHA256SUMS`, and adds it to your User `PATH`:
+Installs `sift-code.exe` to `%LOCALAPPDATA%\sift-code`, verifies `SHA256SUMS`, & adds it to your user `PATH`:
 
 ```powershell
 irm https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.ps1 | iex
 ```
 
-Install a specific release version (e.g., `v0.1.0`):
+Install a specific release (e.g. `v0.1.0`):
 
 ```powershell
 & ([scriptblock]::Create((irm https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.ps1))) -Version v0.1.0
 ```
 
 > [!NOTE]
-> Windows builds are currently unsigned. Both installers verify downloads against `SHA256SUMS` before extracting.
+> Windows builds are currently unsigned. Both installers verify downloads against `SHA256SUMS` before extracting. The active tools (`nuclei_scan`, `nornir_get`, & `nornir_change`) need an OS sandbox, so they refuse to run on Windows.
 
 ### Upgrading
 
-Once installed on any OS, check for or install updates directly from `wyn-cmd/sift-code` GitHub Releases:
+Check for or install updates from `wyn-cmd/sift-code` GitHub Releases:
 
 ```sh
 sift-code upgrade --check
@@ -71,7 +71,7 @@ sift-code upgrade
 
 ## Build from source
 
-Requires **Go 1.26+** (no Node or Electron required).
+Requires **Go 1.26+** (no Node or Electron).
 
 ```sh
 git clone https://github.com/wyn-cmd/sift-code.git
@@ -79,7 +79,7 @@ cd sift-code
 make build      # -> bin/sift-code
 ```
 
-Cross-compile static binaries for macOS, Linux, and Windows (`amd64` / `arm64`):
+Cross-compile static binaries for macOS, Linux, & Windows (`amd64` & `arm64`):
 
 ```sh
 make cross      # -> dist/sift-code-<os>-<arch>
@@ -88,36 +88,63 @@ make cross      # -> dist/sift-code-<os>-<arch>
 ## Quick start
 
 ```sh
-./bin/sift-code setup                        # configure DeepSeek or any OpenAI-compatible provider
-./bin/sift-code                              # start interactive terminal UI
-./bin/sift-code run "audit auth middleware"  # headless / scripted run
+sift-code setup                                         # configure DeepSeek or any OpenAI-compatible provider
+sift-code                                               # start the interactive terminal UI
+sift-code run "audit auth middleware"                   # headless or scripted run
+sift-code --agent-composition builtin:sec-triage        # start in a security mode (see below)
 ```
 
-## VS Code & ACP editor compatibility
+## Security & network modes
 
-`sift-code` speaks standard **Agent Client Protocol (ACP) v1** over stdio (`sift-code acp`) and preserves the `_reasonix.io` ACP metadata extensions:
+Pick a mode with `--agent-composition <id>` at launch, or from the `/agent` menu in the TUI. Every mode below drops the file-editing tools & redacts secrets, tokens, & (optionally) private IPs & emails before anything reaches the model.
 
-- **Any ACP client (VS Code, Zed, Neovim, etc.):** configure it to launch `sift-code acp`.
-- **Existing Reasonix VS Code extension (`SivanLiu.reasonix-agent`):** point the extension's binary path setting to `sift-code`, or symlink `reasonix -> /path/to/sift-code` on your `PATH`.
+| Mode | For | Touches live systems? |
+|---|---|---|
+| `builtin:sec-triage` | Code, config, log, & incident-artifact triage | No |
+| `builtin:net-diag` | Network diagnostics, packet captures, & pre-change modelling | Reads only |
+| `builtin:sec-active` | Authorised web scanning with Nuclei | Yes, approval-gated |
+| `builtin:net-change` | Device configuration changes through Nornir & NAPALM | Yes, approval-gated |
+
+### Tools
+
+- **Built-in triage:** `secret_scan`, `log_triage`, `config_audit`, `net_calc`, `net_config_lint`, & `pcap_inspect`.
+- **Scanners you install:** Semgrep (`semgrep_scan`), Trivy (`trivy_scan`), Gitleaks (`gitleaks_scan`, including git history), YARA (`yara_scan`), tshark (`tshark_inspect`), osquery (`osquery_query`), & kube-bench (`kube_bench`). Each runs inside the same OS sandbox as the shell tool.
+- **Detection & intelligence:** `sigma_check` validates Sigma rules & tests them against sample logs; `ioc_extract` pulls defanged indicators out of reports & logs. Run `sift-code intel update` once to cache the CISA KEV catalogue & EPSS scores, & `trivy_scan` will list known-exploited vulnerabilities first.
+- **Static binary analysis:** `binary_triage` parses a workspace binary natively, never running it, & reports its architecture, mitigations, memory-unsafe imports, sections, strings, & the vulnerability classes its structure suggests. Read-only RE triage for CTF rev/pwn, firmware, & malware.
+- **Crypto & forensics helpers:** `crypto_decode` decodes common encodings, brute-forces Caesar & single-byte XOR, & reports entropy & likely hash types. `file_carve` maps embedded files, finds data appended after a container ends, & hexdumps a region. Both are offline & read-only.
+- **Live network state:** SuzieQ (`suzieq_query`), a read-only NetBox MCP preset (`sift-code mcp add --preset netbox`), & Batfish (`batfish_query`), whose local container starts only after you approve it.
+- **Active scanning:** `nuclei_scan` reaches only targets in your scan scope or ones you approve, runs HTTP templates only, & never runs DoS, fuzz, brute-force, or intrusive templates. Manage it with `sift-code nuclei status`, `sift-code nuclei scope add|list|remove`, & `sift-code nuclei update-templates`.
+- **Device automation:** `nornir_get` reads device state; `nornir_change` shows you the diff each device computed & commits nothing you have not approved, with an automatic rollback timer. Every device must be inside your device scope. Set it up with `sift-code nornir setup` & `sift-code nornir scope add`.
+
+Run `sift-code doctor sift` to see which scanners are installed, how each tool is configured, & whether this host can confine the active tools.
+
+### Skills
+
+Built-in playbooks you invoke by name:
+
+- **Security triage:** `/sec-audit`, `/incident-triage`, `/linux-host-triage`, `/web-log-intrusion`, `/container-image-audit`, `/vuln-prioritise`, `/k8s-audit`, & `/detection-rule`.
+- **CTF & reverse engineering:** `/ctf` routes a challenge to `/ctf-rev`, `/ctf-crypto`, or `/ctf-forensics`. These do static analysis & vulnerability explanation; they do not generate exploits.
+- **Network:** `/net-review`, `/linux-net-diag`, `/pcap-hunt`, `/dns-exfil-hunt`, & `/network-change-review`.
+- **Active:** `/web-scan`.
+
+Reports map findings to MITRE ATT&CK techniques where they fit. See [Skills](./docs/SKILLS.md) for how to add your own.
+
+## Editor & ACP compatibility
+
+`sift-code` speaks standard **Agent Client Protocol (ACP) v1** over stdio (`sift-code acp`) & preserves the `_reasonix.io` ACP metadata extensions:
+
+- **Any ACP client (VS Code, Zed, Neovim, & others):** configure it to launch `sift-code acp`.
+- **The existing Reasonix VS Code extension (`SivanLiu.reasonix-agent`):** point the extension's binary path setting to `sift-code`, or symlink `reasonix -> /path/to/sift-code` on your `PATH`.
 
 See [docs/ACP.md](./docs/ACP.md) for protocol details.
 
-## Cybersecurity & Network Engineering Roadmap
-
-Planned directions for `sift-code` beyond general software engineering:
-
-- **Read-only Security & Network Triage Skills / Presets** — dedicated agent profiles (e.g., `sec-triage`, `net-diag`) with safe read-only defaults and structured findings output.
-- **MCP & CLI Tool Integrations** — first-class integration with local security/forensics/networking utilities (PCAP triage, EVTX/auth log analysis, port/socket inspection, secret/entropy scanning, config & MCP auditing).
-- **Network Engineering Workflows** — config diffing/linting, routing/ACL/firewall policy review, packet/trace explanation, and SSH remote host workflows (`sift-code` already supports remote hosts and SFTP).
-- **Hardened Sandbox & Permission Policies** — stricter default forbid/approval rules tailored for handling untrusted artifacts, logs, and captures safely.
-
 ## Documentation
 
-- **[`sift-code` Architecture & Development Plan](./docs/SIFT_CODE_PLAN.md)** — current status, invariants, remaining phases, and contributor/agent verification checklist.
+- **[`sift-code` architecture & development plan](./docs/SIFT_CODE_PLAN.md):** current status, invariants, & the contributor & agent verification checklist.
 - [Guide](./docs/GUIDE.md) · [CLI reference](./docs/CLI.md) · [Configuration paths](./docs/CONFIG_PATHS.md)
 - [ACP editor integration](./docs/ACP.md) · [Checkpoints & rewind](./docs/CHECKPOINTS.md)
 - [Skills](./docs/SKILLS.md) · [Extensions](./docs/EXTENSIONS.md) · [Subagent profiles](./docs/SUBAGENT_PROFILES.md)
 
 ## License
 
-MIT — see [LICENSE](./LICENSE). Originally created by Huahui Yu and contributors at [esengine/DeepSeek-Reasonix](https://github.com/esengine/DeepSeek-Reasonix).
+MIT, see [LICENSE](./LICENSE). Originally created by Huahui Yu & contributors at [esengine/DeepSeek-Reasonix](https://github.com/esengine/DeepSeek-Reasonix).

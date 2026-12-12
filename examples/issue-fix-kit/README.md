@@ -1,6 +1,6 @@
 ---
-owner: @esengine
-backup: @SivanCola
+owner: "@wyn-cmd"
+backup: "@esengine"
 status: active
 reviewed: 2026-10-01
 ---
@@ -8,19 +8,19 @@ reviewed: 2026-10-01
 # Repository issue exercise
 
 This native declarative package bundles an issue-fixing skill, two reference
-files, and a deliberately failing Go fixture. It shows how to deliver a local
+files, & a deliberately failing Go fixture. It shows how to deliver a local
 repository workflow as a complete package using the existing skill format.
 
 ## Prerequisites
 
 1. Use a Reasonix installation that supports native v2 plugin packages.
-2. Have Go 1.22 or later and a shell available for the fixture's test command.
-3. Choose a model configured for text and tool calls in your Reasonix session.
+2. Have Go 1.22 or later & a shell available for the fixture's test command.
+3. Choose a model configured for text & tool calls in your Reasonix session.
    Installing the package does not validate that model's task quality.
 
-## Install and run
+## Install & run
 
-From the Reasonix repository root, review and install a copy:
+From the Reasonix repository root, review & install a copy:
 
 ```sh
 reasonix plugin install ./examples/issue-fix-kit --dry-run
@@ -40,7 +40,7 @@ go test ./...
 ```
 
 1. Keep the installed fixture unchanged so the exercise remains reproducible.
-   Record `scenario_root` for the task and later cleanup; the source checkout is
+   Record `scenario_root` for the task & later cleanup; the source checkout is
    not needed after copy installation.
 2. Observe the oversized-limit panic in the workspace's initial test run.
 3. Open a Reasonix session in the temporary fixture. Invoke
@@ -53,17 +53,17 @@ input. Preserve the input, keep the tests, and provide a PR draft without
 publishing it. Record the test result before and after the change.
 ```
 
-## Acceptance and recovery
+## Acceptance & recovery
 
-1. Confirm the installed package contains the skill and both files under
+1. Confirm the installed package contains the skill & both files under
    `skills/issue-fix/references/`. Copy installation must retain those files.
-2. Check the fixture's tests pass after the fix and the input is unchanged.
-   Inspect the diff and compare the handoff with the installed
+2. Check the fixture's tests pass after the fix & the input is unchanged.
+   Inspect the diff & compare the handoff with the installed
    `skills/issue-fix/references/delivery.md`.
-3. If Go is missing or a check fails, retain the evidence and report the check
+3. If Go is missing or a check fails, retain the evidence & report the check
    as unavailable or failed. Doctor validates the package, not the task result.
 4. Remove the test package with `reasonix plugin remove issue-fix-kit --yes`.
    Delete only your temporary fixture after preserving any wanted output.
 
-This local exercise is not a public market submission. Installation and
+This local exercise is not a public market submission. Installation &
 resource-access tests do not prove that a live model will complete the task.

@@ -16,7 +16,7 @@ This skill is **inlined**. Prefer evidence over guessing.
 reasonix doctor capabilities --json
 ```
 
-2. Only if the user **explicitly** allows starting third-party MCP servers (may network and pass configured env/headers), run live probe:
+2. Only if the user **explicitly** allows starting third-party MCP servers (may network & pass configured env/headers), run live probe:
 
 ```bash
 reasonix doctor capabilities --live --timeout 5s --json
@@ -24,20 +24,20 @@ reasonix doctor capabilities --live --timeout 5s --json
 
 3. On desktop, open **Settings → Diagnostics** for the same report model. The desktop "include current session runtime" toggle only **reads** the active tab Host (connected/failed/deferred/disabled); it does **not** start MCP.
 
-Do not invent auto-fixes. Surface stable issue codes, sources, and remediations from the report.
+Do not invent auto-fixes. Surface stable issue codes, sources, & remediations from the report.
 
 ---
 
 ## Skills
 
-### Config sources and priority
+### Config sources & priority
 
 Winner per skill name (highest first):
 
-1. **project** — `<workspace>/{.reasonix,.agents,.agent,.claude}/skills/`
-2. **custom** — `[skills].paths` (and plugin package skill roots)
-3. **global** — `<Reasonix home>/skills` and home convention dirs
-4. **builtin** — shipped skills (including this guide)
+1. **project**: `<workspace>/{.reasonix,.agents,.agent,.claude}/skills/`
+2. **custom**: `[skills].paths` (and plugin package skill roots)
+3. **global**: `<Reasonix home>/skills` & home convention dirs
+4. **builtin**: shipped skills (including this guide)
 
 Same name: higher scope wins; lower scopes are **shadowed**. `[skills].disabled_skills` hides a name from List/Read entirely.
 
@@ -65,7 +65,7 @@ Discovery conventions: `.reasonix`, `.agents`, `.agent`, `.claude` (see `config.
 1. `reasonix doctor capabilities --json` → Skills
 2. Confirm name not in `disabled_skills`
 3. Confirm winner Path/Scope; if shadowed, inspect lower-priority roots
-4. Missing description: skill may load but index placeholder is weak — add `description:`
+4. Missing description: skill may load but index placeholder is weak: add `description:`
 5. Reopen session / Refresh Skills after config changes
 
 ---
@@ -100,14 +100,14 @@ CLI/Desktop Diagnostics → Commands; invoke `/name` in chat.
 
 `SubagentStart` / `SubagentStop`:
 
-- Only a foreground `task` call fires them; `read_only_task`, `parallel_tasks`, `fleet`, skill sub-agents and background tasks do not.
+- Only a foreground `task` call fires them; `read_only_task`, `parallel_tasks`, `fleet`, skill sub-agents, & background tasks do not.
 - Both carry `callId` to pair them. `SubagentStart` gets the task arguments in `toolArgs`.
 - `SubagentStop` fires on every end (answer, failure, cancel, refusal); `error` is set when there was no answer.
 - Neither can block: exit 2 only warns.
 
 **Blocking** (exit 2 can gate the loop): `PreToolUse`, `UserPromptSubmit`. Others warn or contribute context only.
 
-Reasonix does have hooks; permissions (`[permissions]` allow/ask/deny) are a separate mechanism, and a hook is the way to run custom code before a tool call.
+Reasonix does have hooks; permissions (`[permissions]` allow/ask/deny) are a separate mechanism, & a hook is the way to run custom code before a tool call.
 
 ### Contract
 
@@ -117,15 +117,15 @@ Exit code is the verdict:
 
 - `0` passes; on `SessionStart`, stdout is injected once into the next user turn.
 - `2` blocks, only on `PreToolUse` / `UserPromptSubmit`; the hook's stderr is what the model reads.
-- Any other code only warns and lets the call through. A timeout blocks on those two events, warns elsewhere.
+- Any other code only warns & lets the call through. A timeout blocks on those two events, warns elsewhere.
 
-A hook cannot force the model's wording, and there is no per-session scope.
+A hook cannot force the model's wording, & there is no per-session scope.
 
-To forbid a command pattern without a script, prefer `[permissions] deny = ["Bash(git push*)"]`. A full worked example and the schema are in the Hooks section of docs/GUIDE.md.
+To forbid a command pattern without a script, prefer `[permissions] deny = ["Bash(git push*)"]`. A full worked example & the schema are in the Hooks section of docs/GUIDE.md.
 
 ### Sources
 
-- Project: `<workspace>/.reasonix/settings.json` — loaded only after the user approves it as it stands (`reasonix trust`); never run by `reasonix review`
+- Project: `<workspace>/.reasonix/settings.json`: loaded only after the user approves it as it stands (`reasonix trust`); never run by `reasonix review`
 - Plugin packages: installed enabled packages
 - Global: `<Reasonix home>/settings.json` (always)
 
@@ -139,7 +139,7 @@ Match field is an **anchored** regex: `file` does **not** match `read_file`; use
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| Project hooks silent | Awaiting approval, wrong workspace, or restart required | Run `reasonix trust`; confirm the project path and restart Reasonix after saving |
+| Project hooks silent | Awaiting approval, wrong workspace, or restart required | Run `reasonix trust`; confirm the project path & restart Reasonix after saving |
 | Matcher never fires | Non-anchored assumption / bad regex | Fix match (`hook.invalid_matcher`) |
 | Command missing | Empty command / missing context file | Fix settings entry |
 | Malformed JSON | Invalid settings.json | Repair JSON (file yields no hooks, no crash) |
@@ -158,13 +158,13 @@ Match field is an **anchored** regex: `file` does **not** match `read_file`; use
 
 Transports: `stdio` (default), `http` / streamable-http, `sse`. `auto_start=false` skips startup; nil/true = automatic. Tier `eager` blocks boot handshake; empty/background connects without blocking chat.
 
-Env/header values may contain secrets — diagnostics list **keys only**.
+Env/header values may contain secrets; diagnostics list **keys only**.
 
 ### Checks
 
 | Mode | Behavior |
 | --- | --- |
-| Static doctor | Config validity, command path / URL shape, start intent — **no** subprocess |
+| Static doctor | Config validity, command path / URL shape, start intent: **no** subprocess |
 | CLI `--live` | Isolated Host via `boot.PluginSpecsForRoot` + `plugin.Start`; auto-start only; concurrency 4; always Close |
 | Desktop runtime | Read active tab Host only |
 
@@ -189,7 +189,7 @@ Env/header values may contain secrets — diagnostics list **keys only**.
 
 State: `<Reasonix home>/plugin-packages.json`. Disabled packages do not contribute skills/hooks/MCP.
 
-Unmapped Claude-only features may appear as compatibility warnings — Reasonix does not invent support.
+Unmapped Claude-only features may appear as compatibility warnings; Reasonix does not invent support.
 
 ### Checks
 
@@ -242,6 +242,6 @@ Diagnostics → Instructions; memory Settings; read files on disk.
 ## Safety
 
 - Prefer static diagnostics
-- Live MCP may run third-party code and network
+- Live MCP may run third-party code & network
 - Do not print tokens, header values, env values, URL query strings, usernames, or machine-absolute external paths
 - Report paths as `<workspace>/…`, `~/…`, or `<external>/…`

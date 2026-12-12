@@ -14,6 +14,12 @@ type SiftConfig struct {
 	Batfish BatfishConfig `toml:"batfish"`
 	Nuclei  NucleiConfig  `toml:"nuclei"`
 	Nornir  NornirConfig  `toml:"nornir"`
+	Intel   IntelConfig   `toml:"intel"`
+}
+
+// IntelConfig locates the exploitation feeds "sift-code intel update" caches.
+type IntelConfig struct {
+	Dir string `toml:"dir"`
 }
 
 // NornirConfig bounds the Nornir tools. Every device address must fall inside
@@ -133,6 +139,10 @@ func renderSift(b *strings.Builder, s SiftConfig) {
 		b.WriteString("\n")
 	}
 	renderNornir(b, s.Nornir)
+	if s.Intel.Dir != "" {
+		b.WriteString("[sift.intel]   # exploitation feeds sift-code intel update caches, user/global only\n")
+		fmt.Fprintf(b, "dir = %s\n\n", strconv.Quote(s.Intel.Dir))
+	}
 }
 
 func renderNornir(b *strings.Builder, n NornirConfig) {
@@ -189,6 +199,9 @@ func (h heldScope) narrowSift(c *Config) {
 	}
 	if !reflect.DeepEqual(c.Sift.Nornir, h.sift.Nornir) {
 		c.ignoreProject("sift.nornir", fmt.Sprintf("scope=%q python=%q", c.Sift.Nornir.Scope, c.Sift.Nornir.Python), ProjectUserOnly)
+	}
+	if c.Sift.Intel != h.sift.Intel {
+		c.ignoreProject("sift.intel", fmt.Sprintf("dir=%q", c.Sift.Intel.Dir), ProjectUserOnly)
 	}
 	c.Sift = cloneSift(h.sift)
 }

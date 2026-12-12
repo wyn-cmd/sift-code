@@ -1,19 +1,19 @@
 ---
-owner: @SivanCola
-backup: @esengine
+owner: "@wyn-cmd"
+backup: "@SivanCola"
 status: active
 reviewed: 2026-10-26
 ---
 
 # Delegation panic outcomes / 委派 panic 结果
 
-## Cause and owner / 原因与所有者
+## Cause & owner / 原因与所有者
 
 Foreground delegation settled its graph while the named error was still nil
 during panic unwinding. A later progress defer reported failure, leaving the
 two projections inconsistent. Its transcript could remain running on disk.
 
-Both foreground and background recovery also used a non-nil recovered value
+Both foreground & background recovery also used a non-nil recovered value
 as their panic test. Explicit `GODEBUG=panicnil=1` makes a recovered nil panic
 nil, so a callback failure could be swallowed or published as successful work.
 
@@ -23,20 +23,20 @@ nil, so a callback failure could be swallowed or published as successful work.
 
 One private invocation boundary now distinguishes normal return from panic
 before graph, progress or transcript completion. Foreground failures save the
-existing failed transcript state before releasing that run and repanic with
+existing failed transcript state before releasing that run & repanic with
 the original value.
 
 Background failures retain the existing reference-bearing
-result and Manager finalization contract. Error-valued causes remain wrapped.
+result & Manager finalization contract. Error-valued causes remain wrapped.
 
 现在由同一私有调用边界先区分正常返回与 panic，再完成图、进度及 transcript
 结算。前台在释放 run 前保存既有失败状态，并重新抛出原值；后台保留已有结果
 引用和 Manager 清理协议。错误值 panic 的 cause 身份不会因格式化而丢失。
 
-## Authority and lifetime / 权限与寿命
+## Authority & lifetime / 权限与寿命
 
 The input is a trusted host/provider callback on the current invocation stack.
-The output uses existing failed statuses and the already-prepared run identity.
+The output uses existing failed statuses & the already-prepared run identity.
 No caller can provide a raw transcript path or adopt a fresh result identity
 through this change. No production panic incident or remote exploit is claimed.
 
@@ -47,14 +47,14 @@ run 身份。本变更不接受任意 transcript 路径或新建身份来接管�
 The Store terminal save remains fallible. A failed save is joined into the
 projected error, not replaced by success or a claim of durable recovery.
 
-The prepared run remains owned through foreground persistence and is released
+The prepared run remains owned through foreground persistence & is released
 before terminal callbacks. The returning old call cannot retire a replacement
 reservation made by a terminal callback.
 
 Background ownership stays with the accepted Manager finalizers, including
 the generation-bound writer cleanup already present on the base branch.
 
-Startup options, event sinks and completion callbacks remain trusted. This
+Startup options, event sinks & completion callbacks remain trusted. This
 does not make arbitrary host callback panic or partially completed job startup
 transactional. Cancellation keeps the existing context-based outcome precedence.
 
@@ -69,7 +69,7 @@ Store 终态保存仍可能失败；保存错误会进入投影错误，不会�
 ## Compatibility / 兼容
 
 There is no new exported API, schema, wire field, permission, tool prefix,
-configuration mode or default. Ordinary success/error/cancellation and job
+configuration mode or default. Ordinary success/error/cancellation & job
 handoff retain their contracts.
 
 Foreground panic still propagates with its
@@ -80,26 +80,26 @@ Previously persisted inconsistent outcomes are not retroactively reassessed.
 成功、错误、取消和后台交接保持原有协议；前台仍抛出原 panic 值，后台仍返回
 带引用的失败结果。已经持久化的旧错误结果不会被追溯重写。
 
-| Boundary / 边界 | Reader and writer behavior / 读写行为 |
+| Boundary / 边界 | Reader & writer behavior / 读写行为 |
 | --- | --- |
-| Transcript metadata | Existing failed state, same version and fields / 既有失败值，版本和字段不变 |
-| Graph and progress | Existing failed projection, exactly one terminal / 既有失败投影，单一终态 |
+| Transcript metadata | Existing failed state, same version & fields / 既有失败值，版本和字段不变 |
+| Graph & progress | Existing failed projection, exactly one terminal / 既有失败投影，单一终态 |
 | Foreground caller | Original panic value propagates / 原 panic 值继续传播 |
-| Background Manager | Existing failure and cleanup contract / 既有失败与清理协议 |
+| Background Manager | Existing failure & cleanup contract / 既有失败与清理协议 |
 
-## Evidence and limits / 证据与限制
+## Evidence & limits / 证据与限制
 
 Real compiled delegation test processes set each nil-panic mode independently.
 Foreground/background cases check graph state, terminal progress, fresh-Store
-metadata reads, original foreground payload and background error identity.
-The ordinary error and successful-progress cases remain controls.
+metadata reads, original foreground payload & background error identity.
+The ordinary error & successful-progress cases remain controls.
 
 真实编译的测试子进程分别设置两种 nil-panic 模式，覆盖前台及后台图状态、进度
 终态、新 Store 读回元数据、前台原值传播和后台错误身份。普通错误与成功进度
 作为相邻控制。真实 boot 装配另覆盖前台/后台与直接/capability 四条入口。
 
 Panic unwinding is not process-scope completion. This does not contain
-`Goexit`, other-goroutine panic, detached processes or OS termination, and
+`Goexit`, other-goroutine panic, detached processes or OS termination, &
 adds no scope receipt, durable Begin, rollback, recovery journal or retention
 policy. It activates none of the pending mutation/isolation interfaces.
 

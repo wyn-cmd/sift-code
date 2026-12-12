@@ -1,0 +1,15 @@
+title: Encoded PowerShell
+id: 0d6c8a5e-1b2c-4d3e-8f9a-0b1c2d3e4f50
+status: experimental
+level: high
+logsource:
+  product: windows
+  category: process_creation
+tags:
+  - attack.t1059.001
+detection:
+  sel_img:
+    Image|endswith: '\powershell.exe'
+  sel_cli:
+    CommandLine|windash|contains: '-enc'
+  condition: all of sel_*

@@ -1,13 +1,13 @@
 ---
-owner: @SivanCola
-backup: @esengine
+owner: "@wyn-cmd"
+backup: "@SivanCola"
 status: active
 reviewed: 2026-10-25
 ---
 
 # Isolated runner panic retention / 隔离 runner panic 成果保留
 
-## Cause and authority / 根因与权限
+## Cause & authority / 根因与权限
 
 `Store.Execute` creates a worktree before calling its host-supplied `Runner`.
 An ordinary error reaches `Finish`; a panic previously unwound past that call
@@ -19,7 +19,7 @@ panic 会直接越过 `Finish`，既不发布完成结果，也不登记待检�
 因此，已写入的成果仍在磁盘上，却无法通过 `Pending` 找回。
 
 The only production caller is the task isolation adapter, reached through direct
-task calls and deferred capability calls. Its boot runner builds an unattended
+task calls & deferred capability calls. Its boot runner builds an unattended
 kernel.
 
 A trusted provider callback can panic on the next request after that
@@ -33,12 +33,12 @@ it is an injected reachable failure, not a reported production incident.
 ## Recovery boundary / 恢复边界
 
 The invocation owner recovers only a panic unwinding the runner's own goroutine.
-It reports `ErrRunnerPanic` and preserves an error-valued panic as an `errors.Is`
+It reports `ErrRunnerPanic` & preserves an error-valued panic as an `errors.Is`
 cause.
 
-String and nil panic values remain failures, including Go's legacy
-`panicnil=1` behavior. A successful return and an ordinary returned error retain
-their original paths and classification.
+String & nil panic values remain failures, including Go's legacy
+`panicnil=1` behavior. A successful return & an ordinary returned error retain
+their original paths & classification.
 
 调用边界只恢复 runner 当前 goroutine 的 panic，以 `ErrRunnerPanic` 标识，并保留
 error 类型的原始原因。字符串、nil 及 `panicnil=1` 的旧语义均不误作成功。
@@ -61,27 +61,27 @@ Operation admission still checks the stable settlement fence.
 
 If admission fails,
 the identity remains live-Store only; if marker publication fails, the existing
-retention helper returns both the panic and the publication failure and discloses
+retention helper returns both the panic & the publication failure & discloses
 that restart durability could not be established. No lock or record is stolen.
 
 恢复发布沿用普通 Finish 的不带取消 context；结果准入仍检查稳定 settlement fence。
 准入失败时仅在当前 Store 保存身份；标记发布失败时同时返回 panic 和发布失败原因，
 明确不能保证重启后可发现。不会夺取锁或覆盖其他记录。
 
-## Compatibility and consumers / 兼容与消费方
+## Compatibility & consumers / 兼容与消费方
 
 | Boundary / 边界 | Behavior / 行为 |
 | --- | --- |
-| Existing complete result / 已完成结果 | Unchanged `entry.json` and ordinary Finish / 原有格式与流程 |
+| Existing complete result / 已完成结果 | Unchanged `entry.json` & ordinary Finish / 原有格式与流程 |
 | Unwound panic runner / panic 退出调用栈 | Existing inspection-v1 marker, original `iso_` ID / 原待检查格式与原 ID |
-| Reader supporting inspection-v1 / 支持 v1 的读取方 | Finds and reinspects through existing Paths/Apply/Discard / 原入口发现并重新检查 |
+| Reader supporting inspection-v1 / 支持 v1 的读取方 | Finds & reinspects through existing Paths/Apply/Discard / 原入口发现并重新检查 |
 | Older entry-only reader / 更早读取方 | Does not discover or age-sweep the inspection marker / 不发现、不按年龄清理 |
 | Unknown existing marker or settlement fence / 未知标记或恢复围栏 | Existing refusal/preservation rules / 原有拒绝与保留规则 |
 | Prompt, tools, permissions, wire / 提示、工具、权限、传输 | No definition or authorization change / 不改变定义或授权 |
 
 The returned error identifies retained work; it does not authorize applying it
 or establish verification evidence. An explicit recovery operation uses the
-existing rooted identity and fresh path inspection.
+existing rooted identity & fresh path inspection.
 
 Those existing operations
 do not establish process-scope quiescence either; a future lifetime protocol must
@@ -91,16 +91,16 @@ govern that boundary before claiming safe shared execution leases.
 原有目录身份准入和重新检查路径。现有恢复操作同样不证明进程作用域已静止；后续生命周期
 协议必须约束该边界，才能承诺安全的共享执行租约。
 
-## Validation and limits / 验收与限制
+## Validation & limits / 验收与限制
 
 Tests cover changed work, cancellation with unavailable Git, failed recovery
 publication with truthful live-only retry, error/string/nil panic values, ordinary
-error controls, and Store reconstruction followed by same-ID apply.
+error controls, & Store reconstruction followed by same-ID apply.
 
 Real
 `boot.Build` direct/deferred task calls write through the child tool, panic in the
 next provider request, preserve the model-visible ID, reconstruct the Controller,
-and apply that same result. CRLF normalization preserves Windows checkout meaning.
+& apply that same result. CRLF normalization preserves Windows checkout meaning.
 
 测试覆盖写后 panic、取消且 Git 不可用、标记失败的当前 Store 重试、不同 panic 类型、
 普通错误对照、Store 重建后同 ID 应用；真实 boot 直接和动态调用通过子工具写文件，
@@ -111,8 +111,8 @@ This repair does not implement durable Begin, process-crash recovery, SIGKILL,
 `runtime.Goexit`, cross-goroutine panic recovery, process-scope receipts, or journaled
 settlement.
 
-Best-of candidates have a separate runner owner and remain outside
-this Store repair. The legacy cleanup-error and finished-result age-retention
+Best-of candidates have a separate runner owner & remain outside
+this Store repair. The legacy cleanup-error & finished-result age-retention
 gaps remain open.
 
 Neither successful reinspection nor a passing test retroactively

@@ -1,6 +1,6 @@
 ---
-owner: @SivanCola
-backup: @esengine
+owner: "@wyn-cmd"
+backup: "@SivanCola"
 status: active
 reviewed: 2026-10-26
 ---
@@ -16,7 +16,7 @@ advisor 调用的用量。此前这些调用已有自己的用量事件，却绕
 
 ## Ownership / 所有权
 
-Agent root binding installs the observer, and the budget-only job projection
+Agent root binding installs the observer, & the budget-only job projection
 copies it with the opaque scope. A child replaces the inherited observer rather
 than stacking callbacks, so one logical bounded terminal charges the root once.
 
@@ -25,14 +25,14 @@ Agent 根绑定安装 observer；仅投射预算的 job context 将其与不透�
 
 The callback captures the original counter, not the Agent's mutable current-task
 field. Late projected calls remain charged to the old task after a replacement.
-Job cancellation and deadlines remain owned by the target job context.
+Job cancellation & deadlines remain owned by the target job context.
 
 回调捕获原 counter，不读取 Agent 可变的当前 task 字段。替换任务后的延后调用
 仍计入旧任务。job 的取消与 deadline 继续由目标 job context 掌握。
 
 The provider contract adds two internal Go helpers: one replaces the observer,
-and one reports a copy of finalized usage. An observer cannot mutate the record
-that the existing usage sink receives. Callbacks are trusted host code and own
+& one reports a copy of finalized usage. An observer cannot mutate the record
+that the existing usage sink receives. Callbacks are trusted host code & own
 their synchronization; this is not a callback panic-isolation boundary.
 
 The helpers require a non-nil context, as usual in Go. The bounded owner retains
@@ -44,7 +44,7 @@ observer 不能改写既有 usage sink 收到的记录。回调属于可信 host
 
 helper 要求非 nil context；有界 owner 调用前保留既有 context 规范化。
 
-## Accounting and limits / 计账与阈值
+## Accounting & limits / 计账与阈值
 
 The bounded owner reports its finalized usage once, including usage received
 before a stream error. Input refusal without a request does not charge it.
@@ -55,13 +55,13 @@ Accounting does not depend on whether the optional usage sink/source is set.
 
 Positive prompt/completion counts follow the existing saturating root rule,
 including positive estimates. Missing counts remain unknown, not inferred from
-request counts. Normal-round local telemetry and cost/currency rules stay as
+request counts. Normal-round local telemetry & cost/currency rules stay as
 they were; this does not add a monetary ledger.
 
 正 prompt/completion 计数沿用既有根饱和规则，包括正估算值。缺失计数仍未知，
 不能由请求次数推导。正常轮次的局部遥测与费用/币种规则保持原样，不新增费用账本。
 
-The existing cooperative check runs after a tool round and keeps finalization.
+The existing cooperative check runs after a tool round & keeps finalization.
 Explicit limits can land earlier after an advisor call; zero still means
 unbounded. There is no request reservation, provider cancellation or process
 termination in this change.
@@ -69,9 +69,9 @@ termination in this change.
 既有协作式检查仍在工具轮后执行，并保留收尾轮。显式阈值可能在 advisor 调用后
 更早收尾；零值仍不限。本改动不做请求预留、供应商取消或进程终止。
 
-## Caller and compatibility boundary / 调用者与兼容边界
+## Caller & compatibility boundary / 调用者与兼容边界
 
-Advisor, recovery reviewer, Goal evaluator, best-of judge, commit-message and
+Advisor, recovery reviewer, Goal evaluator, best-of judge, commit-message &
 prompt-refinement callers share the bounded owner. Participation depends on an
 active context observer, not their label. Calls before/after Agent Run or
 outside its context remain outside that root scope.
@@ -81,15 +81,15 @@ advisor、恢复 reviewer、Goal evaluator、best-of judge、提交信息和提�
 Agent Run 前后或其 context 之外的调用仍不属于该根 scope。
 
 The two helpers add no RPC, config, persisted or provider-wire field. Standalone
-reviewers retain their two-message, no-tool requests and existing time/output
-bounds. Main system messages, tool schemas and prefix construction are unchanged.
+reviewers retain their two-message, no-tool requests & existing time/output
+bounds. Main system messages, tool schemas & prefix construction are unchanged.
 
 两个 helper 不新增 RPC、配置、持久化或 provider-wire 字段。独立 reviewer 保留
 两条 message、无工具请求及既有时间/输出边界。主 system message、工具 schema
 与前缀构造保持不变。
 
-Real Agent and boot HTTP/SSE regressions cover actual advisor answers, nested
-scope replacement, missing usage, disabled limits and serialized prefix guards.
+Real Agent & boot HTTP/SSE regressions cover actual advisor answers, nested
+scope replacement, missing usage, disabled limits, & serialized prefix guards.
 Late projection is a constructed control, not a production background incident;
 mock request equality is not a live-provider cache-rate measurement.
 

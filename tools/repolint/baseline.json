@@ -9,8 +9,8 @@
     "css-important": 0,
     "css-size": 0,
     "doc-language": 0,
-    "doc-owner": 22,
-    "doc-prose": 1221,
+    "doc-owner": 21,
+    "doc-prose": 1176,
     "error-text": 0,
     "essay": 2410,
     "file-size": 14633,
@@ -24,7 +24,7 @@
     "orphan": 53,
     "process-input": 82,
     "refusal-path": 0,
-    "release-note": 661,
+    "release-note": 0,
     "stray-file": 0,
     "struct-state": 30,
     "temp-dir": 0,
@@ -32,9 +32,6 @@
     "wire-parity": 0
   },
   "files": {
-    ".github/pull_request_template.md": {
-      "doc-prose": 1
-    },
     "CONTRIBUTING.md": {
       "doc-owner": 1,
       "doc-prose": 1
@@ -57,7 +54,7 @@
     },
     "docs/ACP.md": {
       "doc-owner": 1,
-      "doc-prose": 13
+      "doc-prose": 12
     },
     "docs/BILLING.md": {
       "doc-owner": 1,
@@ -65,7 +62,7 @@
     },
     "docs/CLI.md": {
       "doc-owner": 1,
-      "doc-prose": 47
+      "doc-prose": 46
     },
     "docs/CLI.zh-CN.md": {
       "doc-owner": 1,
@@ -73,18 +70,14 @@
     },
     "docs/CONFIG_PATHS.md": {
       "doc-owner": 1,
-      "doc-prose": 30
-    },
-    "docs/DESKTOP_CRASH_DIAGNOSTICS_RUNBOOK.md": {
-      "doc-owner": 1,
-      "doc-prose": 11
+      "doc-prose": 29
     },
     "docs/EXTENSIONS.md": {
-      "doc-prose": 16
+      "doc-prose": 15
     },
     "docs/GUIDE.md": {
       "doc-owner": 1,
-      "doc-prose": 321
+      "doc-prose": 319
     },
     "docs/GUIDE.zh-CN.md": {
       "doc-owner": 1,
@@ -95,7 +88,7 @@
       "doc-prose": 6
     },
     "docs/PLUGIN_PACKAGES.md": {
-      "doc-prose": 102
+      "doc-prose": 101
     },
     "docs/REASONING_LANGUAGE.md": {
       "doc-owner": 1,
@@ -103,7 +96,7 @@
     },
     "docs/REASONING_PROVIDERS.md": {
       "doc-owner": 1,
-      "doc-prose": 23
+      "doc-prose": 22
     },
     "docs/RECOVERY.md": {
       "doc-owner": 1,
@@ -111,7 +104,7 @@
     },
     "docs/SPEC.md": {
       "doc-owner": 1,
-      "doc-prose": 321
+      "doc-prose": 319
     },
     "docs/THEME_ASSETS.md": {
       "doc-owner": 1,
@@ -119,11 +112,11 @@
     },
     "docs/THEME_PACK.md": {
       "doc-owner": 1,
-      "doc-prose": 5
+      "doc-prose": 4
     },
     "docs/USAGE_CATALOG.md": {
       "doc-owner": 1,
-      "doc-prose": 2
+      "doc-prose": 1
     },
     "internal/assembly/boot/boot.go": {
       "essay": 15,
@@ -1363,74 +1356,9 @@
     "internal/tools/jobs/jobs_security_test.go": {
       "essay": 4
     },
-    "release-notes/studio/2.0.0.md": {
-      "release-note": 29
-    },
-    "release-notes/studio/2.1.0.md": {
-      "release-note": 25
-    },
-    "release-notes/studio/2.10.0.md": {
-      "release-note": 46
-    },
-    "release-notes/studio/2.11.0.md": {
-      "doc-prose": 1,
-      "release-note": 75
-    },
-    "release-notes/studio/2.12.0.md": {
-      "doc-prose": 3,
-      "release-note": 35
-    },
-    "release-notes/studio/2.13.0.md": {
-      "release-note": 23
-    },
-    "release-notes/studio/2.14.0.md": {
-      "doc-prose": 3,
-      "release-note": 53
-    },
-    "release-notes/studio/2.14.1.md": {
-      "release-note": 7
-    },
-    "release-notes/studio/2.15.0.md": {
-      "doc-prose": 4,
-      "release-note": 43
-    },
-    "release-notes/studio/2.16.0.md": {
-      "doc-prose": 3,
-      "release-note": 47
-    },
-    "release-notes/studio/2.17.0.md": {
-      "doc-prose": 4,
-      "release-note": 26
-    },
-    "release-notes/studio/2.2.0.md": {
-      "release-note": 26
-    },
-    "release-notes/studio/2.3.0.md": {
-      "release-note": 30
-    },
-    "release-notes/studio/2.4.0.md": {
-      "release-note": 45
-    },
-    "release-notes/studio/2.5.0.md": {
-      "release-note": 29
-    },
-    "release-notes/studio/2.6.0.md": {
-      "release-note": 31
-    },
-    "release-notes/studio/2.7.0.md": {
-      "release-note": 26
-    },
-    "release-notes/studio/2.8.0.md": {
-      "doc-prose": 1,
-      "release-note": 37
-    },
-    "release-notes/studio/2.9.0.md": {
-      "doc-prose": 1,
-      "release-note": 28
-    },
     "sdk/go/README.md": {
       "doc-owner": 1,
-      "doc-prose": 10
+      "doc-prose": 9
     },
     "sdk/go/examples/fullsidecar/main.go": {
       "essay": 25

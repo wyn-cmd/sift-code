@@ -1,6 +1,6 @@
 ---
-owner: @esengine
-backup: @SivanCola
+owner: "@wyn-cmd"
+backup: "@esengine"
 status: active
 reviewed: 2026-09-29
 ---
@@ -11,11 +11,11 @@ Use only sections supported by the selected changes:
 
 ## Highlights
 
-- State a user-visible change and cite its commit or pull request.
+- State a user-visible change & cite its commit or pull request.
 
 ## Fixes
 
-- State the corrected behavior and its trigger; cite the change.
+- State the corrected behavior & its trigger; cite the change.
 
 ## Upgrade notes
 
@@ -23,7 +23,7 @@ Use only sections supported by the selected changes:
 
 ## Validation
 
-- Name a check and its observed result. If no check result is available, write
+- Name a check & its observed result. If no check result is available, write
   “Validation not verified from the selected evidence.”
 
 Before handing over the draft, check that every factual claim follows from a

@@ -1,6 +1,6 @@
 ---
-owner: @SivanCola
-backup: @esengine
+owner: "@wyn-cmd"
+backup: "@SivanCola"
 status: active
 reviewed: 2026-10-01
 ---
@@ -8,12 +8,12 @@ reviewed: 2026-10-01
 # Skills
 
 Reasonix loads [Agent Skills](https://agentskills.io): a folder with a
-`SKILL.md` file whose frontmatter names and describes the skill and whose body
+`SKILL.md` file whose frontmatter names & describes the skill & whose body
 is the playbook. Skills written for other agents work unchanged.
 
-To write and verify a skill from an empty directory, follow the
+To write & verify a skill from an empty directory, follow the
 [community author guide](MARKET_AUTHOR_GUIDE.md). It also shows how to package
-a skill and submit a fixed version for review.
+a skill & submit a fixed version for review.
 
 ## Where skills are found
 
@@ -30,13 +30,13 @@ earlier scope wins: project, then custom, then global, then built-in.
 Symlinked skill folders are followed. Under `.claude` roots a flat `<name>.md`
 file also loads, but only when it carries skill frontmatter.
 
-Installers that target `.reasonix/skills` — for example
-`npx skills add <repo> -a reasonix` — land in a directory Reasonix already scans.
+Installers that target `.reasonix/skills`, for example
+`npx skills add <repo> -a reasonix`, land in a directory Reasonix already scans.
 
 ## How a skill runs
 
 The model receives a catalog of enabled, model-listed skills: names, clipped
-descriptions (about 130 characters per entry), and a subagent tag where
+descriptions (about 130 characters per entry), & a subagent tag where
 applicable.
 
 Skills with `invocation: manual` stay out of the listing but remain callable
@@ -45,7 +45,7 @@ The model cannot call a skill with `disable-model-invocation: true`;
 the user can still invoke it explicitly by `/<name>`.
 
 The entry listing has a 4000-character budget. If descriptions would exceed
-it, the catalog lists names without descriptions and points to
+it, the catalog lists names without descriptions & points to
 `use_capability` search; if names also exceed it, whole entries are omitted
 with a count of the remaining skills, which search still reaches.
 
@@ -61,38 +61,38 @@ Each skill's body is loaded when that skill is invoked.
 - The model invokes a skill with the `run_skill` tool.
 - You invoke one by typing `/<name>` (plugin skills are `/<plugin>:<name>`).
 - Markdown files in the skill's `references/` folder are appended to the body,
-  and the scripts in its `scripts/` folder are listed so the model can run them.
+  & the scripts in its `scripts/` folder are listed so the model can run them.
 - The result carries the absolute path of the `SKILL.md`, so any other file in
   the folder can be read from there.
 
 ## Frontmatter
 
-`name` and `description` are the Agent Skills fields. Reasonix also reads:
+`name` & `description` are the Agent Skills fields. Reasonix also reads:
 
 | Key | Meaning |
 | --- | --- |
 | `allowed-tools` | Tools a subagent skill may use. |
-| `runAs` | `inline` (default): the body joins the current turn. `subagent`: the skill runs in an isolated child loop and only its final answer returns. Claude-style `context: fork` or `agent:` also selects `subagent`. |
-| `model`, `effort` | Model and reasoning effort for a subagent skill. |
-| `read-only` | Run a subagent skill with writer tools removed and read-only shell. |
+| `runAs` | `inline` (default): the body joins the current turn. `subagent`: the skill runs in an isolated child loop & only its final answer returns. Claude-style `context: fork` or `agent:` also selects `subagent`. |
+| `model`, `effort` | Model & reasoning effort for a subagent skill. |
+| `read-only` | Run a subagent skill with writer tools removed & read-only shell. |
 | `invocation` | `manual` keeps the skill out of the model's listing; it stays callable by name unless model invocation is disabled. |
 | `disable-model-invocation` | `true` prevents model calls; the user can still invoke the skill explicitly. |
 | `requires` | Ready capabilities required for model invocation, e.g. `mcp-server:github`. See the MCP requirements example below. |
 | `paths` | File globs that gate when the model is shown the skill. See [Activating a skill by file](#activating-a-skill-by-file). |
 
-For MCP `allowed-tools`, explicit `mcp-tool:<server>/<raw-tool>` and
+For MCP `allowed-tools`, explicit `mcp-tool:<server>/<raw-tool>` &
 `mcp-server:<server>` IDs work before connection. Callable `mcp__...` names
-and wildcards need a known host binding; their spelling alone cannot establish
+& wildcards need a known host binding; their spelling alone cannot establish
 the original identity.
 
 Tool-specific IDs use the server's original tool name, before prefix stripping,
 normalization or shortening.
 
-Unknown legacy keys are ignored. The `delivery` and `authority` namespaces
+Unknown legacy keys are ignored. The `delivery` & `authority` namespaces
 have explicit validation rules:
 
 1. A subagent profile MAY declare the typed verdict it owes with
-   `delivery.review-report`. The accepted scalar values are `review` and
+   `delivery.review-report`. The accepted scalar values are `review` &
    `security`, case-insensitive:
 
    ```yaml
@@ -134,7 +134,7 @@ What counts as touching a file:
   pointed at one file. A zero-match `grep` of a named file still counts.
 - The host observes this. Nothing is inferred from shell commands or from the
   model's text, so a file reached only through `bash` does not count.
-- A refused, hook-blocked or failed call does not count, and neither does a
+- A refused, hook-blocked or failed call does not count, & neither does a
   directory or a file outside the workspace.
 
 How globs match:
@@ -144,22 +144,22 @@ How globs match:
 - A trailing slash (`docs/`) means everything under that directory. A leading
   `./` or `/` is dropped. Paths use `/` on every platform.
 - Braces expand (`*.{ts,tsx}`). One `paths` list may expand to at most 1,000
-  patterns in total, and a glob over 512 bytes is refused.
-- Negation (`!x`), `..` and malformed globs are refused. `doctor` reports them,
-  and a skill whose globs were all refused stays hidden rather than always-on.
-- Matching is case sensitive on every platform. On macOS and Windows, where
-  `README.md` and `readme.md` are one file, a model that spells an existing file
-  with the wrong case misses the match and the skill is not shown.
+  patterns in total, & a glob over 512 bytes is refused.
+- Negation (`!x`), `..` & malformed globs are refused. `doctor` reports them,
+  & a skill whose globs were all refused stays hidden rather than always-on.
+- Matching is case sensitive on every platform. On macOS & Windows, where
+  `README.md` & `readme.md` are one file, a model that spells an existing file
+  with the wrong case misses the match & the skill is not shown.
 
-Where the skill is hidden, and where it is not:
+Where the skill is hidden, & where it is not:
 
 - Hidden until a match: the listing sent with the turn, `use_capability`
-  search, list and inspect, the `slash_command` listing, and the names offered
+  search, list & inspect, the `slash_command` listing, & the names offered
   after a wrong `run_skill`.
 - The `slash_command` listing follows each skill's `paths` as registered, so an
   edit to `paths` made mid-session reaches it only after a command reload; the
-  per-turn listing and `use_capability` read the files live.
-- Never gated: `/<name>` from the user, and `run_skill` with the exact name.
+  per-turn listing & `use_capability` read the files live.
+- Never gated: `/<name>` from the user, & `run_skill` with the exact name.
   Only discovery waits for a file.
 
 When the listing changes:
@@ -174,15 +174,15 @@ When the listing changes:
 
 ## Managing skills
 
-- `/skills` lists every loaded skill with its scope and path.
-- `/skills disable <name>` and `/skills enable <name>` hide or restore a skill in
+- `/skills` lists every loaded skill with its scope & path.
+- `/skills disable <name>` & `/skills enable <name>` hide or restore a skill in
   this project; add `--global` to apply everywhere.
 - `reasonix doctor` reports skill health warnings, such as a missing
   description or a required capability that is not available.
-- The terminal UI and Studio show discovery diagnostics as renderer-managed
+- The terminal UI & Studio show discovery diagnostics as renderer-managed
   notices, including new diagnostics discovered while completing a slash command.
   Noninteractive commands keep their stderr diagnostics.
-- Identical diagnostics are shown once per skill store, and Studio shows each one
+- Identical diagnostics are shown once per skill store, & Studio shows each one
   once for as long as the app runs, however many windows it opens. A changed
   diagnostic is shown again.
 
@@ -197,7 +197,7 @@ Skills also arrive inside plugin packages; see [PLUGIN_PACKAGES.md](PLUGIN_PACKA
 
 ## Declaring MCP requirements
 
-1. Use the configured server name and its actual tool names. For a server named
+1. Use the configured server name & its actual tool names. For a server named
    `notes` exposing `read`, a skill can declare both requirements:
 
    ```markdown
@@ -215,9 +215,9 @@ Skills also arrive inside plugin packages; see [PLUGIN_PACKAGES.md](PLUGIN_PACKA
    The reader must already be configured; `requires` does not install it,
    supply credentials, or grant permission.
 
-3. Model calls through `run_skill`, `read_skill`, `use_capability` and
+3. Model calls through `run_skill`, `read_skill`, `use_capability` &
    `slash_command` require every declared capability to be `ready`. Missing
-   tools, disabled servers and cached schemas without a live connection do not
+   tools, disabled servers & cached schemas without a live connection do not
    qualify. Correct IDs or connect the enabled server in Studio, then retry.
 
 4. An enabled server with no usable schema cache may connect at startup to
@@ -257,7 +257,7 @@ git commit -m "Add shared review skill"
 
 Check that the file is tracked, including any required files in its skill
 folder. Open Reasonix in the checkout, confirm `/skills` lists `team-review`
-from the project path, and invoke `/team-review inspect this change`.
+from the project path, & invoke `/team-review inspect this change`.
 A project skill takes precedence over a personal skill with the same name.
 
 `/skills disable team-review` records a personal project switch in your

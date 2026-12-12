@@ -8,13 +8,18 @@ import (
 	"strings"
 )
 
-type trivyScanTool struct{ h scannerHost }
+type trivyScanTool struct {
+	h     scannerHost
+	intel IntelEndpoint
+}
 
-func newTrivyScanTool(h scannerHost) *trivyScanTool { return &trivyScanTool{h: h} }
+func newTrivyScanTool(h scannerHost, intel IntelEndpoint) *trivyScanTool {
+	return &trivyScanTool{h: h, intel: intel}
+}
 
 func (t *trivyScanTool) Name() string { return "trivy_scan" }
 func (t *trivyScanTool) Description() string {
-	return "Run Trivy over a workspace path (no shell, telemetry off). mode=vuln (dependency CVEs), misconfig (IaC: Terraform, Kubernetes, Dockerfile, CloudFormation), secret, license, or sbom (CycloneDX component list). Offline by default: uses the cached vulnerability DB and fails with a clear cause when none is cached; set update_db=true to let Trivy download it."
+	return "Run Trivy over a workspace path (no shell, telemetry off). mode=vuln (dependency CVEs), misconfig (IaC: Terraform, Kubernetes, Dockerfile, CloudFormation), secret, license, or sbom (CycloneDX component list). Offline by default: uses the cached vulnerability DB and fails with a clear cause when none is cached; set update_db=true to let Trivy download it. In vuln mode each CVE is marked from the locally cached CISA KEV catalogue and EPSS scores when present, and known-exploited findings are listed first."
 }
 func (t *trivyScanTool) ReadOnly() bool { return true }
 func (t *trivyScanTool) Schema() json.RawMessage {
@@ -79,6 +84,8 @@ type cycloneDX struct {
 
 type trivyFinding struct {
 	severity, line string
+	id             string
+	intel          intelInfo
 }
 
 func (t *trivyScanTool) Execute(ctx context.Context, raw json.RawMessage) (string, error) {
@@ -116,7 +123,7 @@ func (t *trivyScanTool) Execute(ctx context.Context, raw json.RawMessage) (strin
 	if err := json.Unmarshal(res.stdout, &rep); err != nil {
 		return "", t.outputErr(res, args.UpdateDB)
 	}
-	return capRender(renderTrivy(rep, args.Mode, max)), nil
+	return capRender(renderTrivy(rep, args.Mode, max, t.intel)), nil
 }
 
 func (t *trivyScanTool) outputErr(res scannerResult, updateDB bool) error {
@@ -164,7 +171,7 @@ func trivyEnv(updateDB bool) []string {
 	return env
 }
 
-func renderTrivy(rep trivyReport, mode string, max int) string {
+func renderTrivy(rep trivyReport, mode string, max int, intel IntelEndpoint) string {
 	var fs []trivyFinding
 	for _, r := range rep.Results {
 		for _, v := range r.Vulnerabilities {
@@ -172,26 +179,30 @@ func renderTrivy(rep trivyReport, mode string, max int) string {
 			if fix == "" {
 				fix = "no fix"
 			}
-			fs = append(fs, trivyFinding{v.Severity, fmt.Sprintf("%s %s %s@%s (fixed: %s): %s", v.VulnerabilityID, r.Target, v.PkgName, v.InstalledVersion, fix, oneLine(v.Title, 160))})
+			fs = append(fs, trivyFinding{severity: v.Severity, id: v.VulnerabilityID, line: fmt.Sprintf("%s %s %s@%s (fixed: %s): %s", v.VulnerabilityID, r.Target, v.PkgName, v.InstalledVersion, fix, oneLine(v.Title, 160))})
 		}
 		for _, m := range r.Misconfigurations {
 			if m.Status == "PASS" {
 				continue
 			}
-			fs = append(fs, trivyFinding{m.Severity, fmt.Sprintf("%s %s:%d: %s - %s", m.ID, r.Target, m.CauseMetadata.StartLine, oneLine(m.Title, 120), oneLine(m.Message, 160))})
+			fs = append(fs, trivyFinding{severity: m.Severity, line: fmt.Sprintf("%s %s:%d: %s - %s", m.ID, r.Target, m.CauseMetadata.StartLine, oneLine(m.Title, 120), oneLine(m.Message, 160))})
 		}
 		for _, s := range r.Secrets {
-			fs = append(fs, trivyFinding{s.Severity, fmt.Sprintf("%s %s:%d: %s", s.RuleID, r.Target, s.StartLine, oneLine(s.Title, 160))})
+			fs = append(fs, trivyFinding{severity: s.Severity, line: fmt.Sprintf("%s %s:%d: %s", s.RuleID, r.Target, s.StartLine, oneLine(s.Title, 160))})
 		}
 		for _, l := range r.Licenses {
 			where := l.FilePath
 			if where == "" {
 				where = r.Target
 			}
-			fs = append(fs, trivyFinding{l.Severity, fmt.Sprintf("%s (%s) %s in %s", l.Name, l.Category, l.PkgName, where)})
+			fs = append(fs, trivyFinding{severity: l.Severity, line: fmt.Sprintf("%s (%s) %s in %s", l.Name, l.Category, l.PkgName, where)})
 		}
 	}
-	sort.SliceStable(fs, func(i, j int) bool { return severityRank(fs[i].severity) > severityRank(fs[j].severity) })
+	summary := ""
+	if mode == "vuln" {
+		summary = annotateIntel(fs, intel)
+	}
+	sort.SliceStable(fs, func(i, j int) bool { return trivyBefore(fs[i], fs[j]) })
 	counts := map[string]int{}
 	for _, f := range fs {
 		counts[f.severity]++
@@ -199,14 +210,51 @@ func renderTrivy(rep trivyReport, mode string, max int) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "trivy_scan (%s): %d findings across %d targets (CRITICAL=%d HIGH=%d MEDIUM=%d LOW=%d UNKNOWN=%d)\n",
 		mode, len(fs), len(rep.Results), counts["CRITICAL"], counts["HIGH"], counts["MEDIUM"], counts["LOW"], counts["UNKNOWN"])
+	if summary != "" {
+		b.WriteString(summary + "\n")
+	}
 	for i, f := range fs {
 		if i == max {
 			fmt.Fprintf(&b, "... %d more findings not listed (raise max_findings, filter severity or narrow path)\n", len(fs)-max)
 			break
 		}
-		fmt.Fprintf(&b, "- [%s] %s\n", f.severity, f.line)
+		fmt.Fprintf(&b, "- [%s] %s%s\n", f.severity, f.line, f.intel.label())
 	}
 	return b.String()
+}
+
+// annotateIntel marks each CVE from the cached feeds and returns the summary line.
+func annotateIntel(fs []trivyFinding, intel IntelEndpoint) string {
+	var ids []string
+	for _, f := range fs {
+		if strings.HasPrefix(f.id, "CVE-") {
+			ids = append(ids, f.id)
+		}
+	}
+	found, st := intel.lookup(ids)
+	kev := 0
+	for i := range fs {
+		fs[i].intel = found[strings.ToUpper(fs[i].id)]
+		if fs[i].intel.kev {
+			kev++
+		}
+	}
+	line := intelSummary(st)
+	if st.KEVVersion != "" {
+		line += fmt.Sprintf("; %d findings are known exploited", kev)
+	}
+	return line
+}
+
+// trivyBefore orders known-exploited findings first, then by severity, then by EPSS.
+func trivyBefore(a, b trivyFinding) bool {
+	if a.intel.kev != b.intel.kev {
+		return a.intel.kev
+	}
+	if ra, rb := severityRank(a.severity), severityRank(b.severity); ra != rb {
+		return ra > rb
+	}
+	return a.intel.epss > b.intel.epss
 }
 
 func renderSBOM(bom cycloneDX, max int) string {
