@@ -11,13 +11,13 @@ import (
 	"reasonix/internal/tools/sift"
 )
 
-const volatilityUsage = "usage: sift-code volatility <status|pull> [--root DIR]"
+const volatilityUsage = "usage: sift-code volatility <status|pull|stop> [--root DIR]"
 
-// volatilityCommand reports on and pulls the isolated Volatility 3 container
-// image used by volatility_inspect. Pull is explicit so analysis never touches
-// the network.
+// volatilityCommand reports on, pulls, and cleans up the isolated Volatility 3
+// container used by volatility_inspect. Pull is explicit so analysis never
+// touches the network.
 func volatilityCommand(args []string, stdout, stderr io.Writer) int {
-	if len(args) == 0 || (args[0] != "status" && args[0] != "pull") {
+	if len(args) == 0 || (args[0] != "status" && args[0] != "pull" && args[0] != "stop") {
 		fmt.Fprintln(stderr, volatilityUsage)
 		return 2
 	}
@@ -42,11 +42,23 @@ func volatilityCommand(args []string, stdout, stderr io.Writer) int {
 	if args[0] == "pull" {
 		ctx, cancel := context.WithTimeout(context.Background(), 20*time.Minute)
 		defer cancel()
-		if err := sift.PullVolatility(ctx, ep, stdout, stderr); err != nil {
+		img, err := sift.PullVolatility(ctx, ep, stdout, stderr)
+		if err != nil {
 			fmt.Fprintln(stderr, "volatility pull:", err)
 			return 1
 		}
-		fmt.Fprintf(stdout, "volatility image ready: %s\n", ep.Image)
+		fmt.Fprintf(stdout, "volatility image ready: %s\n", img)
+		return 0
+	}
+	if args[0] == "stop" {
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+		defer cancel()
+		n, err := sift.StopVolatility(ctx, ep)
+		if err != nil {
+			fmt.Fprintln(stderr, "volatility stop:", err)
+			return 1
+		}
+		fmt.Fprintf(stdout, "removed %d volatility container(s)\n", n)
 		return 0
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)

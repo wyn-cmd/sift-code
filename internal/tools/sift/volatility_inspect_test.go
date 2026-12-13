@@ -111,13 +111,16 @@ func TestVolatilityRunArgsAreHardenedAndOffline(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	args := h.runArgs(ep, "/work/mem.raw", "windows.pstree", []string{"--pid", "444"})
+	args := h.runArgs(ep, "sift-code-vol-deadbeef", "/work/mem.raw", "windows.pstree", []string{"--pid", "444"})
 	joined := strings.Join(args, " ")
 	for _, want := range []string{
 		"run --rm --pull never",
+		"--name sift-code-vol-deadbeef",
 		"--network none",
 		"--read-only",
 		"--tmpfs /tmp:rw,noexec,nosuid,size=256m",
+		"-e HOME=/tmp",
+		"-e XDG_CACHE_HOME=/tmp/.cache",
 		"--memory 4g",
 		"--cpus 2",
 		"--pids-limit 256",
@@ -201,5 +204,58 @@ func TestVolatilityToolExecuteStubRuntime(t *testing.T) {
 	}
 	if !strings.Contains(out, "beacon.exe") || !strings.Contains(out, "volatility windows.pslist (dump.raw): 1 rows") {
 		t.Fatalf("unexpected output: %s", out)
+	}
+}
+
+func TestVolatilityFilterAndErrorPaths(t *testing.T) {
+	root := testenv.TempDir(t)
+	if err := os.WriteFile(filepath.Join(root, "dump.raw"), []byte("RAW"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	tool := newVolatilityInspectTool(root, VolatilityEndpoint{Runtime: "podman", Image: "local/vol3:test"})
+	tool.host.lookPath = func(bin string) (string, error) { return "/usr/bin/podman", nil }
+	tool.host.nextName = func() string { return "sift-code-vol-test123" }
+
+	var cleaned []string
+	tool.host.inspect = func(ctx context.Context, bin string, args ...string) (string, error) {
+		if len(args) >= 3 && args[0] == "rm" && args[1] == "-f" {
+			cleaned = append(cleaned, args[2])
+		}
+		return "{}", nil
+	}
+
+	// Filter narrows parsed rows case-insensitively before max_rows truncation.
+	tool.host.run = func(ctx context.Context, bin string, args []string, timeout time.Duration) (scannerResult, error) {
+		return scannerResult{stdout: []byte(`[
+			{"PID": 4, "ImageFileName": "System", "__children": []},
+			{"PID": 1337, "ImageFileName": "Beacon.exe", "__children": []},
+			{"PID": 2000, "ImageFileName": "svchost.exe", "__children": []}
+		]`)}, nil
+	}
+	out, err := tool.Execute(context.Background(), json.RawMessage(`{"image":"dump.raw","plugin":"windows.pslist","filter":"beacon"}`))
+	if err != nil {
+		t.Fatalf("filtered Execute failed: %v", err)
+	}
+	if !strings.Contains(out, `matched 1/3`) || !strings.Contains(out, "Beacon.exe") || strings.Contains(out, "svchost.exe") {
+		t.Fatalf("unexpected filtered output: %s", out)
+	}
+
+	// Non-zero exit with empty JSON array and missing-symbol stderr surfaces a hint.
+	tool.host.run = func(ctx context.Context, bin string, args []string, timeout time.Duration) (scannerResult, error) {
+		return scannerResult{stdout: []byte(`[]`), stderr: "Unsatisfied requirement plugins.Linux: missing symbol table", exitCode: 1}, nil
+	}
+	if _, err := tool.Execute(context.Background(), json.RawMessage(`{"image":"dump.raw","plugin":"linux.pslist"}`)); !errors.Is(err, ErrVolatilityOutput) || !strings.Contains(err.Error(), "symbols_dir") {
+		t.Fatalf("missing symbol err = %v, want ErrVolatilityOutput with symbols_dir hint", err)
+	}
+
+	// Timeout triggers best-effort rm -f on the container name.
+	tool.host.run = func(ctx context.Context, bin string, args []string, timeout time.Duration) (scannerResult, error) {
+		return scannerResult{}, ErrVolatilityTimeout
+	}
+	if _, err := tool.Execute(context.Background(), json.RawMessage(`{"image":"dump.raw","plugin":"windows.pslist"}`)); !errors.Is(err, ErrVolatilityTimeout) {
+		t.Fatalf("timeout err = %v, want ErrVolatilityTimeout", err)
+	}
+	if !slices.Equal(cleaned, []string{"sift-code-vol-test123"}) {
+		t.Fatalf("timeout cleanup called rm -f on %v, want [sift-code-vol-test123]", cleaned)
 	}
 }

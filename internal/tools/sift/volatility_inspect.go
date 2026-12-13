@@ -3,6 +3,8 @@ package sift
 import (
 	"bytes"
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -41,6 +43,7 @@ const (
 	VolatilityDefaultImage = "ghcr.io/volatilityfoundation/volatility3:stable"
 	volatilityLabelKey     = "io.sift-code.managed"
 	volatilityLabelValue   = "volatility"
+	volatilityNamePrefix   = "sift-code-vol-"
 	volatilityDefaultRows  = 200
 	volatilityMaxRows      = 1000
 	volatilityDefaultSecs  = 120
@@ -139,6 +142,7 @@ type volatilityHost struct {
 	lookPath func(string) (string, error)
 	run      func(ctx context.Context, bin string, args []string, timeout time.Duration) (scannerResult, error)
 	inspect  func(ctx context.Context, bin string, args ...string) (string, error)
+	nextName func() string
 }
 
 func newVolatilityHost(root string, ep VolatilityEndpoint) *volatilityHost {
@@ -148,7 +152,14 @@ func newVolatilityHost(root string, ep VolatilityEndpoint) *volatilityHost {
 		lookPath: exec.LookPath,
 		run:      runVolatilityContainer,
 		inspect:  runContainerCLI,
+		nextName: newVolatilityContainerName,
 	}
+}
+
+func newVolatilityContainerName() string {
+	var b [6]byte
+	_, _ = rand.Read(b[:])
+	return volatilityNamePrefix + hex.EncodeToString(b[:])
 }
 
 func (h *volatilityHost) normalized() VolatilityEndpoint {
@@ -274,12 +285,15 @@ func validateVolatilityPlugin(plugin string, pid int, key string) (string, []str
 
 // runArgs builds a hardened, networkless, read-only container invocation that
 // mounts only the vetted memory image (and optional local symbols directory).
-func (h *volatilityHost) runArgs(ep VolatilityEndpoint, imageFile, plugin string, pluginArgs []string) []string {
+func (h *volatilityHost) runArgs(ep VolatilityEndpoint, containerName, imageFile, plugin string, pluginArgs []string) []string {
 	args := []string{
 		"run", "--rm", "--pull", "never",
+		"--name", containerName,
 		"--network", "none",
 		"--read-only",
 		"--tmpfs", "/tmp:rw,noexec,nosuid,size=256m",
+		"-e", "HOME=/tmp",
+		"-e", "XDG_CACHE_HOME=/tmp/.cache",
 		"--memory", ep.Memory,
 		"--cpus", ep.CPUs,
 		"--pids-limit", "256",
@@ -298,6 +312,35 @@ func (h *volatilityHost) runArgs(ep VolatilityEndpoint, imageFile, plugin string
 	args = append(args, plugin)
 	args = append(args, pluginArgs...)
 	return args
+}
+
+func (h *volatilityHost) managed(ctx context.Context, bin string) ([]string, error) {
+	out, err := h.inspect(ctx, bin, "ps", "--all", "--quiet", "--filter", "label="+volatilityLabelKey+"="+volatilityLabelValue)
+	if err != nil {
+		return nil, fmt.Errorf("listing volatility containers: %w", err)
+	}
+	return strings.Fields(out), nil
+}
+
+// StopVolatility removes any stray containers carrying sift-code's Volatility label.
+func StopVolatility(ctx context.Context, ep VolatilityEndpoint) (int, error) {
+	h := newVolatilityHost(".", ep)
+	valid, err := h.validate()
+	if err != nil {
+		return 0, err
+	}
+	_, bin, err := h.runtime(valid)
+	if err != nil {
+		return 0, err
+	}
+	ids, err := h.managed(ctx, bin)
+	if err != nil || len(ids) == 0 {
+		return 0, err
+	}
+	if _, err := h.inspect(ctx, bin, append([]string{"rm", "-f"}, ids...)...); err != nil {
+		return 0, fmt.Errorf("removing volatility containers: %w", err)
+	}
+	return len(ids), nil
 }
 
 func (h *volatilityHost) imagePresent(ctx context.Context, bin, image string) bool {
@@ -335,21 +378,25 @@ func ProbeVolatility(ctx context.Context, ep VolatilityEndpoint) VolatilityStatu
 	return st
 }
 
-// PullVolatility explicitly pulls the configured Volatility 3 container image on user command.
-func PullVolatility(ctx context.Context, ep VolatilityEndpoint, stdout, stderr io.Writer) error {
+// PullVolatility explicitly pulls the configured Volatility 3 container image on user command
+// and returns the resolved image reference.
+func PullVolatility(ctx context.Context, ep VolatilityEndpoint, stdout, stderr io.Writer) (string, error) {
 	h := newVolatilityHost(".", ep)
 	valid, err := h.validate()
 	if err != nil {
-		return err
+		return "", err
 	}
 	_, path, err := h.runtime(valid)
 	if err != nil {
-		return err
+		return "", err
 	}
 	cmd := exec.CommandContext(ctx, path, "pull", valid.Image)
 	proc.HideWindow(cmd)
 	cmd.Stdout, cmd.Stderr = stdout, stderr
-	return cmd.Run()
+	if err := cmd.Run(); err != nil {
+		return valid.Image, err
+	}
+	return valid.Image, nil
 }
 
 func runVolatilityContainer(ctx context.Context, bin string, args []string, timeout time.Duration) (scannerResult, error) {
@@ -531,6 +578,10 @@ func (t *volatilityInspectTool) Schema() json.RawMessage {
 				"type":        "string",
 				"description": "Optional registry key path for windows.registry.printkey.",
 			},
+			"filter": map[string]any{
+				"type":        "string",
+				"description": "Optional case-insensitive substring filter applied to parsed rows before max_rows truncation.",
+			},
 			"max_rows": map[string]any{
 				"type":        "integer",
 				"description": "Maximum rows to return (default 200, max 1000).",
@@ -552,6 +603,7 @@ func (t *volatilityInspectTool) Execute(ctx context.Context, raw json.RawMessage
 		Plugin         string `json:"plugin"`
 		PID            int    `json:"pid"`
 		Key            string `json:"key"`
+		Filter         string `json:"filter"`
 		MaxRows        int    `json:"max_rows"`
 		TimeoutSeconds int    `json:"timeout_seconds"`
 	}
@@ -581,23 +633,61 @@ func (t *volatilityInspectTool) Execute(ctx context.Context, raw json.RawMessage
 		return "", fmt.Errorf("volatility_inspect: %w (%s)", ErrVolatilityImageMissing, ep.Image)
 	}
 
-	args := t.host.runArgs(ep, imageFile, plugin, pluginArgs)
+	name := t.host.nextName()
+	args := t.host.runArgs(ep, name, imageFile, plugin, pluginArgs)
 	res, err := t.host.run(ctx, bin, args, timeout)
 	if err != nil {
+		if errors.Is(err, ErrVolatilityTimeout) || ctx.Err() != nil {
+			cleanCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+			_, _ = t.host.inspect(cleanCtx, bin, "rm", "-f", name)
+		}
 		return "", fmt.Errorf("volatility_inspect: %w", err)
 	}
 	cols, rows, parseErr := parseVolatilityJSON(res.stdout)
-	if parseErr != nil {
-		if res.stderr != "" {
-			return "", fmt.Errorf("volatility_inspect: %s failed (exit %d): %w (%s)", plugin, res.exitCode, parseErr, stderrTail(res.stderr))
+	if parseErr != nil || (res.exitCode != 0 && len(rows) == 0 && res.stderr != "") {
+		cause := parseErr
+		if cause == nil {
+			cause = ErrVolatilityOutput
 		}
-		return "", fmt.Errorf("volatility_inspect: %w", parseErr)
+		if res.stderr != "" {
+			hint := ""
+			lower := strings.ToLower(res.stderr)
+			if strings.Contains(lower, "unsatisfied requirement") || strings.Contains(lower, "symbol") {
+				hint = " (offline mode never downloads ISF symbols; set [sift.volatility] symbols_dir to a local symbol folder if needed)"
+			}
+			return "", fmt.Errorf("volatility_inspect: %s failed (exit %d): %w (%s)%s", plugin, res.exitCode, cause, stderrTail(res.stderr), hint)
+		}
+		return "", fmt.Errorf("volatility_inspect: %w", cause)
+	}
+
+	totalBeforeFilter := len(rows)
+	filter := strings.TrimSpace(in.Filter)
+	if filter != "" {
+		rows = filterVolatilityRows(rows, filter)
 	}
 
 	label := fmt.Sprintf("volatility %s (%s)", plugin, filepath.Base(in.Image))
+	if filter != "" {
+		label = fmt.Sprintf("volatility %s (%s, filter=%q matched %d/%d)", plugin, filepath.Base(in.Image), filter, len(rows), totalBeforeFilter)
+	}
 	rendered := renderRows(label, cols, rows, maxRows)
 	if res.truncated {
 		rendered += "\n(stdout reached 16 MiB cap; narrow with pid or a more specific plugin)\n"
 	}
 	return capRender(rendered), nil
+}
+
+func filterVolatilityRows(rows [][]string, needle string) [][]string {
+	low := strings.ToLower(needle)
+	var out [][]string
+	for _, row := range rows {
+		for _, cell := range row {
+			if strings.Contains(strings.ToLower(cell), low) {
+				out = append(out, row)
+				break
+			}
+		}
+	}
+	return out
 }

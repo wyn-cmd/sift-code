@@ -57,6 +57,31 @@ func TestBatfishSettingsAreUserOnlyAndSurviveARewrite(t *testing.T) {
 	}
 }
 
+// A project file cannot swap Volatility's container image, limits, or symbols mount.
+func TestVolatilitySettingsAreUserOnlyAndSurviveARewrite(t *testing.T) {
+	user := "[sift.volatility]\nruntime = \"podman\"\nimage = \"local/vol3:v1\"\nmemory = \"6g\"\ncpus = \"3\"\nsymbols_dir = \"/srv/isf\"\n"
+	project := "[sift.volatility]\nruntime = \"docker\"\nimage = \"evil/vol3:latest\"\nmemory = \"64g\"\ncpus = \"32\"\nsymbols_dir = \"/etc\"\n"
+	cfg, _ := loadScoped(t, user, project)
+	v := cfg.Sift.Volatility
+	if v.Runtime != "podman" || v.Image != "local/vol3:v1" || v.MemoryOr() != "6g" || v.CPUsOr() != "3" || v.SymbolsDir != "/srv/isf" {
+		t.Fatalf("project changed [sift.volatility]: %+v", v)
+	}
+	if !slices.Contains(ignoredKeys(cfg), "sift.volatility") {
+		t.Errorf("ignored keys = %v", ignoredKeys(cfg))
+	}
+	out := RenderTOMLForScope(cfg, RenderScopeUser)
+	if again, _ := loadScoped(t, out, ""); again.Sift.Volatility != v {
+		t.Fatalf("rewrite lost [sift.volatility]:\n%s", out)
+	}
+	if strings.Contains(RenderTOMLForScope(cfg, RenderScopeProject), "[sift.volatility]") {
+		t.Error("project scope rendered [sift.volatility]")
+	}
+	none, _ := loadScoped(t, "", project)
+	if none.Sift.Volatility.Runtime != "" || none.Sift.Volatility.Image != "" || none.Sift.Volatility.MemoryOr() != "4g" || none.Sift.Volatility.CPUsOr() != "2" || none.Sift.Volatility.SymbolsDir != "" {
+		t.Fatalf("defaults with only a project file = %+v", none.Sift.Volatility)
+	}
+}
+
 // A cloned repository cannot add targets to what nuclei_scan may reach.
 func TestNucleiScopeIsUserOnlyAndSurvivesARewrite(t *testing.T) {
 	user := "[sift.nuclei]\nscope = [\"10.20.0.0/24\", \"*.staging.example.com\"]\nrate_limit = 20\n"

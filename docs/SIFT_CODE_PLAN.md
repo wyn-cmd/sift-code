@@ -196,14 +196,15 @@ Read-only scanners over files already in the workspace. Registered only for hard
 
 #### Group 7 -> `v0.7.0` Memory forensics (In progress on `feat/v0.7.0-volatility`)
 - [x] **Volatility 3** (`volatility_inspect` in `sec-triage`) parses untrusted memory images inside an isolated, networkless container with read-only mounts & resource caps.
-  - Sandbox design launches `podman` (else `docker`) with `--rm`, `--pull never`, `--network none`, `--read-only`, `--tmpfs /tmp:rw,noexec,nosuid,size=256m`, `--memory` (default `4g`), `--cpus` (default `2`), `--pids-limit 256`, `--cap-drop ALL`, & `--security-opt no-new-privileges`.
+  - Sandbox design launches `podman` (else `docker`) with `--rm`, `--pull never`, `--network none`, `--read-only`, `--tmpfs /tmp:rw,noexec,nosuid,size=256m`, & `-e HOME=/tmp` / `XDG_CACHE_HOME=/tmp/.cache`.
+  - Container limits enforce `--memory` (default `4g`), `--cpus` (default `2`), `--pids-limit 256`, `--cap-drop ALL`, `--security-opt no-new-privileges`, & a unique `sift-code-vol-*` name cleaned up with `rm -f` on timeout.
   - Mounts only the single workspace-confined regular image file read-only at `/evidence/image` (rejecting symlinks & traversal outside the workspace) & an optional user-configured local ISF symbols folder read-only at `/symbols`.
   - Runs Volatility 3 with `--offline -r json` against a strict allow-list of read-only Windows, Linux, macOS, & banner/ISF plugins (deliberately excluding credential dumpers such as `hashdump`, `cachedump`, & `lsadump`, & exposing no file-dumping flags).
-  - Flattens `__children` tree rows cleanly into bounded tabular output (default 200 rows, max 1000, stdout capped at 16 MiB, rendered output capped at 24 KiB, timeout default 120 s / max 600 s).
+  - Flattens `__children` tree rows cleanly into bounded tabular output with optional case-insensitive `filter` matching before `max_rows` truncation (default 200 rows, max 1000, stdout capped at 16 MiB, rendered output capped at 24 KiB, timeout default 120 s / max 600 s).
   - User-only `[sift.volatility]` settings (`runtime`, `image`, `memory`, `cpus`, `symbols_dir`) are declared `Guarded` & cannot be overridden by project configs.
-  - CLI management uses `sift-code volatility status` & `sift-code volatility pull` (pull is explicit so analysis never touches the network), & `sift-code doctor sift` reports Volatility settings.
+  - CLI management uses `sift-code volatility status`, `sift-code volatility pull` (pull is explicit so analysis never touches the network), & `sift-code volatility stop` (removes stray labelled containers), & `sift-code doctor sift` reports Volatility settings.
   - Added the `/mem-forensics` read-only embedded skill & updated `/ctf-forensics` & `/incident-triage` to drive `volatility_inspect`.
-  - Verified by unit tests against a stub container runtime & the `boot.Build` composition effect test confirming `volatility_inspect` reaches the provider only for `builtin:sec-triage`.
+  - Verified by unit tests against a stub container runtime, user-only config scoping tests, & `boot.Build` effect tests confirming `volatility_inspect` reaches the provider only for `builtin:sec-triage` & secrets in its output are redacted before LLM egress.
   - Not yet run against a live Volatility 3 container image & real memory dump.
 
 ---
