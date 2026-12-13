@@ -654,7 +654,7 @@ func (t *volatilityInspectTool) Execute(ctx context.Context, raw json.RawMessage
 			hint := ""
 			lower := strings.ToLower(res.stderr)
 			if strings.Contains(lower, "unsatisfied requirement") || strings.Contains(lower, "symbol") {
-				hint = " (offline mode never downloads ISF symbols; set [sift.volatility] symbols_dir to a local symbol folder if needed)"
+				hint = " (offline mode never downloads ISF symbols, so set [sift.volatility] symbols_dir to a local symbol folder if needed)"
 			}
 			return "", fmt.Errorf("volatility_inspect: %s failed (exit %d): %w (%s)%s", plugin, res.exitCode, cause, stderrTail(res.stderr), hint)
 		}
@@ -673,7 +673,7 @@ func (t *volatilityInspectTool) Execute(ctx context.Context, raw json.RawMessage
 	}
 	rendered := renderRows(label, cols, rows, maxRows)
 	if res.truncated {
-		rendered += "\n(stdout reached 16 MiB cap; narrow with pid or a more specific plugin)\n"
+		rendered += "\n(stdout reached 16 MiB cap, narrow with pid, filter, or a more specific plugin)\n"
 	}
 	return capRender(rendered), nil
 }

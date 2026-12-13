@@ -194,7 +194,7 @@ Read-only scanners over files already in the workspace. Registered only for hard
 - Scope is static analysis & vulnerability explanation only. Exploit generation is deliberately not built, so the skills name & locate a bug class & explain why it is reachable while stopping short of a working payload.
 - `sift-code` is model-agnostic, so the analysis output is available to whatever model the user configures.
 
-#### Group 7 -> `v0.7.0` Memory forensics (In progress on `feat/v0.7.0-volatility`)
+#### Group 7 -> `v0.7.0` Memory forensics (Done)
 - [x] **Volatility 3** (`volatility_inspect` in `sec-triage`) parses untrusted memory images inside an isolated, networkless container with read-only mounts & resource caps.
   - Sandbox design launches `podman` (else `docker`) with `--rm`, `--pull never`, `--network none`, `--read-only`, `--tmpfs /tmp:rw,noexec,nosuid,size=256m`, & `-e HOME=/tmp` / `XDG_CACHE_HOME=/tmp/.cache`.
   - Container limits enforce `--memory` (default `4g`), `--cpus` (default `2`), `--pids-limit 256`, `--cap-drop ALL`, `--security-opt no-new-privileges`, & a unique `sift-code-vol-*` name cleaned up with `rm -f` on timeout.

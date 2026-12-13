@@ -16,16 +16,16 @@ You are triaging a memory image in a **strictly read-only** posture. Every call 
    - Run `volatility_inspect` with `banners.Banners` or `windows.info` to confirm the OS family, kernel build, & architecture.
    - If the container image is missing locally, stop & tell the user to run `sift-code volatility pull`. If Linux or macOS symbols are missing, mention `[sift.volatility] symbols_dir`.
 2. **Enumerate processes & execution context**
-   - **Windows**: run `windows.pstree` & `windows.psscan` (to spot unlinked processes), then `windows.cmdline` & `windows.envars` for suspicious PIDs.
-   - **Linux**: run `linux.pstree`, `linux.psscan`, & `linux.bash`, then `linux.envars` or `linux.proc` for suspicious PIDs.
-   - **macOS**: run `mac.pstree` & `mac.bash`.
+   - On Windows, run `windows.pstree` & `windows.psscan` (to spot unlinked processes), then `windows.cmdline` & `windows.envars` for suspicious PIDs.
+   - On Linux, run `linux.pstree`, `linux.psscan`, & `linux.bash`, then `linux.envars` or `linux.proc` for suspicious PIDs.
+   - On macOS, run `mac.pstree` & `mac.bash`.
 3. **Check network & code injection**
-   - **Windows**: run `windows.netscan` (or `windows.netstat`), `windows.malfind`, `windows.dlllist`, `windows.ldrmodules`, & `windows.handles` narrowed with `pid`.
-   - **Linux**: run `linux.sockstat`, `linux.lsof`, `linux.malfind`, `linux.elfs`, `linux.lsmod`, & `linux.hidden_modules`.
-   - **macOS**: run `mac.netstat`, `mac.lsof`, `mac.malfind`, & `mac.lsmod`.
+   - On Windows, run `windows.netscan` (or `windows.netstat`), `windows.malfind`, `windows.dlllist`, `windows.ldrmodules`, & `windows.handles` narrowed with `pid` or `filter`.
+   - On Linux, run `linux.sockstat`, `linux.lsof`, `linux.malfind`, `linux.elfs`, `linux.lsmod`, & `linux.hidden_modules`.
+   - On macOS, run `mac.netstat`, `mac.lsof`, `mac.malfind`, & `mac.lsmod`.
 4. **Check persistence & kernel integrity**
-   - **Windows**: run `windows.svcscan`, `windows.scheduled_tasks`, `windows.modules`, `windows.ssdt`, & `windows.registry.printkey` for Run keys.
-   - **Linux / macOS**: run `linux.check_syscall` / `linux.check_modules` or `mac.check_syscall`.
+   - On Windows, run `windows.svcscan`, `windows.scheduled_tasks`, `windows.modules`, `windows.ssdt`, & `windows.registry.printkey` for Run keys.
+   - On Linux & macOS, run `linux.check_syscall` / `linux.check_modules` or `mac.check_syscall`.
 5. **Correlate & extract indicators**
    - Pair suspicious PIDs, command lines, & remote endpoints with `ioc_extract` so every reported IP, domain, URL, & hash is defanged.
 
