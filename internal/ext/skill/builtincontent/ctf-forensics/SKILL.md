@@ -22,7 +22,7 @@ Recover what is hidden in an artifact without altering it. Treat every file as u
    - files reassembled from a stream (export & re-triage them).
 3. **Images (stego):** `file_carve` first, then `binwalk` for anything it maps; `foremost`/`binwalk -e` to carve them; `steghide extract` when a passphrase is given or guessable; check LSBs & multiple bit-planes for PNG/BMP. An appended ZIP after image EOF is common.
 4. **Archives & documents (PDF, office, .kdbx):** carve embedded objects; for a password-protected KeePass `.kdbx` or ZIP, derive the hash & crack with `john` against a wordlist (note this is offline cracking of a provided artifact, not an online attack). Read PDF object streams for hidden text or attachments.
-5. **Memory dumps:** if Volatility is available, enumerate processes, network connections, & command lines, then dump the suspicious process & re-triage it. (A native memory-forensics tool is a planned sift-code feature; until then drive the external CLI through the sandbox.)
+5. **Memory dumps:** use `volatility_inspect` (or the `/mem-forensics` skill) to enumerate OS metadata, processes (`windows.pstree`, `linux.pstree`), command lines, network connections, & injected regions inside the isolated offline container.
 
 Use `file_carve` with `op: "hexdump"` to read a suspicious region, & `crypto_decode` on any encoded blob you recover.
 

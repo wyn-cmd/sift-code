@@ -112,6 +112,7 @@ Pick a mode with `--agent-composition <id>` at launch, or from the `/agent` menu
 - **Detection & intelligence:** `sigma_check` validates Sigma rules & tests them against sample logs; `ioc_extract` pulls defanged indicators out of reports & logs. Run `sift-code intel update` once to cache the CISA KEV catalogue & EPSS scores, & `trivy_scan` will list known-exploited vulnerabilities first.
 - **Static binary analysis:** `binary_triage` parses a workspace binary natively, never running it, & reports its architecture, mitigations, memory-unsafe imports, sections, strings, & the vulnerability classes its structure suggests. Read-only RE triage for CTF rev/pwn, firmware, & malware.
 - **Crypto & forensics helpers:** `crypto_decode` decodes common encodings, brute-forces Caesar & single-byte XOR, & reports entropy & likely hash types. `file_carve` maps embedded files, finds data appended after a container ends, & hexdumps a region. Both are offline & read-only.
+- **Memory forensics:** `volatility_inspect` runs an allow-list of read-only Volatility 3 plugins inside an isolated, networkless container with a read-only image mount & CPU/memory limits. Pull the image explicitly with `sift-code volatility pull` & check status with `sift-code volatility status`.
 - **Live network state:** SuzieQ (`suzieq_query`), a read-only NetBox MCP preset (`sift-code mcp add --preset netbox`), & Batfish (`batfish_query`), whose local container starts only after you approve it.
 - **Active scanning:** `nuclei_scan` reaches only targets in your scan scope or ones you approve, runs HTTP templates only, & never runs DoS, fuzz, brute-force, or intrusive templates. Manage it with `sift-code nuclei status`, `sift-code nuclei scope add|list|remove`, & `sift-code nuclei update-templates`.
 - **Device automation:** `nornir_get` reads device state; `nornir_change` shows you the diff each device computed & commits nothing you have not approved, with an automatic rollback timer. Every device must be inside your device scope. Set it up with `sift-code nornir setup` & `sift-code nornir scope add`.
@@ -122,7 +123,7 @@ Run `sift-code doctor sift` to see which scanners are installed, how each tool i
 
 Built-in playbooks you invoke by name:
 
-- **Security triage:** `/sec-audit`, `/incident-triage`, `/linux-host-triage`, `/web-log-intrusion`, `/container-image-audit`, `/vuln-prioritise`, `/k8s-audit`, & `/detection-rule`.
+- **Security triage:** `/sec-audit`, `/incident-triage`, `/mem-forensics`, `/linux-host-triage`, `/web-log-intrusion`, `/container-image-audit`, `/vuln-prioritise`, `/k8s-audit`, & `/detection-rule`.
 - **CTF & reverse engineering:** `/ctf` routes a challenge to `/ctf-rev`, `/ctf-crypto`, or `/ctf-forensics`. These do static analysis & vulnerability explanation; they do not generate exploits.
 - **Network:** `/net-review`, `/linux-net-diag`, `/pcap-hunt`, `/dns-exfil-hunt`, & `/network-change-review`.
 - **Active:** `/web-scan`.

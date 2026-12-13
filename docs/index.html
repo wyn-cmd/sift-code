@@ -293,6 +293,10 @@
               <li><code>yara_scan</code></li>
               <li><code>tshark_inspect</code></li>
               <li><code>osquery_query</code></li>
+              <li><code>gitleaks_scan</code></li>
+              <li><code>sigma_check</code></li>
+              <li><code>binary_triage</code></li>
+              <li><code>volatility_inspect</code></li>
             </ul>
           </article>
 
@@ -422,6 +426,28 @@
             <div class="tool-head"><code>suzieq_query</code><span class="badge-cat badge-teal">Live Read-Only</span></div>
             <p>GET-only SuzieQ REST API v2 client with allowlisted tables/verbs, user-only endpoint config, TLS verification, &amp; redirect refusal.</p>
           </article>
+          <article class="tool-card" data-cat="scanners">
+            <div class="tool-head"><code>gitleaks_scan</code><span class="badge-cat badge-sky">Sandboxed</span></div>
+            <p>Scans git history or directories inside the OS sandbox with <code>--redact</code>, honouring <code>.gitleaks.toml</code> without exposing raw secrets or author emails.</p>
+          </article>
+          <article class="tool-card" data-cat="scanners">
+            <div class="tool-head"><code>kube_bench</code><span class="badge-cat badge-sky">Sandboxed</span></div>
+            <p>Runs CIS Kubernetes benchmark checks on the current node with enumerated targets, returning FAIL &amp; WARN checks with remediation guidance.</p>
+          </article>
+          <article class="tool-card" data-cat="scanners">
+            <div class="tool-head"><code>volatility_inspect</code><span class="badge-cat badge-sky">Isolated Container</span></div>
+            <p>Offline Volatility 3 memory forensics in a networkless, read-only container with CPU/memory caps, single-file image mounts, &amp; an allow-list of triage plugins.</p>
+          </article>
+
+          <article class="tool-card" data-cat="native">
+            <div class="tool-head"><code>sigma_check &amp; ioc_extract</code><span class="badge-cat badge-teal">Native Go</span></div>
+            <p>Validates &amp; tests Sigma detection rules against sample logs, extracts defanged IOCs offline, &amp; enriches CVEs with cached CISA KEV &amp; EPSS intelligence.</p>
+          </article>
+          <article class="tool-card" data-cat="native">
+            <div class="tool-head"><code>binary_triage / carve / decode</code><span class="badge-cat badge-teal">Native Go</span></div>
+            <p>Read-only static ELF triage (mitigations, unsafe imports, sections), embedded container carving &amp; hexdumps, &amp; offline encoding/XOR analysis.</p>
+          </article>
+
           <article class="tool-card" data-cat="live">
             <div class="tool-head"><code>batfish_query</code><span class="badge-cat badge-teal">Pre-Change</span></div>
             <p>Pure-Go Batfish v2 coordinator client with 26 allowlisted questions, before/after snapshot diffs, &amp; approval-gated loopback container start.</p>
@@ -463,6 +489,14 @@
           <article class="tool-card" data-cat="skills">
             <div class="tool-head"><code>/web-scan</code><span class="badge-cat badge-rose">Skill</span></div>
             <p>Authorized web target assessment driving <code>nuclei_scan</code> from quick profiles to targeted CVE checks within user-approved scope.</p>
+          </article>
+          <article class="tool-card" data-cat="skills">
+            <div class="tool-head"><code>/mem-forensics</code><span class="badge-cat badge-rose">Skill</span></div>
+            <p>Read-only memory dump triage playbook orchestrating <code>volatility_inspect</code> across OS profiles, process trees, sockets, injection, &amp; persistence.</p>
+          </article>
+          <article class="tool-card" data-cat="skills">
+            <div class="tool-head"><code>/ctf</code><span class="badge-cat badge-rose">Skill</span></div>
+            <p>Routes static RE, crypto, &amp; forensics challenges to <code>/ctf-rev</code>, <code>/ctf-crypto</code>, &amp; <code>/ctf-forensics</code> for read-only analysis &amp; bug explanation.</p>
           </article>
         </div>
       </div>

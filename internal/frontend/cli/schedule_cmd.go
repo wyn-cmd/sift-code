@@ -36,6 +36,9 @@ func unknownCommand(cmd string, rest []string) int {
 	if cmd == "intel" {
 		return intelCommand(rest, os.Stdout, os.Stderr)
 	}
+	if cmd == "volatility" {
+		return volatilityCommand(rest, os.Stdout, os.Stderr)
+	}
 	fmt.Fprintf(os.Stderr, i18n.M.UnknownCommandFmt+"\n\n", cmd)
 	usage()
 	return 2

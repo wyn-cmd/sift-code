@@ -32,14 +32,14 @@ func TestSiftScannerToolsReachProviderOnlyForHardenedCompositions(t *testing.T) 
 	writeFile(t, root, "reasonix.toml", fmt.Sprintf("default_model = \"test-model\"\n[[providers]]\nname=\"test-model\"\nkind=\"openai\"\nbase_url=%q\nmodel=\"x\"\n", server.URL+"/v1"))
 	approveWorkspaceAt(t, home, root)
 
-	all := []string{"semgrep_scan", "trivy_scan", "yara_scan", "tshark_inspect", "osquery_query", "gitleaks_scan", "kube_bench", "sigma_check", "ioc_extract", "binary_triage", "crypto_decode", "file_carve",
+	all := []string{"semgrep_scan", "trivy_scan", "yara_scan", "tshark_inspect", "osquery_query", "gitleaks_scan", "kube_bench", "sigma_check", "ioc_extract", "binary_triage", "crypto_decode", "file_carve", "volatility_inspect",
 		"suzieq_query", "batfish_query", "nuclei_scan", "nornir_get", "nornir_change"}
 	cases := []struct {
 		selection string
 		want      []string
 	}{
 		{"", nil},
-		{"builtin:sec-triage", all[:12]},
+		{"builtin:sec-triage", all[:13]},
 		{"builtin:net-diag", []string{"trivy_scan", "tshark_inspect", "osquery_query", "ioc_extract", "suzieq_query", "batfish_query", "nornir_get"}},
 		{"builtin:sec-active", []string{"semgrep_scan", "trivy_scan", "nuclei_scan"}},
 		{"builtin:net-change", []string{"suzieq_query", "batfish_query", "nornir_get", "nornir_change"}},

@@ -30,5 +30,12 @@ func registerSift(reg *tool.Registry, cfg *config.Config, root string, bash sand
 				return sift.NornirCredentials{Username: u.Value, Password: p.Value, Secret: s.Value}, u.Set && p.Set
 			}},
 		Intel: sift.IntelEndpoint{Dir: cfg.Sift.Intel.Dir},
+		Volatility: sift.VolatilityEndpoint{
+			Runtime:    cfg.Sift.Volatility.Runtime,
+			Image:      cfg.Sift.Volatility.Image,
+			Memory:     cfg.Sift.Volatility.MemoryOr(),
+			CPUs:       cfg.Sift.Volatility.CPUsOr(),
+			SymbolsDir: cfg.Sift.Volatility.SymbolsDir,
+		},
 	})
 }
