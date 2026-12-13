@@ -13,11 +13,12 @@ import (
 // targets in scope or approved, the Nornir tools only devices in scope, and the
 // intel readers only the local feed cache.
 type Endpoints struct {
-	SuzieQ  SuzieQEndpoint
-	Batfish BatfishEndpoint
-	Nuclei  NucleiEndpoint
-	Nornir  NornirEndpoint
-	Intel   IntelEndpoint
+	SuzieQ     SuzieQEndpoint
+	Batfish    BatfishEndpoint
+	Nuclei     NucleiEndpoint
+	Nornir     NornirEndpoint
+	Intel      IntelEndpoint
+	Volatility VolatilityEndpoint
 }
 
 // Register adds the sift-code triage tools to reg, confined to workspaceRoot.
@@ -53,6 +54,7 @@ func Register(reg *tool.Registry, workspaceRoot string, sb sandbox.Spec, ep Endp
 	nornir := nornirHost{h: scanners, ep: ep.Nornir}
 	reg.Add(newNornirGetTool(nornir))
 	reg.Add(newNornirChangeTool(nornir))
+	reg.Add(newVolatilityInspectTool(root, ep.Volatility))
 }
 
 // resolveConfinedPath resolves rel (or abs) inside workspaceRoot and rejects traversal outside it.

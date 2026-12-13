@@ -1,7 +1,7 @@
 ---
 owner: "@wyn-cmd"
 status: active
-reviewed: 2026-12-12
+reviewed: 2026-12-13
 ---
 
 # `sift-code` Architecture & Development Plan
@@ -38,8 +38,8 @@ Every change must uphold four non-negotiable invariants:
 | Runtime Choke Point | `internal/runtime/agent/run_loop.go` | Applies `EgressRedactor` to tool `Content` & `RawContent` before model history |
 | Boot Wiring | `internal/assembly/boot/build.go` | Activates `sift.Register()` & auto-redaction for hardened compositions |
 | Native Domain Tools | `internal/tools/sift/` | `secret_scan`, `log_triage`, `config_audit`, `sift_tool`, `net_calc`, `net_config_lint`, `pcap_inspect`, `osquery_query`, `suzieq_query`, `batfish_query` |
-| External Scanner Adapters | `internal/tools/sift/scanner_exec.go` + `*_scan.go`, `tshark_inspect.go` | `semgrep_scan`, `trivy_scan`, `yara_scan`, `tshark_inspect`: typed arguments, no shell, workspace-confined paths, launched under the bash OS sandbox spec |
-| Embedded Skills | `internal/ext/skill/builtincontent/` | Manual-invocation read-only playbooks (`/sec-audit`, `/incident-triage`, `/net-review`, `/pcap-hunt`, `/linux-net-diag`) |
+| External Scanner Adapters | `internal/tools/sift/scanner_exec.go` + `*_scan.go`, `tshark_inspect.go`, `volatility_inspect.go` | `semgrep_scan`, `trivy_scan`, `yara_scan`, `tshark_inspect`, `gitleaks_scan`, `kube_bench`, `volatility_inspect` (isolated container) with typed arguments, no shell, & workspace-confined paths |
+| Embedded Skills | `internal/ext/skill/builtincontent/` | Manual-invocation read-only playbooks (`/sec-audit`, `/incident-triage`, `/mem-forensics`, `/net-review`, `/pcap-hunt`, `/linux-net-diag`, `/ctf*`, & more) |
 | CLI & TUI Controls | `internal/frontend/cli/`, `internal/session/control/slash_settings.go` | `--agent-composition`, `--redact`, & live `/redact [on\|off]` |
 
 ---
@@ -75,7 +75,7 @@ Every change must uphold four non-negotiable invariants:
 - [x] **Network frontends removed:** the `web` & `serve` commands & SSH remote hosts (`remote`, `/remote`, remote panes, WSL, the provider broker). The serve hub stays as the TUI's in-process backend.
 - [x] **OpenRouter preset** sends no attribution headers, & an install still holding the shipped ones has them dropped on load.
 
-### Phase 5: Cybersec & NetEng Ecosystem Expansion (Groups 1 to 5 done; Volatility planned)
+### Phase 5: Cybersec & NetEng Ecosystem Expansion (Groups 1 to 7 done)
 Optional integrations, never bloating default schemas. The ten candidates ship in four groups ordered by risk.
 Each group is one release, & a group does not start until the one before it is merged.
 
@@ -194,8 +194,18 @@ Read-only scanners over files already in the workspace. Registered only for hard
 - Scope is static analysis & vulnerability explanation only. Exploit generation is deliberately not built, so the skills name & locate a bug class & explain why it is reachable while stopping short of a working payload.
 - `sift-code` is model-agnostic, so the analysis output is available to whatever model the user configures.
 
-#### Group 7 -> `v0.7.0` Memory forensics (Planned)
-- [ ] **Volatility memory forensics** will parse large, untrusted memory images with its own sandbox design (read-only image mount, no network, CPU & memory limits, an allow-list of plugins, & capped output) before any adapter is written.
+#### Group 7 -> `v0.7.0` Memory forensics (Done)
+- [x] **Volatility 3** (`volatility_inspect` in `sec-triage`) parses untrusted memory images inside an isolated, networkless container with read-only mounts & resource caps.
+  - Sandbox design launches `podman` (else `docker`) with `--rm`, `--pull never`, `--network none`, `--read-only`, `--tmpfs /tmp:rw,noexec,nosuid,size=256m`, & `-e HOME=/tmp` / `XDG_CACHE_HOME=/tmp/.cache`.
+  - Container limits enforce `--memory` (default `4g`), `--cpus` (default `2`), `--pids-limit 256`, `--cap-drop ALL`, `--security-opt no-new-privileges`, & a unique `sift-code-vol-*` name cleaned up with `rm -f` on timeout.
+  - Mounts only the single workspace-confined regular image file read-only at `/evidence/image` (rejecting symlinks & traversal outside the workspace) & an optional user-configured local ISF symbols folder read-only at `/symbols`.
+  - Runs Volatility 3 with `--offline -r json` against a strict allow-list of read-only Windows, Linux, macOS, & banner/ISF plugins (deliberately excluding credential dumpers such as `hashdump`, `cachedump`, & `lsadump`, & exposing no file-dumping flags).
+  - Flattens `__children` tree rows cleanly into bounded tabular output with optional case-insensitive `filter` matching before `max_rows` truncation (default 200 rows, max 1000, stdout capped at 16 MiB, rendered output capped at 24 KiB, timeout default 120 s / max 600 s).
+  - User-only `[sift.volatility]` settings (`runtime`, `image`, `memory`, `cpus`, `symbols_dir`) are declared `Guarded` & cannot be overridden by project configs.
+  - CLI management uses `sift-code volatility status`, `sift-code volatility pull` (pull is explicit so analysis never touches the network), & `sift-code volatility stop` (removes stray labelled containers), & `sift-code doctor sift` reports Volatility settings.
+  - Added the `/mem-forensics` read-only embedded skill & updated `/ctf-forensics` & `/incident-triage` to drive `volatility_inspect`.
+  - Verified by unit tests against a stub container runtime, user-only config scoping tests, & `boot.Build` effect tests confirming `volatility_inspect` reaches the provider only for `builtin:sec-triage` & secrets in its output are redacted before LLM egress.
+  - Not yet run against a live Volatility 3 container image & real memory dump.
 
 ---
 

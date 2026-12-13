@@ -33,7 +33,7 @@
         {"id": "semgrep_scan"}, {"id": "trivy_scan"}, {"id": "yara_scan"}, {"id": "tshark_inspect"},
         {"id": "osquery_query"}, {"id": "gitleaks_scan"}, {"id": "kube_bench"}, {"id": "sigma_check"},
         {"id": "ioc_extract"}, {"id": "binary_triage"}, {"id": "crypto_decode"},
-        {"id": "file_carve"}
+        {"id": "file_carve"}, {"id": "volatility_inspect"}
       ]
     },
     "skills": {"mode":"inherit","members":[]}, "mcp": {"mode":"inherit","members":[]},

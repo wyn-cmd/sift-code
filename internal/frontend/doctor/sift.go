@@ -28,6 +28,17 @@ type SiftReport struct {
 	Nuclei           NucleiSettings            `json:"nuclei"`
 	Nornir           NornirSettings            `json:"nornir"`
 	Intel            sift.IntelStatus          `json:"intel"`
+	Volatility       VolatilitySettings        `json:"volatility"`
+}
+
+// VolatilitySettings is the [sift.volatility] container configuration volatility_inspect uses.
+type VolatilitySettings struct {
+	Runtime      string `json:"runtime"`
+	Image        string `json:"image"`
+	Memory       string `json:"memory"`
+	CPUs         string `json:"cpus"`
+	SymbolsDir   string `json:"symbols_dir,omitempty"`
+	SymbolsFound bool   `json:"symbols_found,omitempty"`
 }
 
 // NornirSettings is what bounds the Nornir device tools.
@@ -104,6 +115,7 @@ func CollectSift(cfg *config.Config) SiftReport {
 		Nuclei:           nucleiSettings(cfg.Sift.Nuclei),
 		Nornir:           nornirSettings(cfg.Sift.Nornir),
 		Intel:            sift.ProbeIntel(cfg.Sift.Intel.Dir),
+		Volatility:       volatilitySettings(cfg.Sift.Volatility),
 		EgressRedaction:  cfg.Secrets.NormalizedEgressRedaction(),
 		RedactPrivateIPs: cfg.Secrets.RedactPrivateIPs,
 		RedactEmails:     cfg.Secrets.RedactEmails,
@@ -145,6 +157,7 @@ func RenderSiftText(r SiftReport) string {
 	} else {
 		b.WriteString("  exploit intel:      not cached (sift-code intel update)\n")
 	}
+	fmt.Fprintf(&b, "  volatility:         %s, runtime %s, limits %s RAM / %s CPUs (live state: sift-code volatility status)\n", r.Volatility.Image, r.Volatility.Runtime, r.Volatility.Memory, r.Volatility.CPUs)
 	if len(r.ReadOnlyMCP) == 0 {
 		b.WriteString("  read_only MCP:      none (add one with: sift-code mcp add --preset netbox)\n")
 	} else {
@@ -208,4 +221,29 @@ func batfishSettings(bf config.BatfishConfig) BatfishSettings {
 		runtime = "auto"
 	}
 	return BatfishSettings{Address: fmt.Sprintf("127.0.0.1:%d", bf.PortOr()), Runtime: runtime, Memory: bf.MemoryOr()}
+}
+
+func volatilitySettings(v config.VolatilityConfig) VolatilitySettings {
+	runtime := v.Runtime
+	if runtime == "" {
+		runtime = "auto"
+	}
+	image := v.Image
+	if image == "" {
+		image = sift.VolatilityDefaultImage
+	}
+	found := false
+	if v.SymbolsDir != "" {
+		if info, err := os.Stat(v.SymbolsDir); err == nil && info.IsDir() {
+			found = true
+		}
+	}
+	return VolatilitySettings{
+		Runtime:      runtime,
+		Image:        image,
+		Memory:       v.MemoryOr(),
+		CPUs:         v.CPUsOr(),
+		SymbolsDir:   v.SymbolsDir,
+		SymbolsFound: found,
+	}
 }

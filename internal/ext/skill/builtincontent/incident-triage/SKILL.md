@@ -17,7 +17,7 @@ You are triaging incident artifacts in a **strictly read-only** posture. Never e
 2. **Summarize before reading raw files:**
    - Run `log_triage` on large log files first to surface severity spikes, auth failures, HTTP 4xx/5xx bursts, top source IPs, & deduplicated anomalous lines.
    - Run `secret_scan` if credential exposure is suspected.
-   - Run `yara_scan` with the user's rules file against suspicious samples or dumps, & `tshark_inspect` on captures after `pcap_inspect` (modes `dns`, `http`, `tls_sni`, `conversations`) when payload detail matters.
+   - Run `yara_scan` with the user's rules file against suspicious samples or dumps, `volatility_inspect` (or `/mem-forensics`) on memory images, & `tshark_inspect` on captures after `pcap_inspect` (modes `dns`, `http`, `tls_sni`, `conversations`) when payload detail matters.
    - On a live host, use `osquery_query` (one `SELECT` per call) for processes, `listening_ports`, `process_open_sockets`, `logged_in_users`, `crontab`, `startup_items`, & `kernel_modules` instead of ad-hoc shell parsing.
    - Run `sift_tool` (`action: "list"`) to check for installed `wyn-cmd` forensics tools (`pcap-triage`, `evtx-triage`, `logsentinel`, `authlog-sessions`, `incident-timeline`, `har-sanitize`) & use them for binary/specialized formats.
    - Run `ioc_extract` over the evidence folder to pull out IPs, domains, URLs, hashes, & CVEs, counted & located, instead of reading for them by eye.

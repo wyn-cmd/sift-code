@@ -10,11 +10,39 @@ import (
 
 // SiftConfig holds sift-code security and network tool settings. User/global only so a project file cannot point a tool at another server or credential.
 type SiftConfig struct {
-	SuzieQ  SuzieQConfig  `toml:"suzieq"`
-	Batfish BatfishConfig `toml:"batfish"`
-	Nuclei  NucleiConfig  `toml:"nuclei"`
-	Nornir  NornirConfig  `toml:"nornir"`
-	Intel   IntelConfig   `toml:"intel"`
+	SuzieQ     SuzieQConfig     `toml:"suzieq"`
+	Batfish    BatfishConfig    `toml:"batfish"`
+	Nuclei     NucleiConfig     `toml:"nuclei"`
+	Nornir     NornirConfig     `toml:"nornir"`
+	Intel      IntelConfig      `toml:"intel"`
+	Volatility VolatilityConfig `toml:"volatility"`
+}
+
+// VolatilityConfig bounds volatility_inspect's isolated container runtime and
+// optional local ISF symbol cache. User/global only so a project file cannot
+// swap the container image or mount arbitrary host paths.
+type VolatilityConfig struct {
+	Runtime    string `toml:"runtime"`
+	Image      string `toml:"image"`
+	Memory     string `toml:"memory"`
+	CPUs       string `toml:"cpus"`
+	SymbolsDir string `toml:"symbols_dir"`
+}
+
+// MemoryOr is the Volatility container memory limit, 4g by default.
+func (v VolatilityConfig) MemoryOr() string {
+	if m := strings.TrimSpace(v.Memory); m != "" {
+		return m
+	}
+	return "4g"
+}
+
+// CPUsOr is the Volatility container CPU limit, 2 by default.
+func (v VolatilityConfig) CPUsOr() string {
+	if c := strings.TrimSpace(v.CPUs); c != "" {
+		return c
+	}
+	return "2"
 }
 
 // IntelConfig locates the exploitation feeds "sift-code intel update" caches.
@@ -143,6 +171,15 @@ func renderSift(b *strings.Builder, s SiftConfig) {
 		b.WriteString("[sift.intel]   # exploitation feeds sift-code intel update caches, user/global only\n")
 		fmt.Fprintf(b, "dir = %s\n\n", strconv.Quote(s.Intel.Dir))
 	}
+	if v := s.Volatility; v != (VolatilityConfig{}) {
+		b.WriteString("[sift.volatility]   # isolated Volatility 3 memory forensics container, user/global only\n")
+		for _, kv := range [][2]string{{"runtime", v.Runtime}, {"image", v.Image}, {"memory", v.Memory}, {"cpus", v.CPUs}, {"symbols_dir", v.SymbolsDir}} {
+			if kv[1] != "" {
+				fmt.Fprintf(b, "%s = %s\n", kv[0], strconv.Quote(kv[1]))
+			}
+		}
+		b.WriteString("\n")
+	}
 }
 
 func renderNornir(b *strings.Builder, n NornirConfig) {
@@ -202,6 +239,9 @@ func (h heldScope) narrowSift(c *Config) {
 	}
 	if c.Sift.Intel != h.sift.Intel {
 		c.ignoreProject("sift.intel", fmt.Sprintf("dir=%q", c.Sift.Intel.Dir), ProjectUserOnly)
+	}
+	if c.Sift.Volatility != h.sift.Volatility {
+		c.ignoreProject("sift.volatility", fmt.Sprintf("runtime=%q image=%q", c.Sift.Volatility.Runtime, c.Sift.Volatility.Image), ProjectUserOnly)
 	}
 	c.Sift = cloneSift(h.sift)
 }
