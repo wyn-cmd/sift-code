@@ -92,7 +92,7 @@ func TestConfigAuditFindsWorkflowAndMCPIssues(t *testing.T) {
 
 func TestCLIBridgeListAndAllowlistEnforcement(t *testing.T) {
 	dir := testenv.TempDir(t)
-	tool := newCLIBridgeTool(dir)
+	tool := newCLIBridgeTool(scannerHost{root: dir})
 
 	out, err := tool.Execute(context.Background(), json.RawMessage(`{"action":"list"}`))
 	if err != nil {

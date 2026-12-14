@@ -1,16 +1,12 @@
 package sift
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
 	"os/exec"
 	"slices"
 	"strings"
-	"time"
-
-	"reasonix/internal/base/secrets"
 )
 
 // KnownExternalTools lists the allowlisted wyn-cmd security & network triage
@@ -54,15 +50,15 @@ func DetectInstalledTools() []ExternalToolStatus {
 	return out
 }
 
-type cliBridgeTool struct {
-	root string
-}
+// cliBridgeTool runs an allowlisted CLI under the same OS sandbox spec as bash:
+// its argv is free-form, so confinement rather than argument checks bounds it.
+type cliBridgeTool struct{ h scannerHost }
 
-func newCLIBridgeTool(root string) *cliBridgeTool { return &cliBridgeTool{root: root} }
+func newCLIBridgeTool(h scannerHost) *cliBridgeTool { return &cliBridgeTool{h: h} }
 
 func (t *cliBridgeTool) Name() string { return "sift_tool" }
 func (t *cliBridgeTool) Description() string {
-	return "Discover and invoke installed wyn-cmd security & networking CLI tools (pcap-triage, evtx-triage, logsentinel, port-sentinel, net-pulse, entropy-scan, env-audit, mcp-config-audit, etc.) directly without shell interpolation. Use action=\"list\" first to see which tools are installed."
+	return "Discover and invoke installed wyn-cmd security & networking CLI tools (pcap-triage, evtx-triage, logsentinel, port-sentinel, net-pulse, entropy-scan, env-audit, mcp-config-audit, etc.) directly without shell interpolation, inside the OS sandbox (writes confined to the workspace). Use action=\"list\" first to see which tools are installed."
 }
 func (t *cliBridgeTool) ReadOnly() bool { return false }
 func (t *cliBridgeTool) Schema() json.RawMessage {
@@ -114,39 +110,30 @@ func (t *cliBridgeTool) Execute(ctx context.Context, raw json.RawMessage) (strin
 		if !slices.Contains(KnownExternalTools, name) {
 			return "", fmt.Errorf("sift_tool: %q is not in the allowlisted wyn-cmd tool list", name)
 		}
-		binPath, err := exec.LookPath(name)
+		res, err := t.h.run(ctx, name, req.Args, nil, clampTimeout(req.TimeoutSec, 30, 120))
 		if err != nil {
-			return "", fmt.Errorf("sift_tool: %q is not installed on PATH", name)
+			return "", fmt.Errorf("sift_tool: %w", err)
 		}
-		timeout := 30 * time.Second
-		if req.TimeoutSec > 0 {
-			if req.TimeoutSec > 120 {
-				req.TimeoutSec = 120
-			}
-			timeout = time.Duration(req.TimeoutSec) * time.Second
-		}
-		runCtx, cancel := context.WithTimeout(ctx, timeout)
-		defer cancel()
-
-		cmd := exec.CommandContext(runCtx, binPath, req.Args...)
-		cmd.Dir = t.root
-		cmd.Env = secrets.ProcessEnv()
-		var buf bytes.Buffer
-		cmd.Stdout = &buf
-		cmd.Stderr = &buf
-		runErr := cmd.Run()
-
-		out := buf.String()
-		const maxOut = 24 * 1024
-		if len(out) > maxOut {
-			out = out[:maxOut] + "\n...[truncated at 24KB]..."
-		}
-		if runErr != nil {
-			return fmt.Sprintf("sift_tool(%s) exited with error (%v):\n%s", name, runErr, out), nil
-		}
-		return out, nil
+		return capRender(renderCLIBridge(name, res)), nil
 
 	default:
 		return "", fmt.Errorf("sift_tool: unknown action %q (want list or run)", req.Action)
 	}
+}
+
+// renderCLIBridge keeps a non-zero exit as output: triage CLIs exit non-zero to
+// report findings, so the code is information for the model, not a tool failure.
+func renderCLIBridge(name string, res scannerResult) string {
+	var b strings.Builder
+	if res.exitCode != 0 {
+		fmt.Fprintf(&b, "sift_tool(%s) exited %d:\n", name, res.exitCode)
+	}
+	b.Write(res.stdout)
+	if res.truncated {
+		b.WriteString("\n...[stdout exceeded 16MB; the rest was not read]...\n")
+	}
+	if res.stderr != "" {
+		fmt.Fprintf(&b, "\n[stderr]\n%s\n", stderrTail(res.stderr))
+	}
+	return b.String()
 }

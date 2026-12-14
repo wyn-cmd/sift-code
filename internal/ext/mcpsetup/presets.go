@@ -9,8 +9,12 @@ import (
 	"reasonix/internal/contract/config"
 )
 
-// ErrUnknownPreset means no preset is declared under the requested name.
-var ErrUnknownPreset = errors.New("unknown MCP preset")
+var (
+	// ErrUnknownPreset means no preset is declared under the requested name.
+	ErrUnknownPreset = errors.New("unknown MCP preset")
+	// ErrPresetEnvMissing means a variable the preset needs to start is unset.
+	ErrPresetEnvMissing = errors.New("MCP preset needs environment variables")
+)
 
 // Preset is a declared, pinned MCP server with the entry it installs and the environment variables required to start.
 type Preset struct {

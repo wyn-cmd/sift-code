@@ -24,7 +24,7 @@ func TestCredentialSinkRegistry(t *testing.T) {
 		"internal/ext/pluginpkg/inventory_mcp.go:mcpServerRefs":                           {"RedactEndpoint", "RedactConfigValue"},
 		"internal/frontend/cli/mcp.go:mcpList":                                            {"redactMCPURL", "RedactArgs"},
 		"internal/frontend/cli/mcp.go:printMCPEntry":                                      {"redactMCPURL", "redactMCPConfigValue", "RedactArgs"},
-		"internal/frontend/serve/catalog.go:mcpParse":                                     {"RedactURL", "RedactConfigMap", "RedactArgs"},
+		"internal/frontend/serve/catalog.go:draftOf":                                      {"RedactURL", "RedactConfigMap", "RedactArgs"},
 	}
 	seen := map[string]bool{}
 	projectedSinks := map[string]bool{"internal/frontend/cli/plugin.go:printPluginInventory": true}

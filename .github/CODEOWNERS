@@ -12,7 +12,6 @@
 /docs/ @wyn-cmd @SivanCola
 /docs/THEME_AUTHOR_GUIDE.md @wyn-cmd @esengine
 /sdk/ @wyn-cmd @SivanCola
-/README.zh-CN.md @wyn-cmd @SivanCola
 
 # Contracts and processes inherited from upstream.
 /docs/DOCS_STANDARD.md @wyn-cmd @esengine
@@ -28,8 +27,13 @@
 
 # Created by sift-code.
 /README.md @wyn-cmd
+/README.zh-CN.md @wyn-cmd
 /SECURITY.md @wyn-cmd
 /docs/SIFT_CODE_PLAN.md @wyn-cmd
+/docs/SIFT_RELEASE.md @wyn-cmd
+/docs/assets/sift-code-logo.svg @wyn-cmd
+/docs/assets/readme/ @wyn-cmd
+/scripts/realbin/ @wyn-cmd
 /docs/index.html @wyn-cmd
 /docs/site.css @wyn-cmd
 /docs/site.js @wyn-cmd
@@ -67,7 +71,9 @@
 /internal/ext/skill/builtincontent/ctf-forensics/ @wyn-cmd
 /internal/frontend/cli/batfish_cmd.go @wyn-cmd
 /internal/frontend/cli/mcp_preset* @wyn-cmd
-/internal/frontend/cli/nornir_cmd.go @wyn-cmd
+/internal/frontend/cli/nornir_cmd* @wyn-cmd
+/internal/frontend/serve/mcp_presets* @wyn-cmd
+/internal/frontend/tui/mcppreset* @wyn-cmd
 /internal/frontend/cli/intel_cmd* @wyn-cmd
 /internal/frontend/cli/nuclei_cmd* @wyn-cmd
 /internal/frontend/doctor/sift* @wyn-cmd

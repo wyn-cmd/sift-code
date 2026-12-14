@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"testing"
 
@@ -92,6 +93,22 @@ func TestSemgrepScanRunsWithMetricsOffAndRendersBySeverity(t *testing.T) {
 	}
 }
 
+func TestSemgrepKeepsItsSettingsOutOfHome(t *testing.T) {
+	root := workspace(t, "app.py", ".semgrep.yml")
+	_, envFile := fakeScanner(t, "semgrep", semgrepFixture, 0, "SEMGREP_SETTINGS_FILE", "SEMGREP_LOG_FILE")
+	if _, err := newSemgrepScanTool(scannerHost{root: root}).Execute(context.Background(), json.RawMessage(`{"path":"app.py"}`)); err != nil {
+		t.Fatal(err)
+	}
+	env := readLines(t, envFile)
+	settings := strings.TrimPrefix(env[0], "SEMGREP_SETTINGS_FILE=")
+	if settings == "" || strings.HasPrefix(settings, os.Getenv("HOME")) || !strings.HasPrefix(env[1], "SEMGREP_LOG_FILE="+filepath.Dir(settings)) {
+		t.Fatalf("semgrep state is not in a host-made temp dir: %v", env)
+	}
+	if _, err := os.Stat(filepath.Dir(settings)); !os.IsNotExist(err) {
+		t.Errorf("state dir %q outlived the run", filepath.Dir(settings))
+	}
+}
+
 func TestSemgrepRuleSourceRefusesRemoteAndEscapingConfigs(t *testing.T) {
 	root := workspace(t, "rules/r.yml", "-rf.py")
 	tl := newSemgrepScanTool(scannerHost{root: root})
@@ -139,7 +156,7 @@ const trivyFixture = `{"Results":[
 func TestTrivyScanDefaultsOfflineAndSkipsPassingChecks(t *testing.T) {
 	root := workspace(t, "main.tf")
 	argsFile, envFile := fakeScanner(t, "trivy", trivyFixture, 0, "TRIVY_SKIP_DB_UPDATE", "TRIVY_DISABLE_TELEMETRY", "TRIVY_OFFLINE_SCAN")
-	out, err := newTrivyScanTool(scannerHost{root: root}, IntelEndpoint{}).Execute(context.Background(), json.RawMessage(`{"mode":"misconfig","severity":["HIGH","CRITICAL"]}`))
+	out, err := newTrivyScanTool(scannerHost{root: root}, IntelEndpoint{}, TrivyEndpoint{}).Execute(context.Background(), json.RawMessage(`{"mode":"misconfig","severity":["HIGH","CRITICAL"]}`))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -159,15 +176,60 @@ func TestTrivyScanDefaultsOfflineAndSkipsPassingChecks(t *testing.T) {
 	}
 }
 
+func TestTrivyCacheIsWritableOnlyWhenADownloadIsAsked(t *testing.T) {
+	root := workspace(t, "go.mod")
+	cache := filepath.Join(testenv.TempDir(t), "trivy-cache")
+	tl := newTrivyScanTool(scannerHost{root: root, sb: sandbox.Spec{WriteRoots: []string{root}}}, IntelEndpoint{}, TrivyEndpoint{CacheDir: cache})
+	spec, _, err := tl.cacheGrant(false)
+	if err != nil || len(spec.WriteRoots) != 1 {
+		t.Fatalf("offline scan widened write roots: %v err=%v", spec.WriteRoots, err)
+	}
+	spec, env, err := tl.cacheGrant(true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(spec.WriteRoots) != 2 || spec.WriteRoots[1] != cache || !slices.Contains(env, "TRIVY_CACHE_DIR="+cache) {
+		t.Errorf("update_db grant = roots %v env %v, want the cache dir writable & named", spec.WriteRoots, env)
+	}
+	if len(tl.h.sb.WriteRoots) != 1 {
+		t.Errorf("grant mutated the host spec: %v", tl.h.sb.WriteRoots)
+	}
+	if info, err := os.Stat(cache); err != nil || !info.IsDir() {
+		t.Errorf("cache dir not created: %v", err)
+	}
+	unknown := newTrivyScanTool(scannerHost{root: root}, IntelEndpoint{}, TrivyEndpoint{})
+	if _, _, err := unknown.cacheGrant(true); !errors.Is(err, ErrTrivyCacheUnknown) {
+		t.Errorf("update_db with no cache dir: %v", err)
+	}
+}
+
+func TestResolveTrivyCacheDirFollowsTrivysDefault(t *testing.T) {
+	env := func(kv map[string]string) func(string) string { return func(k string) string { return kv[k] } }
+	if got := ResolveTrivyCacheDir(env(map[string]string{"TRIVY_CACHE_DIR": "/c/t", "HOME": "/h"})); got != "/c/t" {
+		t.Errorf("explicit = %q", got)
+	}
+	if got := ResolveTrivyCacheDir(env(nil)); got != "" {
+		t.Errorf("nothing set = %q, want empty", got)
+	}
+	if runtime.GOOS == "linux" {
+		if got := ResolveTrivyCacheDir(env(map[string]string{"HOME": "/h", "XDG_CACHE_HOME": "relative"})); got != "/h/.cache/trivy" {
+			t.Errorf("relative XDG = %q", got)
+		}
+		if got := ResolveTrivyCacheDir(env(map[string]string{"HOME": "/h", "XDG_CACHE_HOME": "/x"})); got != "/x/trivy" {
+			t.Errorf("XDG = %q", got)
+		}
+	}
+}
+
 func TestTrivyUnparsableOutputNamesOfflineCause(t *testing.T) {
 	root := workspace(t)
 	fakeScanner(t, "trivy", "", 1)
-	_, err := newTrivyScanTool(scannerHost{root: root}, IntelEndpoint{}).Execute(context.Background(), json.RawMessage(`{}`))
+	_, err := newTrivyScanTool(scannerHost{root: root}, IntelEndpoint{}, TrivyEndpoint{}).Execute(context.Background(), json.RawMessage(`{}`))
 	if !errors.Is(err, ErrScannerOutput) || !strings.Contains(err.Error(), "update_db=true") {
 		t.Fatalf("err = %v", err)
 	}
 	_, env := fakeScanner(t, "trivy", `{"components":[{"type":"library","name":"x","version":"1","purl":"pkg:golang/x@1"}]}`, 0, "TRIVY_SKIP_DB_UPDATE")
-	out, err := newTrivyScanTool(scannerHost{root: root}, IntelEndpoint{}).Execute(context.Background(), json.RawMessage(`{"mode":"sbom","update_db":true}`))
+	out, err := newTrivyScanTool(scannerHost{root: root}, IntelEndpoint{}, TrivyEndpoint{CacheDir: filepath.Join(testenv.TempDir(t), "trivy")}).Execute(context.Background(), json.RawMessage(`{"mode":"sbom","update_db":true}`))
 	if err != nil || !strings.Contains(out, "1 components") || !strings.Contains(out, "pkg:golang/x@1") {
 		t.Fatalf("sbom out=%q err=%v", out, err)
 	}
@@ -195,7 +257,7 @@ func TestYaraScanParsesMatchesWithoutMatchedData(t *testing.T) {
 	if strings.Contains(out, "hunter2") {
 		t.Errorf("matched data leaked:\n%s", out)
 	}
-	if _, err := newYaraScanTool(scannerHost{root: root}).argv("", "", true, false); err == nil {
+	if _, err := newYaraScanTool(scannerHost{root: root}).request("", "", true, false); err == nil {
 		t.Error("missing rules accepted")
 	}
 }
@@ -232,6 +294,27 @@ func TestTsharkInspectArgvIsFixedPerModeAndValidatesInput(t *testing.T) {
 		if _, err := tl.argv("cap.pcapng", c.mode, c.filter, c.fields); err == nil {
 			t.Errorf("accepted mode=%q filter=%q fields=%v", c.mode, c.filter, c.fields)
 		}
+	}
+}
+
+func TestTsharkInspectHidesPersonalWiresharkConfig(t *testing.T) {
+	root := workspace(t, "cap.pcap")
+	_, envFile := fakeScanner(t, "tshark", "", 0, "HOME", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "WIRESHARK_CONFIG_DIR")
+	if _, err := newTsharkInspectTool(scannerHost{root: root}).Execute(context.Background(), json.RawMessage(`{"path":"cap.pcap","mode":"protocols"}`)); err != nil {
+		t.Fatal(err)
+	}
+	env := readLines(t, envFile)
+	home := strings.TrimPrefix(env[0], "HOME=")
+	if home == "" || home == os.Getenv("HOME") {
+		t.Fatalf("tshark ran with the user's HOME: %v", env)
+	}
+	for _, kv := range env[1:] {
+		if _, v, _ := strings.Cut(kv, "="); v != home {
+			t.Errorf("%s does not point at the isolated home %q", kv, home)
+		}
+	}
+	if _, err := os.Stat(home); !os.IsNotExist(err) {
+		t.Errorf("isolated home %q outlived the run", home)
 	}
 }
 

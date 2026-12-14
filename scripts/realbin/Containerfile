@@ -1,0 +1,46 @@
+# Real scanner binaries for the realbin suite (internal/tools/sift/realbin_test.go).
+# Every download is pinned by version & SHA-256; bump both together.
+FROM docker.io/library/debian:trixie
+
+ARG TRIVY_VERSION=0.77.0
+ARG TRIVY_SHA256=c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6
+ARG GITLEAKS_VERSION=8.30.1
+ARG GITLEAKS_SHA256=551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+ARG KUBEBENCH_VERSION=0.17.0
+ARG KUBEBENCH_SHA256=6cdba6e4a191beca209270b4ff8d4f49405a865532b648f29c3b97ab110567ff
+ARG OSQUERY_VERSION=5.24.1
+ARG OSQUERY_SHA256=c6a37aec1156712cce0fafeb01a3697a2b73a1863a2b39fc3473b07600aea68d
+ARG NUCLEI_VERSION=3.11.1
+ARG NUCLEI_SHA256=ea63d4ae232808cd7c6bc00d0142428e231fab59dae01042246097d195835ab6
+ARG YARAX_VERSION=1.25.0
+ARG YARAX_SHA256=d41f47bf8f22fd68c70ca4d72c1d26276a81b247b23afb48acc19944ac2a3cd8
+ARG SEMGREP_VERSION=1.189.0
+
+ENV DEBIAN_FRONTEND=noninteractive
+RUN echo "wireshark-common wireshark-common/install-setuid boolean false" | debconf-set-selections \
+ && apt-get update -qq \
+ && apt-get install -y -qq --no-install-recommends \
+      ca-certificates curl unzip git bubblewrap tshark yara python3 python3-venv \
+ && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /tmp/dl
+RUN set -eu; \
+  fetch() { curl -fsSL -o "$1" "$2"; echo "$3  $1" | sha256sum -c -; }; \
+  fetch trivy.tgz "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz" "${TRIVY_SHA256}"; \
+  tar -xzf trivy.tgz -C /usr/local/bin trivy; \
+  fetch gitleaks.tgz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" "${GITLEAKS_SHA256}"; \
+  tar -xzf gitleaks.tgz -C /usr/local/bin gitleaks; \
+  fetch kb.tgz "https://github.com/aquasecurity/kube-bench/releases/download/v${KUBEBENCH_VERSION}/kube-bench_${KUBEBENCH_VERSION}_linux_amd64.tar.gz" "${KUBEBENCH_SHA256}"; \
+  mkdir -p kb /etc/kube-bench && tar -xzf kb.tgz -C kb && install -m 0755 kb/kube-bench /usr/local/bin/ && cp -r kb/cfg /etc/kube-bench/cfg; \
+  fetch osquery.deb "https://github.com/osquery/osquery/releases/download/${OSQUERY_VERSION}/osquery_${OSQUERY_VERSION}-1.linux_amd64.deb" "${OSQUERY_SHA256}"; \
+  dpkg -i osquery.deb; \
+  fetch nuclei.zip "https://github.com/projectdiscovery/nuclei/releases/download/v${NUCLEI_VERSION}/nuclei_${NUCLEI_VERSION}_linux_amd64.zip" "${NUCLEI_SHA256}"; \
+  unzip -q -o nuclei.zip nuclei -d /usr/local/bin; \
+  fetch yr.tgz "https://github.com/VirusTotal/yara-x/releases/download/v${YARAX_VERSION}/yara-x-v${YARAX_VERSION}-x86_64-unknown-linux-gnu.tar.gz" "${YARAX_SHA256}"; \
+  tar -xzf yr.tgz -C /usr/local/bin yr; \
+  python3 -m venv /opt/semgrep && /opt/semgrep/bin/pip install -q "semgrep==${SEMGREP_VERSION}" && ln -s /opt/semgrep/bin/semgrep /usr/local/bin/semgrep; \
+  cd / && rm -rf /tmp/dl
+
+RUN useradd -m -u 1000 sift
+USER sift
+WORKDIR /home/sift

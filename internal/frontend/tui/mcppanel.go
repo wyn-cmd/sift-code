@@ -75,8 +75,9 @@ type mcpPanel struct {
 	detail  bool
 	busy    bool
 	confirm string
-	// input, review and removeAsk are the add and remove flows in progress.
+	// input, presets, review and removeAsk are the add and remove flows in progress.
 	input     *mcpInput
+	presets   *mcpPresetPicker
 	review    *mcpReview
 	removeAsk string
 }
@@ -131,6 +132,9 @@ func (m *model) mcpKey(msg tea.KeyPressMsg) (tea.Cmd, bool) {
 	if p.input != nil {
 		return m.mcpInputKey(msg)
 	}
+	if p.presets != nil {
+		return m.mcpPresetKey(msg)
+	}
 	if p.review != nil {
 		return m.mcpReviewKey(msg)
 	}
@@ -138,6 +142,8 @@ func (m *model) mcpKey(msg tea.KeyPressMsg) (tea.Cmd, bool) {
 		switch msg.String() {
 		case "n":
 			p.input = &mcpInput{}
+		case "p":
+			return m.openMCPPresets(), true
 		case "q", "esc", "ctrl+c", "left", "h":
 			m.mcp = nil
 		}
@@ -183,6 +189,8 @@ func (m *model) mcpListKey(msg tea.KeyPressMsg, cur MCPServer) (tea.Cmd, bool) {
 		p.detail = true
 	case "n":
 		p.input = &mcpInput{}
+	case "p":
+		return m.openMCPPresets(), true
 	case "d":
 		p.removeAsk = cur.Name
 	case "space":
@@ -253,6 +261,8 @@ func (m *model) mcpPanelLines() []string {
 	switch {
 	case p.input != nil:
 		return m.mcpInputLines()
+	case p.presets != nil:
+		return m.mcpPresetLines()
 	case p.review != nil:
 		return m.mcpReviewLines()
 	case len(p.servers) == 0:

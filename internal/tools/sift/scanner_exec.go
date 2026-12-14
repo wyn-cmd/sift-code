@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -55,6 +56,12 @@ func (h scannerHost) run(ctx context.Context, bin string, args, env []string, ti
 
 // runUnder runs bin under spec, a narrowed copy of the host's sandbox spec.
 func (h scannerHost) runUnder(ctx context.Context, spec sandbox.Spec, bin string, args, env []string, timeout time.Duration) (scannerResult, error) {
+	return h.runInput(ctx, spec, bin, args, env, nil, timeout)
+}
+
+// runInput is runUnder with stdin. A file the host writes under the temp dir
+// is not a way in: the Linux sandbox gives each command a private /tmp.
+func (h scannerHost) runInput(ctx context.Context, spec sandbox.Spec, bin string, args, env []string, stdin io.Reader, timeout time.Duration) (scannerResult, error) {
 	path, err := exec.LookPath(bin)
 	if err != nil {
 		return scannerResult{}, fmt.Errorf("%s: %w", bin, ErrScannerMissing)
@@ -70,6 +77,7 @@ func (h scannerHost) runUnder(ctx context.Context, spec sandbox.Spec, bin string
 	cmd.Dir = h.root
 	cmd.Env = setEnv(secrets.ProcessEnv(), append(prepared.EnvOverrides, env...))
 	proc.HideWindow(cmd)
+	cmd.Stdin = stdin
 	stdout := &capBuffer{max: scannerMaxStdout}
 	stderr := &capBuffer{max: scannerMaxStderr}
 	cmd.Stdout, cmd.Stderr = stdout, stderr
@@ -87,6 +95,18 @@ func (h scannerHost) runUnder(ctx context.Context, spec sandbox.Spec, bin string
 		return scannerResult{}, fmt.Errorf("%s: %w", bin, runErr)
 	}
 	return res, nil
+}
+
+// stateDir is a fresh directory a scanner may write its own settings & caches
+// to, and the spec that makes it writable; HOME is read-only inside the sandbox.
+func (h scannerHost) stateDir(prefix string) (string, sandbox.Spec, func(), error) {
+	dir, err := os.MkdirTemp("", prefix)
+	if err != nil {
+		return "", sandbox.Spec{}, nil, err
+	}
+	spec := h.sb
+	spec.WriteRoots = append(append([]string(nil), h.sb.WriteRoots...), dir)
+	return dir, spec, func() { _ = os.RemoveAll(dir) }, nil
 }
 
 // confine resolves p inside the workspace and returns an argv-safe relative

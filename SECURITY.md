@@ -6,7 +6,7 @@
 
 | Version or branch | Security support |
 | --- | --- |
-| `main` / latest `0.x` release (`v0.5.0`) | Supported |
+| `main` / latest `0.x` release (`v0.8.0`) | Supported |
 | Previous `0.x` releases | Critical fixes only, where practical |
 | Older releases, forks, or modified builds | Not covered unless reproducible on `main` |
 

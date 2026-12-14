@@ -163,3 +163,22 @@ func TestSuzieQQueryFailureCausesCarryIdentity(t *testing.T) {
 		t.Errorf("closed server: %v", err)
 	}
 }
+
+func TestSuzieQSummarizeObjectRendersOneRowPerNamespace(t *testing.T) {
+	body := []byte(`{"eos":{"deviceCnt":14,"vendorCnt":{"Arista":8},"upTimeStat":[1,2,3]},"nxos":{"deviceCnt":4},"empty":{}}`)
+	cols, rows, err := parseJSONRows(suzieqSummaryRows(body))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Join(cols, ",") != "namespace,deviceCnt,vendorCnt,upTimeStat" || len(rows) != 3 {
+		t.Fatalf("cols=%v rows=%v", cols, rows)
+	}
+	if rows[0][0] != "eos" || rows[0][1] != "14" || rows[0][2] != `{"Arista":8}` || rows[1][0] != "nxos" || rows[2][0] != "empty" {
+		t.Errorf("rows = %v", rows)
+	}
+	for _, passthrough := range []string{`[{"a":1}]`, `{"error":"bad"}`, `{}`} {
+		if got := string(suzieqSummaryRows([]byte(passthrough))); got != passthrough {
+			t.Errorf("%s rewritten to %s", passthrough, got)
+		}
+	}
+}

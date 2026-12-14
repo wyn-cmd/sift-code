@@ -65,7 +65,7 @@ const trivyIntelFixture = `{"Results":[{"Target":"go.sum","Vulnerabilities":[
 func TestTrivyListsKnownExploitedFirstWithScores(t *testing.T) {
 	root := workspace(t, "go.sum")
 	fakeScanner(t, "trivy", trivyIntelFixture, 0)
-	out, err := newTrivyScanTool(scannerHost{root: root}, IntelEndpoint{Dir: intelDir(t)}).Execute(context.Background(), json.RawMessage(`{}`))
+	out, err := newTrivyScanTool(scannerHost{root: root}, IntelEndpoint{Dir: intelDir(t)}, TrivyEndpoint{}).Execute(context.Background(), json.RawMessage(`{}`))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -78,7 +78,7 @@ func TestTrivyListsKnownExploitedFirstWithScores(t *testing.T) {
 			t.Fatalf("missing %q:\n%s", want, out)
 		}
 	}
-	plain, err := newTrivyScanTool(scannerHost{root: root}, IntelEndpoint{}).Execute(context.Background(), json.RawMessage(`{}`))
+	plain, err := newTrivyScanTool(scannerHost{root: root}, IntelEndpoint{}, TrivyEndpoint{}).Execute(context.Background(), json.RawMessage(`{}`))
 	if err != nil || !strings.Contains(plain, "sift-code intel update") || strings.Contains(plain, "KEV,") {
 		t.Fatalf("without a cache the tool must say how to fill it and mark nothing:\n%s", plain)
 	}

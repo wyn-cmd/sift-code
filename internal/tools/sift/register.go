@@ -18,6 +18,7 @@ type Endpoints struct {
 	Nuclei     NucleiEndpoint
 	Nornir     NornirEndpoint
 	Intel      IntelEndpoint
+	Trivy      TrivyEndpoint
 	Volatility VolatilityEndpoint
 }
 
@@ -31,13 +32,13 @@ func Register(reg *tool.Registry, workspaceRoot string, sb sandbox.Spec, ep Endp
 	reg.Add(newSecretScanTool(root))
 	reg.Add(newLogTriageTool(root))
 	reg.Add(newConfigAuditTool(root))
-	reg.Add(newCLIBridgeTool(root))
+	scanners := scannerHost{root: root, sb: sb}
+	reg.Add(newCLIBridgeTool(scanners))
 	reg.Add(newNetCalcTool())
 	reg.Add(newNetConfigLintTool(root))
 	reg.Add(newPcapInspectTool(root))
-	scanners := scannerHost{root: root, sb: sb}
 	reg.Add(newSemgrepScanTool(scanners))
-	reg.Add(newTrivyScanTool(scanners, ep.Intel))
+	reg.Add(newTrivyScanTool(scanners, ep.Intel, ep.Trivy))
 	reg.Add(newYaraScanTool(scanners))
 	reg.Add(newTsharkInspectTool(scanners))
 	reg.Add(newOsqueryQueryTool(scanners))

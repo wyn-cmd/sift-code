@@ -9,7 +9,7 @@ GOEXE := $(shell go env GOEXE)
 # One pin for the Makefile and the CI lint job; see .github/workflows/ci.yml.
 GOLANGCI_VERSION := $(shell cat .golangci-version)
 
-.PHONY: build vet fmt lint lint-go lint-install lint-cross lint-update coverage-gate coverage-gate-update pricecheck acp-conformance check test sdk-test sdk-test-race hooks cross clean
+.PHONY: build vet fmt lint lint-go lint-install lint-cross lint-update coverage-gate coverage-gate-update pricecheck realbin acp-conformance check test sdk-test sdk-test-race hooks cross release-assets clean
 
 build:
 	CGO_ENABLED=0 go build -ldflags "$(LDFLAGS)" -o bin/sift-code$(GOEXE) ./cmd/reasonix
@@ -67,6 +67,13 @@ coverage-gate-update:
 pricecheck:
 	go run ./tools/pricecheck
 
+# Runs the sift adapters against real, pinned binaries in a container, then the
+# ones needing live services on the host. Needs podman (or SIFT_REALBIN_RUNTIME=docker),
+# uv & the network, so it stays out of CI.
+realbin:
+	./scripts/realbin/run.sh
+	./scripts/realbin/services.sh
+
 # Linting one GOOS leaves every //go:build windows and darwin file unchecked.
 lint-cross:
 	@for t in "linux ." "darwin ." "windows ."; do \
@@ -102,6 +109,20 @@ cross:
 		echo "build $$os/$$arch"; \
 		CGO_ENABLED=0 GOOS=$$os GOARCH=$$arch go build -ldflags "$(LDFLAGS)" -o dist/sift-code-$$os-$$arch$$ext ./cmd/reasonix; \
 	done
+
+# Packages the cross builds as the installers & "sift-code upgrade" expect them:
+# a tarball or zip per platform holding one sift-code binary, plus SHA256SUMS.
+# Tag the release commit first: the binaries take their version from git describe.
+release-assets: cross
+	@cd dist && rm -rf pkg sift-code-*.tar.gz sift-code-*.zip SHA256SUMS && mkdir pkg && \
+	for p in darwin-amd64 darwin-arm64 linux-amd64 linux-arm64; do \
+		cp sift-code-$$p pkg/sift-code && tar -C pkg -czf sift-code-$$p.tar.gz sift-code && rm pkg/sift-code; \
+	done && \
+	for p in windows-amd64 windows-arm64; do \
+		cp sift-code-$$p.exe pkg/sift-code.exe && (cd pkg && zip -q ../sift-code-$$p.zip sift-code.exe) && rm pkg/sift-code.exe; \
+	done && rmdir pkg && \
+	{ command -v sha256sum >/dev/null && sha256sum sift-code-*.tar.gz sift-code-*.zip || shasum -a 256 sift-code-*.tar.gz sift-code-*.zip; } > SHA256SUMS
+	@cat dist/SHA256SUMS
 
 clean:
 	rm -rf bin dist

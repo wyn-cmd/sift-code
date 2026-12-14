@@ -1,11 +1,25 @@
-# sift-code
+<p align="center">
+  <img src="docs/assets/sift-code-logo.svg" alt="sift-code logo" width="112"/>
+</p>
 
-**A terminal-first AI agent for coding, cybersecurity, & network engineering. Built in Go & engineered around DeepSeek prefix-cache stability.**
+<h1 align="center">sift-code</h1>
+
+<p align="center">
+  <strong>A terminal-first AI agent for coding, cybersecurity, & network engineering. Built in Go & engineered around DeepSeek prefix-cache stability.</strong>
+</p>
+
+<p align="center">
+  <strong>English</strong> · <a href="./README.zh-CN.md">简体中文</a> · <a href="https://github.com/wyn-cmd/sift-code/releases">Releases</a> · <a href="./docs/SIFT_CODE_PLAN.md">Roadmap</a>
+</p>
+
+<p align="center">
+  <img src="docs/assets/readme/sift-code-site-hero.png" alt="The sift-code project web page: a terminal-first AI for code, security, & network engineering, with a sec-triage session preview" width="900"/>
+</p>
 
 > [!NOTE]
 > **Attribution & fork notice:** `sift-code` is an independent, terminal-only continuation forked from [**esengine/DeepSeek-Reasonix**](https://github.com/esengine/DeepSeek-Reasonix) (`studio` branch, final upstream release `v2.61.0`, archived 2026-11-12).
 >
-> Original copyright & the [MIT License](./LICENSE) are preserved.
+> Original copyright & the [MIT License](./LICENSE) are preserved. Since the fork, `sift-code` has been developed & maintained by a single maintainer, [wyn-cmd](https://github.com/wyn-cmd); it is not affiliated with or supported by the upstream authors.
 
 ## Why this fork exists
 
@@ -27,10 +41,10 @@ Installs the latest release to `~/.local/bin/sift-code`, verifies it against `SH
 curl -fsSL https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.sh | bash
 ```
 
-Install a specific release (e.g. `v0.1.0`) or into another directory:
+Install a specific release (e.g. `v0.8.0`) or into another directory:
 
 ```sh
-VERSION=v0.1.0 INSTALL_DIR=/usr/local/bin \
+VERSION=v0.8.0 INSTALL_DIR=/usr/local/bin \
   curl -fsSL https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.sh | bash
 ```
 
@@ -38,7 +52,7 @@ Or install manually from [GitHub Releases](https://github.com/wyn-cmd/sift-code/
 
 ```sh
 # Example: Linux amd64 (swap linux/amd64 for darwin/arm64, darwin/amd64, or linux/arm64)
-curl -fsSLO https://github.com/wyn-cmd/sift-code/releases/download/v0.1.0/sift-code-linux-amd64.tar.gz
+curl -fsSLO https://github.com/wyn-cmd/sift-code/releases/download/v0.8.0/sift-code-linux-amd64.tar.gz
 tar -xzf sift-code-linux-amd64.tar.gz sift-code
 install -m 0755 sift-code ~/.local/bin/sift-code
 ```
@@ -51,10 +65,10 @@ Installs `sift-code.exe` to `%LOCALAPPDATA%\sift-code`, verifies `SHA256SUMS`, &
 irm https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.ps1 | iex
 ```
 
-Install a specific release (e.g. `v0.1.0`):
+Install a specific release (e.g. `v0.8.0`):
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.ps1))) -Version v0.1.0
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.ps1))) -Version v0.8.0
 ```
 
 > [!NOTE]
@@ -94,6 +108,14 @@ sift-code run "audit auth middleware"                   # headless or scripted r
 sift-code --agent-composition builtin:sec-triage        # start in a security mode (see below)
 ```
 
+## What it looks like
+
+<p align="center">
+  <img src="docs/assets/readme/sift-code-tui-preview.png" alt="Illustration of a sift-code TUI session running /sec-audit in builtin:sec-triage, with a redacted secret, findings, & the status footer" width="900"/>
+  <br/>
+  <sub>Illustration of a <code>builtin:sec-triage</code> session, from the project web page (<code>docs/index.html</code>).</sub>
+</p>
+
 ## Security & network modes
 
 Pick a mode with `--agent-composition <id>` at launch, or from the `/agent` menu in the TUI. Every mode below drops the file-editing tools & redacts secrets, tokens, & (optionally) private IPs & emails before anything reaches the model.
@@ -108,16 +130,26 @@ Pick a mode with `--agent-composition <id>` at launch, or from the `/agent` menu
 ### Tools
 
 - **Built-in triage:** `secret_scan`, `log_triage`, `config_audit`, `net_calc`, `net_config_lint`, & `pcap_inspect`.
-- **Scanners you install:** Semgrep (`semgrep_scan`), Trivy (`trivy_scan`), Gitleaks (`gitleaks_scan`, including git history), YARA (`yara_scan`), tshark (`tshark_inspect`), osquery (`osquery_query`), & kube-bench (`kube_bench`). Each runs inside the same OS sandbox as the shell tool.
+- **Scanners you install,** each run inside the same OS sandbox as the shell tool:
+  - Semgrep (`semgrep_scan`), Trivy (`trivy_scan`), Gitleaks (`gitleaks_scan`, including git history), osquery (`osquery_query`), & kube-bench (`kube_bench`).
+  - YARA or YARA-X (`yara_scan`, `engine: auto | yara | yara-x`).
+  - tshark (`tshark_inspect`), which never loads your personal Wireshark Lua plugins or profiles.
+  - `sift_tool`, the bridge to companion `wyn-cmd` CLIs.
 - **Detection & intelligence:** `sigma_check` validates Sigma rules & tests them against sample logs; `ioc_extract` pulls defanged indicators out of reports & logs. Run `sift-code intel update` once to cache the CISA KEV catalogue & EPSS scores, & `trivy_scan` will list known-exploited vulnerabilities first.
 - **Static binary analysis:** `binary_triage` parses a workspace binary natively, never running it, & reports its architecture, mitigations, memory-unsafe imports, sections, strings, & the vulnerability classes its structure suggests. Read-only RE triage for CTF rev/pwn, firmware, & malware.
 - **Crypto & forensics helpers:** `crypto_decode` decodes common encodings, brute-forces Caesar & single-byte XOR, & reports entropy & likely hash types. `file_carve` maps embedded files, finds data appended after a container ends, & hexdumps a region. Both are offline & read-only.
-- **Memory forensics:** `volatility_inspect` runs an allow-list of read-only Volatility 3 plugins inside an isolated, networkless container with a read-only image mount & CPU/memory limits. Pull the image explicitly with `sift-code volatility pull` & check status with `sift-code volatility status`.
-- **Live network state:** SuzieQ (`suzieq_query`), a read-only NetBox MCP preset (`sift-code mcp add --preset netbox`), & Batfish (`batfish_query`), whose local container starts only after you approve it.
+- **Memory forensics:** `volatility_inspect` runs an allow-list of read-only Volatility 3 plugins inside an isolated, networkless container with a read-only image mount & CPU/memory limits.
+  - Run `sift-code volatility pull` once: it builds a pinned local image (Volatility 3 2.28.2, base image & wheels pinned by hash), so analysis itself never touches the network.
+  - Check it with `sift-code volatility status`.
+- **Live network state:** SuzieQ (`suzieq_query`), a read-only NetBox MCP preset (`sift-code mcp add --preset netbox`, or press `p` in the TUI's `/mcp` panel), & Batfish (`batfish_query`), whose local container starts only after you approve it.
 - **Active scanning:** `nuclei_scan` reaches only targets in your scan scope or ones you approve, runs HTTP templates only, & never runs DoS, fuzz, brute-force, or intrusive templates. Manage it with `sift-code nuclei status`, `sift-code nuclei scope add|list|remove`, & `sift-code nuclei update-templates`.
-- **Device automation:** `nornir_get` reads device state; `nornir_change` shows you the diff each device computed & commits nothing you have not approved, with an automatic rollback timer. Every device must be inside your device scope. Set it up with `sift-code nornir setup` & `sift-code nornir scope add`.
+- **Device automation:** `nornir_get` reads device state; `nornir_change` shows you the diff each device computed & commits nothing you have not approved, with an automatic rollback timer.
+  - Every device must be inside your device scope.
+  - Set it up with `sift-code nornir setup` (needs [uv](https://docs.astral.sh/uv/)) & `sift-code nornir scope add`.
 
 Run `sift-code doctor sift` to see which scanners are installed, how each tool is configured, & whether this host can confine the active tools.
+
+Every adapter is tested against fake binaries in CI &, before a release, against the real tools: `make realbin` runs them in a pinned container under the real OS sandbox, then runs Batfish, SuzieQ, Nornir, Volatility 3, & NetBox as live services. It needs podman (or Docker), uv, & network access, so it stays out of CI.
 
 ### Skills
 
@@ -146,6 +178,14 @@ See [docs/ACP.md](./docs/ACP.md) for protocol details.
 - [ACP editor integration](./docs/ACP.md) · [Checkpoints & rewind](./docs/CHECKPOINTS.md)
 - [Skills](./docs/SKILLS.md) · [Extensions](./docs/EXTENSIONS.md) · [Subagent profiles](./docs/SUBAGENT_PROFILES.md)
 
+## Contributing & support
+
+`sift-code` has one maintainer.
+
+- Bug reports & pull requests are welcome on [GitHub](https://github.com/wyn-cmd/sift-code/issues); please follow the [contributing guide](./CONTRIBUTING.md).
+- Report security issues privately, as described in [SECURITY.md](./SECURITY.md).
+- Do not file `sift-code` issues against the upstream Reasonix repository.
+
 ## License
 
-MIT, see [LICENSE](./LICENSE). Originally created by Huahui Yu & contributors at [esengine/DeepSeek-Reasonix](https://github.com/esengine/DeepSeek-Reasonix).
+MIT, see [LICENSE](./LICENSE). Originally created by Huahui Yu & contributors at [esengine/DeepSeek-Reasonix](https://github.com/esengine/DeepSeek-Reasonix); maintained since the fork by [wyn-cmd](https://github.com/wyn-cmd).
