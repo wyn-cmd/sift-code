@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>实时系统工具 | sift-code 指南</title>
+  <meta name="description" content="查看真实基础设施的只读工具：SuzieQ 和 NetBox 中的网络状态、Batfish 中的建模行为，以及 Volatility 3 中的内存镜像。">
+  <meta property="og:title" content="实时系统工具 | sift-code 指南">
+  <meta property="og:type" content="article">
+  <link rel="alternate" hreflang="en" href="../../guide/tools-live.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f14'/%3E%3Cpath d='M6 8h20l-7.5 8.5V24l-5-2.5v-5L6 8z' fill='none' stroke='%232dd4bf' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../site.css">
+  <link rel="stylesheet" href="../../guide.css">
+</head>
+<body data-guide-root="./">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="../index.html" aria-label="sift-code 首页">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="#0e141b" stroke="rgba(45,212,191,0.35)" stroke-width="1.2"/>
+          <path d="M7 9h18l-6.8 7.6V23.5l-4.4-2.2v-4.7L7 9z" fill="none" stroke="#2dd4bf" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="16" cy="12" r="1.4" fill="#38bdf8"/>
+        </svg>
+        <span class="brand-name">sift-code</span>
+        <span class="brand-tag">指南</span>
+      </a>
+
+      <nav class="nav" aria-label="Primary">
+        <a href="./index.html">指南</a>
+        <a href="./modes.html">模式</a>
+        <a href="./tools-native.html">工具</a>
+        <a href="./skills.html">技能</a>
+        <a href="./cli.html">命令行</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="lang-switch" role="group" aria-label="Language / 语言">
+          <a href="../../guide/tools-live.html" hreflang="en" lang="en">EN</a>
+          <a href="./tools-live.html" hreflang="zh-CN" lang="zh-CN" aria-current="true">中文</a>
+        </div>
+        <a class="btn btn-primary" href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          GitHub
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <div class="guide-shell">
+    <aside class="guide-sidebar" aria-label="指南">
+      <div class="guide-search">
+        <input id="guide-search-input" type="search" placeholder="搜索指南  ( / )" autocomplete="off" aria-label="搜索指南  ( / )">
+        <div id="guide-search-results" class="guide-search-results" role="listbox"></div>
+      </div>
+        <div class="guide-nav-group">
+          <h4>入门</h4>
+          <ul>
+            <li><a href="./index.html">概览</a></li>
+            <li><a href="./getting-started.html">快速开始</a></li>
+            <li><a href="./modes.html">工作模式</a></li>
+          </ul>
+        </div>
+        <div class="guide-nav-group">
+          <h4>参考</h4>
+          <ul>
+            <li><a href="./tools-native.html">内置工具</a></li>
+            <li><a href="./tools-scanners.html">扫描器工具</a></li>
+            <li><a href="./tools-live.html" aria-current="page">在线系统工具</a></li>
+            <li><a href="./tools-active.html">主动工具</a></li>
+            <li><a href="./skills.html">技能</a></li>
+            <li><a href="./cli.html">命令行与命令</a></li>
+          </ul>
+        </div>
+        <div class="guide-nav-group">
+          <h4>指南</h4>
+          <ul>
+            <li><a href="./workflows.html">工作流程</a></li>
+            <li><a href="./safety.html">安全模型</a></li>
+            <li><a href="./configuration.html">配置与集成</a></li>
+          </ul>
+        </div>
+    </aside>
+    <div class="guide-sidebar-backdrop"></div>
+
+    <main class="guide-main" id="top">
+      <button class="btn btn-secondary guide-menu-btn" type="button" aria-expanded="false">☰ 目录</button>
+      <div class="guide-breadcrumb"><a href="../index.html">sift-code</a> / <a href="./index.html">指南</a> / 在线系统工具</div>
+      <article class="guide-article">
+        <header>
+          <p class="section-kicker">参考</p>
+          <h1>实时系统工具</h1>
+          <p class="guide-lead">查看真实基础设施的只读工具：SuzieQ 和 NetBox 中的网络状态、Batfish 中的建模行为，以及 Volatility 3 中的内存镜像。</p>
+        </header>
+
+<h2 id="overview">概览<a class="anchor" href="#overview" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>工具</th><th>功能</th></tr></thead><tbody><tr><td><a href="#suzieq_query"><code>suzieq_query</code></a></td><td>从已配置的 SuzieQ REST 服务器读取多厂商网络运行状态（仅 GET）。</td></tr><tr><td><a href="#batfish_query"><code>batfish_query</code></a></td><td>使用 Batfish 离线建模设备配置（解析问题、会话、路由、ACL、可达性），可选对比变更前后。</td></tr><tr><td><a href="#volatility_inspect"><code>volatility_inspect</code></a></td><td>在隔离、无网络的容器中使用 Volatility 3 进行只读内存取证。</td></tr><tr><td><a href="#netbox_mcp_preset"><code>NetBox (MCP preset)</code></a></td><td>固定版本的只读 NetBox MCP 服务器（NetBox Labs netbox-mcp-server 1.5.1）：IPAM、DCIM、线路、变更日志。</td></tr></tbody></table></div>
+<p>每个工具只访问为其配置的端点。Batfish 和 Volatility 运行在本地容器中，只需构建或启动一次，且每次启动都需经你批准。</p>
+<h2 id="network-state">网络状态<a class="anchor" href="#network-state" aria-hidden="true" tabindex="-1">#</a></h2>
+<section class="ref-entry">
+<h3 id="suzieq_query"><code>suzieq_query</code> <span class="ref-badges"><span class="pill pill-amber">实时系统</span></span><a class="anchor" href="#suzieq_query" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">从已配置的 SuzieQ REST 服务器读取多厂商网络运行状态（仅 GET）。</p>
+<p>查询 SuzieQ 的 REST API v2，地址为 &lt;url&gt;/api/v2/&lt;table&gt;/&lt;verb&gt;?&lt;filters&gt;。表、动词和过滤条件由模型选择；服务器地址只来自用户配置。只读工具。</p>
+<dl class="ref-meta"><dt>模式</dt><dd><span class="badge-cat">net-diag</span> <span class="badge-cat">net-change</span></dd><dt>配置</dt><dd>运行一个你能访问到的 SuzieQ REST 服务器。在用户配置中（~/.reasonix/config.toml；项目 reasonix.toml 无法设置）：[sift.suzieq] url = &quot;https://suzieq.example:8000&quot; 可选：api_key_env = &quot;NAME&quot;（默认 SUZIEQ_API_KEY），verify_tls = false 可跳过证书校验（默认 true）。导出 API 密钥：export SUZIEQ_API_KEY=...（也会从 Reasonix .env 读取）。检查：sift-code doctor sift（显示 url、密钥环境变量、密钥是否已设置、verify_tls）。切换到 builtin:net-diag 或 builtin:net-change。</dd><dt>审批</dt><dd>无。只读；无审批卡片。唯一端点是已配置的服务器。</dd><dt>范围</dt><dd>只访问 [sift.suzieq] url（http 或 https）。API 密钥通过 access_token 请求头发送；重定向会被拒绝（不跟随），因此密钥不会被发往别处；错误文本中的密钥会被脱敏。</dd><dt>限制</dt><dd>响应体上限 16 MB（错误会提示增加过滤条件/列）。错误带类型：未配置、缺少密钥、请求被拒（表/动词/过滤条件无效）、未授权（401/403）、查询被拒（4xx）、不可用（5xx/不可达/超时）。</dd></dl>
+
+<h4>参数</h4>
+<div class="table-wrap"><table><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>默认值</th><th>说明</th></tr></thead><tbody><tr><td><code>table</code></td><td>string</td><td>是</td><td>—</td><td>SuzieQ 表。<br><small><code>address</code> <code>arpnd</code> <code>bgp</code> <code>device</code> <code>devconfig</code> <code>evpnVni</code> <code>fs</code> <code>interface</code> <code>inventory</code> <code>lldp</code> <code>mac</code> <code>mlag</code> <code>namespace</code> <code>network</code> <code>ospf</code> <code>path</code> <code>route</code> <code>sqPoller</code> <code>topology</code> <code>vlan</code></small></td></tr><tr><td><code>verb</code></td><td>string</td><td>否</td><td><code>show</code></td><td>该表允许的动词。<br><small><code>show</code> <code>summarize</code> <code>unique</code> <code>top</code> <code>assert (bgp, ospf, interface, evpnVni)</code> <code>lpm (route only)</code> <code>find (network only; its only verb)</code></small></td></tr><tr><td><code>filters</code></td><td>object</td><td>否</td><td>—</td><td>SuzieQ 查询参数（namespace、hostname、columns、view、start_time、end_time、query_str、state、vrf、peer、prefix 等）。值：字符串/数字/布尔或列表。最多 20 个键，每个键 1-50 个值，每个值 &lt;=512 字节；键必须匹配 ^[A-Za-z][A-Za-z0-9_]{0,39}$；access_token、token、format、verb、request 会被拒绝。</td></tr><tr><td><code>max_rows</code></td><td>integer</td><td>否</td><td><code>200</code></td><td>返回的行数。<br><small>最大 1000</small></td></tr><tr><td><code>timeout_sec</code></td><td>integer</td><td>否</td><td><code>30</code></td><td>请求超时（秒）。<br><small>最大 120</small></td></tr></tbody></table></div>
+<h4>输出</h4><p>以行形式呈现的表格，标题为 'suzieq_query &lt;table&gt; &lt;verb&gt;'。summarize 的输出会展平为每个 namespace 一行。</p>
+<h4>调用示例</h4><div class="code-block"><span class="code-label">json</span><button class="code-copy" type="button">COPY</button><pre><code>{
+  &quot;table&quot;: &quot;bgp&quot;,
+  &quot;verb&quot;: &quot;show&quot;,
+  &quot;filters&quot;: {
+    &quot;hostname&quot;: [
+      &quot;leaf01&quot;
+    ],
+    &quot;state&quot;: &quot;NotEstd&quot;,
+    &quot;columns&quot;: [
+      &quot;hostname&quot;,
+      &quot;peer&quot;,
+      &quot;state&quot;
+    ]
+  }
+}</code></pre></div>
+<h4>提示</h4><ul><li>使用 columns 控制输出大小。</li><li>对 bgp/ospf/interface/evpnVni 使用 assert 进行通过/失败检查。</li><li>出现重定向错误说明 url 必须设为最终地址。</li></ul>
+</section>
+<section class="ref-entry">
+<h3 id="netbox_mcp_preset"><code>NetBox (MCP preset)</code> <span class="ref-badges"><span class="pill pill-amber">实时系统</span></span><a class="anchor" href="#netbox_mcp_preset" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">固定版本的只读 NetBox MCP 服务器（NetBox Labs netbox-mcp-server 1.5.1）：IPAM、DCIM、线路、变更日志。</p>
+<p>一个已声明的 MCP 预设（internal/ext/mcpsetup/presets.go）。安装名为 'netbox' 的 MCP 服务器条目，运行 <code>uvx netbox-mcp-server@1.5.1</code>，设置 read_only = true（只注册服务器标注了 readOnlyHint 的工具）和 load = always（除 minimal 外的所有内置模式都会继承 MCP 工具，minimal 不选任何工具）。</p>
+<dl class="ref-meta"><dt>模式</dt><dd><span class="badge-cat">general</span> <span class="badge-cat">sec-triage</span> <span class="badge-cat">net-diag</span> <span class="badge-cat">sec-active</span> <span class="badge-cat">net-change</span></dd><dt>配置</dt><dd>安装 uv（提供 uvx）。导出 NETBOX_URL 和 NETBOX_TOKEN（请使用只读的 NetBox API 令牌）；可选 NETBOX_VERIFY_SSL（默认 true）。配置中只保存 ${...} 引用，不保存实际值。CLI：sift-code mcp add --preset netbox [--as &lt;name&gt;]（先检查必需的环境变量；探测服务器后保存到用户配置）。TUI：打开 /mcp，按 p 列出预设，按 Enter 查看，然后按 y（你的所有项目）、l（本项目，仅限本机）或 p（本项目，在仓库中共享）；按 n 取消。缺少必需环境变量时无法安装。检查：sift-code doctor sift 会列出 read_only MCP 服务器。</dd><dt>审批</dt><dd>安装是用户的显式操作（CLI 命令或 TUI 查看确认）。工具调用本身遵循常规 MCP 处理；只注册只读工具。</dd><dt>范围</dt><dd>通过固定版本的服务器，使用 NETBOX_TOKEN 访问 NETBOX_URL；环境变量：NETBOX_URL=${NETBOX_URL}, NETBOX_TOKEN=${NETBOX_TOKEN}, VERIFY_SSL=${NETBOX_VERIFY_SSL:-true}.</dd><dt>限制</dt><dd>版本固定为 1.5.1。目前唯一声明的预设：netbox。若已存在同名服务器，添加会失败。</dd></dl>
+
+<h4>参数</h4>
+<p>无参数。</p>
+<h4>输出</h4><p>NetBox MCP 工具返回的任何内容（具体细节未知；由上游服务器定义）。</p>
+<h4>调用示例</h4><div class="code-block"><span class="code-label">json</span><button class="code-copy" type="button">COPY</button><pre><code>{
+  &quot;command&quot;: &quot;sift-code mcp add --preset netbox&quot;
+}</code></pre></div>
+<h4>提示</h4><ul><li>使用 --as 以其他名称安装第二个 NetBox。</li><li>在 net-diag 中与 suzieq_query 搭配，对比预期状态（NetBox）与运行状态（SuzieQ）。</li></ul>
+</section>
+<h2 id="modelling">变更前建模<a class="anchor" href="#modelling" aria-hidden="true" tabindex="-1">#</a></h2>
+<section class="ref-entry">
+<h3 id="batfish_query"><code>batfish_query</code> <span class="ref-badges"><span class="pill pill-amber">实时系统</span></span><a class="anchor" href="#batfish_query" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">使用 Batfish 离线建模设备配置（解析问题、会话、路由、ACL、可达性），可选对比变更前后。</p>
+<p>将工作区中的配置文件夹打包为 Batfish 快照，上传到 127.0.0.1 上的本地 Batfish 容器，并运行一个白名单内的问题。指定 before_dir 时会对比两个快照。不访问任何设备。</p>
+<dl class="ref-meta"><dt>模式</dt><dd><span class="badge-cat">net-diag</span> <span class="badge-cat">net-change</span></dd><dt>配置</dt><dd>安装 podman 或 docker。用户配置中可选 [sift.batfish]：runtime = &quot;podman&quot;|&quot;docker&quot;（默认：优先 podman，否则 docker），port = 9996（默认），memory = &quot;8g&quot;（默认；格式如 8g）。无需拉取步骤：首次使用时，若该端口无响应，会请你批准启动容器；镜像缺失时会自动下载。管理：sift-code batfish status | sift-code batfish stop。</dd><dt>审批</dt><dd>每当容器未在运行时，启动它都需要人工重新批准（任何审批模式都无法绕过，授权不会持久保留）。卡片文本：'A tool wants to start a local container with &lt;runtime&gt;: batfish/batfish 2026.08.27.3685 (&lt;digest&gt;), published only on 127.0.0.1:&lt;port&gt;, memory limit &lt;memory&gt;. batfish_query models network configs offline; no host folder is mounted and the image is downloaded if missing. Allow it?' 未连接审批者时调用失败。对已运行服务的查询无需审批。</dd><dt>范围</dt><dd>仅 http://127.0.0.1:&lt;port&gt;。容器：名称 sift-code-batfish，标签 io.sift-code.managed=batfish，仅发布在回环地址，无挂载，--cap-drop ALL，no-new-privileges，--pids-limit 4096，--memory 取自配置，--rm。镜像固定为：docker.io/batfish/batfish@sha256:7909378197c5a3974f2e8180af58cef0ca17b74d1cd9ba39f2d1fddb64737e55。若该端口上已有服务响应，则直接使用。</dd><dt>限制</dt><dd>快照：最多 5000 个文件，单文件 16 MB，总计 128 MB；跳过符号链接和以点开头的条目；文件夹解析后必须位于工作区内。容器就绪等待时间 3 分钟。</dd></dl>
+
+<h4>参数</h4>
+<div class="table-wrap"><table><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>默认值</th><th>说明</th></tr></thead><tbody><tr><td><code>question</code></td><td>string</td><td>是</td><td>—</td><td>Batfish 问题名称。<br><small><code>initIssues</code> <code>fileParseStatus</code> <code>parseWarning</code> <code>undefinedReferences</code> <code>unusedStructures</code> <code>nodeProperties</code> <code>interfaceProperties</code> <code>ipOwners</code> <code>layer3Edges</code> <code>bgpEdges</code> <code>ospfEdges</code> <code>bgpPeerConfiguration</code> <code>bgpSessionStatus</code> <code>bgpSessionCompatibility</code> <code>ospfSessionCompatibility</code> <code>routes</code> <code>bgpRib</code> <code>lpmRoutes</code> <code>filterLineReachability</code> <code>searchFilters</code> <code>testFilters</code> <code>traceroute</code> <code>reachability</code> <code>detectLoops</code> <code>differentialReachability</code> <code>compareFilters</code></small></td></tr><tr><td><code>config_dir</code></td><td>string</td><td>是</td><td>—</td><td>相对于工作区的配置文件夹（拟议状态）。包含 configs/、hosts/、iptables/、aws_configs/、azure_configs/、batfish/、sonic_configs/ 或 checkpoint_management/ 的文件夹会按快照布局上传；否则每个文件都视为设备配置。</td></tr><tr><td><code>before_dir</code></td><td>string</td><td>否</td><td>—</td><td>相对于工作区、存放当前配置的文件夹；结果会对比两者。differentialReachability 和 compareFilters 必须提供。</td></tr><tr><td><code>parameters</code></td><td>object</td><td>否</td><td>—</td><td>仅限该问题自身声明的变量（例如 {&quot;nodes&quot;:&quot;/leaf/&quot;}）；每个值 &lt;=4 KB；未声明的名称会被拒绝；必需的变量必须提供。</td></tr><tr><td><code>max_rows</code></td><td>integer</td><td>否</td><td><code>200</code></td><td>返回的行数。<br><small>最大 1000</small></td></tr><tr><td><code>timeout_sec</code></td><td>integer</td><td>否</td><td><code>300</code></td><td>解析和回答的时间；不含容器启动时间。<br><small>最大 1800</small></td></tr></tbody></table></div>
+<h4>输出</h4><p>第一个结果表，标记为 'batfish_query &lt;question&gt; on &lt;config_dir&gt; (&lt;n&gt; files[, compared with &lt;before_dir&gt;, &lt;m&gt; files][; k symlinks or hidden files skipped])'。</p>
+<h4>调用示例</h4><div class="code-block"><span class="code-label">json</span><button class="code-copy" type="button">COPY</button><pre><code>{
+  &quot;question&quot;: &quot;bgpSessionStatus&quot;,
+  &quot;config_dir&quot;: &quot;configs/proposed&quot;,
+  &quot;before_dir&quot;: &quot;configs/current&quot;
+}</code></pre></div>
+<h4>提示</h4><ul><li>先运行 initIssues/fileParseStatus，确认配置是否解析成功。</li><li>使用 before_dir 在用 nornir_change 推送变更前查看其影响。</li><li>sift-code batfish stop 只会移除由 sift-code 启动的容器。</li></ul>
+</section>
+<h2 id="memory-forensics">内存取证<a class="anchor" href="#memory-forensics" aria-hidden="true" tabindex="-1">#</a></h2>
+<section class="ref-entry">
+<h3 id="volatility_inspect"><code>volatility_inspect</code> <span class="ref-badges"><span class="pill pill-amber">实时系统</span></span><a class="anchor" href="#volatility_inspect" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">在隔离、无网络的容器中使用 Volatility 3 进行只读内存取证。</p>
+<p>针对工作区中的内存镜像运行一个白名单内的 Volatility 3 插件，镜像以只读方式绑定挂载，使用 --network none、离线模式和资源限制。返回解析后的 JSON 行。凭据转储插件（hashdump、cachedump、lsadump）和转储标志均被排除。</p>
+<dl class="ref-meta"><dt>模式</dt><dd><span class="badge-cat">sec-triage</span></dd><dt>配置</dt><dd>安装 podman 或 docker。运行一次：sift-code volatility pull（根据二进制内嵌的构建配方构建 localhost/sift-code-volatility3:2.28.2；若配置了自定义 [sift.volatility] 镜像则改为拉取）。用户配置中可选 [sift.volatility]：runtime（podman|docker）、image、memory（默认 4g）、cpus（默认 2；0.25-64）、symbols_dir（已有的本地 ISF 符号文件夹，以只读方式挂载）。检查：sift-code volatility status。切换到 builtin:sec-triage。</dd><dt>审批</dt><dd>无。只读工具，无审批卡片。镜像必须已存在于本地（--pull never）。</dd><dt>范围</dt><dd>无网络（--network none，Volatility --offline；从不获取远程符号）。只挂载内存镜像（只读，位于 /evidence/image）和可选的 symbols_dir（只读）。容器：--read-only, tmpfs /tmp 256m noexec, --cap-drop ALL, no-new-privileges, --pids-limit 256, SELinux label=disable, label io.sift-code.managed=volatility, name sift-code-vol-&lt;random&gt;, --rm.</dd><dt>限制</dt><dd>stdout 上限 16 MiB（提示会要求用 pid/filter 缩小范围）。超时的容器会被移除。缺少符号时，错误会建议设置 [sift.volatility] symbols_dir。</dd></dl>
+
+<h4>参数</h4>
+<div class="table-wrap"><table><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>默认值</th><th>说明</th></tr></thead><tbody><tr><td><code>image</code></td><td>string</td><td>是</td><td>—</td><td>相对于工作区的内存镜像路径（.raw、.mem、.dmp、.vmem、.lime、.elf）。解析符号链接后必须是工作区内的非空普通文件；路径中不能有逗号/换行符。</td></tr><tr><td><code>plugin</code></td><td>string</td><td>是</td><td>—</td><td>白名单内的插件。<br><small><code>banners.Banners</code> <code>isfinfo.IsfInfo</code> <code>windows.info</code> <code>windows.pslist</code> <code>windows.pstree</code> <code>windows.psscan</code> <code>windows.cmdline</code> <code>windows.netscan</code> <code>windows.netstat</code> <code>windows.dlllist</code> <code>windows.malfind</code> <code>windows.handles</code> <code>windows.filescan</code> <code>windows.envars</code> <code>windows.svcscan</code> <code>windows.modules</code> <code>windows.modscan</code> <code>windows.ssdt</code> <code>windows.ldrmodules</code> <code>windows.getsids</code> <code>windows.privileges</code> <code>windows.registry.hivelist</code> <code>windows.registry.printkey</code> <code>windows.scheduled_tasks</code> <code>linux.pslist</code> <code>linux.pstree</code> <code>linux.psscan</code> <code>linux.bash</code> <code>linux.sockstat</code> <code>linux.lsof</code> <code>linux.lsmod</code> <code>linux.elfs</code> <code>linux.envars</code> <code>linux.mountinfo</code> <code>linux.proc</code> <code>linux.check_syscall</code> <code>linux.check_modules</code> <code>linux.hidden_modules</code> <code>linux.malfind</code> <code>mac.pslist</code> <code>mac.pstree</code> <code>mac.bash</code> <code>mac.netstat</code> <code>mac.lsof</code> <code>mac.lsmod</code> <code>mac.mount</code> <code>mac.malfind</code> <code>mac.check_syscall</code></small></td></tr><tr><td><code>pid</code></td><td>integer</td><td>否</td><td>—</td><td>进程过滤；仅进程级插件接受此参数（例如 pslist, pstree, psscan, cmdline, dlllist, malfind, handles, envars, ldrmodules, getsids, privileges, linux.bash/sockstat/lsof/elfs/mountinfo/proc, mac.pslist/pstree/bash/lsof/malfind）。</td></tr><tr><td><code>key</code></td><td>string</td><td>否</td><td>—</td><td>注册表键路径；仅 windows.registry.printkey 接受此参数。字符仅限字母、数字、_ \ . - 空格 /；不能以 - 开头。</td></tr><tr><td><code>filter</code></td><td>string</td><td>否</td><td>—</td><td>对解析后的行进行不区分大小写的子串过滤，在 max_rows 之前应用。</td></tr><tr><td><code>max_rows</code></td><td>integer</td><td>否</td><td><code>200</code></td><td>返回的行数。<br><small>最大 1000</small></td></tr><tr><td><code>timeout_seconds</code></td><td>integer</td><td>否</td><td><code>120</code></td><td>容器超时。<br><small>最大 600</small></td></tr></tbody></table></div>
+<h4>输出</h4><p>行标记为 'volatility &lt;plugin&gt; (&lt;file&gt;)'，使用 filter 时为 '... filter=&quot;x&quot; matched n/m'。__children 树会展平，并附加 depth 列。</p>
+<h4>调用示例</h4><div class="code-block"><span class="code-label">json</span><button class="code-copy" type="button">COPY</button><pre><code>{
+  &quot;image&quot;: &quot;evidence/host1.mem&quot;,
+  &quot;plugin&quot;: &quot;windows.pslist&quot;,
+  &quot;filter&quot;: &quot;powershell&quot;
+}</code></pre></div>
+<h4>提示</h4><ul><li>先用 windows.info / banners.Banners 识别操作系统。</li><li>使用 pid 和 filter 将输出控制在行数上限内。</li><li>sift-code volatility stop 会移除遗留的带标签容器。</li></ul>
+</section>
+<h2 id="settings">这些工具读取的设置<a class="anchor" href="#settings" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>所有 [sift.*] 键只能在用户/全局配置中设置（~/.reasonix/config.toml）；项目 reasonix.toml 中的设置会被忽略。在 internal/contract/settings/declare.go 中，每个键都是 Class Guarded（模型只能指向它，不能写入）、Effect OnOpen（在会话打开时生效；范围在每次工具调用时从用户配置重新读取）。</p>
+<div class="table-wrap"><table><thead><tr><th>键</th><th>类型</th><th>默认值</th><th>使用方</th></tr></thead><tbody><tr><td><code>sift.suzieq.url</code></td><td>string</td><td>未设置</td><td>suzieq_query</td></tr><tr><td><code>sift.suzieq.api_key_env</code></td><td>string</td><td>SUZIEQ_API_KEY</td><td>suzieq_query</td></tr><tr><td><code>sift.suzieq.verify_tls</code></td><td>bool</td><td>true</td><td>suzieq_query</td></tr><tr><td><code>sift.batfish.runtime</code></td><td>string</td><td>自动（优先 podman，否则 docker）</td><td>batfish_query</td></tr><tr><td><code>sift.batfish.port</code></td><td>int</td><td>9996</td><td>batfish_query</td></tr><tr><td><code>sift.batfish.memory</code></td><td>string</td><td>8g</td><td>batfish_query</td></tr><tr><td><code>sift.intel.dir</code></td><td>string</td><td>未设置（由 intel update 设置）</td><td>trivy_scan、ioc_extract（不在此列表中）</td></tr><tr><td><code>sift.volatility.runtime</code></td><td>string</td><td>自动（优先 podman，否则 docker）</td><td>volatility_inspect</td></tr><tr><td><code>sift.volatility.image</code></td><td>string</td><td>localhost/sift-code-volatility3:2.28.2</td><td>volatility_inspect</td></tr><tr><td><code>sift.volatility.memory</code></td><td>string</td><td>4g</td><td>volatility_inspect</td></tr><tr><td><code>sift.volatility.cpus</code></td><td>string</td><td>2</td><td>volatility_inspect</td></tr><tr><td><code>sift.volatility.symbols_dir</code></td><td>string</td><td>未设置</td><td>volatility_inspect</td></tr></tbody></table></div>
+
+      </article>
+      <nav class="guide-pager" aria-label="上一页 / 下一页">
+        <a class="pager-prev" href="./tools-scanners.html"><small>← 上一页</small><strong>扫描器工具</strong></a>
+        <a class="pager-next" href="./tools-active.html"><small>下一页 →</small><strong>主动工具</strong></a>
+      </nav>
+    </main>
+
+    <aside class="guide-toc" aria-label="本页内容">
+        <h4>本页内容</h4>
+        <ul>
+          <li><a class="toc-h2" href="#overview">概览</a></li>
+          <li><a class="toc-h2" href="#network-state">网络状态</a></li>
+          <li><a class="toc-h3" href="#suzieq_query">suzieq_query</a></li>
+          <li><a class="toc-h3" href="#netbox_mcp_preset">NetBox (MCP preset)</a></li>
+          <li><a class="toc-h2" href="#modelling">变更前建模</a></li>
+          <li><a class="toc-h3" href="#batfish_query">batfish_query</a></li>
+          <li><a class="toc-h2" href="#memory-forensics">内存取证</a></li>
+          <li><a class="toc-h3" href="#volatility_inspect">volatility_inspect</a></li>
+          <li><a class="toc-h2" href="#settings">这些工具读取的设置</a></li>
+        </ul>
+    </aside>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>sift-code</strong>
+        <span>MIT 许可证 &middot; 从 <a href="https://github.com/esengine/DeepSeek-Reasonix" target="_blank" rel="noopener">esengine/DeepSeek-Reasonix</a>（<code>v2.61.0</code>）分叉、独立维护的纯终端版本。</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">代码仓库</a>
+        <a href="https://github.com/wyn-cmd/sift-code/releases" target="_blank" rel="noopener">版本发布</a>
+        <a href="https://github.com/wyn-cmd/sift-code/issues" target="_blank" rel="noopener">发现错误？请在 GitHub 上提交 issue。</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../site.js"></script>
+  <script src="./search-index.js"></script>
+  <script src="../../guide.js"></script>
+</body>
+</html>

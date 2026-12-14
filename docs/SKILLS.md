@@ -11,10 +11,6 @@ Reasonix loads [Agent Skills](https://agentskills.io): a folder with a
 `SKILL.md` file whose frontmatter names & describes the skill & whose body
 is the playbook. Skills written for other agents work unchanged.
 
-To write & verify a skill from an empty directory, follow the
-[community author guide](MARKET_AUTHOR_GUIDE.md). It also shows how to package
-a skill & submit a fixed version for review.
-
 ## Where skills are found
 
 Each root below is scanned for `<name>/SKILL.md`. On a name collision the
@@ -192,8 +188,6 @@ paths = ["~/my-skills", "../shared/skills"]   # extra roots
 excluded_paths = ["~/.agents/skills"]         # skip a convention root
 disabled_skills = ["review"]                  # hidden until /skills enable
 ```
-
-Skills also arrive inside plugin packages; see [PLUGIN_PACKAGES.md](PLUGIN_PACKAGES.md).
 
 ## Declaring MCP requirements
 

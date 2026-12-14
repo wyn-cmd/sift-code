@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>配置 | sift-code 指南</title>
+  <meta name="description" content="配置存放在哪里，以及如何设置编辑器、MCP 服务器、自定义技能、钩子、常驻指令、检查点和记忆。">
+  <meta property="og:title" content="配置 | sift-code 指南">
+  <meta property="og:type" content="article">
+  <link rel="alternate" hreflang="en" href="../../guide/configuration.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f14'/%3E%3Cpath d='M6 8h20l-7.5 8.5V24l-5-2.5v-5L6 8z' fill='none' stroke='%232dd4bf' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../site.css">
+  <link rel="stylesheet" href="../../guide.css">
+</head>
+<body data-guide-root="./">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="../index.html" aria-label="sift-code 首页">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="#0e141b" stroke="rgba(45,212,191,0.35)" stroke-width="1.2"/>
+          <path d="M7 9h18l-6.8 7.6V23.5l-4.4-2.2v-4.7L7 9z" fill="none" stroke="#2dd4bf" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="16" cy="12" r="1.4" fill="#38bdf8"/>
+        </svg>
+        <span class="brand-name">sift-code</span>
+        <span class="brand-tag">指南</span>
+      </a>
+
+      <nav class="nav" aria-label="Primary">
+        <a href="./index.html">指南</a>
+        <a href="./modes.html">模式</a>
+        <a href="./tools-native.html">工具</a>
+        <a href="./skills.html">技能</a>
+        <a href="./cli.html">命令行</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="lang-switch" role="group" aria-label="Language / 语言">
+          <a href="../../guide/configuration.html" hreflang="en" lang="en">EN</a>
+          <a href="./configuration.html" hreflang="zh-CN" lang="zh-CN" aria-current="true">中文</a>
+        </div>
+        <a class="btn btn-primary" href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          GitHub
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <div class="guide-shell">
+    <aside class="guide-sidebar" aria-label="指南">
+      <div class="guide-search">
+        <input id="guide-search-input" type="search" placeholder="搜索指南  ( / )" autocomplete="off" aria-label="搜索指南  ( / )">
+        <div id="guide-search-results" class="guide-search-results" role="listbox"></div>
+      </div>
+        <div class="guide-nav-group">
+          <h4>入门</h4>
+          <ul>
+            <li><a href="./index.html">概览</a></li>
+            <li><a href="./getting-started.html">快速开始</a></li>
+            <li><a href="./modes.html">工作模式</a></li>
+          </ul>
+        </div>
+        <div class="guide-nav-group">
+          <h4>参考</h4>
+          <ul>
+            <li><a href="./tools-native.html">内置工具</a></li>
+            <li><a href="./tools-scanners.html">扫描器工具</a></li>
+            <li><a href="./tools-live.html">在线系统工具</a></li>
+            <li><a href="./tools-active.html">主动工具</a></li>
+            <li><a href="./skills.html">技能</a></li>
+            <li><a href="./cli.html">命令行与命令</a></li>
+          </ul>
+        </div>
+        <div class="guide-nav-group">
+          <h4>指南</h4>
+          <ul>
+            <li><a href="./workflows.html">工作流程</a></li>
+            <li><a href="./safety.html">安全模型</a></li>
+            <li><a href="./configuration.html" aria-current="page">配置与集成</a></li>
+          </ul>
+        </div>
+    </aside>
+    <div class="guide-sidebar-backdrop"></div>
+
+    <main class="guide-main" id="top">
+      <button class="btn btn-secondary guide-menu-btn" type="button" aria-expanded="false">☰ 目录</button>
+      <div class="guide-breadcrumb"><a href="../index.html">sift-code</a> / <a href="./index.html">指南</a> / 配置与集成</div>
+      <article class="guide-article">
+        <header>
+          <p class="section-kicker">指南</p>
+          <h1>配置</h1>
+          <p class="guide-lead">配置存放在哪里，以及如何设置编辑器、MCP 服务器、自定义技能、钩子、常驻指令、检查点和记忆。</p>
+        </header>
+
+<h2 id="files">配置文件<a class="anchor" href="#files" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>文件</th><th>内容</th></tr></thead><tbody><tr><td><code>&lt;Reasonix home&gt;/config.toml</code></td><td>你的全局设置：提供方、沙盒、权限、密钥、MCP 服务器，以及所有 <code>[sift.*]</code> 设置。</td></tr><tr><td><code>&lt;Reasonix home&gt;/.env</code></td><td>提供方 API 密钥和其他凭据。切勿把密钥放进 <code>config.toml</code>。</td></tr><tr><td><code>./reasonix.toml</code></td><td>项目设置（或 <code>.reasonix/reasonix.toml</code>）。部分键仅限用户配置，在此处会被忽略。</td></tr><tr><td><code>.mcp.json</code></td><td>项目 MCP 服务器，使用通用 JSON 格式。</td></tr><tr><td><code>&lt;Reasonix home&gt;/settings.json</code></td><td>全局钩子。项目钩子放在 <code>.reasonix/settings.json</code> 中。</td></tr></tbody></table></div>
+<p>设置按以下顺序解析：命令行标志，然后是项目文件，然后是全局文件，最后是内置默认值。<code>&lt;Reasonix home&gt;</code> 在 macOS 和 Linux 上是 <code>~/.reasonix</code>，在 Windows 上是 <code>%APPDATA%\reasonix</code>；设置 <code>REASONIX_HOME</code> 可更改其位置。所有路径见 <a href="https://github.com/wyn-cmd/sift-code/blob/main/docs/CONFIG_PATHS.md" target="_blank" rel="noopener">CONFIG_PATHS.md</a>。</p>
+
+<h2 id="editors">通过 ACP 接入编辑器<a class="anchor" href="#editors" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>支持 Agent Client Protocol 的编辑器可以将 sift-code 作为其智能体运行。将编辑器的智能体命令指向：</p>
+<div class="code-block"><span class="code-label">command</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code acp</code></pre></div>
+<p>ACP 通过 stdin 和 stdout 使用 JSON-RPC 通信；诊断信息输出到 stderr。常用标志：</p>
+<div class="table-wrap"><table><thead><tr><th>标志</th><th>含义</th></tr></thead><tbody><tr><td><code>--model NAME</code></td><td>要使用的模型。</td></tr><tr><td><code>--profile economy|balanced|delivery</code></td><td>执行设置（默认 <code>balanced</code>）。</td></tr><tr><td><code>--permission-mode MODE</code></td><td>编辑器无法提升的上限：<code>read-only</code>、<code>dontAsk</code>、<code>ask</code>、<code>auto</code>、<code>acceptEdits</code> 或 <code>bypassPermissions</code>。</td></tr><tr><td><code>--sandbox-bash auto|enforce</code></td><td>要求 shell 命令使用操作系统沙盒。</td></tr><tr><td><code>--sandbox-network auto|on|off</code></td><td>沙盒内命令的网络访问。</td></tr><tr><td><code>--workspace-only</code></td><td>将工具限制在工作区内。</td></tr></tbody></table></div>
+<p>请先运行 <code>sift-code setup</code>：编辑器无法传递 API 密钥，因为密钥只从 <code>&lt;Reasonix home&gt;/.env</code> 读取。各编辑器配置 ACP 智能体的方式不同，命令放在哪里请参照你所用编辑器自己的 ACP 文档。对于 Reasonix VS Code 扩展，将其二进制路径设为 <code>sift-code</code>。</p>
+
+<h2 id="mcp-servers">MCP 服务器<a class="anchor" href="#mcp-servers" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code mcp add fs -- npx -y @modelcontextprotocol/server-filesystem .
+sift-code mcp add docs --http https://example.com/mcp
+sift-code mcp add --preset netbox
+sift-code mcp list</code></pre></div>
+<p>全局服务器保存在 <code>config.toml</code> 中；项目服务器放在 <code>./reasonix.toml</code> 或 <code>.mcp.json</code> 中。通过命令行所做的更改在下一个会话生效；在 TUI 中，<code>/mcp</code> 会打开一个面板，用于启用、停用、添加、登录和重新连接服务器。</p>
+<div class="code-block"><span class="code-label">config.toml</span><button class="code-copy" type="button">COPY</button><pre><code>[[plugins]]
+name    = &quot;example&quot;
+command = &quot;example-mcp-server&quot;
+args    = [&quot;--stdio&quot;]
+call_timeout_seconds = 600</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>子命令</th><th>作用</th></tr></thead><tbody><tr><td><code>sift-code mcp list</code></td><td>列出服务器。</td></tr><tr><td><code>sift-code mcp get &lt;name&gt;</code></td><td>显示单个服务器。</td></tr><tr><td><code>sift-code mcp add ...</code></td><td>添加 stdio、HTTP 或 SSE 服务器，或一个预设。</td></tr><tr><td><code>sift-code mcp enable / disable &lt;name&gt;</code></td><td>开启或关闭服务器。</td></tr><tr><td><code>sift-code mcp retry &lt;name&gt;</code></td><td>重新连接。</td></tr><tr><td><code>sift-code mcp trust &lt;name&gt;</code></td><td>接受因发生变化而被搁置的工具定义。</td></tr><tr><td><code>sift-code mcp auth &lt;name&gt;</code></td><td>通过 OAuth 登录远程服务器。</td></tr><tr><td><code>sift-code mcp remove &lt;name&gt;</code></td><td>移除服务器。</td></tr></tbody></table></div>
+
+<h2 id="custom-skills">自定义技能<a class="anchor" href="#custom-skills" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>技能目录，按优先级从高到低：</p>
+<ol>
+  <li>项目：<code>.reasonix/skills</code>、<code>.agents/skills</code>、<code>.agent/skills</code>、<code>.claude/skills</code></li>
+  <li>你在 <code>[skills] paths</code> 中列出的目录</li>
+  <li>全局：<code>&lt;Reasonix home&gt;/skills</code>、<code>~/.agents/skills</code>、<code>~/.agent/skills</code>、<code>~/.claude/skills</code></li>
+  <li>内置技能</li>
+</ol>
+<div class="table-wrap"><table><thead><tr><th>Front matter 键</th><th>含义</th></tr></thead><tbody><tr><td><code>name</code>、<code>description</code></td><td>标识，以及模型据以判断何时适用该技能的内容。</td></tr><tr><td><code>runAs</code></td><td><code>inline</code>（默认）加入你的当前轮次；<code>subagent</code> 隔离运行，只返回其答案。</td></tr><tr><td><code>read-only</code></td><td>以只读工具运行子智能体技能。</td></tr><tr><td><code>invocation</code></td><td><code>manual</code> 会将其从模型的列表中隐藏（仍可按名称调用）；其他值均为自动。</td></tr><tr><td><code>allowed-tools</code></td><td>限制子智能体技能可使用的工具。</td></tr><tr><td><code>model</code>、<code>effort</code></td><td>子智能体技能的模型和推理强度。</td></tr><tr><td><code>disable-model-invocation</code></td><td>只有你可以启动它。</td></tr><tr><td><code>user-invocable: false</code></td><td>将其从斜杠命令中隐藏。</td></tr><tr><td><code>requires</code></td><td>它所需的 MCP 服务器或工具，例如 <code>mcp-server:github</code>。</td></tr><tr><td><code>paths</code></td><td>限制在何处提供该技能的 glob 模式。</td></tr></tbody></table></div>
+<p>用 <code>/skills</code>、<code>/skills disable &lt;name&gt;</code> 和 <code>/skills enable &lt;name&gt;</code> 管理技能。技能 <code>references/</code> 目录中的文件会附加到其正文之后。</p>
+
+<h2 id="instructions-memory">常驻指令与记忆<a class="anchor" href="#instructions-memory" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+  <li>项目中的 <code>REASONIX.md</code>、<code>AGENTS.md</code> 和 <code>CLAUDE.md</code>（及其 <code>*.local.md</code> 个人变体）会加载到每个会话中，同时加载的还有上级目录中的同名文件以及你的全局文件。</li>
+  <li>单独一行只写 <code>@path</code> 即可导入另一个文件。</li>
+  <li>在 TUI 中输入 <code># &lt;note&gt;</code> 会把该行添加到项目的常驻指令中。</li>
+  <li><code>/remember &lt;note&gt;</code> 保存一条背景事实；<code>/forget &lt;name&gt;</code> 归档一条；<code>/memory</code> 显示已加载的内容。</li>
+</ul>
+
+<h2 id="hooks">钩子<a class="anchor" href="#hooks" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>钩子会在会话的特定时点运行你自己的命令。事件：<code>PreToolUse</code>、<code>PostToolUse</code>、<code>PostToolUseFailure</code>、<code>PermissionRequest</code>、<code>UserPromptSubmit</code>、<code>Stop</code>、<code>StopFailure</code>、<code>SessionStart</code>、<code>SessionEnd</code>、<code>SubagentStart</code>、<code>SubagentStop</code>、<code>Notification</code>、<code>PreCompact</code>、<code>PostLLMCall</code>。</p>
+<p>每个钩子通过 stdin 接收 JSON 负载。退出码 0 表示放行；退出码 2 阻止该操作（仅适用于 <code>PreToolUse</code> 和 <code>UserPromptSubmit</code>）；其他退出码产生警告。可选字段：<code>match</code>（匹配工具名的正则表达式）、<code>timeout</code>（毫秒）、<code>cwd</code> 和 <code>env</code>。用 <code>/hooks</code> 或 <code>sift-code hook list</code> 查看钩子。</p>
+
+<h2 id="checkpoints">检查点与回退<a class="anchor" href="#checkpoints" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+  <li>每个轮次都会为文件工具即将修改的文件保存快照。shell 命令所做的更改不会被跟踪。</li>
+  <li>在空提示下用 <code>/rewind</code> 或 <kbd>Esc</kbd> <kbd>Esc</kbd> 打开回退选择器。选择一个轮次，然后按 <kbd>b</kbd> 恢复代码和对话，<kbd>c</kbd> 仅恢复对话，<kbd>d</kbd> 仅恢复代码，或按 <kbd>s</kbd> / <kbd>u</kbd> 进行总结。</li>
+  <li>检查点随会话保存，重启和恢复会话后依然保留。</li>
+</ul>
+
+<h2 id="sift-settings">sift 设置<a class="anchor" href="#sift-settings" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>所有 <code>[sift.*]</code> 键只从你的用户 <code>config.toml</code> 读取。它们及其默认值列在<a href="./tools-live.html#settings">实时系统</a>和<a href="./tools-active.html#settings">主动工具</a>页面上。大多数设置会由 <code>sift-code intel update</code>、<code>nornir setup</code> 和 <code>scope</code> 子命令为你写入。</p>
+
+      </article>
+      <nav class="guide-pager" aria-label="上一页 / 下一页">
+        <a class="pager-prev" href="./safety.html"><small>← 上一页</small><strong>安全模型</strong></a>
+        
+      </nav>
+    </main>
+
+    <aside class="guide-toc" aria-label="本页内容">
+        <h4>本页内容</h4>
+        <ul>
+          <li><a class="toc-h2" href="#files">配置文件</a></li>
+          <li><a class="toc-h2" href="#editors">通过 ACP 接入编辑器</a></li>
+          <li><a class="toc-h2" href="#mcp-servers">MCP 服务器</a></li>
+          <li><a class="toc-h2" href="#custom-skills">自定义技能</a></li>
+          <li><a class="toc-h2" href="#instructions-memory">常驻指令与记忆</a></li>
+          <li><a class="toc-h2" href="#hooks">钩子</a></li>
+          <li><a class="toc-h2" href="#checkpoints">检查点与回退</a></li>
+          <li><a class="toc-h2" href="#sift-settings">sift 设置</a></li>
+        </ul>
+    </aside>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>sift-code</strong>
+        <span>MIT 许可证 &middot; 从 <a href="https://github.com/esengine/DeepSeek-Reasonix" target="_blank" rel="noopener">esengine/DeepSeek-Reasonix</a>（<code>v2.61.0</code>）分叉、独立维护的纯终端版本。</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">代码仓库</a>
+        <a href="https://github.com/wyn-cmd/sift-code/releases" target="_blank" rel="noopener">版本发布</a>
+        <a href="https://github.com/wyn-cmd/sift-code/issues" target="_blank" rel="noopener">发现错误？请在 GitHub 上提交 issue。</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../site.js"></script>
+  <script src="./search-index.js"></script>
+  <script src="../../guide.js"></script>
+</body>
+</html>

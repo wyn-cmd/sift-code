@@ -20,7 +20,7 @@
 - [Task contracts & pause policy](./TASK_CONTRACT.md)
 - [Custom OpenAI-compatible providers](#custom-openai-compatible-providers)
 - [Hooks](#hooks)
-- [Desktop hooks](#desktop-hooks)
+- [Hook context & agent scopes](#hook-context--agent-scopes)
 - [Keyboard shortcuts](#keyboard-shortcuts)
 - [Permissions & sandbox](#permissions--sandbox)
 - [Capability diagnostics](#capability-diagnostics)
@@ -29,7 +29,6 @@
 - [Embedded documentation retrieval](#embedded-documentation-retrieval)
 - [@ references](#-references)
 - [Two-model collaboration](#two-model-collaboration)
-- [Cross-project task dispatch](#cross-project-task-dispatch)
 - [Letting the model change a setting](#letting-the-model-change-a-setting)
 - [Google Gemini, native (experimental)](#google-gemini-native-experimental)
 
@@ -42,7 +41,7 @@ built-in defaults**. Starting with **Reasonix v1.8.1**, the user config lives at
 [Configuration paths](./CONFIG_PATHS.md) for migration & related data paths.
 Fields marked user/global only are not overridden by `./reasonix.toml`.
 Provider entries name secrets with `api_key_env`, while the secret values live in
-Reasonix's global `<Reasonix home>/.env`, shared by CLI & desktop. Project
+Reasonix's global `<Reasonix home>/.env`. Project
 `.env`, home `.env`, inherited shell environment variables, legacy credentials,
 & the OS keyring are not provider-key runtime fallbacks; legacy credentials are
 only migration sources. Project `.env` still feeds workspace-scoped,
@@ -51,7 +50,7 @@ provider keys or Reasonix control variables. See
 [Configuration paths](./CONFIG_PATHS.md) for the full `config.toml` & `.env`
 structure.
 
-For the desktop & CLI usage of visible reasoning language, see
+For CLI usage of visible reasoning language, see
 [Reasoning language](./REASONING_LANGUAGE.md).
 
 ```toml
@@ -81,7 +80,7 @@ reasoning_language = "auto"      # visible reasoning text: auto|zh|en
 # write_lease_max_wait_minutes = 0    # minutes a write waits behind another session's claim before it fails with workspace.claim_timeout; 0 (default) = wait as long as the turn lasts, 120 is a sensible limit (user config only)
 # subagent_claims = "strict"          # user file only; default optimistic: a sub-agent that declares no write_paths holds only the path it is writing; strict makes it hold the whole workspace
 # plan_approval = "auto"             # user file only; a submitted plan starts executing without the approval click, and the transcript says so; default ask
-# default_mode = "plan"              # user file only; a new conversation starts in plan mode (a resumed one keeps its own; Settings has a switch); default normal
+# default_mode = "plan"              # user file only; a new conversation starts in plan mode (a resumed one keeps its own); default normal
 # compact_ratio = 0.90             # sole auto trigger; presets 0.70 / 0.80 / 0.90
 # max_output_tokens = 0            # recommended: automatic (DeepSeek default high → ~64K; not unlimited)
 # max_output_tokens = 32768        # ordinary coding / cost control
@@ -101,7 +100,7 @@ web_search  = true
 
 [tools]
 enabled = []   # omit/empty = all built-ins
-# disabled = ["web_fetch", "ask"]   # removed from every request by name, framework and MCP tools included; a call to one is refused with the reason; a tool the host itself reads (todo_write, complete_step, await_user, conclude_blocked, update_goal, use_capability) stays on and a warning says which; a project file can only add names, and Settings lists those as turned off by the project; Settings has a switch per tool; applies to conversations opened afterwards
+# disabled = ["web_fetch", "ask"]   # removed from every request by name, framework and MCP tools included; a call to one is refused with the reason; a tool the host itself reads (todo_write, complete_step, await_user, conclude_blocked, update_goal, use_capability) stays on and a warning says which; a project file can only add names; applies to conversations opened afterwards
 bash_timeout_seconds = 120   # foreground safety cap; set 0 for no tool-local cap
 protect_changed_files = true   # refuse a whole-file write over a change made since the agent last read or wrote the file
 browser_tools = true   # built-in browser tools; the browser starts on first use
@@ -148,11 +147,7 @@ allow = ["Bash(go test:*)"]                  # never prompted
 # egress_unlisted = "allow"    # unattended long tasks (user config only): hosts outside allowed_domains pass without asking, said once each; denied_domains still refuse
 
 [peers]
-# enabled = true               # your sessions on this machine can message each other; unpaired messages wait for the receiving session's user to approve them; also a switch in Settings, applied at the next turn (user config only)
-# dispatch = true              # the model may hand a task to a session in another of your projects, via dispatch_to_project (the session it opens sends its final answer back on its own), and ask you to open folders as projects with open_projects (one card lists every path; nothing is added or trusted until you approve it, and no mode answers it for you, except the open_nested switch below); needs enabled; turning it on is your consent for those sessions' tasks and replies, no card, and a project in your sidebar you have not decided about is trusted by being named; the opened session keeps the sender's model, preset, approval mode and planning, so a YOLO sender opens a YOLO session that answers the target project's ask rules too (deny rules still hold) (user config only)
-# max_dispatch_depth = 1       # how many sessions deep a dispatch may chain; 0 removes the ceiling (user config only)
-# max_dispatched_sessions = 8  # sessions one session may keep open from its dispatches; 0 removes the ceiling (user config only)
-# open_nested = false          # open_projects adds folders inside the session's own workspace without a card; also a switch in Settings (user config only)
+# enabled = true               # your sessions on this machine can message each other; unpaired messages wait for the receiving session's user to approve them; applied at the next turn (user config only)
 # release_projects = []        # projects that take messages from your other sessions without the card; their own approvals and sandbox still apply; they start over a pause the host set itself (session switch, unreadable @ reference, reopen) but never over one you pressed (user config only)
 
 [mods]
@@ -160,7 +155,6 @@ allow = ["Bash(go test:*)"]                  # never prompted
 # hook_budget_ms = 0           # one hook's own running time in milliseconds; 0 keeps 10000 (user config only)
 
 [desktop]
-# max_workspaces = 0           # most projects the sidebar remembers; 0 = no limit (user config only)
 # session_ref_tokens = 8000     # most tokens one referenced past conversation (@session:<id>) adds to a message; 500..200000
 
 [[plugins]]
@@ -250,9 +244,6 @@ service_name = "reasonix"            # optional
   attribute names can change. Not run against a real backend: built against the
   OTLP/HTTP JSON encoding & tested with a local collector.
 
-Studio has the same switches under Settings, Network. A save reaches sessions
-opened afterwards.
-
 ## Editor integrations over ACP
 
 `reasonix acp` exposes Reasonix as an ACP v1 stdio agent for editors & other
@@ -267,17 +258,16 @@ DeepSeek Harness (`dsh`) can delegate a task to Reasonix as a subagent over ACP,
 
 ## Custom OpenAI-compatible providers
 
-In the desktop app, open **Settings -> Model -> Access -> Add model service ->
-Custom provider** for proxies, aggregators, or self-hosted services that speak
+Use `reasonix setup` (see the [CLI reference](./CLI.md#configure-providers)) to
+add a provider for proxies, aggregators, or self-hosted services that speak
 the OpenAI-compatible chat API or Anthropic-compatible Messages API.
 
-For common providers, choose **Add model service -> Recommended preset** instead.
 New official DeepSeek entries use the Anthropic-compatible Messages endpoint by
 default & enable provider-side `web_search`; the same `DEEPSEEK_API_KEY` works
 for both protocols. On startup, Reasonix upgrades unmodified legacy
 `deepseek-flash` / `deepseek-pro` entries that still use the official endpoint
 & standard key/model settings. Customized official Chat Completions entries
-stay unchanged & show an **Upgrade protocol** action in Settings. Proxy
+stay unchanged. Proxy
 endpoints, custom headers, model lists, & capability overrides are never
 migrated automatically. Existing
 separately named `deepseek-anthropic` entries remain compatible, but that
@@ -317,9 +307,7 @@ are preserved. The Kimi CN & Kimi Global direct-API presets also include
 Reasonix preserves complete assistant messages across turns, sends output limits
 as `max_completion_tokens`, & omits K3's fixed sampling parameters. Untouched
 legacy Kimi direct-API catalogs are upgraded automatically without changing the
-default model; custom catalogs & endpoints are preserved. After adding a
-preset, open its provider card if you need to change models, headers, endpoint,
-or compatibility settings.
+default model; custom catalogs & endpoints are preserved.
 
 Fill **API address** with the provider endpoint that should receive the standard
 chat path. In this mode Reasonix previews & sends chat requests to:
@@ -353,14 +341,14 @@ For Anthropic-compatible services, such as some coding-plan endpoints, choose
 
 | Field | What it controls | When to change it |
 | --- | --- | --- |
-| `api_key_env` | The environment-variable name used for this provider's API key. Desktop-saved key values are stored in Reasonix home `.env` under this name; the TOML config stores only the name. | Change it when several providers need distinct keys, or leave it blank for a service that does not require an API key. |
+| `api_key_env` | The environment-variable name used for this provider's API key. Saved key values are stored in Reasonix home `.env` under this name; the TOML config stores only the name. | Change it when several providers need distinct keys, or leave it blank for a service that does not require an API key. |
 | `models_url` | The URL used only for model discovery. Chat requests still use the API address or Full URL above. | Set it when `/models` or `/v1/models` is not where the gateway exposes its model list. |
 | Extra request headers | Static HTTP headers, one `Header: value` per line. | Use for gateways such as OpenRouter that require `HTTP-Referer`, `X-Title`, or similar site headers. Keep bearer/API keys in the key field instead of duplicating them here. |
 | Extra request body | A JSON object merged into the top-level chat request body. | Use only for provider-specific flags such as `{"enable_thinking": true}`. Reasonix still owns core fields such as `model`, `messages`, `tools`, `stream`, & `thinking`, & null values are rejected. |
 | Authorization: Bearer | For Anthropic-compatible providers, sends the saved API key as `Authorization: Bearer <key>` instead of `x-api-key`. | Enable it only when the gateway documents Bearer auth, such as MiniMax Global or Vercel AI Gateway. |
 | Model capability mode | Which reasoning request protocol Reasonix should use for this provider. | Keep **Auto-detect** unless the gateway is misdetected or the model docs require a specific reasoning format. |
 | Thinking override | Provider-specific override for `thinking.type`. | Keep **Auto** unless the backend documents `enabled`, `disabled`, or `adaptive`. Unsupported values can make some OpenAI-compatible gateways reject the request. |
-| Balance URL | Optional endpoint for wallet/balance lookup. | Set it when the provider exposes a balance endpoint & you want the desktop status bar to show it. The key is sent only to this address & never follows a redirect. |
+| Balance URL | Optional endpoint for wallet/balance lookup. | Set it when the provider exposes a balance endpoint & you want the status bar to show it. The key is sent only to this address & never follows a redirect. |
 | Balance format | How that endpoint answers: `deepseek`, `moonshot` or `openrouter` (`balance_format`). | A vendor's own domain (`api.deepseek.com`, `api.moonshot.cn`/`.ai`, `openrouter.ai`) is read in that vendor's format with nothing set. Any other address, a relay for example, must name the format, or it is shown as not configured & the endpoint is not asked. Existing entries on such addresses are written as `deepseek` once, which is how they were always read. Reasonix 1.x rewrites the shared config file without keys it does not know, so a format it dropped is put back at the next start from `provider-keys.json` beside the config, unless you removed it in the connection editor. |
 | Context window | The provider-wide token budget Reasonix uses for automatic context cleanup. `0` disables automatic compaction. | Set it to the provider's model context limit; use a per-model override below when selected models differ. |
 
@@ -468,7 +456,7 @@ A malformed file loads no hooks & does not stop Reasonix.
 
 - `0` passes. On `SessionStart`, stdout (plain text, or JSON with
   `hookSpecificOutput.additionalContext`) is injected once into the next real
-  user turn, as described under [Desktop hooks](#desktop-hooks).
+  user turn, as described under [Hook context & agent scopes](#hook-context--agent-scopes).
 - `2` blocks, but only on `PreToolUse` & `UserPromptSubmit`. A blocked tool
   call is not run & the model receives `blocked: <hook> hook (<scope>) stopped
   this call — <stderr, or stdout if empty> · command: ... · source: ...`, so write
@@ -528,9 +516,9 @@ needs code (inspect arguments, consult a file, log, or react to a prompt).
 - Native hooks cannot answer an approval prompt; only a `PreToolUse` block
   refuses a call.
 
-## Desktop hooks
+## Hook context & agent scopes
 
-Desktop hooks run local commands at lifecycle events such as `SessionStart`,
+Hooks run local commands at lifecycle events such as `SessionStart`,
 `UserPromptSubmit`, `PreToolUse`, & `PreCompact`. A successful `SessionStart`
 hook may write plain text to stdout, or return JSON with
 `hookSpecificOutput.additionalContext`; Reasonix injects that text once into the
@@ -570,44 +558,10 @@ Tool hooks (`PreToolUse`, `PostToolUse`, `PermissionRequest`), `PostLLMCall`
 - `SubagentStop` fires on every end: answer, failure, cancel or refusal;
 - neither can block: exit 2 only warns.
 
-## Studio appearance schedule
-
-In **Settings → Appearance → Light & dark**, choose **Scheduled** to use
-dark mode during a daily local-time range & light mode outside it. The initial
-range is 20:00–07:00; edit either time to apply it immediately.
-
-The start is inclusive & the end is exclusive. Overnight ranges cross
-midnight. Equal times mean light all day; choose **Dark** for dark all day.
-
-**Follow the system**, **Light**, & **Dark** retain their existing behaviour.
-Choosing one stops the schedule without forgetting its times. The title-bar
-theme toggle also chooses a fixed mode.
-
-The range & mode stay on this device, using the same local preferences as
-other theme choices. Desktop restores these across launches. If storage cannot be written, the choice lasts
-only for the current window.
-
-Scheduling uses the device's clock & timezone, not a server timezone. Skipped
-or repeated daylight-saving times follow the actual local clock. Returning to
-the window, restoring a page, or reloading recalculates the current scheme.
-
-The active theme pack & text contrast still apply. Scheduling changes the
-pack's light/dark variant, not the selected pack. The desktop window's native
-frame & background follow the same resolved scheme.
-
-Before the page loads, the shell uses the last saved resolved scheme as a
-startup tint. The page then recalculates from the current clock & updates
-the shell. CLI/TUI theme settings are unchanged.
-
 ## Keyboard shortcuts
 
-Shortcuts are documented by client because users usually look for the keys that
-work in the surface they are using. Desktop keeps its Plan toggle, while the CLI
-cycles Ask, Auto, & Plan with `Shift+Tab`. Desktop uses `Cmd+Y` on macOS or
-`Ctrl+Y` elsewhere for YOLO by default. If YOLO is rebound on Windows/Linux,
-`Ctrl+Y` becomes the standard composer redo fallback. Desktop paste stays on the
-platform paste key; in the CLI, terminal-native text paste &
-application-owned image paste use separate shortcuts.
+The CLI cycles Ask, Auto, & Plan with `Shift+Tab`. Terminal-native text paste
+& application-owned image paste use separate shortcuts.
 
 `[ui].shortcut_layout` is still accepted for old configs, but the shortcut
 behavior below is unified across layouts.
@@ -615,169 +569,7 @@ behavior below is unified across layouts.
 For CLI/TUI text input, `[ui].cursor_shape` accepts `underline`, `block`, or
 `bar`. The default is `bar`: it remains easy to locate without covering
 double-width CJK characters in mixed-language input. Set it to `block` for a
-traditional terminal cursor or `underline` for a lower-profile cursor. This
-setting does not change desktop or web text fields.
-
-### Desktop GUI
-
-Desktop shortcuts are managed from **Settings → Shortcuts**. Pick a configurable
-row, press a new key combination, & Reasonix saves it for the desktop app.
-Standard editing shortcuts such as Undo & Redo are shown as locked rows because
-the WebView's native text history uses those platform chords. Conflicting
-bindings are rejected so one shortcut never triggers two actions. Press `?` or
-use the help button in the topic bar to open the shortcuts sheet; it is generated
-from the same shortcut registry, so it reflects any custom bindings.
-
-Global shortcuts:
-
-| Key or control | What it does | Notes |
-| --- | --- | --- |
-| `Cmd+K` on macOS, `Ctrl+K` on Windows/Linux | Toggles the command palette | The palette focuses search when it opens; `Esc` closes it. |
-| `Cmd+,` on macOS, `Ctrl+,` on Windows/Linux | Opens Settings | Use **Shortcuts** in Settings to customize desktop bindings. |
-| `Cmd+W` on macOS, `Ctrl+W` on Windows/Linux | Closes the active top tab | The last tab is kept by the normal close-tab guard. |
-| `Cmd+B` / `Ctrl+B` | Shows or hides the left sidebar | Same action as clicking the sidebar toggle. |
-| `Cmd+Shift+B` / `Ctrl+Shift+B` | Expands or collapses the most recent shell output | Same action as clicking the collapsed shell-output hint. |
-| `Cmd+1`-`Cmd+9` on macOS, `Ctrl+1`-`Ctrl+9` elsewhere | Jumps to the matching visible chat in the sidebar | Hold `Cmd`/`Ctrl` briefly to reveal the numbered badges. Existing custom shortcuts that already use the same key take precedence. |
-| `Cmd++`, `Cmd+-`, `Cmd+0` on macOS; `Ctrl++`, `Ctrl+-`, `Ctrl+0` elsewhere | Increases, decreases, or resets the interface size | Steps through the same sizes as **Settings > Appearance > Size > Interface** (80% to 180%) & saves the same setting. `=` is accepted for the plus key on keyboards that report it that way. |
-| `?` | Opens the keyboard shortcuts sheet | The sheet shows the current effective desktop bindings. |
-
-Composer shortcuts:
-
-| Key or control | What it does | Notes |
-| --- | --- | --- |
-| `Enter` | Sends the current message | IME composition confirmation is left alone. |
-| `Shift+Enter` | Inserts a newline | The composer keeps focus. |
-| `Shift+Tab` | Toggles Plan on/off | Plan changes the workflow instruction; built-in writers keep the active Ask/Auto/YOLO & Sandbox boundary, while MCP writer/destructive targets stay hard-blocked for the whole planning phase. |
-| `Cmd+Z` on macOS, `Ctrl+Z` on Windows/Linux | Undoes the latest composer edit | Native typing stays in the WebView history; Reasonix-managed paste, cut, folded blocks, & structured tokens are restored as complete transactions. |
-| `Cmd+Shift+Z` on macOS, `Ctrl+Shift+Z` on Windows/Linux | Redoes the latest composer edit | On Windows/Linux, `Ctrl+Y` is also accepted after the YOLO shortcut has been rebound. |
-| `Cmd+Y` / `Ctrl+Y` (default) | Toggles YOLO on/off | Turning YOLO off restores the previous Ask/Auto base when known. The current binding is shown in **Settings → Shortcuts**. |
-| `Cmd+V` on macOS, `Ctrl+V` on Windows/Linux | Pastes clipboard content | Clipboard images are attached. Studio references ordinary files by their native path when available, including files selected with Add attachment, pasted, or dropped. Sources without a native path stream into the workspace. |
-| Plain `Up` / `Down` at the prompt boundary | Recalls older or newer submitted prompts | Modified arrows & native text navigation stay with the textarea. |
-| `Esc` while a turn is running | Cancels the running turn | If the turn has not produced a response yet, the draft is restored. |
-
-**Settings → Appearance → Conversation display → Composer hint** controls
-guidance in the empty task input. It is on by default. Turning it off hides
-both task & queue placeholders immediately & persists on this machine.
-
-The input's accessible name, entered text, queue content, IME handling &
-send shortcuts stay unchanged. Turning the hint back on restores the
-responsive guidance at the theme's normal contrast.
-
-Remembered projects have Move up / Move down in their project menu. Open it with the keyboard, navigate with arrows or Home/End, & use Escape to return to the trigger. Moving a project changes sidebar order without changing the launch project.
-
-Studio remembers which projects you collapse in the sidebar,
-including Collapse all / Expand all, when you reopen it in the same desktop profile. New projects start expanded. These display choices stay on
-this device; they do not change sessions or synchronize to another client.
-
-**Recent** in the project heading finds saved conversations across projects,
-including completed work that has left **Running**. It uses each conversation's
-last saved activity, not its unread status, pin order or last opening time.
-
-The picker reads 50 conversations per page from the complete matching history.
-**Previous page**, **Next page** & its session/project search reach older
-conversations without the sidebar's 300-row display ceiling.
-
-Selecting a conversation opens it, or focuses its existing pane, switches the
-sidebar to **All**, clears its search & expands the owning project. Worktree
-conversations retain their own working directory.
-
-Archived conversations stay in **Archived**. Recent respects the saved
-hide-legacy preference; an explicit search can still find legacy history.
-Deleted files or unavailable folders report the normal opening error.
-
-Activity comes from persisted session metadata & survives restart. The picker
-reopens on the first page with no search; it does not create a separate visit
-history or change the saved project order.
-
-Ordinary Reasonix-managed worktree chats appear under their original project,
-without a separate project row for each checkout.
-
-Only isolated worktrees carry a neutral Isolated worktree label in the chat
-header & composer directory picker. Otherwise, the header has no directory
-badge & the picker shows just the branch name.
-
-Hover for an explanation & the actual directory path. Worktrees separate code
-directories; ports, databases, & other runtime resources may still be shared.
-
-Before sending, a selected worktree explains that creation starts when the
-message is sent. Worktree chats also carry a sidebar marker.
-
-Reopening history uses that chat's working directory, while starting a chat
-from the project uses the original directory. Ordering, search, paging, pins
-& archives span the project.
-
-When reading legacy history for the first time, the sidebar shows discovered
-conversations while summaries & turn counts are filled in the background.
-Conversations marked as reading their summary can already be opened.
-
-Search indicates incomplete coverage instead of reporting a definitive empty result.
-Failed summaries can be retried without blocking other conversations. Summary
-caches live in the current version's directory; legacy history is not rewritten.
-
-History search index rebuilds after an upgrade run in the background. Background
-reads yield when a conversation is opened or read, then continue after the
-foreground operation. Search results may remain incomplete until indexing finishes.
-
-Removing the project closes its idle panes & retains every directory &
-transcript. Existing transcripts stay in place & group on restart without migration.
-Worktrees added separately outside Reasonix-managed storage remain independent projects.
-
-With a paging-capable server, long conversations initially display the latest 200 messages. Scroll upward or
-choose Load earlier messages to read more.
-
-In-conversation find reads earlier pages as needed & indicates incomplete
-coverage; clearing the query stops further prefetching. Rewind, compaction &
-session changes reload recent content.
-
-Paging affects presentation only, not the full conversation used by the model.
-
-The list holds up to 32 projects; adding another requires removing one first. `serve-workspaces.json` now stores an object with `paths` & `launch`. Older binaries read only arrays & cannot preserve this format: do not share the same state home with an older binary after reordering.
-
-Menus & controls:
-
-| Key or control | What it does | Notes |
-| --- | --- | --- |
-| `Up` / `Down` in slash, `@`, or past-chat menus | Moves the highlighted item | Past-chat search uses the same navigation keys. |
-| `Enter` / `Tab` in those menus | Accepts the highlighted item | Directory-like entries can keep the menu open for the next level. |
-| `Esc` in those menus | Closes the current menu or returns from past-chat search | Regular typing continues after the menu closes. |
-| Ask / Auto / YOLO approval controls | Picks the tool approval posture directly | Clicking these controls is unchanged by keyboard shortcuts. |
-| Tool approval card | `Left` / `Right`, `Enter`, `1`-`4`, `Esc` | Move the highlighted action, confirm it, pick a numbered action, or deny. The default highlighted action is Allow once. |
-| Plan approval card | `Left` / `Right`, `Enter`, `1`-`3`, `Esc` | Move between Revise plan, Start execution, & Exit plan. The default highlighted action is Start execution. |
-| Plan control | Toggles Plan on/off | Same mode as `Shift+Tab`. |
-| Goal item in the collaboration menu | Starts, views, or clears Goal | Goal is not in any keyboard cycle. |
-
-#### Studio file attachments
-
-Ordinary local files, including large APKs, use path references whenever the
-desktop shell can identify the file. Selecting one external file grants read
-access to that file, not its siblings; selecting a folder grants its descendants,
-but a symlink inside it does not grant access outside that folder.
-
-Files without a native path use binary streaming into `.reasonix/attachments`.
-Streaming bounds memory use. Ordinary uploads have a default 1 GiB safety ceiling
-per request to protect disk space; native path references do not copy bytes.
-
-Incomplete files are removed if the transfer fails or is canceled. Removing an uploading
-attachment cancels its transfer.
-
-| Entry point | Limit |
-| --- | --- |
-| Native ordinary-file references | No attachment size cap; the file stays where it is. |
-| Ordinary-file binary upload | Default 1 GiB safety ceiling per request, adjustable in user config. Disk space & upstream limits still apply. |
-| Image upload | 10 MiB per image, checked before upload & by the kernel. |
-| Legacy JSON/Base64 attachment endpoint | 25 MiB general-file limit; retained for older clients. |
-| Encrypted cloud relay | 16 MiB per request body; oversized uploads stop at that budget. This is a relay limit, separate from native references & direct uploads. |
-
-In the user's `config.toml`, `[attachments] max_stream_bytes = 1073741824`
-sets the ordinary upload ceiling in bytes.
-
-- `0` removes that ceiling; negative values use the default. Project `reasonix.toml` cannot set this value.
-- An upload one byte over the limit is refused & its partial file removed.
-- The typed `attachment.too_large` response includes `limit_bytes` & `limit_source` (`default` or `user`).
-- A malformed user config refuses the upload until repaired. The image & relay limits remain independent.
-
-These limits govern attachment transport. A referenced file is read on demand;
-its full bytes do not become model input automatically.
+traditional terminal cursor or `underline` for a lower-profile cursor.
 
 ### CLI / TUI
 
@@ -1051,8 +843,8 @@ literal `/tmp` is no longer mapped by bubblewrap.
 **Windows note:** the OS-level Bash sandbox on Windows is off unless the user
 turns on `[sandbox] windows_integrity = true` (see "On Windows" below). While it
 is off the effective mode is `off`; even an older config containing
-`bash = "enforce"` resolves to `off`, `reasonix doctor` flags the ignored value,
-& the desktop selector is read-only. Bash commands then run unconfined,
+`bash = "enforce"` resolves to `off`, `reasonix doctor` flags the ignored value.
+Bash commands then run unconfined,
 while the dedicated file tools still enforce `workspace_root`, `allow_write`,
 & `forbid_read` in process. Saved credential variables are still removed from
 the child environment, but an approved unconfined shell runs as the user & is
@@ -1065,7 +857,7 @@ execution instead of running unconfined. Install the platform sandbox backend
 behavior.
 
 On Windows the sandbox is off unless you turn on
-`[sandbox] windows_integrity = true` (Settings > Sandbox; user file only).
+`[sandbox] windows_integrity = true` (user file only).
 
 ### On Windows
 
@@ -1143,7 +935,7 @@ For coding-quality reports, run `reasonix doctor quality <branch-id-or-path>`
 (add `--json` for structured output). This reads the selected session but emits
 only content-free counts & profile categories: model family, runtime profile,
 collaboration / approval modes, message & tool-call counts, verification & persisted
-compaction-summary counts, plus desktop token/cache telemetry when available.
+compaction-summary counts.
 It omits transcript text, paths, session identifiers, tool arguments, & output,
 endpoints, & custom model names, so the result is suitable for a public issue
 or Discussion. This differs from `reasonix doctor session`, whose support zip
@@ -1174,7 +966,6 @@ reasonix doctor capabilities --live --timeout 5s
 | Surface | How |
 | --- | --- |
 | CLI | `reasonix doctor capabilities` (above) |
-| Desktop | **Settings → Diagnostics**: refresh, copy redacted JSON, optional “include current session runtime” (reads the active tab Host only; does **not** start MCP) |
 | Agent | `/reasonix-guide` (built-in inline skill) or ask naturally; it prefers static doctor JSON before `--live` |
 
 Exit code `0` allows warnings/info; `1` means at least one `error` (or a live
@@ -1213,7 +1004,7 @@ Before a browser opens, Reasonix names the authorization host the server chose &
 When a signed-in server refuses a call (HTTP 403, `insufficient_scope`) because the access you granted is too narrow:
 
 - The model is told to stop & say so, & you get a notice.
-- Only you can grant more: click **Grant more access** on the server's row, or run `reasonix mcp auth <name> --upgrade`.
+- Only you can grant more: press `u` on the server's row in `/mcp`, or run `reasonix mcp auth <name> --upgrade`.
 - The scope names are the server's own words, shown as written.
 - You are asked every time, in every approval mode, & the answer is never remembered.
 - A server that keeps asking after being granted is refused for good.
@@ -1240,15 +1031,13 @@ configuration is not treated as a successful removal.
 Servers managed by a plugin package must be disabled or removed with that
 package; removing a writable declaration may reveal a same-name fallback.
 
-Browse the official MCP Registry from **Settings → MCP servers → Browse
-registry**, or use `reasonix mcp browse [query]` &
+Browse the official MCP Registry with `reasonix mcp browse [query]` &
 `reasonix mcp install <registry-name>`. Registry access is explicit & never
 runs during startup. Entries that need secrets or required arguments are shown
 as manual setup instead of being installed with an incomplete configuration;
 query-specific cached results remain available during a registry outage.
 
-The normal setup path is intentionally one step. Use Desktop's **Add &
-connect**, `n` in the terminal `/mcp` panel, or ask Reasonix to install a
+The normal setup path is intentionally one step. Use `n` in the terminal `/mcp` panel, or ask Reasonix to install a
 package or URL. These explicit installs are saved to the user-global
 `config.toml` (`p` in the panel: `reasonix.toml`) & are also
 authorization: the server connects in the current session, & no second trust
@@ -1322,12 +1111,11 @@ headers = { Authorization = "Bearer ${STRIPE_KEY}" }
 ```
 
 Enabled MCP servers start connecting automatically in the background after a
-session begins, so chat stays usable while tools come online. Use `/mcp` or the
-desktop MCP panel to refresh status, reconnect a server, inspect failures, or
+session begins, so chat stays usable while tools come online. Use `/mcp` to refresh status, reconnect a server, inspect failures, or
 disable a server for the current session. For a read-only config/runtime health
 report across skills, hooks, packages, & MCP (without changing settings), see
 [Capability diagnostics](./CAPABILITY_DIAGNOSTICS.md)
-(`reasonix doctor capabilities` or **Settings → Diagnostics**).
+(`reasonix doctor capabilities`).
 
 An interactive caller waits only briefly for a cold server. If that wait ends,
 the shared startup continues in the background rather than being killed &
@@ -1390,18 +1178,16 @@ use a [custom slash command](#slash-commands).
 
 ### User-wide persona / 用户级人设
 
-1. In Studio, open **Settings → Persona → System persona**.
-2. Fill **Start of the system prompt** and/or **Additional instructions**, then **Save**.
-3. Start a new session, or wait for the existing session's next rebuild
+1. In your user `config.toml`, set `prefix` and/or `suffix` under `[agent.persona]`.
+2. Start a new session, or wait for the existing session's next rebuild
    (for example, a model switch). Saving does **not** change the running session's prompt.
 
 These settings supplement built-in guidance; they do not replace it. They are
 stored in your user configuration, not a project's `reasonix.toml`.
 See [System persona](./PERSONA.md) for configuration fields & limits.
 
-1. 在 Studio 打开**设置 → 人设 → 系统人设**。
-2. 填写**系统提示词开头**和/或**补充要求**，点击**保存**。
-3. 新建会话，或等现有会话下一次重建（例如切换模型）后生效。
+1. 在用户 `config.toml` 的 `[agent.persona]` 中设置 `prefix` 和/或 `suffix`。
+2. 新建会话，或等现有会话下一次重建（例如切换模型）后生效。
    **保存不会改变正在运行的会话提示词**。
 
 这些设置补充而非替换内置指令，写入用户配置，不由项目 `reasonix.toml` 设置。
@@ -1428,14 +1214,10 @@ Markdown files under `.reasonix/commands/` (project) or `~/.reasonix/commands/`
 (`git/commit.md` → `/git:commit`). The body is a prompt template; invoking the
 command sends it as a turn.
 
-In Studio, a finished reply has a "Branch into a new conversation" button. It copies the conversation up to that reply into a new session titled "<title> · branch" & leaves the original as it was. It needs a live turn boundary, so a session restored after a restart does not offer it.
-
 ### Subagent profiles
 
 Subagent profiles are manual Skills with `runAs: subagent` &
-`invocation: manual`. They are stored in the same project/global Skill roots as
-the desktop settings page, so profiles created on either surface are immediately
-available to the other after the session refreshes. In interactive chat, invoke
+`invocation: manual`. They are stored in the project/global Skill roots. In interactive chat, invoke
 one with `/<name> <task>`; Reasonix runs an isolated child loop & keeps only
 the task & final answer in the parent conversation.
 
@@ -1458,8 +1240,7 @@ as `--model=` or `--tools=` clears that field. The profile editors deliberately
 refuse custom-path or richer hand-authored Skills so they cannot discard
 frontmatter, references, or scripts; manage those files through the Skills
 workflow instead. Built-in profiles have no editable file, so `edit` accepts
-only `--model` & `--effort` for them & stores the same per-name overrides as
-the desktop settings page.
+only `--model` & `--effort` for them & stores them as per-name overrides.
 
 See [Subagent profiles](./SUBAGENT_PROFILES.md) for the complete CLI reference,
 Skill file format, model precedence, safety behavior, & troubleshooting.
@@ -1566,11 +1347,6 @@ instead of overwriting history:
 /memory recover <archive-path>
 ```
 
-The desktop Context Center shows the same provenance, conflicts, revision
-history, recall trace, & recovery actions. Opening its Suggestions tab scans
-recent local user turns automatically; candidates are deduplicated against both
-memory scopes & instruction bodies, but nothing is saved until the user
-accepts it.
 Legacy facts are upgraded in place with deterministic IDs & revision 1;
 missing scope is inferred from the containing directory. Migration is
 idempotent, old clients retain safe routing, & legacy Memory v5 transcripts
@@ -1590,11 +1366,11 @@ MCP prompts also appear here as `/mcp__<server>__<prompt>`.
 
 ## Embedded documentation retrieval
 
-Reasonix bundles the Markdown files from `docs/` into each CLI & Desktop
+Reasonix bundles the Markdown files from `docs/` into each
 build. The read-only `docs` tool searches that exact offline corpus with local
 BM25 retrieval & can read a complete matching section with source provenance.
 The agent should use the tool before web search or assumptions when a question
-concerns Reasonix configuration, CLI/Desktop behavior, permissions, MCP, memory,
+concerns Reasonix configuration, CLI behavior, permissions, MCP, memory,
 recovery, providers, or maintainer workflows.
 
 No setup, network connection, vector database, or embedding service is needed.
@@ -1612,11 +1388,11 @@ locally first & then pass the matched sections to the currently configured AI
 for a sourced answer. This command path does not depend on the model deciding to call
 the `docs` tool, while ordinary natural-language questions may still use the
 tool automatically. Existing custom commands & compatible plugin or skill
-aliases keep ownership of `/docs`; when that happens, CLI & Desktop normally
-expose the built-in corpus as `/reasonix:docs` instead. If that qualified name is
+aliases keep ownership of `/docs`; when that happens, Reasonix normally
+exposes the built-in corpus as `/reasonix:docs` instead. If that qualified name is
 also already owned, Reasonix selects the next free `reasonix:`-qualified fallback
 without displacing it.
-Pull requests that change user-visible CLI, Desktop, configuration, provider,
+Pull requests that change user-visible CLI, configuration, provider,
 permission, or tool behavior must declare whether embedded documentation was
 updated. When no documentation change is needed, the declaration must explain
 why the existing version-matched guidance remains correct.
@@ -1625,10 +1401,10 @@ why the existing version-matched guidance remains correct.
 
 Goal is the unified runtime for long-running objectives. Reasonix keeps working
 until the goal is complete, blocked, paused, or cleared. Ordinary chat never
-changes collaboration mode implicitly; choose Goal in the composer or use
+changes collaboration mode implicitly; use
 `/goal` to start a long-running objective.
 
-The desktop plan fold & the terminal footer show a goal's state, turns, requests, tokens, & active work time, & name the stop cause when it is not running.
+The terminal footer shows a goal's state, turns, requests, tokens, & active work time, & name the stop cause when it is not running.
 
 Goal has no default model-round, cross-Run turn, wall-clock, or numeric
 no-progress limit. It continues until completion, a genuine user/external
@@ -1680,7 +1456,7 @@ accepted for compatibility but are hidden from help & completion.
 ## Scheduled runs
 
 A schedule makes Reasonix run a read-only task for you at a time you chose & leave the result waiting. Create
-& manage them in Studio under Settings, Automation, Scheduled runs, or with the command line below.
+& manage them with the command line below.
 
 ```bash
 reasonix schedule add --every 2h --prompt "Summarize what changed in the open TODOs" --workspace ~/src/app
@@ -1697,12 +1473,10 @@ reasonix schedule tick            # claim and run what is due now, then exit
   - That is a guard against accidents & a trick, not a boundary: a child can clear its own environment, &
     only the sandbox confines what an agent can do.
 - **When it runs.**
-  - Studio ticks while it is open, with a window or a tray icon showing; a kernel nobody can see, or one with
-    no parent that ends it, never starts a run. One kernel at a time ticks.
-  - Otherwise call `reasonix schedule tick` from the operating system's scheduler (cron, launchd, Task
+  - Call `reasonix schedule tick` from the operating system's scheduler (cron, launchd, Task
     Scheduler).
-  - Every tick goes through the store's own budget & expiry checks, so neither route can bypass them.
-- **Trusted folders only.** A schedule's folder must be a project you have trusted in Studio or the terminal UI.
+  - Every tick goes through the store's own budget & expiry checks, so no tick can bypass them.
+- **Trusted folders only.** A schedule's folder must be a project you have trusted in the terminal UI.
   Anything else is refused by the kernel (`schedule.workspace_unknown`), & trust is checked again at every run:
   withdrawing it stops the schedule's runs.
 - **Read-only.** A run reads files in its folder & writes nothing. Anything that needs your approval is parked
@@ -1739,28 +1513,12 @@ time, descend into folders) plus MCP resources.
 - **Refusals:** for existing paths, zero, inverted, or out-of-file ranges produce
   a visible notice without falling back to the whole file. Ranges require a
   readable regular text file; selected text over 64 KiB is refused rather than truncated.
-- Whole-file references & text selected in the workspace viewer remain
-  available.
-
-In Studio's file panel, right-click one file or folder:
-
-- **Copy path** copies its absolute workspace path.
-  It is available once the workspace reports an absolute root.
-- **Copy reference** copies an `@` token to paste into the composer. Spaces &
-  tabs are escaped; folder references end in `/`. Names the reference grammar
-  cannot represent, or whose final whitespace the composer would trim, disable
-  this action.
-
-Paths containing `:` disable Copy reference because they can be interpreted as
-MCP resources instead of workspace entries.
-
-Copying does not open the entry or send a message.
+- Whole-file references remain available.
 
 ## Two-model collaboration
 
 `reasonix setup` manages providers, model lists, credentials, connection tests,
-& the default model. It stages changes until Save & exit, & synchronizes
-provider access with the desktop app. See the [CLI reference](./CLI.md#configure-providers).
+& the default model. It stages changes until Save & exit. See the [CLI reference](./CLI.md#configure-providers).
 Running two models together (executor + planner, separate cache-stable sessions)
 is a one-line edit afterwards: set `planner_model` to any other enabled provider:
 
@@ -1913,7 +1671,6 @@ the strict read-only entrances:
 | `fleet` with `read_only: true` | Parallel profile-aware batch (forced read-only per item) |
 | `read_only_skill` | The same isolation driving an existing skill |
 | `reasonix review` (CLI) | Read-only review of a diff or branch |
-| Desktop preview/review subagents | Read-only desktop analysis surfaces |
 
 `reasonix review` treats the checkout it reviews as untrusted input & runs
 only your own configuration:
@@ -1946,14 +1703,14 @@ previews, but cannot mint durable references.
 A sub-agent that is still running can be sent guidance:
 
 - The model calls `task` with `task_id` set to the sub-agent's `sa_...` reference
-  & the guidance as `prompt`. You send it from Settings or the sub-agent's view.
+  & the guidance as `prompt`. You send it from the sub-agent's view.
 - The sub-agent reads it at its next tool call, framed as coming from the
   delegating session (or from you). Its own approvals still apply.
 - If the sub-agent has already finished, `task_id` continues its transcript
   exactly as `continue_from` does.
 - `max_subagent_steer_bytes` & `max_subagent_steers_per_minute` bound one
-  message & the rate (user config only; Settings > Tools > Guidance to running
-  sub-agents; `0` lifts a limit).
+  message & the rate (user config only;
+  `0` lifts a limit).
 
 The interactive two-model Planner uses a dedicated construction path
 (`NewPlannerAgent`): it still blocks bash, file writers, & ordinary writers,
@@ -2031,13 +1788,8 @@ session & does not persist a new global default. Because the provider-visible
 tool surface is unified, switching execution settings does not create a new tool-schema
 cache prefix.
 
-Desktop tabs expose the same three choices (shown as Light / Balanced / Delivery)
-& dual-write `agentPreset` with legacy `tokenMode` (`economy`/`full`/`delivery`)
-for one compatibility version.
-
-For interactive frontends, Plan Mode is always an explicit user choice. Select
-Plan in the desktop collaboration-mode control or cycle to Plan with
-`Shift+Tab` in the CLI. Reasonix first drafts a plan, then waits for approval
+For interactive frontends, Plan Mode is always an explicit user choice. Cycle to
+Plan with `Shift+Tab` in the CLI. Reasonix first drafts a plan, then waits for approval
 before the workflow switches to implementation. Tool calls made while drafting
 still use the current Permissions & Sandbox. Legacy `agent.auto_plan` &
 `agent.auto_plan_classifier` values are ignored & removed from the user config
@@ -2084,8 +1836,6 @@ A backend counts as not answering when:
 Each time that happens Reasonix shows a notice naming the backend & the cause, then tries the next one. If none answers, the model receives `search.all_backends_failed`.
 
 - Engines inside SearXNG that rate-limit you do not fail a search while one engine still answers.
-
-In Settings, **Web access** has a **Test connection** button beside the address. It saves the field, then sends one search to the saved address, follows no redirect, uses no proxy, & says why the instance does not answer.
 
 It never connects to a link-local, cloud-metadata or unspecified address; a loopback or local-network address is fine. The model is told the same code when a real search fails.
 
@@ -2170,129 +1920,16 @@ Not built, & why:
 - Gemini: its video input is in the native Gemini API (inline data, the Files API, YouTube URLs); the OpenAI-compatible page does not list a video content part, & Reasonix reaches Gemini through that endpoint.
 - Zhipu GLM: the documentation shows `video_url` with a public HTTPS address only & says nothing about base64 or limits, so a local file cannot be sent without Reasonix uploading it somewhere.
 
-## Cross-project task dispatch
-
-Use this when one project needs an answer from another project's session, rather
-than letting the current session edit across project roots. Session messaging
-& dispatch are experimental & enabled by default. An explicit user setting
-of `false` remains disabled after upgrading.
-
-Start from a **local session in Reasonix Studio**; terminal/protocol sessions cannot open the
-receiving session.
-
-1. Add the target folder to your projects in the sidebar & open it. Answer its
-   workspace trust question there before dispatching. The target must be an
-   existing directory in your project list; use its full path if several projects
-   share a folder name.
-2. If you previously disabled either switch, open **Settings → Agent behavior →
-   Messages between sessions (experimental)** in the sending session. Enable
-   **Turn on session messages** & **Let the model hand a task to another session**.
-
-   These save to your user config, not
-   `reasonix.toml`. They apply between turns; if a turn is running, send the task
-   on the next turn after saving. No session restart is needed for these UI
-   switches.
-3. Make a concrete request, including the context the other project needs:
-
-   > In `/work/shop-web`, we need to show an order's delivery status. Hand a task
-   > to the `shop-api` project at `/work/shop-api`: inspect its order-status API,
-   > report the endpoint, response fields & possible status values, & do not
-   > change files. Bring its answer back here & explain how this frontend
-   > should call it.
-
-   The model uses `dispatch_to_project` to open a session in the target project.
-   Later dispatches from this sender to the same project reuse that dispatched
-   session while it remains open; they do not take over an arbitrary existing
-   conversation.
-4. You can inspect the work in the target project's session. When its turn ends,
-   its final answer is sent back automatically to the **sending session**, as a
-   message labelled as data from the other session.
-
-   Return to the sending
-   conversation for the reply & the model's continuation. The initial dispatch
-   receipt only confirms delivery, not completion.
-
-   If you paused the receiving
-   queue yourself, standing consent does not resume it: resume it to process the
-   queued task or reply.
-
-The default user configuration is equivalent to the following. Set `dispatch`
-to `false` to disable task dispatch, or `enabled` to `false` to disable all
-session messaging:
-
-```toml
-[peers]
-enabled = true
-dispatch = true
-```
-
-**Consent & permissions.** Enabling dispatch is standing consent for tasks &
-replies between the paired sessions: there is no separate message-approval card
-for each one.
-
-Ordinary messages between unpaired sessions still need approval
-unless you separately release the receiving project under **Projects allowed through**.
-
-That list is optional for dispatch & is not workspace trust; releasing a
-project skips incoming-message consent, not tool permissions or sandbox rules.
-You can revoke a released project there.
-
-A newly dispatched session inherits the sender's model, preset, approval mode
-& planning mode.
-
-In particular, a YOLO sender opens a YOLO session: the target
-project's `ask` permission rules are auto-allowed in that mode, while `deny`
-rules still hold.
-
-Workspace permissions & sandbox restrictions still apply;
-dispatch consent is not a promise that no files will change. Choose the sender's
-mode & task scope accordingly.
-
-**Trust & limits.** Naming an undecided project already in your sidebar can
-trust it automatically where whole-workspace trust is allowed. A declined
-project is refused.
-
-If trust needs a user answer, its pane opens with the trust
-question & the task is **not sent**: answer there, then ask to dispatch again.
-
-For a folder not yet in your project list, add it yourself, or let the model
-request `open_projects`; its card lists the paths & requires your explicit
-approval even in YOLO mode before adding or trusting them.
-
-One setting relaxes this:
-
-- With the user-only `peers.open_nested = true` (also a switch in Settings), a call whose folders are all strictly inside the asking session's own workspace, after links are resolved, is added, & trusted without the card, & a notice lists the paths.
-- Any folder outside the workspace brings the card for the whole call.
-- It is off by default, & a project's `reasonix.toml` cannot turn it on.
-- A trusted folder's configuration can run programs, so turn it on only for a repository you trust.
-
-`open_projects` is unavailable in plan mode until the plan is approved.
-
-Dispatch refuses unknown or ambiguous projects & the current project itself
-(work locally or use a sub-agent instead).
-
-The default ceilings are one dispatch
-level & eight open dispatched sessions per sender; user-only
-`peers.max_dispatch_depth` & `peers.max_dispatched_sessions` can change them
-(`0` removes a ceiling).
-
-A workspace-bound agent composition cannot dispatch
-into another workspace.
-
-Disabling dispatch also stops automatic replies. Pairings & replies survive
-model switches & extension reloads within the same conversation. They are
-held in memory, so do not rely on them surviving an application restart.
-
 ## Letting the model change a setting
 
-The model has a `setting` tool. When something it needs is switched off, such as handing a task to another project, it can ask you to turn the switch on instead of sending you to Settings.
+The model has a `setting` tool. When something it needs is switched off, it can ask you to turn the switch on.
 
 A refusal that a setting would lift ends with `(fix: setting ...)`. The tool can also list settings by the words of their id.
 
 - Nothing changes until you answer a card. It names the setting, the old & the new value, & when the change takes effect. It is worded by Reasonix; the model's own reason is only quoted under it.
-- Every setting has a class in the code. A preference (a font, a retry count) can be agreed once for the rest of the session. An elevated setting (messaging between sessions, dispatching to another project, a protection the model could otherwise loosen) is asked every time, in every approval mode including YOLO.
+- Every setting has a class in the code. A preference (a font, a retry count) can be agreed once for the rest of the session. An elevated setting (messaging between sessions, a protection the model could otherwise loosen) is asked every time, in every approval mode including YOLO.
 - Boundary settings (approval mode, sandbox, network, rules, hooks, provider keys, & addresses, safety limits, & the switch for this tool) are never changed by the model. It can only point you at them (`op=open`).
-- The card shows the whole new value; a value too long to show is refused instead of cut. The change is written to your user file, a project file cannot grant it, & values are checked with the same rules as the Settings screen.
+- The card shows the whole new value; a value too long to show is refused instead of cut. The change is written to your user file, a project file cannot grant it, & values are checked against each setting's declared constraints.
 - At most three proposals are put to you per turn, & none while plan mode is on (the model can still look at settings & point you at one).
 - To remove the tool, set `[tools] setting_tool = false`, or leave `setting` out of an explicit `[tools] enabled` list.
 ## Google Gemini, native (experimental)
@@ -2345,7 +1982,7 @@ Reasonix prices Google's list rates per 1M tokens (https://ai.google.dev/gemini-
 
 ### Handing a video address to the model vendor
 
-Some vendors read a video from a public address instead of a file. `read_video` can take `url` in place of `path`, but only when you turn this on in Settings (**Web access → Video addresses**, or `[tools] video_url_passthrough = true` in your user file; a project file cannot set it).
+Some vendors read a video from a public address instead of a file. `read_video` can take `url` in place of `path`, but only when you set `[tools] video_url_passthrough = true` in your user file (a project file cannot set it).
 
 Turning it on is a confirmation of its own: the model can propose it, & you answer a card every time.
 

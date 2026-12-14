@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>sift-code 用户指南 | sift-code 指南</title>
+  <meta name="description" content="安装 sift-code、选择合适的模式，以及在终端中驱动其安全、取证和网络工程工具与技能所需的一切。">
+  <meta property="og:title" content="sift-code 用户指南 | sift-code 指南">
+  <meta property="og:type" content="article">
+  <link rel="alternate" hreflang="en" href="../../guide/index.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f14'/%3E%3Cpath d='M6 8h20l-7.5 8.5V24l-5-2.5v-5L6 8z' fill='none' stroke='%232dd4bf' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../site.css">
+  <link rel="stylesheet" href="../../guide.css">
+</head>
+<body data-guide-root="./">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="../index.html" aria-label="sift-code 首页">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="#0e141b" stroke="rgba(45,212,191,0.35)" stroke-width="1.2"/>
+          <path d="M7 9h18l-6.8 7.6V23.5l-4.4-2.2v-4.7L7 9z" fill="none" stroke="#2dd4bf" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="16" cy="12" r="1.4" fill="#38bdf8"/>
+        </svg>
+        <span class="brand-name">sift-code</span>
+        <span class="brand-tag">指南</span>
+      </a>
+
+      <nav class="nav" aria-label="Primary">
+        <a href="./index.html">指南</a>
+        <a href="./modes.html">模式</a>
+        <a href="./tools-native.html">工具</a>
+        <a href="./skills.html">技能</a>
+        <a href="./cli.html">命令行</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="lang-switch" role="group" aria-label="Language / 语言">
+          <a href="../../guide/index.html" hreflang="en" lang="en">EN</a>
+          <a href="./index.html" hreflang="zh-CN" lang="zh-CN" aria-current="true">中文</a>
+        </div>
+        <a class="btn btn-primary" href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          GitHub
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <div class="guide-shell">
+    <aside class="guide-sidebar" aria-label="指南">
+      <div class="guide-search">
+        <input id="guide-search-input" type="search" placeholder="搜索指南  ( / )" autocomplete="off" aria-label="搜索指南  ( / )">
+        <div id="guide-search-results" class="guide-search-results" role="listbox"></div>
+      </div>
+        <div class="guide-nav-group">
+          <h4>入门</h4>
+          <ul>
+            <li><a href="./index.html" aria-current="page">概览</a></li>
+            <li><a href="./getting-started.html">快速开始</a></li>
+            <li><a href="./modes.html">工作模式</a></li>
+          </ul>
+        </div>
+        <div class="guide-nav-group">
+          <h4>参考</h4>
+          <ul>
+            <li><a href="./tools-native.html">内置工具</a></li>
+            <li><a href="./tools-scanners.html">扫描器工具</a></li>
+            <li><a href="./tools-live.html">在线系统工具</a></li>
+            <li><a href="./tools-active.html">主动工具</a></li>
+            <li><a href="./skills.html">技能</a></li>
+            <li><a href="./cli.html">命令行与命令</a></li>
+          </ul>
+        </div>
+        <div class="guide-nav-group">
+          <h4>指南</h4>
+          <ul>
+            <li><a href="./workflows.html">工作流程</a></li>
+            <li><a href="./safety.html">安全模型</a></li>
+            <li><a href="./configuration.html">配置与集成</a></li>
+          </ul>
+        </div>
+    </aside>
+    <div class="guide-sidebar-backdrop"></div>
+
+    <main class="guide-main" id="top">
+      <button class="btn btn-secondary guide-menu-btn" type="button" aria-expanded="false">☰ 目录</button>
+      <div class="guide-breadcrumb"><a href="../index.html">sift-code</a> / <a href="./index.html">指南</a></div>
+      <article class="guide-article">
+        <header>
+          <p class="section-kicker">指南</p>
+          <h1>sift-code 用户指南</h1>
+          <p class="guide-lead">安装 sift-code、选择合适的模式，以及在终端中驱动其安全、取证和网络工程工具与技能所需的一切。</p>
+        </header>
+
+<h2 id="what-is-sift-code">sift-code 是什么<a class="anchor" href="#what-is-sift-code" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>sift-code 是一款终端优先的 AI 智能体，面向代码、网络安全和网络工程。它以单个静态 Go 二进制文件发布，提供全屏终端界面（TUI）、用于脚本的无头模式，以及供编辑器使用的 Agent Client Protocol（ACP）服务器。它是 DeepSeek-Reasonix 的分支，因此沿用 Reasonix 的配置目录（<code>~/.reasonix</code>）以及 <code>REASONIX.md</code>、<code>AGENTS.md</code> 和 <code>CLAUDE.md</code> 指令文件。</p>
+<p>在编码智能体之上，sift-code 新增了四种加固<a href="./modes.html">模式</a>，包含 26 个安全与网络工具，以及 20 个内置<a href="./skills.html">技能</a>（分步操作手册），由它们替你驱动这些工具。</p>
+
+<h2 id="start-here">从这里开始<a class="anchor" href="#start-here" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="guide-cards">
+  <a class="guide-card" href="./getting-started.html"><strong>快速入门</strong><span>安装、连接模型提供商，并运行你的第一个会话。</span></a>
+  <a class="guide-card" href="./modes.html"><strong>模式</strong><span>在日常编码与四种加固的安全和网络模式之间选择。</span></a>
+  <a class="guide-card" href="./workflows.html"><strong>工作流</strong><span>端到端演练：代码审计、事件分诊、数据包排查、内存取证、扫描和设备变更。</span></a>
+  <a class="guide-card" href="./safety.html"><strong>安全模型</strong><span>沙盒、脱敏、范围门控和审批卡片能保护什么，不能保护什么。</span></a>
+</div>
+
+<h2 id="reference">参考<a class="anchor" href="#reference" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="guide-cards">
+  <a class="guide-card" href="./tools-native.html"><strong>内置工具</strong><span>11 个无需安装任何依赖的原生 Go 工具：密钥、日志、配置、数据包、二进制文件、Sigma、IOC。</span></a>
+  <a class="guide-card" href="./tools-scanners.html"><strong>扫描器工具</strong><span>为 Semgrep、Trivy、YARA、tshark、osquery、Gitleaks、kube-bench 及配套 CLI 提供的类型化、沙盒化适配器。</span></a>
+  <a class="guide-card" href="./tools-live.html"><strong>实时系统工具</strong><span>只读的 SuzieQ、Batfish、Volatility 3 和 NetBox，用于查看真实的网络与内存状态。</span></a>
+  <a class="guide-card" href="./tools-active.html"><strong>主动工具</strong><span>需审批的 Nuclei 扫描，以及 Nornir 设备读取与变更。</span></a>
+  <a class="guide-card" href="./skills.html"><strong>技能</strong><span>全部 20 个内置操作手册，从 <code>/sec-audit</code> 到 <code>/ctf</code> 以及 <code>/network-change-review</code>。</span></a>
+  <a class="guide-card" href="./cli.html"><strong>CLI 与命令</strong><span>命令行参数、sift 子命令、斜杠命令和键盘快捷键。</span></a>
+</div>
+
+<h2 id="how-the-pieces-fit">各部分如何协同<a class="anchor" href="#how-the-pieces-fit" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>组成部分</th><th>是什么</th><th>如何使用</th></tr></thead><tbody><tr><td>模式</td><td>一种智能体组合：决定模型能看到哪些工具，以及其角色设定和默认脱敏设置。</td><td>启动时通过 <code>--agent-composition</code> 选择，或在发送第一条消息前通过 <code>/agent</code> 选择。</td></tr><tr><td>工具</td><td>模型调用的类型化函数，例如 <code>secret_scan</code> 或 <code>nuclei_scan</code>。</td><td>用自然语言提问，由模型选择工具。每个工具只存在于列出它的模式中。</td></tr><tr><td>技能</td><td>一份书面操作手册，告诉模型运行哪些工具、按什么顺序运行以及如何报告。</td><td>输入 <code>/&lt;skill-name&gt; &lt;target&gt;</code>，例如 <code>/pcap-hunt captures/edge.pcapng</code>。</td></tr><tr><td>审批卡片</td><td>在任何写入操作、访问实时系统或超出范围的操作之前，TUI 中弹出的确认提示。</td><td>可回答 <code>y</code>、<code>a</code>、<code>p</code> 或 <code>n</code>。</td></tr></tbody></table></div>
+
+<h2 id="conventions">本指南的约定<a class="anchor" href="#conventions" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+  <li>在 shell 中输入的命令以二进制文件名开头，例如 <code>sift-code doctor sift</code>。在 TUI 中输入的命令以斜杠开头，例如 <code>/redact on</code>。</li>
+  <li><code>&lt;Reasonix home&gt;</code> 指 macOS 和 Linux 上的 <code>~/.reasonix</code>，或 Windows 上的 <code>%APPDATA%\reasonix</code>，除非设置了 <code>REASONIX_HOME</code>。</li>
+  <li>部分内置帮助文本仍将程序名显示为 <code>reasonix</code>。请改为输入 <code>sift-code</code>。</li>
+</ul>
+<div class="callout callout-tip"><span class="callout-title">每个页面都有搜索框</span><p>在指南任意位置按 <kbd>/</kbd> 即可搜索所有页面。顶部的语言切换会让你停留在同一页面的另一语言版本。</p></div>
+
+      </article>
+      <nav class="guide-pager" aria-label="上一页 / 下一页">
+        
+        <a class="pager-next" href="./getting-started.html"><small>下一页 →</small><strong>快速开始</strong></a>
+      </nav>
+    </main>
+
+    <aside class="guide-toc" aria-label="本页内容">
+        <h4>本页内容</h4>
+        <ul>
+          <li><a class="toc-h2" href="#what-is-sift-code">sift-code 是什么</a></li>
+          <li><a class="toc-h2" href="#start-here">从这里开始</a></li>
+          <li><a class="toc-h2" href="#reference">参考</a></li>
+          <li><a class="toc-h2" href="#how-the-pieces-fit">各部分如何协同</a></li>
+          <li><a class="toc-h2" href="#conventions">本指南的约定</a></li>
+        </ul>
+    </aside>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>sift-code</strong>
+        <span>MIT 许可证 &middot; 从 <a href="https://github.com/esengine/DeepSeek-Reasonix" target="_blank" rel="noopener">esengine/DeepSeek-Reasonix</a>（<code>v2.61.0</code>）分叉、独立维护的纯终端版本。</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">代码仓库</a>
+        <a href="https://github.com/wyn-cmd/sift-code/releases" target="_blank" rel="noopener">版本发布</a>
+        <a href="https://github.com/wyn-cmd/sift-code/issues" target="_blank" rel="noopener">发现错误？请在 GitHub 上提交 issue。</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../site.js"></script>
+  <script src="./search-index.js"></script>
+  <script src="../../guide.js"></script>
+</body>
+</html>

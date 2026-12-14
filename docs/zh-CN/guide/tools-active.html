@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>主动工具 | sift-code 指南</title>
+  <meta name="description" content="向实时目标发送流量或变更设备配置的工具。每个工具都受范围限制并需审批，且均不支持在 Windows 上运行。">
+  <meta property="og:title" content="主动工具 | sift-code 指南">
+  <meta property="og:type" content="article">
+  <link rel="alternate" hreflang="en" href="../../guide/tools-active.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f14'/%3E%3Cpath d='M6 8h20l-7.5 8.5V24l-5-2.5v-5L6 8z' fill='none' stroke='%232dd4bf' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../site.css">
+  <link rel="stylesheet" href="../../guide.css">
+</head>
+<body data-guide-root="./">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="../index.html" aria-label="sift-code 首页">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="#0e141b" stroke="rgba(45,212,191,0.35)" stroke-width="1.2"/>
+          <path d="M7 9h18l-6.8 7.6V23.5l-4.4-2.2v-4.7L7 9z" fill="none" stroke="#2dd4bf" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="16" cy="12" r="1.4" fill="#38bdf8"/>
+        </svg>
+        <span class="brand-name">sift-code</span>
+        <span class="brand-tag">指南</span>
+      </a>
+
+      <nav class="nav" aria-label="Primary">
+        <a href="./index.html">指南</a>
+        <a href="./modes.html">模式</a>
+        <a href="./tools-native.html">工具</a>
+        <a href="./skills.html">技能</a>
+        <a href="./cli.html">命令行</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="lang-switch" role="group" aria-label="Language / 语言">
+          <a href="../../guide/tools-active.html" hreflang="en" lang="en">EN</a>
+          <a href="./tools-active.html" hreflang="zh-CN" lang="zh-CN" aria-current="true">中文</a>
+        </div>
+        <a class="btn btn-primary" href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          GitHub
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <div class="guide-shell">
+    <aside class="guide-sidebar" aria-label="指南">
+      <div class="guide-search">
+        <input id="guide-search-input" type="search" placeholder="搜索指南  ( / )" autocomplete="off" aria-label="搜索指南  ( / )">
+        <div id="guide-search-results" class="guide-search-results" role="listbox"></div>
+      </div>
+        <div class="guide-nav-group">
+          <h4>入门</h4>
+          <ul>
+            <li><a href="./index.html">概览</a></li>
+            <li><a href="./getting-started.html">快速开始</a></li>
+            <li><a href="./modes.html">工作模式</a></li>
+          </ul>
+        </div>
+        <div class="guide-nav-group">
+          <h4>参考</h4>
+          <ul>
+            <li><a href="./tools-native.html">内置工具</a></li>
+            <li><a href="./tools-scanners.html">扫描器工具</a></li>
+            <li><a href="./tools-live.html">在线系统工具</a></li>
+            <li><a href="./tools-active.html" aria-current="page">主动工具</a></li>
+            <li><a href="./skills.html">技能</a></li>
+            <li><a href="./cli.html">命令行与命令</a></li>
+          </ul>
+        </div>
+        <div class="guide-nav-group">
+          <h4>指南</h4>
+          <ul>
+            <li><a href="./workflows.html">工作流程</a></li>
+            <li><a href="./safety.html">安全模型</a></li>
+            <li><a href="./configuration.html">配置与集成</a></li>
+          </ul>
+        </div>
+    </aside>
+    <div class="guide-sidebar-backdrop"></div>
+
+    <main class="guide-main" id="top">
+      <button class="btn btn-secondary guide-menu-btn" type="button" aria-expanded="false">☰ 目录</button>
+      <div class="guide-breadcrumb"><a href="../index.html">sift-code</a> / <a href="./index.html">指南</a> / 主动工具</div>
+      <article class="guide-article">
+        <header>
+          <p class="section-kicker">参考</p>
+          <h1>主动工具</h1>
+          <p class="guide-lead">向实时目标发送流量或变更设备配置的工具。每个工具都受范围限制并需审批，且均不支持在 Windows 上运行。</p>
+        </header>
+
+<div class="callout callout-danger"><span class="callout-title">只测试你获得授权的目标</span><p>主动扫描和设备变更会影响真实系统。只添加你拥有或已获得书面测试许可的目标和设备，并尽量收窄范围列表。</p></div>
+<h2 id="overview">概览<a class="anchor" href="#overview" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>工具</th><th>功能</th></tr></thead><tbody><tr><td><a href="#nuclei_scan"><code>nuclei_scan</code></a></td><td>使用 Nuclei 扫描一个实时 Web 目标；按严重程度返回去重后的发现。</td></tr><tr><td><a href="#nornir_get"><code>nornir_get</code></a></td><td>通过 NAPALM getter 或 show 命令，从工作区 Nornir 清单中的网络设备读取实时状态。</td></tr><tr><td><a href="#nornir_change"><code>nornir_change</code></a></td><td>在人工批准设备计算出的 diff 后，通过 NAPALM 变更设备配置。</td></tr></tbody></table></div>
+<h2 id="web-scanning">使用 Nuclei 进行 Web 扫描<a class="anchor" href="#web-scanning" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>可在 <a href="./modes.html#sec-active"><code>builtin:sec-active</code></a> 中使用。一次性准备：</p>
+<div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code nuclei update-templates          # download the template set
+sift-code nuclei scope add staging.example.internal
+sift-code nuclei status                    # check binary, templates, scope, confinement</code></pre></div>
+<section class="ref-entry">
+<h3 id="nuclei_scan"><code>nuclei_scan</code> <span class="ref-badges"><span class="pill pill-amber">需审批</span></span><a class="anchor" href="#nuclei_scan" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">使用 Nuclei 扫描一个实时 Web 目标；按严重程度返回去重后的发现。</p>
+<p>向一个目标发送真实 HTTP 流量。在操作系统沙盒中运行 nuclei，其网络被强制经过只放行目标主机的主机代理。仅使用 HTTP 模板；始终排除 dos、fuzz、bruteforce 和 intrusive 标签；不跟随重定向。非只读。</p>
+<dl class="ref-meta"><dt>模式</dt><dd><span class="badge-cat">sec-active</span></dd><dt>配置</dt><dd>将 nuclei 安装到 PATH（https://github.com/projectdiscovery/nuclei）。安装模板：sift-code nuclei update-templates（模板目录：NUCLEI_TEMPLATES_DIR，否则为 $HOME/nuclei-templates）。可选：使用 sift-code nuclei scope add &lt;host|*.domain|IP|CIDR&gt; 预先授权目标；可选 [sift.nuclei] rate_limit（默认 50，最大 500 req/s）。需要具备出站限制的操作系统沙盒（sift-code nuclei status 显示 'confinement'）；否则工具会拒绝运行。切换到 builtin:sec-active。</dd><dt>审批</dt><dd>[sift.nuclei] scope 覆盖的目标无需询问直接运行。其他任何目标每次都会询问人工（任何审批模式都无法代为回答）。卡片：'&lt;scanner&gt; wants to scan &lt;target&gt; (&lt;addresses&gt;), which is outside your scan scope, with the &lt;profile&gt; profile at up to &lt;rate&gt; requests per second. This sends live traffic to that target. Only allow targets you are authorised to test.' 选项：允许一次、本会话内允许或始终允许（始终允许会把目标追加到用户配置的 [sift.nuclei] scope 中）。没有审批者时调用失败，并建议运行 sift-code nuclei scope add &lt;host&gt;。</dd><dt>范围</dt><dd>范围条目：主机名、*.domain、IP、CIDR。若主机被直接列出（或匹配 *.domain），或其解析出的每个地址都在所列 IP/CIDR 内，则视为被覆盖。解析到回环、未指定、组播或链路本地（云元数据）地址的目标始终被拒绝。网络只能通过范围代理访问已批准的主机；代理拒绝会被报告。</dd><dt>限制</dt><dd>固定标志：-rl &lt;rate&gt;, -c 10, -bs 10, -timeout 10, -retries 1, -mhe 30, -pt http, -duc（不检查更新）, -ni, -dr。速率限制默认 50，最大 500。</dd></dl>
+
+<h4>参数</h4>
+<div class="table-wrap"><table><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>默认值</th><th>说明</th></tr></thead><tbody><tr><td><code>target</code></td><td>string</td><td>是</td><td>—</td><td>一个 http(s) URL、主机名或地址，可附带 :port。不支持列表、范围或凭据；不能以 '-' 开头。</td></tr><tr><td><code>profile</code></td><td>string</td><td>否</td><td><code>quick</code></td><td>模板选择；设置 templates_dir 时忽略。<br><small><code>quick (tags tech,exposure,misconfig)</code> <code>cves (tag cve, severity medium,high,critical)</code> <code>full (every template)</code></small></td></tr><tr><td><code>templates_dir</code></td><td>string</td><td>否</td><td>—</td><td>存放你自定义模板的工作区文件夹，用于替代 profile。</td></tr><tr><td><code>max_findings</code></td><td>integer</td><td>否</td><td><code>50</code></td><td>列出的发现数量；保存的文件保留全部。<br><small>最大 500</small></td></tr><tr><td><code>timeout_min</code></td><td>integer</td><td>否</td><td><code>15</code></td><td>扫描时间上限（分钟）。<br><small>最大 60</small></td></tr></tbody></table></div>
+<h4>输出</h4><p>标题行 'nuclei_scan &lt;profile&gt; on &lt;target&gt; (&lt;ips&gt;): N findings (x critical, ...)'，编号的发现 '[severity] template-id - name at matched-at (matcher) extracted: ...'，最严重的排在前面；完整 JSONL 保存到工作区的 .sift/scans/nuclei-&lt;UTC timestamp&gt;.jsonl。</p>
+<h4>调用示例</h4><div class="code-block"><span class="code-label">json</span><button class="code-copy" type="button">COPY</button><pre><code>{
+  &quot;target&quot;: &quot;https://staging.example.com&quot;,
+  &quot;profile&quot;: &quot;cves&quot;,
+  &quot;max_findings&quot;: 100
+}</code></pre></div>
+<h4>提示</h4><ul><li>提前将已授权的范围加入 scope，以避免审批提示。</li><li>先用 quick；full 会运行所有模板。</li><li>超出 max_findings 的发现请查看保存的 JSONL。</li></ul>
+</section>
+<h2 id="device-automation">使用 Nornir 进行设备自动化<a class="anchor" href="#device-automation" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><code>nornir_get</code> 可在 <a href="./modes.html#net-diag"><code>builtin:net-diag</code></a> 和 <a href="./modes.html#net-change"><code>builtin:net-change</code></a> 中使用；<code>nornir_change</code> 仅在 <code>builtin:net-change</code> 中可用。一次性准备（需要 <a href="https://docs.astral.sh/uv/" target="_blank" rel="noopener">uv</a>）：</p>
+<div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code nornir setup                     # build the private Nornir/NAPALM environment
+sift-code nornir scope add leaf-01
+sift-code nornir status</code></pre></div>
+<p>设备凭据来自 <code>sift.nornir.username_env</code>、<code>password_env</code> 和 <code>secret_env</code> 所指定的变量（默认 <code>SIFT_NORNIR_USERNAME</code>、<code>SIFT_NORNIR_PASSWORD</code>、<code>SIFT_NORNIR_SECRET</code>），解析方式与提供商密钥相同。</p>
+<section class="ref-entry">
+<h3 id="nornir_get"><code>nornir_get</code> <span class="ref-badges"><span class="pill pill-amber">需审批</span></span><a class="anchor" href="#nornir_get" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">通过 NAPALM getter 或 show 命令，从工作区 Nornir 清单中的网络设备读取实时状态。</p>
+<p>使用 sift-code nornir setup 创建的 venv，在操作系统沙盒中运行内嵌的 Nornir 运行器。设备必须在清单中，且位于 [sift.nornir] scope 内。只读。</p>
+<dl class="ref-meta"><dt>模式</dt><dd><span class="badge-cat">net-diag</span> <span class="badge-cat">net-change</span></dd><dt>配置</dt><dd>安装 uv，然后运行：sift-code nornir setup（构建包含 nornir 3.6.1、nornir-napalm 0.6.0、napalm 5.2.0 的 venv，并保存 [sift.nornir] python）。添加设备范围：sift-code nornir scope add &lt;host|*.domain|IP|CIDR&gt;（scope 为空 = 无可访问设备）。导出凭据：SIFT_NORNIR_USERNAME、SIFT_NORNIR_PASSWORD，可选 SIFT_NORNIR_SECRET（名称可通过 [sift.nornir] username_env/password_env/secret_env 修改；也会从 Reasonix .env 读取）。在工作区放置 Nornir 清单：&lt;dir&gt;/hosts.yaml（+ 可选的 groups.yaml、defaults.yaml；每个 &lt;=1 MiB），默认目录 'inventory'。检查：sift-code nornir status。切换到 builtin:net-diag 或 builtin:net-change。</dd><dt>审批</dt><dd>无。只读；无审批卡片。</dd><dt>范围</dt><dd>每台设备的主机名都会被解析，且必须被 [sift.nornir] scope 覆盖（匹配规则与 Nuclei scope 相同；回环/链路本地/组播/未指定地址被拒绝）。平台必须是 NAPALM 核心驱动：ios、iosxr、iosxr_netconf、nxos、nxos_ssh、eos、junos。允许的 optional_args：transport、global_delay_factor、conn_timeout、read_timeout_override、fast_cli（仅限普通值）。运行器在操作系统沙盒中运行，写入仅限临时工作文件夹；无沙盒时拒绝运行。</dd><dt>限制</dt><dd>1-20 台主机；至少一个 getter 或命令；运行器超时 10 分钟；输出在 max_bytes 处截断。</dd></dl>
+
+<h4>参数</h4>
+<div class="table-wrap"><table><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>默认值</th><th>说明</th></tr></thead><tbody><tr><td><code>inventory_dir</code></td><td>string</td><td>否</td><td><code>inventory</code></td><td>包含 hosts.yaml 的工作区文件夹。</td></tr><tr><td><code>hosts</code></td><td>array&lt;string&gt;</td><td>是</td><td>—</td><td>清单中的主机名。<br><small>1-20 个名称</small></td></tr><tr><td><code>getters</code></td><td>array&lt;string&gt;</td><td>否</td><td>—</td><td>NAPALM getter（排除 get_users：它会返回密码哈希）。<br><small><code>get_facts</code> <code>get_interfaces</code> <code>get_interfaces_ip</code> <code>get_interfaces_counters</code> <code>get_bgp_neighbors</code> <code>get_bgp_neighbors_detail</code> <code>get_lldp_neighbors</code> <code>get_lldp_neighbors_detail</code> <code>get_arp_table</code> <code>get_ipv6_neighbors_table</code> <code>get_mac_address_table</code> <code>get_environment</code> <code>get_ntp_servers</code> <code>get_ntp_stats</code> <code>get_snmp_information</code> <code>get_vlans</code> <code>get_optics</code> <code>get_network_instances</code> <code>get_config</code></small></td></tr><tr><td><code>commands</code></td><td>array&lt;string&gt;</td><td>否</td><td>—</td><td>'show ...' 命令；| 之后只允许输出过滤器（include、exclude、begin、section、count、json、match、except、find、no-more、i、e、b、s、display json|xml|set）。不允许重定向、&gt;、; 或换行符。</td></tr><tr><td><code>max_bytes</code></td><td>integer</td><td>否</td><td><code>24000</code></td><td>输出上限。</td></tr></tbody></table></div>
+<h4>输出</h4><p>每台设备：'## &lt;name&gt; (&lt;address&gt;, &lt;platform&gt;)'，随后是 JSON 结果或 'failed: &lt;error&gt;'。密码/密钥会被脱敏。</p>
+<h4>调用示例</h4><div class="code-block"><span class="code-label">json</span><button class="code-copy" type="button">COPY</button><pre><code>{
+  &quot;inventory_dir&quot;: &quot;inventory&quot;,
+  &quot;hosts&quot;: [
+    &quot;leaf01&quot;,
+    &quot;leaf02&quot;
+  ],
+  &quot;getters&quot;: [
+    &quot;get_bgp_neighbors&quot;
+  ],
+  &quot;commands&quot;: [
+    &quot;show ip route | include 10.0.&quot;
+  ]
+}</code></pre></div>
+<h4>提示</h4><ul><li>需要结构化输出时用 getter；其他情况用 show 命令。</li><li>输出被截断时，减少主机或 getter。</li></ul>
+</section>
+<section class="ref-entry">
+<h3 id="nornir_change"><code>nornir_change</code> <span class="ref-badges"><span class="pill pill-amber">需审批</span></span><a class="anchor" href="#nornir_change" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">在人工批准设备计算出的 diff 后，通过 NAPALM 变更设备配置。</p>
+<p>在每台设备上加载候选配置（merge 或 replace），由每台设备计算各自的 diff，展示合并后的 diff 供审批，然后提交。若某设备的 diff 在审批后发生变化，则该设备不会提交。设置 revert_in 时，未确认的提交会在设备上回滚。非只读。</p>
+<dl class="ref-meta"><dt>模式</dt><dd><span class="badge-cat">net-change</span></dd><dt>配置</dt><dd>与 nornir_get 相同：sift-code nornir setup、sift-code nornir scope add ...、凭据环境变量、工作区清单。切换到 builtin:net-change（唯一包含此工具的模式）。</dd><dt>审批</dt><dd>每次变更都会询问人工；任何审批模式都无法代为回答，且每次答复只对这一次变更有效。卡片：'nornir_change wants to commit this &lt;mode&gt; change to &lt;device (address, platform), ...&gt;. &lt;If the device stops answering after the commit, it rolls back on its own after N seconds. | There is no automatic rollback for this change.&gt; The diff below is what each device computed; check it before allowing.'，后面附上 diff。未连接审批者时，调用会在联系设备之前失败。</dd><dt>范围</dt><dd>设备范围、平台和 optional_args 检查与 nornir_get 相同。每次变更（无论批准或拒绝）都会审计记录到工作区的 .sift/changes/nornir-&lt;UTC timestamp&gt;.json。</dd><dt>限制</dt><dd>供审批展示的 diff 最多 16000 字节（否则请拆分变更）；候选配置最大 64 KiB；只要有任一设备的 diff 失败，就不会变更任何设备。</dd></dl>
+
+<h4>参数</h4>
+<div class="table-wrap"><table><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>默认值</th><th>说明</th></tr></thead><tbody><tr><td><code>inventory_dir</code></td><td>string</td><td>否</td><td><code>inventory</code></td><td>包含 hosts.yaml 的工作区文件夹。</td></tr><tr><td><code>hosts</code></td><td>array&lt;string&gt;</td><td>是</td><td>—</td><td>要变更的清单主机名。<br><small>1-20 个名称</small></td></tr><tr><td><code>config</code></td><td>string</td><td>否</td><td>—</td><td>设备语法的候选配置（config/config_file 二选一必填；1 字节-64 KiB）。</td></tr><tr><td><code>config_file</code></td><td>string</td><td>否</td><td>—</td><td>存放候选配置的工作区文件，用于替代 config（不能同时提供）。</td></tr><tr><td><code>mode</code></td><td>string</td><td>否</td><td><code>merge</code></td><td>merge 会追加到运行配置；replace 会让候选配置成为完整配置。<br><small><code>merge</code> <code>replace</code></small></td></tr><tr><td><code>revert_in</code></td><td>integer</td><td>否</td><td><code>300</code></td><td>未确认的提交在多少秒后回滚。驱动不支持定时回滚的设备不会提交（状态 no_rollback_support），除非 revert_in 为 0。<br><small>0-3600；0 = 不回滚</small></td></tr></tbody></table></div>
+<h4>输出</h4><p>每台设备：'committed and confirmed'、'committed (no automatic rollback)'、'already matched, nothing committed'、'NOT committed, its diff changed after approval'、'NOT committed, its driver cannot roll back on a timer...'、'committed but NOT confirmed (...); it rolls back on its own within N seconds' 或 'FAILED'。随后是 'Change record: &lt;path&gt;'。若所有设备都没有差异：'No change: every device already matches the candidate.'</p>
+<h4>调用示例</h4><div class="code-block"><span class="code-label">json</span><button class="code-copy" type="button">COPY</button><pre><code>{
+  &quot;hosts&quot;: [
+    &quot;leaf01&quot;
+  ],
+  &quot;config&quot;: &quot;interface Ethernet1\n description uplink-to-spine01&quot;,
+  &quot;mode&quot;: &quot;merge&quot;,
+  &quot;revert_in&quot;: 300
+}</code></pre></div>
+<h4>提示</h4><ul><li>先使用带 before_dir 的 batfish_query 进行验证。</li><li>保持 revert_in 开启，这样被锁在设备外时会自动回滚。</li><li>在 .sift/changes/ 中查看审计记录。</li></ul>
+</section>
+<h2 id="settings">这些工具读取的设置<a class="anchor" href="#settings" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>键</th><th>类型</th><th>默认值</th><th>使用方</th></tr></thead><tbody><tr><td><code>sift.nuclei.scope</code></td><td>string[]</td><td>[]（每个目标都需询问）</td><td>nuclei_scan</td></tr><tr><td><code>sift.nuclei.rate_limit</code></td><td>int</td><td>50</td><td>nuclei_scan</td></tr><tr><td><code>sift.nornir.python</code></td><td>string</td><td>未设置（由 nornir setup 设置）</td><td>nornir_get、nornir_change</td></tr><tr><td><code>sift.nornir.scope</code></td><td>string[]</td><td>[]（无可访问设备）</td><td>nornir_get、nornir_change</td></tr><tr><td><code>sift.nornir.username_env</code></td><td>string</td><td>SIFT_NORNIR_USERNAME</td><td>nornir_get、nornir_change</td></tr><tr><td><code>sift.nornir.password_env</code></td><td>string</td><td>SIFT_NORNIR_PASSWORD</td><td>nornir_get、nornir_change</td></tr><tr><td><code>sift.nornir.secret_env</code></td><td>string</td><td>SIFT_NORNIR_SECRET</td><td>nornir_get、nornir_change</td></tr></tbody></table></div>
+
+      </article>
+      <nav class="guide-pager" aria-label="上一页 / 下一页">
+        <a class="pager-prev" href="./tools-live.html"><small>← 上一页</small><strong>在线系统工具</strong></a>
+        <a class="pager-next" href="./skills.html"><small>下一页 →</small><strong>技能</strong></a>
+      </nav>
+    </main>
+
+    <aside class="guide-toc" aria-label="本页内容">
+        <h4>本页内容</h4>
+        <ul>
+          <li><a class="toc-h2" href="#overview">概览</a></li>
+          <li><a class="toc-h2" href="#web-scanning">使用 Nuclei 进行 Web 扫描</a></li>
+          <li><a class="toc-h3" href="#nuclei_scan">nuclei_scan</a></li>
+          <li><a class="toc-h2" href="#device-automation">使用 Nornir 进行设备自动化</a></li>
+          <li><a class="toc-h3" href="#nornir_get">nornir_get</a></li>
+          <li><a class="toc-h3" href="#nornir_change">nornir_change</a></li>
+          <li><a class="toc-h2" href="#settings">这些工具读取的设置</a></li>
+        </ul>
+    </aside>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>sift-code</strong>
+        <span>MIT 许可证 &middot; 从 <a href="https://github.com/esengine/DeepSeek-Reasonix" target="_blank" rel="noopener">esengine/DeepSeek-Reasonix</a>（<code>v2.61.0</code>）分叉、独立维护的纯终端版本。</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">代码仓库</a>
+        <a href="https://github.com/wyn-cmd/sift-code/releases" target="_blank" rel="noopener">版本发布</a>
+        <a href="https://github.com/wyn-cmd/sift-code/issues" target="_blank" rel="noopener">发现错误？请在 GitHub 上提交 issue。</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../site.js"></script>
+  <script src="./search-index.js"></script>
+  <script src="../../guide.js"></script>
+</body>
+</html>

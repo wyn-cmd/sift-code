@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scanner tools | sift-code Guide</title>
+  <meta name="description" content="Typed adapters for the security scanners you install. sift-code builds each command itself (no shell), runs it under the same OS sandbox as the shell tool, and caps its output.">
+  <meta property="og:title" content="Scanner tools | sift-code Guide">
+  <meta property="og:type" content="article">
+  <link rel="alternate" hreflang="zh-CN" href="../zh-CN/guide/tools-scanners.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f14'/%3E%3Cpath d='M6 8h20l-7.5 8.5V24l-5-2.5v-5L6 8z' fill='none' stroke='%232dd4bf' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="../guide.css">
+</head>
+<body data-guide-root="./">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="../index.html" aria-label="sift-code Home">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="#0e141b" stroke="rgba(45,212,191,0.35)" stroke-width="1.2"/>
+          <path d="M7 9h18l-6.8 7.6V23.5l-4.4-2.2v-4.7L7 9z" fill="none" stroke="#2dd4bf" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="16" cy="12" r="1.4" fill="#38bdf8"/>
+        </svg>
+        <span class="brand-name">sift-code</span>
+        <span class="brand-tag">Guide</span>
+      </a>
+
+      <nav class="nav" aria-label="Primary">
+        <a href="./index.html">Guide</a>
+        <a href="./modes.html">Modes</a>
+        <a href="./tools-native.html">Tools</a>
+        <a href="./skills.html">Skills</a>
+        <a href="./cli.html">CLI</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="lang-switch" role="group" aria-label="Language / 语言">
+          <a href="./tools-scanners.html" hreflang="en" lang="en" aria-current="true">EN</a>
+          <a href="../zh-CN/guide/tools-scanners.html" hreflang="zh-CN" lang="zh-CN">中文</a>
+        </div>
+        <a class="btn btn-primary" href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          GitHub
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <div class="guide-shell">
+    <aside class="guide-sidebar" aria-label="Guide">
+      <div class="guide-search">
+        <input id="guide-search-input" type="search" placeholder="Search the guide  ( / )" autocomplete="off" aria-label="Search the guide  ( / )">
+        <div id="guide-search-results" class="guide-search-results" role="listbox"></div>
+      </div>
+        <div class="guide-nav-group">
+          <h4>Start</h4>
+          <ul>
+            <li><a href="./index.html">Overview</a></li>
+            <li><a href="./getting-started.html">Getting started</a></li>
+            <li><a href="./modes.html">Modes</a></li>
+          </ul>
+        </div>
+        <div class="guide-nav-group">
+          <h4>Reference</h4>
+          <ul>
+            <li><a href="./tools-native.html">Built-in tools</a></li>
+            <li><a href="./tools-scanners.html" aria-current="page">Scanner tools</a></li>
+            <li><a href="./tools-live.html">Live-system tools</a></li>
+            <li><a href="./tools-active.html">Active tools</a></li>
+            <li><a href="./skills.html">Skills</a></li>
+            <li><a href="./cli.html">CLI & commands</a></li>
+          </ul>
+        </div>
+        <div class="guide-nav-group">
+          <h4>Guides</h4>
+          <ul>
+            <li><a href="./workflows.html">Workflows</a></li>
+            <li><a href="./safety.html">Safety model</a></li>
+            <li><a href="./configuration.html">Configuration</a></li>
+          </ul>
+        </div>
+    </aside>
+    <div class="guide-sidebar-backdrop"></div>
+
+    <main class="guide-main" id="top">
+      <button class="btn btn-secondary guide-menu-btn" type="button" aria-expanded="false">☰ Menu</button>
+      <div class="guide-breadcrumb"><a href="../index.html">sift-code</a> / <a href="./index.html">Guide</a> / Scanner tools</div>
+      <article class="guide-article">
+        <header>
+          <p class="section-kicker">Reference</p>
+          <h1>Scanner tools</h1>
+          <p class="guide-lead">Typed adapters for the security scanners you install. sift-code builds each command itself (no shell), runs it under the same OS sandbox as the shell tool, and caps its output.</p>
+        </header>
+
+<h2 id="how-adapters-work">How the adapters work<a class="anchor" href="#how-adapters-work" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+  <li><strong>You install the scanner.</strong> sift-code finds it on <code>PATH</code>. Run <code>sift-code doctor sift</code> to see which ones it found.</li>
+  <li><strong>No shell.</strong> Arguments are typed fields, so a file name can never turn into a command.</li>
+  <li><strong>Sandboxed.</strong> The scanner runs with the workspace as its working directory, under bubblewrap on Linux or Seatbelt on macOS, with provider credentials removed from its environment.</li>
+  <li><strong>Bounded output.</strong> Raw output is capped at 16 MB (stdout) and 64 KB (stderr), and the rendered result the model sees at 24 KB.</li>
+  <li><strong>Clear failures.</strong> A missing binary, a timeout, an unconfined sandbox, or a path outside the workspace each come back as a named error rather than a guess.</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>Tool</th><th>What it does</th></tr></thead><tbody><tr><td><a href="#semgrep_scan"><code>semgrep_scan</code></a></td><td>Semgrep SAST over a workspace path.</td></tr><tr><td><a href="#trivy_scan"><code>trivy_scan</code></a></td><td>Trivy filesystem scan: dependency CVEs, IaC misconfig, secrets, licences, or SBOM, with KEV/EPSS annotation.</td></tr><tr><td><a href="#yara_scan"><code>yara_scan</code></a></td><td>Match YARA rules against workspace files with yara 4.x or YARA-X.</td></tr><tr><td><a href="#tshark_inspect"><code>tshark_inspect</code></a></td><td>Dissect a workspace pcap/pcapng with tshark using fixed modes.</td></tr><tr><td><a href="#osquery_query"><code>osquery_query</code></a></td><td>One read-only SELECT against live host state via osqueryi.</td></tr><tr><td><a href="#gitleaks_scan"><code>gitleaks_scan</code></a></td><td>Gitleaks secret scan of git history or current files, redacted.</td></tr><tr><td><a href="#kube_bench"><code>kube_bench</code></a></td><td>CIS Kubernetes Benchmark checks on the local node via kube-bench.</td></tr><tr><td><a href="#sift_tool"><code>sift_tool</code></a></td><td>List or run allow-listed wyn-cmd security and networking CLIs without a shell.</td></tr></tbody></table></div>
+<div class="callout callout-warn"><span class="callout-title">Install hints are generic</span><p>The <em>Install</em> lines point to each project's usual install route. Follow the scanner's own documentation for your platform.</p></div>
+<h2 id="code-and-dependencies">Code, dependencies, and secrets<a class="anchor" href="#code-and-dependencies" aria-hidden="true" tabindex="-1">#</a></h2>
+<section class="ref-entry">
+<h3 id="semgrep_scan"><code>semgrep_scan</code> <span class="ref-badges"><span class="pill pill-sky">Scanner</span></span><a class="anchor" href="#semgrep_scan" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">Semgrep SAST over a workspace path.</p>
+<p>Runs Semgrep static analysis over a workspace file or directory. Rules come from a workspace rules file/dir or a Semgrep Registry pack (p/&lt;name&gt;, downloaded from semgrep.dev). Metrics and version checks are off. Read-only tool.</p>
+<dl class="ref-meta"><dt>Modes</dt><dd><span class="badge-cat">sec-triage</span> <span class="badge-cat">sec-active</span></dd><dt>Needs</dt><dd><strong>program:</strong> semgrep<br><strong>found:</strong> PATH lookup (exec.LookPath(&quot;semgrep&quot;)); missing binary returns typed ErrScannerMissing<br><strong>min_version:</strong> not checked by code; real-binary test image pins Semgrep 1.189.0<br><strong>invocation:</strong> semgrep scan --json --metrics=off --disable-version-check --quiet --config &lt;cfg&gt; [--severity S] -- &lt;target&gt;</dd><dt>Limits</dt><dd>No shell: the binary is resolved with exec.LookPath and run with a fixed argv. Launched under the same OS sandbox spec as bash (writes confined to the workspace, configured extras, temp and toolchain caches); if forbid-read roots are configured and no OS sandbox can wrap the process, the run is refused (ErrScannerUnconfined). Otherwise, where the sandbox is unavailable, the scanner runs unwrapped. Working directory is the workspace root. Path arguments must resolve (after symlink evaluation) inside the workspace and must exist; they are passed as './&lt;rel&gt;' so a file named like a flag is not parsed as one. Stdout capped at 16 MB, stderr at 64 KB; the rendered result is capped at 24 KB with a '...[output truncated by host at 24KB]...' marker. Timeouts are clamped per tool; expiry returns a typed 'scanner timed out' error. Semgrep gets a fresh per-run temp state dir (added as a write root) for settings.yml, semgrep.log and version cache, because HOME is read-only in the sandbox. Env: SEMGREP_SEND_METRICS=off, SEMGREP_ENABLE_VERSION_CHECK=0. Registry packs need network (semgrep.dev).</dd><dt>Doctor check</dt><dd>Listed under 'system security &amp; network CLIs' in 'sift-code doctor sift' as installed/missing (PATH lookup of 'semgrep'); '--json' gives system_tools[] with name, installed, path. No version is probed.</dd></dl>
+<h4>Install</h4><p>pip install semgrep (or pipx install semgrep / brew install semgrep); see semgrep.dev docs. [generic upstream hint, not from code]</p>
+<h4>Parameters</h4>
+<div class="table-wrap"><table><thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td>string</td><td>no</td><td><code>workspace root (.)</code></td><td>Workspace-relative file or directory to scan.</td></tr><tr><td><code>config</code></td><td>string</td><td>no</td><td><code>.semgrep.yml / .semgrep.yaml / .semgrep in workspace root if present, else p/default</code></td><td>Workspace rules file/dir, or registry pack matching ^p/[a-z0-9][a-z0-9._-]{0,63}$. URLs (://), 'auto', 'r/...' and 's/...' are refused (ErrRuleSource).</td></tr><tr><td><code>severity</code></td><td>string</td><td>no</td><td>—</td><td>Only report this severity.<br><small><code>INFO</code> <code>WARNING</code> <code>ERROR</code></small></td></tr><tr><td><code>max_findings</code></td><td>integer</td><td>no</td><td><code>50</code></td><td>Findings to list (max 300).</td></tr><tr><td><code>timeout_sec</code></td><td>integer</td><td>no</td><td><code>300</code></td><td>Timeout in seconds (max 900).</td></tr></tbody></table></div>
+<h4>Output</h4><p>Header 'semgrep_scan: N findings (ERROR=.. WARNING=.. INFO=..), M scan errors', then '- [SEV] rule_id path:line: message' sorted by severity (messages cut to 240 chars), then up to 5 scan errors. Overflow line suggests raising max_findings or narrowing path. Unparsable JSON -&gt; ErrScannerOutput with exit code and stderr tail.</p>
+<h4>Example call</h4><div class="code-block"><span class="code-label">json</span><button class="code-copy" type="button">COPY</button><pre><code>{
+  &quot;path&quot;: &quot;src&quot;,
+  &quot;config&quot;: &quot;p/owasp-top-ten&quot;,
+  &quot;severity&quot;: &quot;ERROR&quot;,
+  &quot;max_findings&quot;: 100
+}</code></pre></div>
+<h4>Tips</h4><ul><li>Commit a .semgrep.yml at the workspace root to make it the default rule source.</li><li>Packs such as p/default, p/owasp-top-ten, p/secrets require network access to semgrep.dev.</li><li>Narrow path or set severity when output hits the 24 KB render cap.</li></ul>
+</section>
+<section class="ref-entry">
+<h3 id="trivy_scan"><code>trivy_scan</code> <span class="ref-badges"><span class="pill pill-sky">Scanner</span></span><a class="anchor" href="#trivy_scan" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">Trivy filesystem scan: dependency CVEs, IaC misconfig, secrets, licences, or SBOM, with KEV/EPSS annotation.</p>
+<p>Runs trivy fs over a workspace path. mode=vuln (dependency CVEs), misconfig (Terraform, Kubernetes, Dockerfile, CloudFormation), secret, license, or sbom (CycloneDX component list). Offline by default using the cached vulnerability DB; update_db=true lets Trivy download it. Read-only tool.</p>
+<dl class="ref-meta"><dt>Modes</dt><dd><span class="badge-cat">sec-triage</span> <span class="badge-cat">net-diag</span> <span class="badge-cat">sec-active</span></dd><dt>Needs</dt><dd><strong>program:</strong> trivy<br><strong>found:</strong> PATH lookup (exec.LookPath(&quot;trivy&quot;))<br><strong>min_version:</strong> not checked; options are passed as TRIVY_* env vars so an older release ignores unknown ones rather than rejecting a flag. Real-binary test image pins Trivy 0.77.0<br><strong>invocation:</strong> trivy fs --quiet (--format json --scanners &lt;mode&gt; | --format cyclonedx) [--severity A,B] -- &lt;target&gt;</dd><dt>Limits</dt><dd>No shell: the binary is resolved with exec.LookPath and run with a fixed argv. Launched under the same OS sandbox spec as bash (writes confined to the workspace, configured extras, temp and toolchain caches); if forbid-read roots are configured and no OS sandbox can wrap the process, the run is refused (ErrScannerUnconfined). Otherwise, where the sandbox is unavailable, the scanner runs unwrapped. Working directory is the workspace root. Path arguments must resolve (after symlink evaluation) inside the workspace and must exist; they are passed as './&lt;rel&gt;' so a file named like a flag is not parsed as one. Stdout capped at 16 MB, stderr at 64 KB; the rendered result is capped at 24 KB with a '...[output truncated by host at 24KB]...' marker. Timeouts are clamped per tool; expiry returns a typed 'scanner timed out' error. Env always: TRIVY_DISABLE_TELEMETRY=true, TRIVY_SKIP_VERSION_CHECK=true, TRIVY_NO_PROGRESS=true. Offline (default) adds TRIVY_SKIP_DB_UPDATE, TRIVY_SKIP_JAVA_DB_UPDATE, TRIVY_SKIP_CHECK_UPDATE, TRIVY_OFFLINE_SCAN=true and grants no extra write root. With update_db=true the Trivy cache dir (TRIVY_CACHE_DIR, else OS user cache dir/trivy, e.g. ~/.cache/trivy on Linux, read from the shell tool env) is created (0700), made writable and passed as TRIVY_CACHE_DIR; if no cache dir can be named the call fails with ErrTrivyCacheUnknown ('set TRIVY_CACHE_DIR').</dd><dt>Doctor check</dt><dd>Listed under 'system security &amp; network CLIs' in 'sift-code doctor sift' as installed/missing (PATH lookup of 'trivy'); '--json' gives system_tools[] with name, installed, path. No version is probed. Separately, the 'exploit intel' line shows 'KEV &lt;version&gt;, EPSS &lt;date&gt; (refresh: sift-code intel update)' or 'not cached (sift-code intel update)'.</dd></dl>
+<h4>Install</h4><p>Install from aquasecurity/trivy releases, distro package, or brew install trivy; see trivy.dev docs. [generic upstream hint, not from code]</p>
+<h4>Parameters</h4>
+<div class="table-wrap"><table><thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td>string</td><td>no</td><td><code>workspace root (.)</code></td><td>Workspace-relative file or directory.</td></tr><tr><td><code>mode</code></td><td>string</td><td>no</td><td><code>vuln</code></td><td>What to scan for.<br><small><code>vuln</code> <code>misconfig</code> <code>secret</code> <code>license</code> <code>sbom</code></small></td></tr><tr><td><code>severity</code></td><td>array&lt;string&gt;</td><td>no</td><td>—</td><td>Only report these severities.<br><small><code>UNKNOWN</code> <code>LOW</code> <code>MEDIUM</code> <code>HIGH</code> <code>CRITICAL</code></small></td></tr><tr><td><code>update_db</code></td><td>boolean</td><td>no</td><td><code>false</code></td><td>Allow Trivy to download/update its vulnerability DB and checks bundle (network).</td></tr><tr><td><code>max_findings</code></td><td>integer</td><td>no</td><td><code>50</code></td><td>Findings to list (max 300).</td></tr><tr><td><code>timeout_sec</code></td><td>integer</td><td>no</td><td><code>300</code></td><td>Timeout in seconds (max 900).</td></tr></tbody></table></div>
+<h4>Output</h4><p>Header 'trivy_scan (&lt;mode&gt;): N findings across T targets (CRITICAL=.. HIGH=.. MEDIUM=.. LOW=.. UNKNOWN=..)'; in vuln mode an intel line follows. Lines: '- [SEV] CVE target pkg@ver (fixed: X|no fix): title [KEV, ransomware; EPSS 0.97 p99]'. Misconfig lines skip PASS results. sbom mode: 'trivy_scan (sbom): N components (CycloneDX)' then '- &lt;type&gt; &lt;purl or name@version&gt;'. Unparsable output -&gt; ErrScannerOutput with a hint to retry with update_db=true when offline.</p>
+<h4>Example call</h4><div class="code-block"><span class="code-label">json</span><button class="code-copy" type="button">COPY</button><pre><code>{
+  &quot;path&quot;: &quot;.&quot;,
+  &quot;mode&quot;: &quot;vuln&quot;,
+  &quot;severity&quot;: [
+    &quot;HIGH&quot;,
+    &quot;CRITICAL&quot;
+  ],
+  &quot;update_db&quot;: false
+}</code></pre></div>
+<h4>Tips</h4><ul><li>First run on a fresh machine: use update_db=true once (needs network) or the offline scan fails for lack of a cached DB.</li><li>Run sift-code intel update periodically so vuln findings are ranked by KEV and EPSS.</li><li>Use mode=sbom for a component inventory; severity filters do not apply meaningfully there.</li></ul>
+</section>
+<section class="ref-entry">
+<h3 id="gitleaks_scan"><code>gitleaks_scan</code> <span class="ref-badges"><span class="pill pill-sky">Scanner</span></span><a class="anchor" href="#gitleaks_scan" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">Gitleaks secret scan of git history or current files, redacted.</p>
+<p>Runs Gitleaks over a workspace repository or directory. mode=git scans every commit (finds secrets committed then deleted); mode=dir scans current files. Honours the repository's .gitleaks.toml (Gitleaks' own behaviour). Secrets are redacted by Gitleaks; output never includes the secret. Read-only tool.</p>
+<dl class="ref-meta"><dt>Modes</dt><dd><span class="badge-cat">sec-triage</span></dd><dt>Needs</dt><dd><strong>program:</strong> gitleaks<br><strong>found:</strong> PATH lookup (exec.LookPath(&quot;gitleaks&quot;))<br><strong>min_version:</strong> 8.19 or newer for the git/dir subcommands; not probed up front, only stated in the error when output cannot be parsed. Real-binary test image pins gitleaks 8.30.1<br><strong>invocation:</strong> gitleaks &lt;git|dir&gt; --report-format json --report-path - --redact --no-banner --log-level error --exit-code 0 [--log-opts --max-count=N] -- &lt;target&gt;</dd><dt>Limits</dt><dd>No shell: the binary is resolved with exec.LookPath and run with a fixed argv. Launched under the same OS sandbox spec as bash (writes confined to the workspace, configured extras, temp and toolchain caches); if forbid-read roots are configured and no OS sandbox can wrap the process, the run is refused (ErrScannerUnconfined). Otherwise, where the sandbox is unavailable, the scanner runs unwrapped. Working directory is the workspace root. Path arguments must resolve (after symlink evaluation) inside the workspace and must exist; they are passed as './&lt;rel&gt;' so a file named like a flag is not parsed as one. Stdout capped at 16 MB, stderr at 64 KB; the rendered result is capped at 24 KB with a '...[output truncated by host at 24KB]...' marker. Timeouts are clamped per tool; expiry returns a typed 'scanner timed out' error. --exit-code 0 so findings do not count as failure.</dd><dt>Doctor check</dt><dd>Listed under 'system security &amp; network CLIs' in 'sift-code doctor sift' as installed/missing (PATH lookup of 'gitleaks'); '--json' gives system_tools[] with name, installed, path. No version is probed.</dd></dl>
+<h4>Install</h4><p>Install from gitleaks/gitleaks releases, brew install gitleaks, or go install github.com/zricethezav/gitleaks/v8@latest. [generic upstream hint, not from code]</p>
+<h4>Parameters</h4>
+<div class="table-wrap"><table><thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td>string</td><td>no</td><td><code>workspace root (.)</code></td><td>Workspace-relative repository or directory.</td></tr><tr><td><code>mode</code></td><td>string</td><td>no</td><td><code>git</code></td><td>git: whole commit history; dir: current files only.<br><small><code>git</code> <code>dir</code></small></td></tr><tr><td><code>max_commits</code></td><td>integer</td><td>no</td><td><code>all</code></td><td>git mode only: scan at most this many most recent commits. Refused in dir mode.</td></tr><tr><td><code>max_findings</code></td><td>integer</td><td>no</td><td><code>50</code></td><td>Findings to list (max 300).</td></tr><tr><td><code>timeout_sec</code></td><td>integer</td><td>no</td><td><code>300</code></td><td>Timeout in seconds (max 900).</td></tr></tbody></table></div>
+<h4>Output</h4><p>'gitleaks_scan (&lt;mode&gt;): N findings in F files (rule=count ...)' then '- rule file:line: description (commit &lt;12 chars&gt;, &lt;date&gt;)' sorted by file and line. Never the secret.</p>
+<h4>Example call</h4><div class="code-block"><span class="code-label">json</span><button class="code-copy" type="button">COPY</button><pre><code>{
+  &quot;path&quot;: &quot;.&quot;,
+  &quot;mode&quot;: &quot;git&quot;,
+  &quot;max_commits&quot;: 500
+}</code></pre></div>
+<h4>Tips</h4><ul><li>Use mode=git to catch secrets removed in later commits; rotate anything found.</li><li>Use max_commits on very large histories to fit the timeout.</li></ul>
+</section>
+<h2 id="malware-and-packets">Malware, packets, and hosts<a class="anchor" href="#malware-and-packets" aria-hidden="true" tabindex="-1">#</a></h2>
+<section class="ref-entry">
+<h3 id="yara_scan"><code>yara_scan</code> <span class="ref-badges"><span class="pill pill-sky">Scanner</span></span><a class="anchor" href="#yara_scan" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">Match YARA rules against workspace files with yara 4.x or YARA-X.</p>
+<p>Matches a workspace YARA rules file against a workspace file or directory using the yara CLI (4.x) or YARA-X (yr). Symlinks are not followed; samples are never executed. Read-only tool.</p>
+<dl class="ref-meta"><dt>Modes</dt><dd><span class="badge-cat">sec-triage</span></dd><dt>Needs</dt><dd><strong>program:</strong> yara or yr (YARA-X)<br><strong>found:</strong> PATH lookup. engine=auto prefers 'yara' (its -N refuses symlinks inside the scanner), else 'yr'; neither -&gt; ErrYaraEngine wrapping ErrScannerMissing.<br><strong>min_version:</strong> not checked at runtime; description says yara 4.x. Real-binary test image pins YARA-X 1.25.0 (yara version not stated there)<br><strong>invocation:</strong> <strong>yara:</strong> yara -w -N [-r] [-s] &lt;rules&gt; &lt;target&gt;<br><strong>yara-x:</strong> yr scan -w --output-format ndjson [--print-strings=1] --scan-list &lt;rules&gt; -   (host-built file list on stdin)</dd><dt>Limits</dt><dd>No shell: the binary is resolved with exec.LookPath and run with a fixed argv. Launched under the same OS sandbox spec as bash (writes confined to the workspace, configured extras, temp and toolchain caches); if forbid-read roots are configured and no OS sandbox can wrap the process, the run is refused (ErrScannerUnconfined). Otherwise, where the sandbox is unavailable, the scanner runs unwrapped. Working directory is the workspace root. Path arguments must resolve (after symlink evaluation) inside the workspace and must exist; they are passed as './&lt;rel&gt;' so a file named like a flag is not parsed as one. Stdout capped at 16 MB, stderr at 64 KB; the rendered result is capped at 24 KB with a '...[output truncated by host at 24KB]...' marker. Timeouts are clamped per tool; expiry returns a typed 'scanner timed out' error. yara runs with -w (no warnings) and -N (do not follow symlinks).</dd><dt>Doctor check</dt><dd>Both 'yara' and 'yr' are listed separately under 'system security &amp; network CLIs' in 'sift-code doctor sift' (installed/missing by PATH lookup). No version probed.</dd></dl>
+<h4>Install</h4><p>yara: distro package (e.g. apt install yara) or VirusTotal/yara releases; YARA-X: cargo install yara-x-cli or VirusTotal/yara-x releases. [generic upstream hint, not from code]</p>
+<h4>Parameters</h4>
+<div class="table-wrap"><table><thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead><tbody><tr><td><code>rules</code></td><td>string</td><td>yes</td><td>—</td><td>Workspace-relative YARA rules file. Must not contain ':' (both engines read it as a namespace separator).</td></tr><tr><td><code>path</code></td><td>string</td><td>no</td><td><code>workspace root (.)</code></td><td>Workspace-relative file or directory to scan.</td></tr><tr><td><code>engine</code></td><td>string</td><td>no</td><td><code>auto</code></td><td>auto uses yara when installed, else YARA-X (yr).<br><small><code>auto</code> <code>yara</code> <code>yara-x</code></small></td></tr><tr><td><code>recursive</code></td><td>boolean</td><td>no</td><td><code>true</code></td><td>Recurse into directories.</td></tr><tr><td><code>show_strings</code></td><td>boolean</td><td>no</td><td><code>false</code></td><td>Include matched string ids and offsets.</td></tr><tr><td><code>max_matches</code></td><td>integer</td><td>no</td><td><code>100</code></td><td>Matches to list (max 500).</td></tr><tr><td><code>timeout_sec</code></td><td>integer</td><td>no</td><td><code>120</code></td><td>Timeout in seconds (max 600).</td></tr></tbody></table></div>
+<h4>Output</h4><p>'yara_scan (&lt;engine&gt;): N matches, R distinct rules, F files' then '- rule -&gt; file [0xOFF:$id, ... +K]' (up to 5 strings shown per match). Notes when stdout exceeded 16 MB and appends a stderr tail as 'scanner reported:'. Non-zero exit -&gt; ErrScannerOutput.</p>
+<h4>Example call</h4><div class="code-block"><span class="code-label">json</span><button class="code-copy" type="button">COPY</button><pre><code>{
+  &quot;rules&quot;: &quot;rules/malware.yar&quot;,
+  &quot;path&quot;: &quot;samples&quot;,
+  &quot;engine&quot;: &quot;auto&quot;,
+  &quot;show_strings&quot;: true
+}</code></pre></div>
+<h4>Tips</h4><ul><li>Install either engine; both are probed. Force one with engine.</li><li>Give the real path rather than a symlink.</li><li>Narrow path if a directory exceeds 50,000 files under YARA-X.</li></ul>
+</section>
+<section class="ref-entry">
+<h3 id="tshark_inspect"><code>tshark_inspect</code> <span class="ref-badges"><span class="pill pill-sky">Scanner</span></span><a class="anchor" href="#tshark_inspect" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">Dissect a workspace pcap/pcapng with tshark using fixed modes.</p>
+<p>Reads a workspace .pcap/.pcapng with tshark (-r, name resolution off), no live capture. Fixed modes plus packets/fields with an optional display filter. Personal Lua plugins and preferences are not loaded. Intended after pcap_inspect when payload/TLS/HTTP detail is needed. Read-only tool.</p>
+<dl class="ref-meta"><dt>Modes</dt><dd><span class="badge-cat">sec-triage</span> <span class="badge-cat">net-diag</span></dd><dt>Needs</dt><dd><strong>program:</strong> tshark<br><strong>found:</strong> PATH lookup (exec.LookPath(&quot;tshark&quot;))<br><strong>min_version:</strong> not checked<br><strong>invocation:</strong> tshark -n -r &lt;file&gt; &lt;mode args&gt; [-Y &lt;filter&gt;]</dd><dt>Limits</dt><dd>No shell: the binary is resolved with exec.LookPath and run with a fixed argv. Launched under the same OS sandbox spec as bash (writes confined to the workspace, configured extras, temp and toolchain caches); if forbid-read roots are configured and no OS sandbox can wrap the process, the run is refused (ErrScannerUnconfined). Otherwise, where the sandbox is unavailable, the scanner runs unwrapped. Working directory is the workspace root. Path arguments must resolve (after symlink evaluation) inside the workspace and must exist; they are passed as './&lt;rel&gt;' so a file named like a flag is not parsed as one. Stdout capped at 16 MB, stderr at 64 KB; the rendered result is capped at 24 KB with a '...[output truncated by host at 24KB]...' marker. Timeouts are clamped per tool; expiry returns a typed 'scanner timed out' error. HOME, XDG_CONFIG_HOME, XDG_DATA_HOME, WIRESHARK_CONFIG_DIR and APPDATA point at a fresh empty temp dir, so user Lua plugins, init.lua and preferences are not loaded.</dd><dt>Doctor check</dt><dd>Listed under 'system security &amp; network CLIs' in 'sift-code doctor sift' as installed/missing (PATH lookup of 'tshark'); '--json' gives system_tools[] with name, installed, path. No version is probed.</dd></dl>
+<h4>Install</h4><p>Install Wireshark CLI (e.g. apt install tshark, dnf install wireshark-cli, brew install wireshark). [generic upstream hint, not from code]</p>
+<h4>Parameters</h4>
+<div class="table-wrap"><table><thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead><tbody><tr><td><code>path</code></td><td>string</td><td>yes</td><td>—</td><td>Workspace-relative .pcap or .pcapng file.</td></tr><tr><td><code>mode</code></td><td>string</td><td>yes</td><td>—</td><td>protocols=-z io,phs; conversations=-z conv,tcp + conv,udp; endpoints=-z endpoints,ip; http=http.request fields (frame, src, dst, host, method, uri, user agent); dns=dns fields (frame, src, dst, response flag, qry name, qry type, rcode); tls_sni=ClientHello fields (frame, src, dst, dst port, SNI); packets=one-line summaries; fields=custom -e fields.<br><small><code>protocols</code> <code>conversations</code> <code>endpoints</code> <code>http</code> <code>dns</code> <code>tls_sni</code> <code>packets</code> <code>fields</code></small></td></tr><tr><td><code>display_filter</code></td><td>string</td><td>no</td><td>—</td><td>Wireshark display filter, only for packets/fields modes; max 512 bytes, no control characters. Fixed modes refuse it.</td></tr><tr><td><code>fields</code></td><td>array&lt;string&gt;</td><td>no</td><td>—</td><td>fields mode only: 1-16 names matching ^[A-Za-z][A-Za-z0-9_.-]{0,79}$.</td></tr><tr><td><code>max_lines</code></td><td>integer</td><td>no</td><td><code>200</code></td><td>Rows to list for row modes (max 2000).</td></tr><tr><td><code>timeout_sec</code></td><td>integer</td><td>no</td><td><code>120</code></td><td>Timeout in seconds (max 600).</td></tr></tbody></table></div>
+<h4>Output</h4><p>'tshark_inspect (&lt;mode&gt;):' then raw stats for protocols/conversations/endpoints; for row modes a header row (fields modes) and up to max_lines rows, 'no matching packets' when empty, overflow and 16 MB truncation notices. Non-zero exit -&gt; ErrScannerOutput.</p>
+<h4>Example call</h4><div class="code-block"><span class="code-label">json</span><button class="code-copy" type="button">COPY</button><pre><code>{
+  &quot;path&quot;: &quot;captures/incident.pcapng&quot;,
+  &quot;mode&quot;: &quot;fields&quot;,
+  &quot;display_filter&quot;: &quot;ip.addr == 10.0.0.5 &amp;&amp; tcp.port == 443&quot;,
+  &quot;fields&quot;: [
+    &quot;frame.number&quot;,
+    &quot;ip.src&quot;,
+    &quot;ip.dst&quot;,
+    &quot;tcp.dstport&quot;
+  ]
+}</code></pre></div>
+<h4>Tips</h4><ul><li>Start with protocols or conversations, then drill down with packets/fields and a display filter.</li><li>Use tls_sni and dns to spot suspicious destinations without decrypting.</li></ul>
+</section>
+<section class="ref-entry">
+<h3 id="osquery_query"><code>osquery_query</code> <span class="ref-badges"><span class="pill pill-sky">Scanner</span></span><a class="anchor" href="#osquery_query" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">One read-only SELECT against live host state via osqueryi.</p>
+<p>Queries live host state (processes, listening_ports, routes, users, crontab, kernel_modules, ...) with osqueryi. Accepts exactly one SELECT (leading WITH allowed); anything else is refused before osqueryi starts. Read-only tool.</p>
+<dl class="ref-meta"><dt>Modes</dt><dd><span class="badge-cat">sec-triage</span> <span class="badge-cat">net-diag</span></dd><dt>Needs</dt><dd><strong>program:</strong> osqueryi<br><strong>found:</strong> PATH lookup (exec.LookPath(&quot;osqueryi&quot;))<br><strong>min_version:</strong> not checked; real-binary test image pins osquery 5.24.1<br><strong>invocation:</strong> osqueryi --json --disable_extensions --disable_events --disable_database --disable_logging --disable_carver --disable_tables=&lt;list&gt; &quot;SELECT * FROM (&lt;stmt&gt;) LIMIT &lt;max_rows+1&gt;&quot;</dd><dt>Limits</dt><dd>No shell: the binary is resolved with exec.LookPath and run with a fixed argv. Launched under the same OS sandbox spec as bash (writes confined to the workspace, configured extras, temp and toolchain caches); if forbid-read roots are configured and no OS sandbox can wrap the process, the run is refused (ErrScannerUnconfined). Otherwise, where the sandbox is unavailable, the scanner runs unwrapped. Working directory is the workspace root. Path arguments must resolve (after symlink evaluation) inside the workspace and must exist; they are passed as './&lt;rel&gt;' so a file named like a flag is not parsed as one. Stdout capped at 16 MB, stderr at 64 KB; the rendered result is capped at 24 KB with a '...[output truncated by host at 24KB]...' marker. Timeouts are clamped per tool; expiry returns a typed 'scanner timed out' error. Query is tokenised as SQLite: trailing semicolons stripped, multiple statements, unbalanced parentheses, non-SELECT bodies and calls to load_extension, readfile, writefile, edit, fts3_tokenizer are refused (ErrQueryRejected). Disabled tables: curl, curl_certificate, carves, prometheus_metrics, ec2_instance_metadata, ec2_instance_tags, azure_instance_metadata, azure_instance_tags, ycloud_instance_metadata. Results reflect what the (possibly unprivileged, sandboxed) process can see.</dd><dt>Doctor check</dt><dd>Listed under 'system security &amp; network CLIs' in 'sift-code doctor sift' as installed/missing (PATH lookup of 'osqueryi'); '--json' gives system_tools[] with name, installed, path. No version is probed.</dd></dl>
+<h4>Install</h4><p>Install osquery packages from osquery.io/downloads (deb/rpm/pkg/msi) or brew. [generic upstream hint, not from code]</p>
+<h4>Parameters</h4>
+<div class="table-wrap"><table><thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead><tbody><tr><td><code>query</code></td><td>string</td><td>yes</td><td>—</td><td>One osquery SQL SELECT statement, e.g. SELECT pid, name, port FROM listening_ports JOIN processes USING (pid).</td></tr><tr><td><code>max_rows</code></td><td>integer</td><td>no</td><td><code>200</code></td><td>Rows to return (max 1000).</td></tr><tr><td><code>timeout_sec</code></td><td>integer</td><td>no</td><td><code>30</code></td><td>Timeout in seconds (max 120).</td></tr></tbody></table></div>
+<h4>Output</h4><p>'osquery_query: N rows' (with '(more rows exist; capped at max_rows=N)' when cut) followed by a rendered table of columns and rows. Output over 16 MB is an error asking to narrow the query.</p>
+<h4>Example call</h4><div class="code-block"><span class="code-label">json</span><button class="code-copy" type="button">COPY</button><pre><code>{
+  &quot;query&quot;: &quot;SELECT p.pid, p.name, l.port, l.address FROM listening_ports l JOIN processes p USING (pid)&quot;,
+  &quot;max_rows&quot;: 100
+}</code></pre></div>
+<h4>Tips</h4><ul><li>Join processes with listening_ports to map open ports to programs.</li><li>Some tables return fewer rows when not run as root.</li></ul>
+</section>
+<h2 id="kubernetes">Kubernetes<a class="anchor" href="#kubernetes" aria-hidden="true" tabindex="-1">#</a></h2>
+<section class="ref-entry">
+<h3 id="kube_bench"><code>kube_bench</code> <span class="ref-badges"><span class="pill pill-sky">Scanner</span></span><a class="anchor" href="#kube_bench" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">CIS Kubernetes Benchmark checks on the local node via kube-bench.</p>
+<p>Runs kube-bench on this host, read-only, and lists failing and warning checks with remediation. Must run on a cluster node: it reads local Kubernetes config files and processes; checks it cannot read come back as WARN when sift-code is not root. Read-only tool.</p>
+<dl class="ref-meta"><dt>Modes</dt><dd><span class="badge-cat">sec-triage</span></dd><dt>Needs</dt><dd><strong>program:</strong> kube-bench<br><strong>found:</strong> PATH lookup (exec.LookPath(&quot;kube-bench&quot;))<br><strong>min_version:</strong> not checked; real-binary test image pins kube-bench 0.17.0<br><strong>invocation:</strong> kube-bench run --json [--targets a,b] [--benchmark NAME]</dd><dt>Limits</dt><dd>No shell: the binary is resolved with exec.LookPath and run with a fixed argv. Launched under the same OS sandbox spec as bash (writes confined to the workspace, configured extras, temp and toolchain caches); if forbid-read roots are configured and no OS sandbox can wrap the process, the run is refused (ErrScannerUnconfined). Otherwise, where the sandbox is unavailable, the scanner runs unwrapped. Working directory is the workspace root. Path arguments must resolve (after symlink evaluation) inside the workspace and must exist; they are passed as './&lt;rel&gt;' so a file named like a flag is not parsed as one. Stdout capped at 16 MB, stderr at 64 KB; the rendered result is capped at 24 KB with a '...[output truncated by host at 24KB]...' marker. Timeouts are clamped per tool; expiry returns a typed 'scanner timed out' error.</dd><dt>Doctor check</dt><dd>Listed under 'system security &amp; network CLIs' in 'sift-code doctor sift' as installed/missing (PATH lookup of 'kube-bench'); '--json' gives system_tools[] with name, installed, path. No version is probed.</dd></dl>
+<h4>Install</h4><p>Install from aquasecurity/kube-bench releases (binary plus its cfg directory) or run its container/job. [generic upstream hint, not from code]</p>
+<h4>Parameters</h4>
+<div class="table-wrap"><table><thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead><tbody><tr><td><code>targets</code></td><td>array&lt;string&gt;</td><td>no</td><td><code>detected by kube-bench</code></td><td>Benchmark sections to run.<br><small><code>master</code> <code>controlplane</code> <code>node</code> <code>etcd</code> <code>policies</code></small></td></tr><tr><td><code>benchmark</code></td><td>string</td><td>no</td><td><code>detected from cluster version</code></td><td>CIS benchmark version, e.g. cis-1.9 or eks-1.5.0; must match ^[a-z0-9][a-z0-9.-]{0,40}$.</td></tr><tr><td><code>status</code></td><td>array&lt;string&gt;</td><td>no</td><td><code>[&quot;FAIL&quot;,&quot;WARN&quot;]</code></td><td>Check results to list.<br><small><code>FAIL</code> <code>WARN</code> <code>PASS</code> <code>INFO</code></small></td></tr><tr><td><code>max_findings</code></td><td>integer</td><td>no</td><td><code>60</code></td><td>Checks to list (max 300).</td></tr><tr><td><code>timeout_sec</code></td><td>integer</td><td>no</td><td><code>180</code></td><td>Timeout in seconds (max 600).</td></tr></tbody></table></div>
+<h4>Output</h4><p>'kube_bench: PASS=.. FAIL=.. WARN=.. INFO=..' then '- [STATUS] id text (scored|not scored); reason: ...; fix: &lt;remediation&gt;' (remediation omitted for PASS).</p>
+<h4>Example call</h4><div class="code-block"><span class="code-label">json</span><button class="code-copy" type="button">COPY</button><pre><code>{
+  &quot;targets&quot;: [
+    &quot;node&quot;
+  ],
+  &quot;status&quot;: [
+    &quot;FAIL&quot;
+  ]
+}</code></pre></div>
+<h4>Tips</h4><ul><li>Run on a control-plane or worker node, ideally as root, or many checks turn into WARN.</li><li>Pin benchmark when auto-detection picks the wrong CIS version (e.g. managed clusters such as EKS).</li></ul>
+</section>
+<h2 id="companion-clis">Companion CLIs<a class="anchor" href="#companion-clis" aria-hidden="true" tabindex="-1">#</a></h2>
+<section class="ref-entry">
+<h3 id="sift_tool"><code>sift_tool</code> <span class="ref-badges"><span class="pill pill-sky">Scanner</span></span><a class="anchor" href="#sift_tool" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">List or run allow-listed wyn-cmd security and networking CLIs without a shell.</p>
+<p>Discovers and invokes installed wyn-cmd triage CLIs directly (no shell interpolation) inside the OS sandbox. action=list shows which are installed; action=run executes one with free-form args. Not marked read-only (ReadOnly()=false), since argv is free-form; confinement bounds it rather than argument checks.</p>
+<dl class="ref-meta"><dt>Modes</dt><dd><span class="badge-cat">sec-triage</span> <span class="badge-cat">net-diag</span> <span class="badge-cat">sec-active</span> <span class="badge-cat">net-change</span></dd><dt>Needs</dt><dd><strong>program:</strong> one of the allow-listed wyn-cmd CLIs<br><strong>found:</strong> PATH lookup of each name (DetectInstalledTools / exec.LookPath)<br><strong>min_version:</strong> not checked<br><strong>invocation:</strong> &lt;tool&gt; &lt;args...&gt;</dd><dt>Limits</dt><dd>No shell: the binary is resolved with exec.LookPath and run with a fixed argv. Launched under the same OS sandbox spec as bash (writes confined to the workspace, configured extras, temp and toolchain caches); if forbid-read roots are configured and no OS sandbox can wrap the process, the run is refused (ErrScannerUnconfined). Otherwise, where the sandbox is unavailable, the scanner runs unwrapped. Working directory is the workspace root. Stdout capped at 16 MB, stderr at 64 KB; the rendered result is capped at 24 KB with a '...[output truncated by host at 24KB]...' marker. Timeouts are clamped per tool; expiry returns a typed 'scanner timed out' error. args are free-form; the OS sandbox is the only bound on what the CLI reads or writes.</dd><dt>Doctor check</dt><dd>'sift-code doctor sift' prints a 'wyn-cmd triage CLIs (I/15 installed):' group with installed and missing names; '--json' gives wyn_cmd_tools[] with name, installed, path.</dd></dl>
+<h4>Install</h4><p>Install the wyn-cmd CLIs so their binaries are on PATH; per-tool install method unknown from this repo.</p>
+<h4>Parameters</h4>
+<div class="table-wrap"><table><thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead><tbody><tr><td><code>action</code></td><td>string</td><td>yes</td><td>—</td><td>list available tools or run an allow-listed tool.<br><small><code>list</code> <code>run</code></small></td></tr><tr><td><code>tool</code></td><td>string</td><td>no</td><td>—</td><td>Tool name when action is run; anything not allow-listed is refused.<br><small>one of the 15 allow-listed names</small></td></tr><tr><td><code>args</code></td><td>array&lt;string&gt;</td><td>no</td><td>—</td><td>Arguments passed directly to the binary (no shell). Not validated; path args are NOT confined by the tool, only by the sandbox.</td></tr><tr><td><code>timeout_sec</code></td><td>integer</td><td>no</td><td><code>30</code></td><td>Timeout in seconds (max 120).</td></tr></tbody></table></div>
+<h4>Output</h4><p>list: 'sift_tool: I/15 wyn-cmd triage CLIs installed on PATH' then '- [installed] name (path)' / '- [missing]   name'. run: tool stdout (prefixed 'sift_tool(&lt;name&gt;) exited N:' on non-zero exit, which is treated as information, not failure), a 16 MB truncation notice, and a '[stderr]' tail (last 8 lines). Render capped at 24 KB.</p>
+<h4>Example call</h4><div class="code-block"><span class="code-label">json</span><button class="code-copy" type="button">COPY</button><pre><code>{
+  &quot;action&quot;: &quot;run&quot;,
+  &quot;tool&quot;: &quot;entropy-scan&quot;,
+  &quot;args&quot;: [
+    &quot;./src&quot;
+  ]
+}</code></pre></div>
+<h4>Tips</h4><ul><li>Call action=list first.</li><li>A non-zero exit often just means findings were reported.</li><li>Without an OS sandbox the CLI runs unconfined (unless forbid-read roots are set, in which case it is refused).</li></ul>
+</section>
+
+      </article>
+      <nav class="guide-pager" aria-label="Previous / Next">
+        <a class="pager-prev" href="./tools-native.html"><small>← Previous</small><strong>Built-in tools</strong></a>
+        <a class="pager-next" href="./tools-live.html"><small>Next →</small><strong>Live-system tools</strong></a>
+      </nav>
+    </main>
+
+    <aside class="guide-toc" aria-label="On this page">
+        <h4>On this page</h4>
+        <ul>
+          <li><a class="toc-h2" href="#how-adapters-work">How the adapters work</a></li>
+          <li><a class="toc-h2" href="#code-and-dependencies">Code, dependencies, and secrets</a></li>
+          <li><a class="toc-h3" href="#semgrep_scan">semgrep_scan</a></li>
+          <li><a class="toc-h3" href="#trivy_scan">trivy_scan</a></li>
+          <li><a class="toc-h3" href="#gitleaks_scan">gitleaks_scan</a></li>
+          <li><a class="toc-h2" href="#malware-and-packets">Malware, packets, and hosts</a></li>
+          <li><a class="toc-h3" href="#yara_scan">yara_scan</a></li>
+          <li><a class="toc-h3" href="#tshark_inspect">tshark_inspect</a></li>
+          <li><a class="toc-h3" href="#osquery_query">osquery_query</a></li>
+          <li><a class="toc-h2" href="#kubernetes">Kubernetes</a></li>
+          <li><a class="toc-h3" href="#kube_bench">kube_bench</a></li>
+          <li><a class="toc-h2" href="#companion-clis">Companion CLIs</a></li>
+          <li><a class="toc-h3" href="#sift_tool">sift_tool</a></li>
+        </ul>
+    </aside>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>sift-code</strong>
+        <span>MIT License &middot; Independent terminal-only continuation forked from <a href="https://github.com/esengine/DeepSeek-Reasonix" target="_blank" rel="noopener">esengine/DeepSeek-Reasonix</a> (<code>v2.61.0</code>).</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">Repository</a>
+        <a href="https://github.com/wyn-cmd/sift-code/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/wyn-cmd/sift-code/issues" target="_blank" rel="noopener">Found a mistake? Open an issue on GitHub.</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../site.js"></script>
+  <script src="./search-index.js"></script>
+  <script src="../guide.js"></script>
+</body>
+</html>

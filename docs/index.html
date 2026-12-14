@@ -13,6 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./site.css">
+  <link rel="alternate" hreflang="zh-CN" href="./zh-CN/index.html">
 </head>
 <body>
   <header class="topbar">
@@ -28,6 +29,7 @@
       </a>
 
       <nav class="nav" aria-label="Primary">
+        <a href="./guide/index.html">Guide</a>
         <a href="#invariants">Architecture</a>
         <a href="#modes">Modes</a>
         <a href="#toolset">Toolset</a>
@@ -36,6 +38,10 @@
       </nav>
 
       <div class="topbar-actions">
+        <div class="lang-switch" role="group" aria-label="Language / 语言">
+          <a href="./index.html" hreflang="en" lang="en" aria-current="true">EN</a>
+          <a href="./zh-CN/index.html" hreflang="zh-CN" lang="zh-CN">中文</a>
+        </div>
         <a class="btn btn-ghost" href="https://github.com/wyn-cmd/sift-code/releases" target="_blank" rel="noopener">Releases</a>
         <a class="btn btn-primary" href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -76,7 +82,7 @@
 
           <div class="hero-cta">
             <a class="btn btn-primary btn-lg" href="#install">Install &amp; Quick Start</a>
-            <a class="btn btn-secondary btn-lg" href="#toolset">Explore 17 Built-in Tools</a>
+            <a class="btn btn-secondary btn-lg" href="./guide/index.html">Read the User Guide</a>
           </div>
 
           <ul class="hero-facts">
@@ -626,33 +632,34 @@ sift-code upgrade                                        # self-update from GitH
       <div class="container">
         <div class="section-head">
           <p class="section-kicker">Documentation</p>
-          <h2>Everything documented in the repository</h2>
+          <h2>Read the user guide</h2>
+          <p class="section-sub">Step-by-step pages for every mode, tool, and skill, in English and Chinese.</p>
         </div>
 
         <div class="docs-grid">
-          <a class="doc-link" href="https://github.com/wyn-cmd/sift-code/blob/main/docs/SIFT_CODE_PLAN.md" target="_blank" rel="noopener">
-            <strong>Architecture &amp; Plan</strong>
-            <span>Invariants, tool matrix, &amp; phased release status</span>
+          <a class="doc-link" href="./guide/getting-started.html">
+            <strong>Getting Started</strong>
+            <span>Install, connect a provider, &amp; run your first triage session</span>
           </a>
-          <a class="doc-link" href="https://github.com/wyn-cmd/sift-code/blob/main/docs/GUIDE.md" target="_blank" rel="noopener">
-            <strong>User Guide</strong>
-            <span>Providers, sandbox policy, MCP plugins, &amp; hooks</span>
+          <a class="doc-link" href="./guide/modes.html">
+            <strong>Modes</strong>
+            <span>Everyday coding vs the four hardened security &amp; network modes</span>
           </a>
-          <a class="doc-link" href="https://github.com/wyn-cmd/sift-code/blob/main/docs/CLI.md" target="_blank" rel="noopener">
-            <strong>CLI Reference</strong>
-            <span>Flags, permission modes, headless runs, &amp; slash commands</span>
+          <a class="doc-link" href="./guide/tools-native.html">
+            <strong>Tools Reference</strong>
+            <span>Parameters, limits, &amp; examples for all 26 sift tools</span>
           </a>
-          <a class="doc-link" href="https://github.com/wyn-cmd/sift-code/blob/main/docs/ACP.md" target="_blank" rel="noopener">
-            <strong>ACP Editor Integration</strong>
-            <span>VS Code, Zed, &amp; Neovim stdio protocol setup</span>
-          </a>
-          <a class="doc-link" href="https://github.com/wyn-cmd/sift-code/blob/main/docs/SKILLS.md" target="_blank" rel="noopener">
+          <a class="doc-link" href="./guide/skills.html">
             <strong>Skills &amp; Playbooks</strong>
-            <span>Manual-invocation skills &amp; custom workflow authoring</span>
+            <span>All 20 built-in skills &amp; how to write your own</span>
           </a>
-          <a class="doc-link" href="https://github.com/wyn-cmd/sift-code/blob/main/docs/CHECKPOINTS.md" target="_blank" rel="noopener">
-            <strong>Checkpoints &amp; Rewind</strong>
-            <span>Per-turn workspace snapshots &amp; session recovery</span>
+          <a class="doc-link" href="./guide/workflows.html">
+            <strong>Workflows</strong>
+            <span>Code audits, incident triage, packet hunts, scans, &amp; device changes</span>
+          </a>
+          <a class="doc-link" href="./guide/safety.html">
+            <strong>Safety Model</strong>
+            <span>Sandbox, egress redaction, scope gates, &amp; approval modes</span>
           </a>
         </div>
       </div>

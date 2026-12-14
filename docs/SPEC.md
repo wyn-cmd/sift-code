@@ -90,7 +90,7 @@ type Config struct {
   derive the protocol path from `base_url`. An entry declares either a single `model = "..."` or a
   `models = ["...", "..."]` list (with an optional `default`); the list form lets
   one vendor expose several models without re-declaring the endpoint/key. A
-  **model reference** (`default_model`, the `--model` flag, the desktop switcher)
+  **model reference** (`default_model` or the `--model` flag)
   resolves via `Config.ResolveModel`, which accepts a provider name (→ its default
   model), a bare model name, or an explicit `provider/model`. `context_window` is
   the provider-wide fallback; `model_overrides.<model>.context_window` can replace
@@ -170,7 +170,7 @@ interface (`call` / `notify` / `close`) abstracts that, so the MCP-level logic
   change per RPC; read-only eligibility & destructive filtering remain local
   workflow gates rather than separate process sandboxes.
 - Configuration provenance is runtime metadata & determines persistence scope.
-  Desktop & CLI installs write the user-global `config.toml`; project
+  CLI installs write the user-global `config.toml`; project
   `reasonix.toml` & `.mcp.json` entries remain in their owning project file.
   Every configured source is trusted without a separate launch-confirmation
   step. Project entries override same-name global entries, & project
@@ -272,7 +272,7 @@ when the sole automatic threshold is crossed.
   `recentTailBudget = clamp(window×10%, 32K, 96K)`, summary output max **16K**.
 - Users inspect or change the threshold with
   `reasonix config compact-ratio [--local] [VALUE]`. Project config overrides the
-  user-global value used by desktop & new CLI sessions. UI always shows the
+  user-global value used by new CLI sessions. UI always shows the
   **effective** ratio.
 - `max_output_tokens` is an independent **per-turn** completion ceiling.
   Recommended: `0` (**automatic**, not unlimited; DeepSeek default high → ~64K).
@@ -314,7 +314,7 @@ when the sole automatic threshold is crossed.
   what already exists, `remember` saves or updates a fact, & `forget` removes
   a stale one from the active index while archiving the file for traceability.
   Archived memory files are visible in local management surfaces (`/memory`,
-  TUI, desktop panel) but are excluded from active-memory retrieval. Memory
+  TUI) but are excluded from active-memory retrieval. Memory
   search uses the same relative BM25 floor & guides the agent to fall back to
   history when exact original wording or tool output matters.
 - Before each real user turn, bounded BM25 recall selects relevant active facts
@@ -494,9 +494,8 @@ func (p Policy) Decide(toolName string, readOnly bool, args json.RawMessage) Dec
   execution, any fallback answer is labelled as a model assumption, not as a
   user decision.
 
-- **Collaboration mode is separate from tool approval.** The desktop composer
-  presents collaboration as `normal` ("正常模式"), `plan` ("计划模式"), &
-  `goal` ("目标模式"). `/goal <objective>` starts an autonomous, session-scoped
+- **Collaboration mode is separate from tool approval.** The collaboration
+  modes are `normal`, `plan`, & `goal`. `/goal <objective>` starts an autonomous, session-scoped
   active goal: the controller prepends goal context to user turns outside the
   cache-stable system prompt & keeps issuing continuation turns until the
   model reports completion, repeats the same blocked state three times, the user
@@ -530,7 +529,7 @@ func (p Policy) Decide(toolName string, readOnly bool, args json.RawMessage) Dec
   resuming a `budget_spend` pause grants a fresh slice without clearing
   cumulative Goal statistics.
   `/goal clear` removes the active goal. Switching into plan/normal mode clears
-  the active goal in the desktop UI so the collaboration mode remains one of
+  the active goal in ACP so the collaboration mode remains one of
   the three choices, while the underlying tool approval posture is preserved.
 
 | Tool approval posture | Tool approvals | Plan approval | `ask` questions |
@@ -622,7 +621,7 @@ resolved & prepended to the message as a tagged block the model can read.
 ### 3.10 Subagent profiles & explicit CLI execution
 
 A subagent profile is a Skill with `runAs: subagent` and, for profiles managed
-by the desktop or CLI editors, `invocation: manual`. Profiles reuse the existing
+by the CLI editors, `invocation: manual`. Profiles reuse the existing
 project/global Skill files; they do not introduce another state format or
 database. Manual invocation excludes a profile from the pinned Skill index so
 the model cannot discover it implicitly, while explicit `/<name> <task>`
@@ -639,7 +638,7 @@ explicit:
 - ordinary `Controller.Run` / `reasonix run` remains unchanged & does not
   reinterpret slash-prefixed input as a subagent command.
 
-Desktop & CLI profile mutations share
+CLI profile mutations use
 `skill.ValidateEditableSubagentProfile`. Only simple manual project/global
 profiles can be rewritten or deleted. Custom-scope Skills, unmanaged
 frontmatter, & Skill directories containing `references/` or `scripts/` are
@@ -880,8 +879,8 @@ isolation ever turns up.
 ### 3.15 One child-construction primitive
 
 The APIs that spawn a child are many, `task`, `read_only_task`, `fleet`,
-`parallel_tasks`, `run_skill`, `/<profile>`, `reasonix subagent run|try`,
-desktop preview. The execution primitive behind them must stay one. Each entry
+`parallel_tasks`, `run_skill`, `/<profile>`, `reasonix subagent run|try`.
+The execution primitive behind them must stay one. Each entry
 point compiles its request into a `ProfileExecSpec` & hands it to
 `TaskTool.RunProfileSpec`, which is the only place that resolves depth, tool
 scope, permissions, sandbox, write claims, scheduler slots, the MCP frontend,
@@ -898,8 +897,8 @@ is a field on the spec instead of a second construction path.
 
 `internal/runtime/agent/spawn_boundary_test.go` enumerates the files that still call the
 low-level runners directly & fails on any new one. The remaining entries
-(`internal/assembly/boot` (skill runners), `internal/frontend/cli/review.go`, &
-`desktop/subagents_app.go`) are known debt, not precedent.
+(`internal/assembly/boot` (skill runners) & `internal/frontend/cli/review.go`)
+are known debt, not precedent.
 
 ### 3.16 MCP concurrency: read-only is not stateless
 
@@ -1076,7 +1075,7 @@ at `~/.reasonix/config.toml` on macOS/Linux &
 - Fields marked user/global only are not overridden by either project config.
 
 Provider entries name secrets with `api_key_env`; saved key values live in
-Reasonix's global `<Reasonix home>/.env`, shared by CLI & desktop. Project
+Reasonix's global `<Reasonix home>/.env`. Project
 `.env`, home `.env`, inherited shell environment variables, legacy credentials,
 & the OS keyring are not provider-key runtime fallbacks. Project `.env` still
 feeds workspace-scoped, non-provider `${VAR}` expansion for MCP/plugin settings
@@ -1202,8 +1201,7 @@ execution.
 
 `[ui].cursor_shape` is normalized to `underline`, `block`, or `bar`; empty or
 unknown values fall back to `bar`. It applies to the Bubble Tea CLI/TUI
-textarea only, while desktop inputs keep their platform-native
-cursor behavior.
+textarea only.
 
 MCP servers may also be declared in a project-root `.mcp.json` using Claude
 Code's exact `mcpServers` schema (`command`/`args`/`env`, `type`/`url`/`headers`,
@@ -1245,7 +1243,7 @@ under `forbid_read`, & allowed to reach the network only when
 **Windows status:** Reasonix does not ship an OS-level Bash sandbox on Windows.
 The effective mode is fixed to `off`; an older config containing
 `bash = "enforce"` remains readable but resolves to `off`, `reasonix doctor`
-reports the ignored value, & the desktop control is read-only. Bash therefore
+reports the ignored value. Bash therefore
 runs unconfined on Windows. The in-process file tools continue to enforce
 `workspace_root`, `allow_write`, & `forbid_read`.
 When no OS sandbox is available, `bash = "enforce"` refuses bash execution

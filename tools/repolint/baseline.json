@@ -9,8 +9,8 @@
     "css-important": 0,
     "css-size": 0,
     "doc-language": 0,
-    "doc-owner": 21,
-    "doc-prose": 1176,
+    "doc-owner": 19,
+    "doc-prose": 1028,
     "error-text": 0,
     "essay": 2410,
     "file-size": 14633,
@@ -62,33 +62,30 @@
     },
     "docs/CLI.md": {
       "doc-owner": 1,
-      "doc-prose": 46
+      "doc-prose": 44
     },
     "docs/CLI.zh-CN.md": {
       "doc-owner": 1,
-      "doc-prose": 17
+      "doc-prose": 16
     },
     "docs/CONFIG_PATHS.md": {
       "doc-owner": 1,
-      "doc-prose": 29
+      "doc-prose": 23
     },
     "docs/EXTENSIONS.md": {
       "doc-prose": 15
     },
     "docs/GUIDE.md": {
       "doc-owner": 1,
-      "doc-prose": 319
+      "doc-prose": 297
     },
     "docs/GUIDE.zh-CN.md": {
       "doc-owner": 1,
-      "doc-prose": 162
+      "doc-prose": 155
     },
     "docs/HISTORY_SEARCH_CATALOG.md": {
       "doc-owner": 1,
       "doc-prose": 6
-    },
-    "docs/PLUGIN_PACKAGES.md": {
-      "doc-prose": 101
     },
     "docs/REASONING_LANGUAGE.md": {
       "doc-owner": 1,
@@ -104,15 +101,7 @@
     },
     "docs/SPEC.md": {
       "doc-owner": 1,
-      "doc-prose": 319
-    },
-    "docs/THEME_ASSETS.md": {
-      "doc-owner": 1,
-      "doc-prose": 2
-    },
-    "docs/THEME_PACK.md": {
-      "doc-owner": 1,
-      "doc-prose": 4
+      "doc-prose": 316
     },
     "docs/USAGE_CATALOG.md": {
       "doc-owner": 1,

@@ -54,7 +54,7 @@ var Tokens = map[string]TokenKind{
 	"synNumber":   TokenColour,
 	"synFunction": TokenColour,
 	// The five optional code colours. A pack that sets none keeps what each
-	// surface draws today; see docs/THEME_AUTHOR_GUIDE.md.
+	// surface draws today.
 	"synComment":     TokenColour,
 	"synType":        TokenColour,
 	"synOperator":    TokenColour,

@@ -10,7 +10,6 @@
 
 # User-facing guides and references.
 /docs/ @wyn-cmd @SivanCola
-/docs/THEME_AUTHOR_GUIDE.md @wyn-cmd @esengine
 /sdk/ @wyn-cmd @SivanCola
 
 # Contracts and processes inherited from upstream.

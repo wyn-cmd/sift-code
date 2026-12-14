@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CLI &amp; commands | sift-code Guide</title>
+  <meta name="description" content="Command-line verbs and flags, the sift-specific subcommands, slash commands inside the TUI, and keyboard shortcuts.">
+  <meta property="og:title" content="CLI &amp; commands | sift-code Guide">
+  <meta property="og:type" content="article">
+  <link rel="alternate" hreflang="zh-CN" href="../zh-CN/guide/cli.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f14'/%3E%3Cpath d='M6 8h20l-7.5 8.5V24l-5-2.5v-5L6 8z' fill='none' stroke='%232dd4bf' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="../guide.css">
+</head>
+<body data-guide-root="./">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="../index.html" aria-label="sift-code Home">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="#0e141b" stroke="rgba(45,212,191,0.35)" stroke-width="1.2"/>
+          <path d="M7 9h18l-6.8 7.6V23.5l-4.4-2.2v-4.7L7 9z" fill="none" stroke="#2dd4bf" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="16" cy="12" r="1.4" fill="#38bdf8"/>
+        </svg>
+        <span class="brand-name">sift-code</span>
+        <span class="brand-tag">Guide</span>
+      </a>
+
+      <nav class="nav" aria-label="Primary">
+        <a href="./index.html">Guide</a>
+        <a href="./modes.html">Modes</a>
+        <a href="./tools-native.html">Tools</a>
+        <a href="./skills.html">Skills</a>
+        <a href="./cli.html">CLI</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="lang-switch" role="group" aria-label="Language / 语言">
+          <a href="./cli.html" hreflang="en" lang="en" aria-current="true">EN</a>
+          <a href="../zh-CN/guide/cli.html" hreflang="zh-CN" lang="zh-CN">中文</a>
+        </div>
+        <a class="btn btn-primary" href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          GitHub
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <div class="guide-shell">
+    <aside class="guide-sidebar" aria-label="Guide">
+      <div class="guide-search">
+        <input id="guide-search-input" type="search" placeholder="Search the guide  ( / )" autocomplete="off" aria-label="Search the guide  ( / )">
+        <div id="guide-search-results" class="guide-search-results" role="listbox"></div>
+      </div>
+        <div class="guide-nav-group">
+          <h4>Start</h4>
+          <ul>
+            <li><a href="./index.html">Overview</a></li>
+            <li><a href="./getting-started.html">Getting started</a></li>
+            <li><a href="./modes.html">Modes</a></li>
+          </ul>
+        </div>
+        <div class="guide-nav-group">
+          <h4>Reference</h4>
+          <ul>
+            <li><a href="./tools-native.html">Built-in tools</a></li>
+            <li><a href="./tools-scanners.html">Scanner tools</a></li>
+            <li><a href="./tools-live.html">Live-system tools</a></li>
+            <li><a href="./tools-active.html">Active tools</a></li>
+            <li><a href="./skills.html">Skills</a></li>
+            <li><a href="./cli.html" aria-current="page">CLI & commands</a></li>
+          </ul>
+        </div>
+        <div class="guide-nav-group">
+          <h4>Guides</h4>
+          <ul>
+            <li><a href="./workflows.html">Workflows</a></li>
+            <li><a href="./safety.html">Safety model</a></li>
+            <li><a href="./configuration.html">Configuration</a></li>
+          </ul>
+        </div>
+    </aside>
+    <div class="guide-sidebar-backdrop"></div>
+
+    <main class="guide-main" id="top">
+      <button class="btn btn-secondary guide-menu-btn" type="button" aria-expanded="false">☰ Menu</button>
+      <div class="guide-breadcrumb"><a href="../index.html">sift-code</a> / <a href="./index.html">Guide</a> / CLI &amp; commands</div>
+      <article class="guide-article">
+        <header>
+          <p class="section-kicker">Reference</p>
+          <h1>CLI & commands</h1>
+          <p class="guide-lead">Command-line verbs and flags, the sift-specific subcommands, slash commands inside the TUI, and keyboard shortcuts.</p>
+        </header>
+
+<h2 id="verbs">Command-line verbs<a class="anchor" href="#verbs" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>sift-code</code></td><td>Start the interactive TUI in the current folder. Same as <code>sift-code tui</code>.</td></tr><tr><td><code>sift-code run &lt;task&gt;</code></td><td>Run one task headless and exit. <code>sift-code -p &quot;&lt;task&gt;&quot;</code> prints only the final answer.</td></tr><tr><td><code>sift-code setup</code></td><td>Add or edit model providers and choose the default model.</td></tr><tr><td><code>sift-code acp</code></td><td>Serve the Agent Client Protocol over stdio for editors.</td></tr><tr><td><code>sift-code mcp ...</code></td><td>Manage MCP servers. See <a href="./configuration.html#mcp-servers">MCP servers</a>.</td></tr><tr><td><code>sift-code doctor ...</code></td><td>Diagnostics. See <a href="#doctor">Doctor commands</a>.</td></tr><tr><td><code>sift-code trust [--revoke]</code></td><td>Trust or untrust the current folder.</td></tr><tr><td><code>sift-code hook list|status</code></td><td>Inspect configured hooks.</td></tr><tr><td><code>sift-code sessions</code></td><td>List and manage saved sessions.</td></tr><tr><td><code>sift-code schedule ...</code></td><td>Manage scheduled runs.</td></tr><tr><td><code>sift-code sandbox list|revoke</code></td><td>Windows only: list or revoke the folder grants made for the write-restricted shell.</td></tr><tr><td><code>sift-code upgrade</code></td><td>Install the latest release. Alias <code>update</code>.</td></tr><tr><td><code>sift-code completion bash|zsh|fish</code></td><td>Print a shell completion script.</td></tr><tr><td><code>sift-code version</code></td><td>Print the version. Also <code>--version</code> or <code>-v</code>.</td></tr></tbody></table></div>
+
+<h2 id="interactive-flags">Interactive session flags<a class="anchor" href="#interactive-flags" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>Flag</th><th>Meaning</th></tr></thead><tbody><tr><td><code>--agent-composition ID</code></td><td>Start in a mode, for example <code>builtin:sec-triage</code>. See <a href="./modes.html">Modes</a>.</td></tr><tr><td><code>--model NAME</code></td><td>Provider name or <code>provider/model</code>. Defaults to <code>default_model</code>.</td></tr><tr><td><code>--preset balanced|delivery</code></td><td>Execution setting. Default <code>balanced</code>.</td></tr><tr><td><code>--permission-mode MODE</code></td><td><code>read-only</code>, <code>ask</code>, <code>acceptEdits</code>, <code>auto</code>, <code>dontAsk</code>, <code>plan</code>, or <code>bypassPermissions</code>. See <a href="./safety.html#approval-modes">approval modes</a>.</td></tr><tr><td><code>--yolo</code></td><td>Same as <code>--permission-mode bypassPermissions</code>. Cannot be combined with <code>--permission-mode</code>.</td></tr><tr><td><code>--redact</code> / <code>--redact=false</code></td><td>Force egress redaction on or off for this session.</td></tr><tr><td><code>-c</code>, <code>--continue</code></td><td>Resume the most recent session in this folder, or start fresh.</td></tr><tr><td><code>-r</code>, <code>--resume [QUERY]</code></td><td>Pick a session to resume, or resume by path, ID, or a unique title fragment.</td></tr><tr><td><code>--copy</code></td><td>With resume or continue: continue in a copy of the session.</td></tr><tr><td><code>--dir PATH</code></td><td>Change to this project folder first.</td></tr><tr><td><code>--add-dir PATH</code></td><td>Give tools access to another folder (repeatable).</td></tr><tr><td><code>--allowed-tools RULES</code></td><td>Extra allow rules for this session, such as <code>Bash(go test:*)</code>.</td></tr><tr><td><code>--effort LEVEL</code></td><td>Reasoning effort override.</td></tr><tr><td><code>--max-steps N</code></td><td>Cap tool-call rounds for this session (0 is automatic).</td></tr></tbody></table></div>
+<p>For terminal scrollback instead of the full-screen interface, use <code>sift-code tui --inline</code>.</p>
+
+<h2 id="headless-runs">Headless runs<a class="anchor" href="#headless-runs" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code -p &quot;list the open ports in scans/nmap.xml&quot;
+sift-code run --agent-composition builtin:net-diag &quot;why does 10.0.4.0/24 lose its default route?&quot;
+sift-code run --output-format stream-json --events-jsonl events.jsonl &quot;triage logs/&quot;</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>Flag</th><th>Meaning</th></tr></thead><tbody><tr><td><code>-p</code>, <code>--print</code></td><td>Print only the final response.</td></tr><tr><td><code>--output-format text|json|stream-json</code></td><td><code>json</code> prints one result object; <code>stream-json</code> prints one event per line, then the result.</td></tr><tr><td><code>--events-jsonl PATH</code></td><td>Write a redacted JSONL event stream.</td></tr><tr><td><code>--metrics PATH</code></td><td>Write a JSON token, cache, and cost summary.</td></tr><tr><td><code>--trajectory PATH</code></td><td>Append the full event stream as JSONL.</td></tr><tr><td><code>-y</code>, <code>--auto</code></td><td>Use the <code>auto</code> approval mode so writes can proceed unattended.</td></tr><tr><td><code>--resume QUERY</code>, <code>-c</code></td><td>Continue an earlier session.</td></tr></tbody></table></div>
+<p>Headless runs default to <code>ask</code>, which refuses anything that needs approval. <code>--auto</code>, <code>--yolo</code>, and <code>--permission-mode</code> cannot be combined. The <code>plan</code> mode is interactive only.</p>
+
+<h2 id="sift-subcommands">sift subcommands<a class="anchor" href="#sift-subcommands" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>These manage the external pieces the security and network tools rely on. All of them write only to your user configuration or cache.</p>
+<div class="table-wrap"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>sift-code doctor sift [--json] [--root DIR]</code></td><td>Report sift-code posture: egress redaction, ~/.ssh/config presence, SuzieQ (url redacted, key env, key set, verify_tls), Batfish address/runtime/memory, Nuclei scope/rate/confinement/templates, Nornir python/scope/credentials, intel cache, Volatility settings, read_only MCP servers, and which triage/system CLIs are installed.</td></tr><tr><td><code>sift-code intel update</code></td><td>Download CISA KEV catalogue (www.cisa.gov) and EPSS scores (epss.empiricalsecurity.com) through the configured proxy into &lt;user cache&gt;/sift-code/intel, validate each, save [sift.intel] dir in user config. Redirects only to those hosts; 64 MB cap per feed.</td></tr><tr><td><code>sift-code intel status</code></td><td>Show cached KEV version/entry count and EPSS score date with fetch age, or 'no feeds cached'.</td></tr><tr><td><code>sift-code volatility status [--root DIR]</code></td><td>Show image, presence, runtime, RAM/CPU limits, symbols dir; exits 1 on a problem.</td></tr><tr><td><code>sift-code volatility pull [--root DIR]</code></td><td>Build the default image localhost/sift-code-volatility3:2.28.2 from the embedded recipe, or pull a configured [sift.volatility] image. 20 min timeout.</td></tr><tr><td><code>sift-code volatility stop [--root DIR]</code></td><td>Remove containers labelled io.sift-code.managed=volatility.</td></tr><tr><td><code>sift-code batfish status [--root DIR]</code></td><td>Show whether Batfish answers on 127.0.0.1:&lt;port&gt;, runtime, and count of sift-code containers. Starts nothing.</td></tr><tr><td><code>sift-code batfish stop [--root DIR]</code></td><td>Remove containers labelled io.sift-code.managed=batfish only.</td></tr><tr><td><code>sift-code nuclei status</code></td><td>Show nuclei path/version, templates dir and age, scope, rate limit, and whether confinement is available. Exits 1 if nuclei is not installed.</td></tr><tr><td><code>sift-code nuclei scope list</code></td><td>List [sift.nuclei] scope (also the default when 'scope' has no subcommand).</td></tr><tr><td><code>sift-code nuclei scope add ENTRY...</code></td><td>Add host, *.domain, IP or CIDR entries (normalised, lowercased; a CIDR covering every address is refused) to user config.</td></tr><tr><td><code>sift-code nuclei scope remove ENTRY...</code></td><td>Remove entries from [sift.nuclei] scope.</td></tr><tr><td><code>sift-code nuclei update-templates</code></td><td>Run <code>nuclei -update-templates -nc</code> (downloads from GitHub). 15 min timeout.</td></tr><tr><td><code>sift-code nornir setup</code></td><td>With uv: <code>uv python install 3.12</code>, create venv at &lt;user cache&gt;/sift-code/nornir, pip install nornir==3.6.1 nornir-napalm==0.6.0 napalm==5.2.0, save [sift.nornir] python. 20 min timeout.</td></tr><tr><td><code>sift-code nornir status</code></td><td>Show python path (and if missing), device scope, whether credential env vars are set, and sandbox availability.</td></tr><tr><td><code>sift-code nornir scope list | add ENTRY... | remove ENTRY...</code></td><td>Edit [sift.nornir] scope (same entry rules as Nuclei scope). Empty scope = no device reachable.</td></tr><tr><td><code>sift-code mcp add --preset &lt;name&gt; [--as &lt;server&gt;]</code></td><td>Install a declared pinned read-only MCP preset (only 'netbox'). Checks required env vars, probes the server, saves to user config. --preset=&lt;name&gt; and --as=&lt;server&gt; forms also accepted.</td></tr></tbody></table></div>
+
+<h2 id="doctor">Doctor commands<a class="anchor" href="#doctor" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>Command</th><th>What it reports</th></tr></thead><tbody><tr><td><code>sift-code doctor</code></td><td>Redacted local diagnostics. Add <code>--json</code> for JSON.</td></tr><tr><td><code>sift-code doctor sift</code></td><td>Redaction state, sift tool configuration, read-only MCP servers, and which scanners are installed.</td></tr><tr><td><code>sift-code doctor capabilities</code></td><td>Which skills, commands, hooks, MCP servers, and instruction files loaded, with issues. <code>--live</code> also starts MCP servers to probe them.</td></tr><tr><td><code>sift-code doctor runtime</code></td><td>Runtime diagnostics.</td></tr><tr><td><code>sift-code doctor repair</code></td><td>Find invalid configuration; <code>--apply</code> quarantines it and restores the last good copy.</td></tr></tbody></table></div>
+
+<h2 id="slash-commands">Slash commands<a class="anchor" href="#slash-commands" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Type <code>/</code> in the TUI to see the list, or <code>/help</code>. Skills and your own custom commands appear there too.</p>
+<h3 id="session-commands">Session and context<a class="anchor" href="#session-commands" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>/agent [id]</code></td><td>List modes, or choose one before the first message.</td></tr><tr><td><code>/new</code></td><td>Start a new session.</td></tr><tr><td><code>/clear</code></td><td>Discard the current context (asks first).</td></tr><tr><td><code>/compact</code></td><td>Compact the context now.</td></tr><tr><td><code>/context</code></td><td>Show context usage and thresholds.</td></tr><tr><td><code>/rewind</code></td><td>Rewind code, conversation, or both to an earlier turn.</td></tr><tr><td><code>/branch, /switch, /tree</code></td><td>Create, switch, and view conversation branches.</td></tr><tr><td><code>/resume</code></td><td>Resume a saved session.</td></tr><tr><td><code>/rename &lt;title&gt;</code></td><td>Rename the session.</td></tr><tr><td><code>/export</code></td><td>Export the session as Markdown.</td></tr><tr><td><code>/status</code></td><td>Show session status.</td></tr><tr><td><code>/goal &lt;objective&gt;|status|pause|resume|clear</code></td><td>Set or manage a long-running goal.</td></tr><tr><td><code>/queue</code></td><td>Inspect and manage queued follow-up messages.</td></tr><tr><td><code>/steer &lt;text&gt;</code></td><td>Send guidance into the running turn.</td></tr><tr><td><code>/btw &lt;question&gt;</code></td><td>Ask a side question that is not saved.</td></tr></tbody></table></div>
+<h3 id="model-commands">Model and behaviour<a class="anchor" href="#model-commands" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>/model [ref]</code></td><td>Switch model.</td></tr><tr><td><code>/provider [name]</code></td><td>Switch provider.</td></tr><tr><td><code>/effort [level]</code></td><td>Set reasoning effort.</td></tr><tr><td><code>/preset [balanced|delivery]</code></td><td>Switch execution setting.</td></tr><tr><td><code>/setup</code></td><td>Configure model connections.</td></tr><tr><td><code>/redact [on|off]</code></td><td>Show redaction state and count, or turn it on or off.</td></tr><tr><td><code>/sandbox</code></td><td>Show sandbox status.</td></tr><tr><td><code>/reasoning-language auto|zh|en</code></td><td>Language of visible reasoning.</td></tr><tr><td><code>/language auto|en|zh</code></td><td>Interface language.</td></tr><tr><td><code>/currency auto|CNY|USD</code></td><td>Fee display currency.</td></tr></tbody></table></div>
+<h3 id="extension-commands">Skills, tools, and memory<a class="anchor" href="#extension-commands" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>/skills [enable|disable &lt;name&gt;]</code></td><td>List or toggle skills. Add --global for all projects.</td></tr><tr><td><code>/mcp</code></td><td>Open the MCP server panel.</td></tr><tr><td><code>/hooks</code></td><td>Manage hooks.</td></tr><tr><td><code>/docs &lt;query&gt;</code></td><td>Search the documentation bundled with this version.</td></tr><tr><td><code>/memory</code></td><td>Inspect instructions and saved memory.</td></tr><tr><td><code>/remember &lt;note&gt;</code></td><td>Save a memory note.</td></tr><tr><td><code>/forget &lt;name&gt;</code></td><td>Archive a saved memory.</td></tr><tr><td><code>/reload</code></td><td>Reload tools, skills, commands, hooks, and providers, keeping the session.</td></tr></tbody></table></div>
+<h3 id="interface-commands">Interface<a class="anchor" href="#interface-commands" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>/theme [auto|light|dark|&lt;style&gt;]</code></td><td>Switch theme. Dark styles: graphite, ember, aurora, midnight. Light: sandstone, porcelain, linen, glacier.</td></tr><tr><td><code>/verbose</code></td><td>Toggle thinking text.</td></tr><tr><td><code>/diff-fold</code></td><td>Fold or expand diffs.</td></tr><tr><td><code>/copy</code></td><td>Copy a response to the clipboard.</td></tr><tr><td><code>/paste-image</code></td><td>Paste a clipboard image.</td></tr><tr><td><code>/cls</code></td><td>Clear the screen, keeping context.</td></tr><tr><td><code>/mouse</code></td><td>Toggle mouse capture.</td></tr><tr><td><code>/version</code></td><td>Show the installed version.</td></tr><tr><td><code>/quit</code></td><td>Exit.</td></tr></tbody></table></div>
+<p>Other input forms: <code>!&lt;command&gt;</code> runs a shell command yourself without the model, <code>@path</code> attaches a file reference, and <code># &lt;note&gt;</code> adds a line to the project's standing instructions.</p>
+
+<h2 id="keyboard-shortcuts">Keyboard shortcuts<a class="anchor" href="#keyboard-shortcuts" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>Key</th><th>Action</th></tr></thead><tbody><tr><td><kbd>Enter</kbd></td><td>Send (queues a follow-up while a turn runs).</td></tr><tr><td><kbd>Shift</kbd>+<kbd>Enter</kbd>, <kbd>Alt</kbd>+<kbd>Enter</kbd>, <kbd>Ctrl</kbd>+<kbd>J</kbd></td><td>New line.</td></tr><tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Steer the running turn.</td></tr><tr><td><kbd>Tab</kbd></td><td>Complete.</td></tr><tr><td><kbd>Esc</kbd></td><td>Cancel the running turn or clear input. Esc Esc on an empty prompt opens rewind.</td></tr><tr><td><kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Cycle approval mode: read-only, ask, auto, YOLO, plan.</td></tr><tr><td><kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>Toggle YOLO and back.</td></tr><tr><td><kbd>Ctrl</kbd>+<kbd>O</kbd></td><td>Show or hide reasoning.</td></tr><tr><td><kbd>Ctrl</kbd>+<kbd>B</kbd></td><td>Expand the latest long shell output.</td></tr><tr><td><kbd>Ctrl</kbd>+<kbd>L</kbd></td><td>Clear the visible transcript.</td></tr><tr><td><kbd>PgUp</kbd>, <kbd>PgDn</kbd></td><td>Scroll.</td></tr><tr><td><kbd>Ctrl</kbd>+<kbd>V (Alt</kbd>+<kbd>V on Windows)</kbd></td><td>Paste an image.</td></tr><tr><td><kbd>Ctrl</kbd>+<kbd>C</kbd></td><td>Copy selection, else cancel, else clear; twice on an empty prompt quits.</td></tr><tr><td><kbd>Ctrl</kbd>+<kbd>D</kbd></td><td>Quit on an empty prompt.</td></tr></tbody></table></div>
+<h3 id="approval-keys">Approval cards<a class="anchor" href="#approval-keys" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>Key</th><th>Answer</th></tr></thead><tbody><tr><td><kbd>y</kbd></td><td>Allow once.</td></tr><tr><td><kbd>a</kbd></td><td>Allow for this session.</td></tr><tr><td><kbd>p</kbd></td><td>Always allow (saves a rule).</td></tr><tr><td><kbd>n</kbd> or <kbd>Esc</kbd></td><td>Deny.</td></tr><tr><td><kbd>Enter</kbd></td><td>Choose the highlighted option.</td></tr></tbody></table></div>
+
+      </article>
+      <nav class="guide-pager" aria-label="Previous / Next">
+        <a class="pager-prev" href="./skills.html"><small>← Previous</small><strong>Skills</strong></a>
+        <a class="pager-next" href="./workflows.html"><small>Next →</small><strong>Workflows</strong></a>
+      </nav>
+    </main>
+
+    <aside class="guide-toc" aria-label="On this page">
+        <h4>On this page</h4>
+        <ul>
+          <li><a class="toc-h2" href="#verbs">Command-line verbs</a></li>
+          <li><a class="toc-h2" href="#interactive-flags">Interactive session flags</a></li>
+          <li><a class="toc-h2" href="#headless-runs">Headless runs</a></li>
+          <li><a class="toc-h2" href="#sift-subcommands">sift subcommands</a></li>
+          <li><a class="toc-h2" href="#doctor">Doctor commands</a></li>
+          <li><a class="toc-h2" href="#slash-commands">Slash commands</a></li>
+          <li><a class="toc-h3" href="#session-commands">Session and context</a></li>
+          <li><a class="toc-h3" href="#model-commands">Model and behaviour</a></li>
+          <li><a class="toc-h3" href="#extension-commands">Skills, tools, and memory</a></li>
+          <li><a class="toc-h3" href="#interface-commands">Interface</a></li>
+          <li><a class="toc-h2" href="#keyboard-shortcuts">Keyboard shortcuts</a></li>
+          <li><a class="toc-h3" href="#approval-keys">Approval cards</a></li>
+        </ul>
+    </aside>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>sift-code</strong>
+        <span>MIT License &middot; Independent terminal-only continuation forked from <a href="https://github.com/esengine/DeepSeek-Reasonix" target="_blank" rel="noopener">esengine/DeepSeek-Reasonix</a> (<code>v2.61.0</code>).</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">Repository</a>
+        <a href="https://github.com/wyn-cmd/sift-code/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/wyn-cmd/sift-code/issues" target="_blank" rel="noopener">Found a mistake? Open an issue on GitHub.</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../site.js"></script>
+  <script src="./search-index.js"></script>
+  <script src="../guide.js"></script>
+</body>
+</html>

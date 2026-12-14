@@ -8,11 +8,9 @@ reviewed: 2026-09-29
 # Capability diagnostics
 
 <a href="./GUIDE.md">Guide</a>
-&nbsp;·&nbsp;
-<a href="./PLUGIN_PACKAGES.md">Plugin packages</a>
 
-Reasonix ships a read-only capability diagnostics model shared by the CLI &
-desktop **Settings → Diagnostics**. It reports Skills, Commands, Hooks, plugin
+Reasonix ships a read-only capability diagnostics model reported by
+`doctor capabilities`. It reports Skills, Commands, Hooks, plugin
 packages, MCP servers, & instruction docs (`AGENTS.md` / `REASONIX.md` /
 `CLAUDE.md`).
 
@@ -198,8 +196,7 @@ Top-level fields:
 
 Plugin package entries are additive for Manifest v2: each package also
 reports `prompts` & `themes` counts & a `runtime` flag when the plugin
-declares a code runtime (see
-<a href="./PLUGIN_PACKAGES.md">Plugin packages</a>). Older readers can ignore
+declares a code runtime. Older readers can ignore
 these fields; `schema_version` stays `1`.
 
 Issue shape:

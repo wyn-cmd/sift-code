@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>sift-code user guide | sift-code Guide</title>
+  <meta name="description" content="Everything you need to install sift-code, pick the right mode, and drive its security, forensics, and network engineering tools and skills from the terminal.">
+  <meta property="og:title" content="sift-code user guide | sift-code Guide">
+  <meta property="og:type" content="article">
+  <link rel="alternate" hreflang="zh-CN" href="../zh-CN/guide/index.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f14'/%3E%3Cpath d='M6 8h20l-7.5 8.5V24l-5-2.5v-5L6 8z' fill='none' stroke='%232dd4bf' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="../guide.css">
+</head>
+<body data-guide-root="./">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="../index.html" aria-label="sift-code Home">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="#0e141b" stroke="rgba(45,212,191,0.35)" stroke-width="1.2"/>
+          <path d="M7 9h18l-6.8 7.6V23.5l-4.4-2.2v-4.7L7 9z" fill="none" stroke="#2dd4bf" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="16" cy="12" r="1.4" fill="#38bdf8"/>
+        </svg>
+        <span class="brand-name">sift-code</span>
+        <span class="brand-tag">Guide</span>
+      </a>
+
+      <nav class="nav" aria-label="Primary">
+        <a href="./index.html">Guide</a>
+        <a href="./modes.html">Modes</a>
+        <a href="./tools-native.html">Tools</a>
+        <a href="./skills.html">Skills</a>
+        <a href="./cli.html">CLI</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="lang-switch" role="group" aria-label="Language / 语言">
+          <a href="./index.html" hreflang="en" lang="en" aria-current="true">EN</a>
+          <a href="../zh-CN/guide/index.html" hreflang="zh-CN" lang="zh-CN">中文</a>
+        </div>
+        <a class="btn btn-primary" href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          GitHub
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <div class="guide-shell">
+    <aside class="guide-sidebar" aria-label="Guide">
+      <div class="guide-search">
+        <input id="guide-search-input" type="search" placeholder="Search the guide  ( / )" autocomplete="off" aria-label="Search the guide  ( / )">
+        <div id="guide-search-results" class="guide-search-results" role="listbox"></div>
+      </div>
+        <div class="guide-nav-group">
+          <h4>Start</h4>
+          <ul>
+            <li><a href="./index.html" aria-current="page">Overview</a></li>
+            <li><a href="./getting-started.html">Getting started</a></li>
+            <li><a href="./modes.html">Modes</a></li>
+          </ul>
+        </div>
+        <div class="guide-nav-group">
+          <h4>Reference</h4>
+          <ul>
+            <li><a href="./tools-native.html">Built-in tools</a></li>
+            <li><a href="./tools-scanners.html">Scanner tools</a></li>
+            <li><a href="./tools-live.html">Live-system tools</a></li>
+            <li><a href="./tools-active.html">Active tools</a></li>
+            <li><a href="./skills.html">Skills</a></li>
+            <li><a href="./cli.html">CLI & commands</a></li>
+          </ul>
+        </div>
+        <div class="guide-nav-group">
+          <h4>Guides</h4>
+          <ul>
+            <li><a href="./workflows.html">Workflows</a></li>
+            <li><a href="./safety.html">Safety model</a></li>
+            <li><a href="./configuration.html">Configuration</a></li>
+          </ul>
+        </div>
+    </aside>
+    <div class="guide-sidebar-backdrop"></div>
+
+    <main class="guide-main" id="top">
+      <button class="btn btn-secondary guide-menu-btn" type="button" aria-expanded="false">☰ Menu</button>
+      <div class="guide-breadcrumb"><a href="../index.html">sift-code</a> / <a href="./index.html">Guide</a></div>
+      <article class="guide-article">
+        <header>
+          <p class="section-kicker">Guide</p>
+          <h1>sift-code user guide</h1>
+          <p class="guide-lead">Everything you need to install sift-code, pick the right mode, and drive its security, forensics, and network engineering tools and skills from the terminal.</p>
+        </header>
+
+<h2 id="what-is-sift-code">What sift-code is<a class="anchor" href="#what-is-sift-code" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>sift-code is a terminal-first AI agent for code, cybersecurity, and network engineering. It ships as one static Go binary with a full-screen terminal interface (TUI), a headless mode for scripts, and an Agent Client Protocol (ACP) server for editors. It is a fork of DeepSeek-Reasonix, so it keeps Reasonix's configuration home (<code>~/.reasonix</code>) and its <code>REASONIX.md</code>, <code>AGENTS.md</code>, and <code>CLAUDE.md</code> instruction files.</p>
+<p>On top of the coding agent, sift-code adds four hardened <a href="./modes.html">modes</a> with 26 security and network tools, and 20 built-in <a href="./skills.html">skills</a> (step-by-step playbooks) that drive those tools for you.</p>
+
+<h2 id="start-here">Start here<a class="anchor" href="#start-here" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="guide-cards">
+  <a class="guide-card" href="./getting-started.html"><strong>Getting started</strong><span>Install, connect a model provider, and run your first session.</span></a>
+  <a class="guide-card" href="./modes.html"><strong>Modes</strong><span>Choose between everyday coding and the four hardened security and network modes.</span></a>
+  <a class="guide-card" href="./workflows.html"><strong>Workflows</strong><span>End-to-end walkthroughs: code audits, incident triage, packet hunts, memory forensics, scans, and device changes.</span></a>
+  <a class="guide-card" href="./safety.html"><strong>Safety model</strong><span>What the sandbox, redaction, scope gates, and approval cards protect, and what they do not.</span></a>
+</div>
+
+<h2 id="reference">Reference<a class="anchor" href="#reference" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="guide-cards">
+  <a class="guide-card" href="./tools-native.html"><strong>Built-in tools</strong><span>11 native Go tools that need nothing installed: secrets, logs, configs, packets, binaries, Sigma, IOCs.</span></a>
+  <a class="guide-card" href="./tools-scanners.html"><strong>Scanner tools</strong><span>Typed, sandboxed adapters for Semgrep, Trivy, YARA, tshark, osquery, Gitleaks, kube-bench, and companion CLIs.</span></a>
+  <a class="guide-card" href="./tools-live.html"><strong>Live-system tools</strong><span>Read-only SuzieQ, Batfish, Volatility 3, and NetBox for real network and memory state.</span></a>
+  <a class="guide-card" href="./tools-active.html"><strong>Active tools</strong><span>Approval-gated Nuclei scanning and Nornir device reads and changes.</span></a>
+  <a class="guide-card" href="./skills.html"><strong>Skills</strong><span>All 20 built-in playbooks, from <code>/sec-audit</code> to <code>/ctf</code> and <code>/network-change-review</code>.</span></a>
+  <a class="guide-card" href="./cli.html"><strong>CLI &amp; commands</strong><span>Command-line flags, sift subcommands, slash commands, and keyboard shortcuts.</span></a>
+</div>
+
+<h2 id="how-the-pieces-fit">How the pieces fit<a class="anchor" href="#how-the-pieces-fit" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>Piece</th><th>What it is</th><th>How you use it</th></tr></thead><tbody><tr><td>Mode</td><td>An agent composition: which tools the model can see, plus its persona and redaction default.</td><td>Pick at launch with <code>--agent-composition</code> or with <code>/agent</code> before the first message.</td></tr><tr><td>Tool</td><td>A typed function the model calls, such as <code>secret_scan</code> or <code>nuclei_scan</code>.</td><td>Ask in plain language; the model chooses tools. Each tool exists only in the modes that list it.</td></tr><tr><td>Skill</td><td>A written playbook that tells the model which tools to run, in what order, and how to report.</td><td>Type <code>/&lt;skill-name&gt; &lt;target&gt;</code>, for example <code>/pcap-hunt captures/edge.pcapng</code>.</td></tr><tr><td>Approval card</td><td>A prompt in the TUI before anything that writes, reaches a live system, or leaves scope.</td><td>Answer with <code>y</code>, <code>a</code>, <code>p</code>, or <code>n</code>.</td></tr></tbody></table></div>
+
+<h2 id="conventions">Conventions in this guide<a class="anchor" href="#conventions" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+  <li>Commands you type in a shell start with the binary name, for example <code>sift-code doctor sift</code>. Commands you type inside the TUI start with a slash, for example <code>/redact on</code>.</li>
+  <li><code>&lt;Reasonix home&gt;</code> means <code>~/.reasonix</code> on macOS and Linux, or <code>%APPDATA%\reasonix</code> on Windows, unless <code>REASONIX_HOME</code> is set.</li>
+  <li>Some built-in help text still prints <code>reasonix</code> as the program name. Type <code>sift-code</code> instead.</li>
+</ul>
+<div class="callout callout-tip"><span class="callout-title">Every page has a search box</span><p>Press <kbd>/</kbd> anywhere in the guide to search all pages. The language switch at the top keeps you on the same page in the other language.</p></div>
+
+      </article>
+      <nav class="guide-pager" aria-label="Previous / Next">
+        
+        <a class="pager-next" href="./getting-started.html"><small>Next →</small><strong>Getting started</strong></a>
+      </nav>
+    </main>
+
+    <aside class="guide-toc" aria-label="On this page">
+        <h4>On this page</h4>
+        <ul>
+          <li><a class="toc-h2" href="#what-is-sift-code">What sift-code is</a></li>
+          <li><a class="toc-h2" href="#start-here">Start here</a></li>
+          <li><a class="toc-h2" href="#reference">Reference</a></li>
+          <li><a class="toc-h2" href="#how-the-pieces-fit">How the pieces fit</a></li>
+          <li><a class="toc-h2" href="#conventions">Conventions in this guide</a></li>
+        </ul>
+    </aside>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>sift-code</strong>
+        <span>MIT License &middot; Independent terminal-only continuation forked from <a href="https://github.com/esengine/DeepSeek-Reasonix" target="_blank" rel="noopener">esengine/DeepSeek-Reasonix</a> (<code>v2.61.0</code>).</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">Repository</a>
+        <a href="https://github.com/wyn-cmd/sift-code/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/wyn-cmd/sift-code/issues" target="_blank" rel="noopener">Found a mistake? Open an issue on GitHub.</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../site.js"></script>
+  <script src="./search-index.js"></script>
+  <script src="../guide.js"></script>
+</body>
+</html>

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Configuration | sift-code Guide</title>
+  <meta name="description" content="Where configuration lives, and how to set up editors, MCP servers, custom skills, hooks, standing instructions, checkpoints, and memory.">
+  <meta property="og:title" content="Configuration | sift-code Guide">
+  <meta property="og:type" content="article">
+  <link rel="alternate" hreflang="zh-CN" href="../zh-CN/guide/configuration.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f14'/%3E%3Cpath d='M6 8h20l-7.5 8.5V24l-5-2.5v-5L6 8z' fill='none' stroke='%232dd4bf' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="../guide.css">
+</head>
+<body data-guide-root="./">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="../index.html" aria-label="sift-code Home">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="#0e141b" stroke="rgba(45,212,191,0.35)" stroke-width="1.2"/>
+          <path d="M7 9h18l-6.8 7.6V23.5l-4.4-2.2v-4.7L7 9z" fill="none" stroke="#2dd4bf" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="16" cy="12" r="1.4" fill="#38bdf8"/>
+        </svg>
+        <span class="brand-name">sift-code</span>
+        <span class="brand-tag">Guide</span>
+      </a>
+
+      <nav class="nav" aria-label="Primary">
+        <a href="./index.html">Guide</a>
+        <a href="./modes.html">Modes</a>
+        <a href="./tools-native.html">Tools</a>
+        <a href="./skills.html">Skills</a>
+        <a href="./cli.html">CLI</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="lang-switch" role="group" aria-label="Language / 语言">
+          <a href="./configuration.html" hreflang="en" lang="en" aria-current="true">EN</a>
+          <a href="../zh-CN/guide/configuration.html" hreflang="zh-CN" lang="zh-CN">中文</a>
+        </div>
+        <a class="btn btn-primary" href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          GitHub
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <div class="guide-shell">
+    <aside class="guide-sidebar" aria-label="Guide">
+      <div class="guide-search">
+        <input id="guide-search-input" type="search" placeholder="Search the guide  ( / )" autocomplete="off" aria-label="Search the guide  ( / )">
+        <div id="guide-search-results" class="guide-search-results" role="listbox"></div>
+      </div>
+        <div class="guide-nav-group">
+          <h4>Start</h4>
+          <ul>
+            <li><a href="./index.html">Overview</a></li>
+            <li><a href="./getting-started.html">Getting started</a></li>
+            <li><a href="./modes.html">Modes</a></li>
+          </ul>
+        </div>
+        <div class="guide-nav-group">
+          <h4>Reference</h4>
+          <ul>
+            <li><a href="./tools-native.html">Built-in tools</a></li>
+            <li><a href="./tools-scanners.html">Scanner tools</a></li>
+            <li><a href="./tools-live.html">Live-system tools</a></li>
+            <li><a href="./tools-active.html">Active tools</a></li>
+            <li><a href="./skills.html">Skills</a></li>
+            <li><a href="./cli.html">CLI & commands</a></li>
+          </ul>
+        </div>
+        <div class="guide-nav-group">
+          <h4>Guides</h4>
+          <ul>
+            <li><a href="./workflows.html">Workflows</a></li>
+            <li><a href="./safety.html">Safety model</a></li>
+            <li><a href="./configuration.html" aria-current="page">Configuration</a></li>
+          </ul>
+        </div>
+    </aside>
+    <div class="guide-sidebar-backdrop"></div>
+
+    <main class="guide-main" id="top">
+      <button class="btn btn-secondary guide-menu-btn" type="button" aria-expanded="false">☰ Menu</button>
+      <div class="guide-breadcrumb"><a href="../index.html">sift-code</a> / <a href="./index.html">Guide</a> / Configuration</div>
+      <article class="guide-article">
+        <header>
+          <p class="section-kicker">Guides</p>
+          <h1>Configuration</h1>
+          <p class="guide-lead">Where configuration lives, and how to set up editors, MCP servers, custom skills, hooks, standing instructions, checkpoints, and memory.</p>
+        </header>
+
+<h2 id="files">Configuration files<a class="anchor" href="#files" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>File</th><th>Holds</th></tr></thead><tbody><tr><td><code>&lt;Reasonix home&gt;/config.toml</code></td><td>Your global settings: providers, sandbox, permissions, secrets, MCP servers, and all <code>[sift.*]</code> settings.</td></tr><tr><td><code>&lt;Reasonix home&gt;/.env</code></td><td>Provider API keys and other credentials. Never put keys in <code>config.toml</code>.</td></tr><tr><td><code>./reasonix.toml</code></td><td>Project settings (or <code>.reasonix/reasonix.toml</code>). Some keys are user-only and ignored here.</td></tr><tr><td><code>.mcp.json</code></td><td>Project MCP servers, in the common JSON format.</td></tr><tr><td><code>&lt;Reasonix home&gt;/settings.json</code></td><td>Global hooks. Project hooks go in <code>.reasonix/settings.json</code>.</td></tr></tbody></table></div>
+<p>Settings resolve in this order: command-line flags, then the project file, then the global file, then built-in defaults. <code>&lt;Reasonix home&gt;</code> is <code>~/.reasonix</code> on macOS and Linux and <code>%APPDATA%\reasonix</code> on Windows; set <code>REASONIX_HOME</code> to move it. See <a href="https://github.com/wyn-cmd/sift-code/blob/main/docs/CONFIG_PATHS.md" target="_blank" rel="noopener">CONFIG_PATHS.md</a> for every path.</p>
+
+<h2 id="editors">Editors over ACP<a class="anchor" href="#editors" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Editors that support the Agent Client Protocol can run sift-code as their agent. Point the editor's agent command at:</p>
+<div class="code-block"><span class="code-label">command</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code acp</code></pre></div>
+<p>ACP speaks JSON-RPC over stdin and stdout; diagnostics go to stderr. Useful flags:</p>
+<div class="table-wrap"><table><thead><tr><th>Flag</th><th>Meaning</th></tr></thead><tbody><tr><td><code>--model NAME</code></td><td>Model to use.</td></tr><tr><td><code>--profile economy|balanced|delivery</code></td><td>Execution setting (default <code>balanced</code>).</td></tr><tr><td><code>--permission-mode MODE</code></td><td>A ceiling the editor cannot raise: <code>read-only</code>, <code>dontAsk</code>, <code>ask</code>, <code>auto</code>, <code>acceptEdits</code>, or <code>bypassPermissions</code>.</td></tr><tr><td><code>--sandbox-bash auto|enforce</code></td><td>Require the OS sandbox for shell commands.</td></tr><tr><td><code>--sandbox-network auto|on|off</code></td><td>Network access for sandboxed commands.</td></tr><tr><td><code>--workspace-only</code></td><td>Keep tools inside the workspace.</td></tr></tbody></table></div>
+<p>Run <code>sift-code setup</code> first: the editor cannot pass an API key, because keys are read only from <code>&lt;Reasonix home&gt;/.env</code>. Each editor configures ACP agents differently, so follow your editor's own ACP documentation for where the command goes. For the Reasonix VS Code extension, set its binary path to <code>sift-code</code>.</p>
+
+<h2 id="mcp-servers">MCP servers<a class="anchor" href="#mcp-servers" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code mcp add fs -- npx -y @modelcontextprotocol/server-filesystem .
+sift-code mcp add docs --http https://example.com/mcp
+sift-code mcp add --preset netbox
+sift-code mcp list</code></pre></div>
+<p>Global servers are saved in <code>config.toml</code>; project servers go in <code>./reasonix.toml</code> or <code>.mcp.json</code>. Changes from the command line apply to the next session; inside the TUI, <code>/mcp</code> opens a panel to enable, disable, add, sign in to, and reconnect servers.</p>
+<div class="code-block"><span class="code-label">config.toml</span><button class="code-copy" type="button">COPY</button><pre><code>[[plugins]]
+name    = &quot;example&quot;
+command = &quot;example-mcp-server&quot;
+args    = [&quot;--stdio&quot;]
+call_timeout_seconds = 600</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>Subcommand</th><th>What it does</th></tr></thead><tbody><tr><td><code>sift-code mcp list</code></td><td>List servers.</td></tr><tr><td><code>sift-code mcp get &lt;name&gt;</code></td><td>Show one server.</td></tr><tr><td><code>sift-code mcp add ...</code></td><td>Add a stdio, HTTP, or SSE server, or a preset.</td></tr><tr><td><code>sift-code mcp enable / disable &lt;name&gt;</code></td><td>Turn a server on or off.</td></tr><tr><td><code>sift-code mcp retry &lt;name&gt;</code></td><td>Reconnect.</td></tr><tr><td><code>sift-code mcp trust &lt;name&gt;</code></td><td>Accept tool definitions held back because they changed.</td></tr><tr><td><code>sift-code mcp auth &lt;name&gt;</code></td><td>Sign in to a remote server with OAuth.</td></tr><tr><td><code>sift-code mcp remove &lt;name&gt;</code></td><td>Remove a server.</td></tr></tbody></table></div>
+
+<h2 id="custom-skills">Custom skills<a class="anchor" href="#custom-skills" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Skill folders, highest priority first:</p>
+<ol>
+  <li>Project: <code>.reasonix/skills</code>, <code>.agents/skills</code>, <code>.agent/skills</code>, <code>.claude/skills</code></li>
+  <li>Folders you list in <code>[skills] paths</code></li>
+  <li>Global: <code>&lt;Reasonix home&gt;/skills</code>, <code>~/.agents/skills</code>, <code>~/.agent/skills</code>, <code>~/.claude/skills</code></li>
+  <li>Built-in skills</li>
+</ol>
+<div class="table-wrap"><table><thead><tr><th>Front matter key</th><th>Meaning</th></tr></thead><tbody><tr><td><code>name</code>, <code>description</code></td><td>Identity, and what the model reads to decide when the skill fits.</td></tr><tr><td><code>runAs</code></td><td><code>inline</code> (default) joins your turn; <code>subagent</code> runs in isolation and returns only its answer.</td></tr><tr><td><code>read-only</code></td><td>Run a subagent skill with read-only tools.</td></tr><tr><td><code>invocation</code></td><td><code>manual</code> hides it from the model's list (still callable by name); anything else is automatic.</td></tr><tr><td><code>allowed-tools</code></td><td>Limit the tools a subagent skill can use.</td></tr><tr><td><code>model</code>, <code>effort</code></td><td>Model and reasoning effort for a subagent skill.</td></tr><tr><td><code>disable-model-invocation</code></td><td>Only you can start it.</td></tr><tr><td><code>user-invocable: false</code></td><td>Hide it from slash commands.</td></tr><tr><td><code>requires</code></td><td>MCP servers or tools it needs, such as <code>mcp-server:github</code>.</td></tr><tr><td><code>paths</code></td><td>Globs that limit where the skill is offered.</td></tr></tbody></table></div>
+<p>Manage skills with <code>/skills</code>, <code>/skills disable &lt;name&gt;</code>, and <code>/skills enable &lt;name&gt;</code>. Files in a skill's <code>references/</code> folder are appended to its body.</p>
+
+<h2 id="instructions-memory">Standing instructions and memory<a class="anchor" href="#instructions-memory" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+  <li><code>REASONIX.md</code>, <code>AGENTS.md</code>, and <code>CLAUDE.md</code> in the project (and their <code>*.local.md</code> personal variants) load into every session, along with matching files in parent folders and your global ones.</li>
+  <li>A line holding only <code>@path</code> imports another file.</li>
+  <li>Typing <code># &lt;note&gt;</code> in the TUI adds that line to the project's standing instructions.</li>
+  <li><code>/remember &lt;note&gt;</code> saves a background fact; <code>/forget &lt;name&gt;</code> archives one; <code>/memory</code> shows what is loaded.</li>
+</ul>
+
+<h2 id="hooks">Hooks<a class="anchor" href="#hooks" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Hooks run your own commands at points in a session. Events: <code>PreToolUse</code>, <code>PostToolUse</code>, <code>PostToolUseFailure</code>, <code>PermissionRequest</code>, <code>UserPromptSubmit</code>, <code>Stop</code>, <code>StopFailure</code>, <code>SessionStart</code>, <code>SessionEnd</code>, <code>SubagentStart</code>, <code>SubagentStop</code>, <code>Notification</code>, <code>PreCompact</code>, <code>PostLLMCall</code>.</p>
+<p>Each hook receives a JSON payload on stdin. Exit code 0 passes; exit code 2 blocks the action (only for <code>PreToolUse</code> and <code>UserPromptSubmit</code>); other codes warn. Optional fields: <code>match</code> (a regular expression over the tool name), <code>timeout</code> (milliseconds), <code>cwd</code>, and <code>env</code>. Inspect them with <code>/hooks</code> or <code>sift-code hook list</code>.</p>
+
+<h2 id="checkpoints">Checkpoints and rewind<a class="anchor" href="#checkpoints" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+  <li>Every turn saves a snapshot of the files the file tools are about to change. Changes made by shell commands are not tracked.</li>
+  <li>Open the rewind picker with <code>/rewind</code> or <kbd>Esc</kbd> <kbd>Esc</kbd> on an empty prompt. Choose a turn, then <kbd>b</kbd> to restore code and conversation, <kbd>c</kbd> conversation only, <kbd>d</kbd> code only, or <kbd>s</kbd> / <kbd>u</kbd> to summarise.</li>
+  <li>Checkpoints are stored with the session and survive restarts and resumes.</li>
+</ul>
+
+<h2 id="sift-settings">sift settings<a class="anchor" href="#sift-settings" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>All <code>[sift.*]</code> keys are read only from your user <code>config.toml</code>. They are listed with their defaults on the <a href="./tools-live.html#settings">live-system</a> and <a href="./tools-active.html#settings">active tools</a> pages. Most are written for you by <code>sift-code intel update</code>, <code>nornir setup</code>, and the <code>scope</code> subcommands.</p>
+
+      </article>
+      <nav class="guide-pager" aria-label="Previous / Next">
+        <a class="pager-prev" href="./safety.html"><small>← Previous</small><strong>Safety model</strong></a>
+        
+      </nav>
+    </main>
+
+    <aside class="guide-toc" aria-label="On this page">
+        <h4>On this page</h4>
+        <ul>
+          <li><a class="toc-h2" href="#files">Configuration files</a></li>
+          <li><a class="toc-h2" href="#editors">Editors over ACP</a></li>
+          <li><a class="toc-h2" href="#mcp-servers">MCP servers</a></li>
+          <li><a class="toc-h2" href="#custom-skills">Custom skills</a></li>
+          <li><a class="toc-h2" href="#instructions-memory">Standing instructions and memory</a></li>
+          <li><a class="toc-h2" href="#hooks">Hooks</a></li>
+          <li><a class="toc-h2" href="#checkpoints">Checkpoints and rewind</a></li>
+          <li><a class="toc-h2" href="#sift-settings">sift settings</a></li>
+        </ul>
+    </aside>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>sift-code</strong>
+        <span>MIT License &middot; Independent terminal-only continuation forked from <a href="https://github.com/esengine/DeepSeek-Reasonix" target="_blank" rel="noopener">esengine/DeepSeek-Reasonix</a> (<code>v2.61.0</code>).</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">Repository</a>
+        <a href="https://github.com/wyn-cmd/sift-code/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/wyn-cmd/sift-code/issues" target="_blank" rel="noopener">Found a mistake? Open an issue on GitHub.</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../site.js"></script>
+  <script src="./search-index.js"></script>
+  <script src="../guide.js"></script>
+</body>
+</html>

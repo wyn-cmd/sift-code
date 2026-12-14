@@ -160,6 +160,33 @@ span code {
   border-radius: 999px;
 }
 
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+}
+
+.lang-switch a {
+  padding: 3px 10px;
+  white-space: nowrap;
+  border-radius: 999px;
+  color: var(--text-muted);
+}
+
+.lang-switch a:hover {
+  color: var(--text);
+}
+
+.lang-switch a[aria-current="true"] {
+  color: #051314;
+  background: var(--teal);
+  font-weight: 600;
+}
+
 .nav {
   display: flex;
   align-items: center;
@@ -1294,218 +1321,7 @@ span code {
     padding: 48px 0 56px;
   }
 
-  .tui-frame {
-  background: rgba(9, 13, 20, 0.92);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--border-strong);
-  border-radius: 14px;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
-  overflow: hidden;
-}
-
-.tui-titlebar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 16px;
-  background: #101622;
-  border-bottom: 1px solid var(--border);
-  font-family: var(--font-mono);
-  font-size: 0.76rem;
-  color: var(--text-muted);
-}
-
-.tui-title {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.tui-dims {
-  color: var(--text-dim);
-  flex-shrink: 0;
-}
-
-.tui-screen {
-  padding: 20px 22px 16px;
-  font-family: var(--font-mono);
-  font-size: 0.81rem;
-  line-height: 1.62;
-  color: #dbe6f3;
-}
-
-.tui-banner {
-  margin-bottom: 16px;
-}
-
-.tui-diamond {
-  color: var(--teal);
-}
-
-.tui-dim {
-  color: var(--text-dim);
-}
-
-.tui-tip {
-  padding-left: 16px;
-  font-size: 0.76rem;
-}
-
-.tui-turn {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-bottom: 18px;
-}
-
-.tui-user {
-  background: rgba(255, 255, 255, 0.04);
-  border-left: 2px solid var(--teal);
-  padding: 6px 12px;
-  border-radius: 0 6px 6px 0;
-  color: #f8fafc;
-}
-
-.tui-chevron {
-  color: var(--teal);
-  margin-right: 4px;
-}
-
-.tui-tool-block {
-  padding-left: 4px;
-}
-
-.tui-bullet {
-  color: var(--sky);
-}
-
-.tui-ok {
-  color: var(--teal);
-  font-size: 0.75rem;
-}
-
-.tui-tool-out {
-  padding-left: 16px;
-  color: var(--text-muted);
-  border-left: 1px solid rgba(255, 255, 255, 0.08);
-  margin-left: 4px;
-}
-
-.tui-reply {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding-top: 4px;
-}
-
-.tui-reply-head {
-  color: #f8fafc;
-}
-
-.tui-reply-line {
-  color: var(--text-muted);
-}
-
-.tui-sev-crit,
-.tui-sev-high {
-  display: inline-block;
-  font-size: 0.7rem;
-  font-weight: 700;
-  padding: 1px 6px;
-  border-radius: 4px;
-  margin-right: 6px;
-}
-
-.tui-sev-crit {
-  color: #fecdd3;
-  background: rgba(251, 113, 133, 0.2);
-}
-
-.tui-sev-high {
-  color: #fde68a;
-  background: rgba(245, 158, 11, 0.2);
-}
-
-.tui-composer {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 12px;
-  border-top: 1px solid var(--border-strong);
-  border-bottom: 1px solid var(--border-strong);
-  background: rgba(255, 255, 255, 0.02);
-  margin-bottom: 10px;
-}
-
-.tui-prompt-char {
-  color: var(--teal);
-  font-weight: 700;
-}
-
-.tui-placeholder {
-  color: var(--text-dim);
-}
-
-.tui-cursor {
-  width: 2px;
-  height: 1.1em;
-  background: var(--teal);
-  animation: tui-blink 1.1s steps(2, start) infinite;
-}
-
-@keyframes tui-blink {
-  to { visibility: hidden; }
-}
-
-.tui-footer {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 0.75rem;
-}
-
-.tui-footer-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.tui-footer-left,
-.tui-footer-right {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.tui-mode-tag {
-  background: rgba(45, 212, 191, 0.16);
-  color: var(--teal);
-  border: 1px solid rgba(45, 212, 191, 0.35);
-  font-weight: 700;
-  font-size: 0.69rem;
-  padding: 2px 8px;
-  border-radius: 4px;
-}
-
-.tui-footer-rule {
-  height: 1px;
-  background: var(--border);
-}
-
-.tui-git {
-  color: var(--sky);
-  font-weight: 600;
-}
-
-.tui-git-dirty {
-  color: var(--amber);
-}
-
-.section {
+  .section {
     padding: 56px 0;
   }
 

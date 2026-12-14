@@ -100,6 +100,5 @@ Select another model before disabling or removing the active provider. A
 `default_model` pointing to an inactive plugin cannot resolve at boot; change
 that default before starting a new session.
 
-See [Plugin Packages](../../../../docs/PLUGIN_PACKAGES.md#manifest-v2-extensions)
-for manifest & trust rules, & [Extensions](../../../../docs/EXTENSIONS.md#runtime-reload)
-for reload behavior.
+See [Extensions](../../../../docs/EXTENSIONS.md#runtime-reload) for reload
+behavior.
