@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>sift-code | 面向代码、安全与网络工程的终端优先 AI</title>
+  <meta name="description" content="一款精简的单二进制 Go AI 智能体，覆盖编码、网络安全与网络工程，围绕 DeepSeek 前缀缓存稳定性、确定性出站脱敏与沙盒化工具而设计。">
+  <meta property="og:title" content="sift-code | 面向代码、安全与网络工程的终端优先 AI">
+  <meta property="og:description" content="单一静态 Go 二进制，可按需启用只读安全分诊、网络诊断、变更前建模，以及需审批的主动工具。">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f14'/%3E%3Cpath d='M6 8h20l-7.5 8.5V24l-5-2.5v-5L6 8z' fill='none' stroke='%232dd4bf' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../site.css">
+  <link rel="alternate" hreflang="en" href="../index.html">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#top" aria-label="sift-code 首页">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="#0e141b" stroke="rgba(45,212,191,0.35)" stroke-width="1.2"/>
+          <path d="M7 9h18l-6.8 7.6V23.5l-4.4-2.2v-4.7L7 9z" fill="none" stroke="#2dd4bf" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="16" cy="12" r="1.4" fill="#38bdf8"/>
+        </svg>
+        <span class="brand-name">sift-code</span>
+        <span class="brand-tag">CLI / TUI</span>
+      </a>
+
+      <nav class="nav" aria-label="主导航">
+        <a href="./guide/index.html">指南</a>
+        <a href="#invariants">架构</a>
+        <a href="#modes">模式</a>
+        <a href="#toolset">工具集</a>
+        <a href="#security">安全</a>
+        <a href="#install">安装</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="lang-switch" role="group" aria-label="Language / 语言">
+          <a href="../index.html" hreflang="en" lang="en">EN</a>
+          <a href="./index.html" hreflang="zh-CN" lang="zh-CN" aria-current="true">中文</a>
+        </div>
+        <a class="btn btn-ghost" href="https://github.com/wyn-cmd/sift-code/releases" target="_blank" rel="noopener">发布版本</a>
+        <a class="btn btn-primary" href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>
+          </svg>
+          GitHub
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            单一静态 Go 二进制 &middot; CGO_ENABLED=0 &middot; 零遥测
+          </div>
+          <h1>面向<span class="accent-gradient">代码、安全与网络</span>工程的终端优先 AI。</h1>
+          <p class="hero-lead">
+            <strong>sift-code</strong> 是一款精简的 Go CLI 与 BubbleTea TUI，围绕 DeepSeek 前缀缓存稳定性而设计。
+            日常编码零 schema 膨胀；也可切换到加固的只读分诊、数据包与配置分析、
+            网络变更前建模，以及需审批的主动测试。
+          </p>
+
+          <div class="quick-install" aria-label="快速安装命令">
+            <div class="quick-install-tabs" role="tablist" aria-label="操作系统">
+              <button class="qi-tab active" role="tab" aria-selected="true" data-os="unix">macOS / Linux</button>
+              <button class="qi-tab" role="tab" aria-selected="false" data-os="windows">Windows (PowerShell)</button>
+            </div>
+            <div class="quick-install-bar">
+              <code id="hero-install-cmd">curl -fsSL https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.sh | bash</code>
+              <button class="copy-btn" data-copy-target="hero-install-cmd" aria-label="复制安装命令">复制</button>
+            </div>
+          </div>
+
+          <div class="hero-cta">
+            <a class="btn btn-primary btn-lg" href="#install">安装与快速上手</a>
+            <a class="btn btn-secondary btn-lg" href="./guide/index.html">阅读用户指南</a>
+          </div>
+
+          <ul class="hero-facts">
+            <li>发布版本经 <strong>SHA256SUMS</strong> 校验</li>
+            <li>支持 VS Code、Zed 与 Neovim 的 <strong>ACP v1</strong></li>
+            <li><strong>MIT</strong> 许可 &middot; 派生自 DeepSeek-Reasonix v2.61.0</li>
+          </ul>
+        </div>
+
+        <div class="terminal-shell" aria-label="sift-code 交互式工作流预览">
+          <div class="terminal-chrome">
+            <div class="terminal-dots" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+            <div class="terminal-tabs" role="tablist" aria-label="工作流预览">
+              <button class="term-tab active" role="tab" aria-selected="true" data-demo="sec-triage">sec-triage</button>
+              <button class="term-tab" role="tab" aria-selected="false" data-demo="net-diag">net-diag</button>
+              <button class="term-tab" role="tab" aria-selected="false" data-demo="sec-active">sec-active</button>
+              <button class="term-tab" role="tab" aria-selected="false" data-demo="net-change">net-change</button>
+            </div>
+          </div>
+          <div class="terminal-body" id="terminal-preview" aria-live="polite"></div>
+          <div class="terminal-footer">
+            <span class="tf-badge" id="terminal-posture">READ-ONLY</span>
+            <span class="tf-meta" id="terminal-meta">出站脱敏：AUTO &middot; 前缀缓存：WARM</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="tui-showcase">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker">BubbleTea TUI</p>
+          <h2>为常驻终端而生</h2>
+          <p class="section-sub">
+            <code>sift-code</code> 交互式 TUI 的真实还原：对话记录流、审批卡片、输入框，以及两行会话状态栏。
+          </p>
+        </div>
+
+        <div class="tui-frame" role="region" aria-label="sift-code BubbleTea TUI 界面还原">
+          <div class="tui-titlebar">
+            <div class="terminal-dots" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+            <span class="tui-title">sift-code --agent-composition builtin:sec-triage</span>
+            <span class="tui-dims">112&times;32</span>
+          </div>
+
+          <div class="tui-screen">
+            <div class="tui-banner">
+              <div><span class="tui-diamond">&#9670;</span> <strong>sift-code</strong> <span class="tui-dim">&middot; deepseek-flash &middot; builtin:sec-triage</span></div>
+              <div class="tui-dim tui-tip">Type a message, @file, or /command (/sec-audit, /redact, /model, /rewind)</div>
+            </div>
+
+            <div class="tui-turn">
+              <div class="tui-user"><span class="tui-chevron">&gt;</span> /sec-audit deploy/ &amp; auth/</div>
+
+              <div class="tui-tool-block">
+                <div class="tui-tool-head"><span class="tui-bullet">&#9679;</span> <strong>secret_scan</strong> <span class="tui-dim">(path=&quot;deploy/&quot;)</span> <span class="tui-ok">done in 14ms</span></div>
+                <div class="tui-tool-out">deploy/env.prod:14  AWS_SECRET_ACCESS_KEY=<span class="t-redact">[REDACTED:AWS_SECRET:1]</span></div>
+              </div>
+
+              <div class="tui-tool-block">
+                <div class="tui-tool-head"><span class="tui-bullet">&#9679;</span> <strong>semgrep_scan</strong> <span class="tui-dim">(path=&quot;auth/&quot;, rules=&quot;p/owasp-top-ten&quot;)</span> <span class="tui-ok">done in 1.2s</span></div>
+                <div class="tui-tool-out">auth/jwt.go:88  [High] jwt-none-alg-accepted</div>
+              </div>
+
+              <div class="tui-reply">
+                <div class="tui-reply-head"><strong>Findings (Read-Only Triage)</strong></div>
+                <div class="tui-reply-line"><span class="tui-sev-crit">CRITICAL</span> <code>deploy/env.prod:14</code> Hardcoded credential detected &amp; scrubbed before model egress (<code>[REDACTED:AWS_SECRET:1]</code>). Rotate the key &amp; move it to your runtime secret store.</div>
+                <div class="tui-reply-line"><span class="tui-sev-high">HIGH</span> <code>auth/jwt.go:88</code> Token parser accepts unverified algorithm headers. Pin <code>WithValidMethods([]string{&quot;EdDSA&quot;})</code> in <code>ParseWithClaims</code>.</div>
+              </div>
+            </div>
+
+            <div class="tui-composer">
+              <span class="tui-prompt-char">&#10095;</span>
+              <span class="tui-placeholder">Ask a follow-up, press @ to attach a file, or / for commands...</span>
+              <span class="tui-cursor" aria-hidden="true"></span>
+            </div>
+
+            <div class="tui-footer">
+              <div class="tui-footer-row">
+                <div class="tui-footer-left">
+                  <span class="tui-mode-tag">READ-ONLY</span>
+                  <span class="tui-dim">&middot; ready</span>
+                </div>
+                <div class="tui-footer-right">
+                  <span class="tui-dim">deepseek-flash &middot; ctx 14%</span>
+                </div>
+              </div>
+              <div class="tui-footer-rule" aria-hidden="true"></div>
+              <div class="tui-footer-row tui-footer-tel">
+                <div class="tui-footer-left">
+                  <span class="tui-git">sift-code@main</span>
+                  <span class="tui-git-dirty">~2</span>
+                </div>
+                <div class="tui-footer-right tui-dim">
+                  in 3.8k &middot; out 412 &middot; cache 96% &middot; redacted 1
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="invariants">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker">核心架构</p>
+          <h2>四项不可妥协的不变量</h2>
+          <p class="section-sub">
+            移除了 Electron、云端 worker、账户与遥测。在真实终端中保持快速、可审计且缓存高效。
+          </p>
+        </div>
+
+        <div class="pillars-grid">
+          <article class="card pillar-card">
+            <div class="card-icon icon-teal" aria-hidden="true">0T</div>
+            <h3>默认零 token 回归</h3>
+            <p>
+              DeepSeek 的自动前缀缓存依赖字节稳定的提示词。安全与网络工具的 schema
+              严格限定于按需启用的组合与手动技能，普通编码会话零额外开销。
+            </p>
+            <div class="card-meta">Schema 预算由 CI 测试强制执行</div>
+          </article>
+
+          <article class="card pillar-card">
+            <div class="card-icon icon-sky" aria-hidden="true">Go</div>
+            <h3>单一静态二进制</h3>
+            <p>
+              以 <code>CGO_ENABLED=0</code> 编译为单个可移植可执行文件，支持 macOS、Linux 与 Windows
+              （<code>amd64</code> 与 <code>arm64</code>）。无 Node、无 Electron、无托管后端，也不回传任何数据。
+            </p>
+            <div class="card-meta">通过 GitHub Releases + SHA256SUMS 自升级</div>
+          </article>
+
+          <article class="card pillar-card">
+            <div class="card-icon icon-rose" aria-hidden="true">RX</div>
+            <h3>确定性出站脱敏</h3>
+            <p>
+              智能体循环中的会话级关卡会在工具输出到达模型之前，将 API 密钥、令牌、私钥、电子邮件与私有 IP
+              替换为稳定的 <code>[REDACTED:KIND:N]</code> 占位符。
+            </p>
+            <div class="card-meta">加固模式下自动启用 &middot; 可实时 <code>/redact</code></div>
+          </article>
+
+          <article class="card pillar-card">
+            <div class="card-icon icon-amber" aria-hidden="true">ACP</div>
+            <h3>即插即用的兼容性</h3>
+            <p>
+              读取现有的 <code>~/.reasonix</code> 配置、<code>REASONIX.md</code> / <code>AGENTS.md</code> / <code>CLAUDE.md</code>、
+              MCP 服务器、技能与 hooks。支持标准 <strong>ACP v1</strong>（<code>sift-code acp</code>），可接入 VS Code、Zed 与 Neovim。
+            </p>
+            <div class="card-meta">DeepSeek 及任何兼容 OpenAI/Anthropic 的 API</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="modes">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker">按需启用的智能体组合</p>
+          <h2>为每项任务匹配恰当的安全姿态</h2>
+          <p class="section-sub">
+            使用 <code>--agent-composition &lt;id&gt;</code> 启动。只读模式完全排除修改文件的工具，
+            主动模式则要求明确的人工审批，YOLO/自动批准标志无法绕过。
+          </p>
+        </div>
+
+        <div class="modes-grid">
+          <article class="mode-card">
+            <div class="mode-top">
+              <code>builtin:general</code>
+              <span class="pill pill-neutral">标准</span>
+            </div>
+            <h3>日常工程</h3>
+            <p>完整的编码智能体：BubbleTea TUI、计划模式、逐轮检查点回退、运行中引导，且无安全工具 schema 膨胀。</p>
+            <ul class="mode-tags">
+              <li>完整工作区工具</li>
+              <li>零 token 缓存回归</li>
+              <li>支持 ACP v1</li>
+            </ul>
+          </article>
+
+          <article class="mode-card">
+            <div class="mode-top">
+              <code>builtin:minimal</code>
+              <span class="pill pill-neutral">轻量</span>
+            </div>
+            <h3>极简基准</h3>
+            <p>精简的 shell 与图像查看工具集，适用于快速实验、紧张的 token 预算以及同等条件下的模型对比。</p>
+            <ul class="mode-tags">
+              <li><code>bash</code> + <code>view_image</code></li>
+              <li>极简提示词前缀</li>
+            </ul>
+          </article>
+
+          <article class="mode-card mode-highlight-teal">
+            <div class="mode-top">
+              <code>builtin:sec-triage</code>
+              <span class="pill pill-teal">只读</span>
+            </div>
+            <h3>安全分诊</h3>
+            <p>只读调查代码库、日志、配置与制品，输出结构化的分级发现，并自动脱敏密钥/PII。</p>
+            <ul class="mode-tags">
+              <li><code>secret_scan</code></li>
+              <li><code>log_triage</code></li>
+              <li><code>config_audit</code></li>
+              <li><code>semgrep_scan</code></li>
+              <li><code>trivy_scan</code></li>
+              <li><code>yara_scan</code></li>
+              <li><code>tshark_inspect</code></li>
+              <li><code>osquery_query</code></li>
+              <li><code>gitleaks_scan</code></li>
+              <li><code>sigma_check</code></li>
+              <li><code>binary_triage</code></li>
+              <li><code>volatility_inspect</code></li>
+            </ul>
+          </article>
+
+          <article class="mode-card mode-highlight-sky">
+            <div class="mode-top">
+              <code>builtin:net-diag</code>
+              <span class="pill pill-sky">只读</span>
+            </div>
+            <h3>网络诊断</h3>
+            <p>严格只读的分析，覆盖 Linux、企业路由/交换、数据包捕获、云/K8s 策略、实时遥测，以及 Batfish 变更前建模。</p>
+            <ul class="mode-tags">
+              <li><code>net_calc</code></li>
+              <li><code>net_config_lint</code></li>
+              <li><code>pcap_inspect</code></li>
+              <li><code>tshark_inspect</code></li>
+              <li><code>suzieq_query</code></li>
+              <li><code>batfish_query</code></li>
+              <li><code>nornir_get</code></li>
+              <li>NetBox MCP</li>
+            </ul>
+          </article>
+
+          <article class="mode-card mode-highlight-amber">
+            <div class="mode-top">
+              <code>builtin:sec-active</code>
+              <span class="pill pill-amber">需审批</span>
+            </div>
+            <h3>主动安全测试</h3>
+            <p>使用 Nuclei 对授权的在线目标进行扫描。强制执行仅限用户配置的范围规则、逐目标审批，以及阻止回环与元数据 IP 的出站受限代理。</p>
+            <ul class="mode-tags">
+              <li><code>nuclei_scan</code></li>
+              <li>范围允许列表</li>
+              <li>出站受限代理</li>
+              <li>JSONL 保存于 <code>.sift/scans/</code></li>
+            </ul>
+          </article>
+
+          <article class="mode-card mode-highlight-amber">
+            <div class="mode-top">
+              <code>builtin:net-change</code>
+              <span class="pill pill-amber">需审批</span>
+            </div>
+            <h3>网络变更</h3>
+            <p>通过 Nornir 与 NAPALM 进行多厂商设备配置变更。提交前计算设备实时差异，需人工审批，并默认启用自动回滚保护。</p>
+            <ul class="mode-tags">
+              <li><code>nornir_get</code></li>
+              <li><code>nornir_change</code></li>
+              <li><code>batfish_query</code></li>
+              <li>先看差异 + <code>revert_in</code></li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="toolset">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker">领域工具集与剧本</p>
+          <h2>原生 Go 的速度，沙盒化生态的深度</h2>
+          <p class="section-sub">
+            零依赖的 Go 原语直接编译进二进制。外部扫描器与实时状态后端以类型化参数运行，不做 shell 插值，并受操作系统沙盒约束。
+          </p>
+        </div>
+
+        <div class="filter-bar" role="tablist" aria-label="按类别筛选工具">
+          <button class="filter-btn active" role="tab" aria-selected="true" data-filter="all">全部 (23)</button>
+          <button class="filter-btn" role="tab" aria-selected="false" data-filter="native">原生 Go (7)</button>
+          <button class="filter-btn" role="tab" aria-selected="false" data-filter="scanners">沙盒化扫描器 (4)</button>
+          <button class="filter-btn" role="tab" aria-selected="false" data-filter="live">实时状态与建模 (4)</button>
+          <button class="filter-btn" role="tab" aria-selected="false" data-filter="active">主动与自动化 (2)</button>
+          <button class="filter-btn" role="tab" aria-selected="false" data-filter="skills">内置技能 (6)</button>
+        </div>
+
+        <div class="tools-grid" id="tools-grid">
+          <article class="tool-card" data-cat="native">
+            <div class="tool-head"><code>secret_scan</code><span class="badge-cat">原生 Go</span></div>
+            <p>无需外部依赖，扫描工作区文件中泄露的 API 密钥、私钥、令牌与高熵密钥。</p>
+          </article>
+          <article class="tool-card" data-cat="native">
+            <div class="tool-head"><code>log_triage</code><span class="badge-cat">原生 Go</span></div>
+            <p>汇总认证日志、syslog 与应用日志，清晰提取异常、突发模式与候选 IOC。</p>
+          </article>
+          <article class="tool-card" data-cat="native">
+            <div class="tool-head"><code>config_audit</code><span class="badge-cat">原生 Go</span></div>
+            <p>审计 SSH、TLS、容器与服务配置中的高风险默认值与错误配置，并精确引用行号。</p>
+          </article>
+          <article class="tool-card" data-cat="native">
+            <div class="tool-head"><code>net_calc</code><span class="badge-cat">原生 Go</span></div>
+            <p>精确的 IPv4/IPv6 CIDR 计算：子网拆解、包含检查、重叠检测、前缀拆分与知名端口查询。</p>
+          </article>
+          <article class="tool-card" data-cat="native">
+            <div class="tool-head"><code>net_config_lint</code><span class="badge-cat">原生 Go</span></div>
+            <p>检查 Linux（<code>nftables</code>、<code>iptables</code> 与 WireGuard）、Cisco IOS/NX-OS、Junos、Arista、K8s NetworkPolicy、VPC 安全组、nginx 与 HAProxy 配置。</p>
+          </article>
+          <article class="tool-card" data-cat="native">
+            <div class="tool-head"><code>pcap_inspect</code><span class="badge-cat">原生 Go</span></div>
+            <p>纯 Go 解析经典 <code>.pcap</code> 与 <code>.pcapng</code> 捕获文件，涵盖流摘要、协议构成、TCP SYN/RST 计数与 DNS 查询。</p>
+          </article>
+          <article class="tool-card" data-cat="native">
+            <div class="tool-head"><code>sift_tool</code><span class="badge-cat badge-sky">沙盒化</span></div>
+            <p>通往配套 <code>wyn-cmd</code> CLI 工具（安装于 <code>PATH</code> 时）的允许列表桥接，与扫描器运行在同一操作系统沙盒中，状态由 <code>sift-code doctor sift</code> 报告。</p>
+          </article>
+
+          <article class="tool-card" data-cat="scanners">
+            <div class="tool-head"><code>semgrep_scan</code><span class="badge-cat badge-sky">沙盒化</span></div>
+            <p>在禁用遥测与版本检查的情况下运行 Semgrep。仅允许工作区规则或 <code>p/&lt;pack&gt;</code>，拒绝任意 URL。</p>
+          </article>
+          <article class="tool-card" data-cat="scanners">
+            <div class="tool-head"><code>trivy_scan</code><span class="badge-cat badge-sky">沙盒化</span></div>
+            <p>支持 <code>vuln</code>、<code>misconfig</code>、<code>secret</code>、<code>license</code> 与 CycloneDX <code>sbom</code> 模式。默认离线，并剥离原始密钥匹配内容。</p>
+          </article>
+          <article class="tool-card" data-cat="scanners">
+            <div class="tool-head"><code>yara_scan</code><span class="badge-cat badge-sky">沙盒化</span></div>
+            <p>在工作区限制内执行 YARA &ge;4.0 或 YARA-X（<code>yr</code>）规则，返回命中的规则、文件与字符串偏移，不泄露原始字节。</p>
+          </article>
+          <article class="tool-card" data-cat="scanners">
+            <div class="tool-head"><code>tshark_inspect</code><span class="badge-cat badge-sky">沙盒化</span></div>
+            <p>仅离线（<code>-n -r</code>）的数据包检查，提供固定模式（<code>protocols</code>、<code>conversations</code>、<code>http</code>、<code>dns</code> 与 <code>tls_sni</code>）及经校验的显示过滤器。绝不加载你个人的 Wireshark Lua 插件或配置文件。</p>
+          </article>
+
+          <article class="tool-card" data-cat="live">
+            <div class="tool-head"><code>osquery_query</code><span class="badge-cat badge-teal">实时只读</span></div>
+            <p>基于 SQLite 分词、仅限单条 <code>SELECT</code> 的主机检查。阻止 DML/PRAGMA/ATTACH，禁用网络表，并强制行数/时间上限。</p>
+          </article>
+          <article class="tool-card" data-cat="live">
+            <div class="tool-head"><code>suzieq_query</code><span class="badge-cat badge-teal">实时只读</span></div>
+            <p>仅 GET 的 SuzieQ REST API v2 客户端：表/动词允许列表、仅限用户配置的端点、TLS 校验，并拒绝重定向。</p>
+          </article>
+          <article class="tool-card" data-cat="scanners">
+            <div class="tool-head"><code>gitleaks_scan</code><span class="badge-cat badge-sky">沙盒化</span></div>
+            <p>在操作系统沙盒中以 <code>--redact</code> 扫描 git 历史或目录，遵循 <code>.gitleaks.toml</code>，不暴露原始密钥或作者邮箱。</p>
+          </article>
+          <article class="tool-card" data-cat="scanners">
+            <div class="tool-head"><code>kube_bench</code><span class="badge-cat badge-sky">沙盒化</span></div>
+            <p>以枚举的目标在当前节点上运行 CIS Kubernetes 基准检查，返回 FAIL 与 WARN 项及修复建议。</p>
+          </article>
+          <article class="tool-card" data-cat="scanners">
+            <div class="tool-head"><code>volatility_inspect</code><span class="badge-cat badge-sky">隔离容器</span></div>
+            <p>在无网络、只读且限制 CPU/内存的容器中离线运行 Volatility 3 内存取证，仅挂载单个镜像文件，并使用分诊插件允许列表。<code>sift-code volatility pull</code> 会在本地构建固定版本的镜像。</p>
+          </article>
+
+          <article class="tool-card" data-cat="native">
+            <div class="tool-head"><code>sigma_check &amp; ioc_extract</code><span class="badge-cat badge-teal">原生 Go</span></div>
+            <p>用样本日志验证与测试 Sigma 检测规则，离线提取已去活化的 IOC，并以缓存的 CISA KEV 与 EPSS 情报丰富 CVE 信息。</p>
+          </article>
+          <article class="tool-card" data-cat="native">
+            <div class="tool-head"><code>binary_triage / carve / decode</code><span class="badge-cat badge-teal">原生 Go</span></div>
+            <p>只读的静态 ELF 分诊（缓解措施、不安全导入、节区）、嵌入容器提取与十六进制转储，以及离线编码/XOR 分析。</p>
+          </article>
+
+          <article class="tool-card" data-cat="live">
+            <div class="tool-head"><code>batfish_query</code><span class="badge-cat badge-teal">变更前</span></div>
+            <p>纯 Go 的 Batfish v2 协调器客户端，提供 26 个允许列表问题、变更前后快照差异，以及需审批的回环容器启动。</p>
+          </article>
+          <article class="tool-card" data-cat="live">
+            <div class="tool-head"><code>NetBox MCP</code><span class="badge-cat badge-teal">MCP 预设</span></div>
+            <p>一条命令 <code>sift-code mcp add --preset netbox</code>（或在 TUI 的 <code>/mcp</code> 面板中按 <code>p</code>）即可接入，并强制 <code>read_only = true</code> 过滤，写入/破坏性 MCP 工具始终不予开放。</p>
+          </article>
+
+          <article class="tool-card" data-cat="active">
+            <div class="tool-head"><code>nuclei_scan</code><span class="badge-cat badge-amber">需审批</span></div>
+            <p>经出站受限代理进行带范围检查的 HTTP 扫描。排除 DoS/fuzz/bruteforce/intrusive 标签，限制流量速率，并保存完整 JSONL。</p>
+          </article>
+          <article class="tool-card" data-cat="active">
+            <div class="tool-head"><code>nornir_get / change</code><span class="badge-cat badge-amber">需审批</span></div>
+            <p>多厂商 NAPALM 状态读取与先看差异的配置变更，受逐次变更的明确人工审批与回滚计时器保护。</p>
+          </article>
+
+          <article class="tool-card" data-cat="skills">
+            <div class="tool-head"><code>/sec-audit</code><span class="badge-cat badge-rose">技能</span></div>
+            <p>结构化的只读仓库安全审计剧本，结合静态分析、密钥扫描与依赖/IaC 检查。</p>
+          </article>
+          <article class="tool-card" data-cat="skills">
+            <div class="tool-head"><code>/incident-triage</code><span class="badge-cat badge-rose">技能</span></div>
+            <p>基于日志、主机状态、YARA 命中与捕获文件的引导式事件响应流程，生成有证据支撑的时间线。</p>
+          </article>
+          <article class="tool-card" data-cat="skills">
+            <div class="tool-head"><code>/net-review</code><span class="badge-cat badge-rose">技能</span></div>
+            <p>端到端的网络配置与策略审查，结合配置检查、CIDR 验证、SuzieQ 状态与 Batfish 变更前建模。</p>
+          </article>
+          <article class="tool-card" data-cat="skills">
+            <div class="tool-head"><code>/pcap-hunt</code><span class="badge-cat badge-rose">技能</span></div>
+            <p>快速数据包捕获分诊：用纯 Go 的 <code>pcap_inspect</code> 做概览，再用 <code>tshark_inspect</code> 定向深挖。</p>
+          </article>
+          <article class="tool-card" data-cat="skills">
+            <div class="tool-head"><code>/linux-net-diag</code><span class="badge-cat badge-rose">技能</span></div>
+            <p>Linux 主机网络诊断，涵盖路由、套接字、<code>nftables</code>/<code>iptables</code>、WireGuard 与 <code>osquery</code> 主机遥测。</p>
+          </article>
+          <article class="tool-card" data-cat="skills">
+            <div class="tool-head"><code>/web-scan</code><span class="badge-cat badge-rose">技能</span></div>
+            <p>授权的 Web 目标评估，在用户批准的范围内驱动 <code>nuclei_scan</code>，从快速配置到定向 CVE 检查。</p>
+          </article>
+          <article class="tool-card" data-cat="skills">
+            <div class="tool-head"><code>/mem-forensics</code><span class="badge-cat badge-rose">技能</span></div>
+            <p>只读的内存转储分诊剧本，编排 <code>volatility_inspect</code> 覆盖操作系统配置、进程树、套接字、注入与持久化。</p>
+          </article>
+          <article class="tool-card" data-cat="skills">
+            <div class="tool-head"><code>/ctf</code><span class="badge-cat badge-rose">技能</span></div>
+            <p>将静态逆向、密码学与取证题目分派到 <code>/ctf-rev</code>、<code>/ctf-crypto</code> 与 <code>/ctf-forensics</code>，进行只读分析与漏洞讲解。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="security">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker">纵深防御</p>
+          <h2>为不可信制品与真实基础设施而建</h2>
+          <p class="section-sub">
+            每一道边界都由主机强制执行且类型化，绝不依赖提示词措辞或正则猜测。
+          </p>
+        </div>
+
+        <div class="pipeline" aria-label="安全执行流水线">
+          <div class="pipe-step">
+            <span class="pipe-num">01</span>
+            <h3>类型化参数与路径限制</h3>
+            <p>外部扫描器只接受结构化参数，不接受自由形式的 shell argv。工作区之外的符号链接与路径会在进程启动前被拒绝。</p>
+          </div>
+          <div class="pipe-arrow" aria-hidden="true">&rarr;</div>
+          <div class="pipe-step">
+            <span class="pipe-num">02</span>
+            <h3>操作系统沙盒与范围关卡</h3>
+            <p>进程在操作系统沙盒下启动（完整性、机密性与权限）。主动扫描与设备变更每次都需重新人工审批，绝不自动批准。</p>
+          </div>
+          <div class="pipe-arrow" aria-hidden="true">&rarr;</div>
+          <div class="pipe-step">
+            <span class="pipe-num">03</span>
+            <h3>确定性出站脱敏器</h3>
+            <p>工具输出进入模型历史之前，密钥与 PII 会被替换为会话内一致的标记（<code>[REDACTED:KIND:N]</code>），推理保持连贯而不泄露原值。</p>
+          </div>
+          <div class="pipe-arrow" aria-hidden="true">&rarr;</div>
+          <div class="pipe-step">
+            <span class="pipe-num">04</span>
+            <h3>仅限用户的信任策略</h3>
+            <p>仓库级 <code>reasonix.toml</code> 永远无法扩大 Nuclei 范围、设置 SuzieQ/Batfish 端点或关闭出站脱敏。运行 <code>sift-code doctor sift</code> 进行验证。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="install">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker">开始使用</p>
+          <h2>数秒完成安装</h2>
+          <p class="section-sub">
+            为 macOS、Linux 与 Windows（<code>amd64</code> 与 <code>arm64</code>）提供预构建静态二进制，并经 <code>SHA256SUMS</code> 校验。
+          </p>
+        </div>
+
+        <div class="install-box">
+          <div class="install-tabs" role="tablist" aria-label="安装方式">
+            <button class="inst-tab active" role="tab" aria-selected="true" data-inst="unix">macOS / Linux</button>
+            <button class="inst-tab" role="tab" aria-selected="false" data-inst="windows">Windows</button>
+            <button class="inst-tab" role="tab" aria-selected="false" data-inst="source">从源码构建</button>
+            <button class="inst-tab" role="tab" aria-selected="false" data-inst="acp">VS Code / ACP</button>
+          </div>
+
+          <div class="install-panel active" data-panel="unix">
+            <div class="code-block">
+              <div class="code-header">
+                <span>一行安装脚本 &rarr; <code>~/.local/bin/sift-code</code></span>
+                <button class="copy-btn" data-copy-target="cmd-unix">复制</button>
+              </div>
+              <pre><code id="cmd-unix">curl -fsSL https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.sh | bash</code></pre>
+            </div>
+            <p class="install-note">自动校验 <code>SHA256SUMS</code> 并清除 macOS 隔离属性。可设置 <code>VERSION=v0.4.0</code> 或 <code>INSTALL_DIR=/usr/local/bin</code> 进行自定义。</p>
+          </div>
+
+          <div class="install-panel" data-panel="windows">
+            <div class="code-block">
+              <div class="code-header">
+                <span>PowerShell 安装脚本 &rarr; <code>%LOCALAPPDATA%\sift-code</code></span>
+                <button class="copy-btn" data-copy-target="cmd-win">复制</button>
+              </div>
+              <pre><code id="cmd-win">irm https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.ps1 | iex</code></pre>
+            </div>
+            <p class="install-note">解压前校验 <code>SHA256SUMS</code>，并将 <code>sift-code.exe</code> 添加到用户 <code>PATH</code>。Windows CLI 二进制目前未签名。</p>
+          </div>
+
+          <div class="install-panel" data-panel="source">
+            <div class="code-block">
+              <div class="code-header">
+                <span>需要 Go 1.26+（无需 Node 或 Electron）</span>
+                <button class="copy-btn" data-copy-target="cmd-src">复制</button>
+              </div>
+              <pre><code id="cmd-src">git clone https://github.com/wyn-cmd/sift-code.git
+cd sift-code
+make build      # -&gt; bin/sift-code</code></pre>
+            </div>
+            <p class="install-note">使用 <code>make cross</code> 为 macOS、Linux 与 Windows（<code>amd64</code> / <code>arm64</code>）交叉编译静态二进制。</p>
+          </div>
+
+          <div class="install-panel" data-panel="acp">
+            <div class="code-block">
+              <div class="code-header">
+                <span>基于 stdio 的 Agent Client Protocol v1</span>
+                <button class="copy-btn" data-copy-target="cmd-acp">复制</button>
+              </div>
+              <pre><code id="cmd-acp">sift-code acp</code></pre>
+            </div>
+            <p class="install-note">将 VS Code、Zed、Neovim 或 Reasonix VS Code 扩展（<code>SivanLiu.reasonix-agent</code>）配置为启动 <code>sift-code acp</code>。保留 <code>_reasonix.io</code> ACP 扩展。</p>
+          </div>
+        </div>
+
+        <div class="quickstart-grid">
+          <div class="code-block">
+            <div class="code-header">
+              <span>首次设置与日常使用</span>
+              <button class="copy-btn" data-copy-target="cmd-qs">复制</button>
+            </div>
+            <pre><code id="cmd-qs">sift-code setup                                          # configure DeepSeek or OpenAI-compatible API
+sift-code                                                # launch interactive BubbleTea TUI
+sift-code --agent-composition builtin:sec-triage         # read-only security triage + auto-redaction
+sift-code --agent-composition builtin:net-diag           # read-only network diagnostics &amp; Batfish
+sift-code doctor sift                                    # inspect scanners, redaction, &amp; MCP status
+sift-code upgrade                                        # self-update from GitHub Releases</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="docs">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker">文档</p>
+          <h2>阅读用户指南</h2>
+          <p class="section-sub">逐步讲解每个模式、工具与技能，提供英文与中文版本。</p>
+        </div>
+
+        <div class="docs-grid">
+          <a class="doc-link" href="./guide/getting-started.html">
+            <strong>快速上手</strong>
+            <span>安装、连接模型服务商，并运行第一次分诊会话</span>
+          </a>
+          <a class="doc-link" href="./guide/modes.html">
+            <strong>模式</strong>
+            <span>日常编码与四种加固的安全及网络模式</span>
+          </a>
+          <a class="doc-link" href="./guide/tools-native.html">
+            <strong>工具参考</strong>
+            <span>全部 26 个 sift 工具的参数、限制与示例</span>
+          </a>
+          <a class="doc-link" href="./guide/skills.html">
+            <strong>技能与剧本</strong>
+            <span>全部 20 个内置技能，以及如何编写你自己的技能</span>
+          </a>
+          <a class="doc-link" href="./guide/workflows.html">
+            <strong>工作流</strong>
+            <span>代码审计、事件分诊、数据包排查、扫描与设备变更</span>
+          </a>
+          <a class="doc-link" href="./guide/safety.html">
+            <strong>安全模型</strong>
+            <span>沙盒、出站脱敏、范围关卡与审批模式</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>sift-code</strong>
+        <span>MIT 许可证 &middot; 派生自 <a href="https://github.com/esengine/DeepSeek-Reasonix" target="_blank" rel="noopener">esengine/DeepSeek-Reasonix</a>（<code>v2.61.0</code>）的独立纯终端延续版本。</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">代码仓库</a>
+        <a href="https://github.com/wyn-cmd/sift-code/releases" target="_blank" rel="noopener">发布版本</a>
+        <a href="https://github.com/wyn-cmd/sift-code/blob/main/LICENSE" target="_blank" rel="noopener">MIT 许可证</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../site.js"></script>
+</body>
+</html>

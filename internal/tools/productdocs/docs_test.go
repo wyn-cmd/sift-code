@@ -92,7 +92,6 @@ func TestExtensionDeveloperGuidesAreEmbeddedAndSearchable(t *testing.T) {
 	for _, path := range []string{
 		"EXTENSIONS.md",
 		"EXTENSION_PROTOCOL.md",
-		"PLUGIN_PACKAGES.md",
 	} {
 		if _, ok := c.byPath[path]; !ok {
 			t.Fatalf("extension developer guide %q is missing from the embedded catalog", path)
@@ -104,8 +103,8 @@ func TestExtensionDeveloperGuidesAreEmbeddedAndSearchable(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(english, "path=docs/EXTENSIONS.md") || !strings.Contains(english, "path=docs/PLUGIN_PACKAGES.md") {
-		t.Fatalf("English extension search did not expose the overview and manifest reference:\n%s", english)
+	if !strings.Contains(english, "path=docs/EXTENSIONS.md") {
+		t.Fatalf("English extension search did not expose the overview:\n%s", english)
 	}
 }
 

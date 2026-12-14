@@ -102,8 +102,6 @@ reasonix plugin remove echo-provider --yes
   concurrency contract.
 - [`../../../../docs/EXTENSIONS.md`](../../../../docs/EXTENSIONS.md) explains
   reload, performance, cache behavior, compatibility, & trust.
-- [`../../../../docs/PLUGIN_PACKAGES.md`](../../../../docs/PLUGIN_PACKAGES.md)
-  defines every Manifest v2 field.
 - [`../../../../docs/EXTENSION_PROTOCOL.md`](../../../../docs/EXTENSION_PROTOCOL.md)
   is the wire-protocol reference.
 - [`../fullsidecar/main.go`](../fullsidecar/main.go) demonstrates providers,

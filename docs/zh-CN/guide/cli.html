@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CLI 与命令 | sift-code 指南</title>
+  <meta name="description" content="命令行动词和参数、sift 专用子命令、TUI 中的斜杠命令，以及键盘快捷键。">
+  <meta property="og:title" content="CLI 与命令 | sift-code 指南">
+  <meta property="og:type" content="article">
+  <link rel="alternate" hreflang="en" href="../../guide/cli.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f14'/%3E%3Cpath d='M6 8h20l-7.5 8.5V24l-5-2.5v-5L6 8z' fill='none' stroke='%232dd4bf' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../site.css">
+  <link rel="stylesheet" href="../../guide.css">
+</head>
+<body data-guide-root="./">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="../index.html" aria-label="sift-code 首页">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="#0e141b" stroke="rgba(45,212,191,0.35)" stroke-width="1.2"/>
+          <path d="M7 9h18l-6.8 7.6V23.5l-4.4-2.2v-4.7L7 9z" fill="none" stroke="#2dd4bf" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="16" cy="12" r="1.4" fill="#38bdf8"/>
+        </svg>
+        <span class="brand-name">sift-code</span>
+        <span class="brand-tag">指南</span>
+      </a>
+
+      <nav class="nav" aria-label="Primary">
+        <a href="./index.html">指南</a>
+        <a href="./modes.html">模式</a>
+        <a href="./tools-native.html">工具</a>
+        <a href="./skills.html">技能</a>
+        <a href="./cli.html">命令行</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="lang-switch" role="group" aria-label="Language / 语言">
+          <a href="../../guide/cli.html" hreflang="en" lang="en">EN</a>
+          <a href="./cli.html" hreflang="zh-CN" lang="zh-CN" aria-current="true">中文</a>
+        </div>
+        <a class="btn btn-primary" href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          GitHub
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <div class="guide-shell">
+    <aside class="guide-sidebar" aria-label="指南">
+      <div class="guide-search">
+        <input id="guide-search-input" type="search" placeholder="搜索指南  ( / )" autocomplete="off" aria-label="搜索指南  ( / )">
+        <div id="guide-search-results" class="guide-search-results" role="listbox"></div>
+      </div>
+        <div class="guide-nav-group">
+          <h4>入门</h4>
+          <ul>
+            <li><a href="./index.html">概览</a></li>
+            <li><a href="./getting-started.html">快速开始</a></li>
+            <li><a href="./modes.html">工作模式</a></li>
+          </ul>
+        </div>
+        <div class="guide-nav-group">
+          <h4>参考</h4>
+          <ul>
+            <li><a href="./tools-native.html">内置工具</a></li>
+            <li><a href="./tools-scanners.html">扫描器工具</a></li>
+            <li><a href="./tools-live.html">在线系统工具</a></li>
+            <li><a href="./tools-active.html">主动工具</a></li>
+            <li><a href="./skills.html">技能</a></li>
+            <li><a href="./cli.html" aria-current="page">命令行与命令</a></li>
+          </ul>
+        </div>
+        <div class="guide-nav-group">
+          <h4>指南</h4>
+          <ul>
+            <li><a href="./workflows.html">工作流程</a></li>
+            <li><a href="./safety.html">安全模型</a></li>
+            <li><a href="./configuration.html">配置与集成</a></li>
+          </ul>
+        </div>
+    </aside>
+    <div class="guide-sidebar-backdrop"></div>
+
+    <main class="guide-main" id="top">
+      <button class="btn btn-secondary guide-menu-btn" type="button" aria-expanded="false">☰ 目录</button>
+      <div class="guide-breadcrumb"><a href="../index.html">sift-code</a> / <a href="./index.html">指南</a> / 命令行与命令</div>
+      <article class="guide-article">
+        <header>
+          <p class="section-kicker">参考</p>
+          <h1>CLI 与命令</h1>
+          <p class="guide-lead">命令行动词和参数、sift 专用子命令、TUI 中的斜杠命令，以及键盘快捷键。</p>
+        </header>
+
+<h2 id="verbs">命令行动词<a class="anchor" href="#verbs" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>命令</th><th>作用</th></tr></thead><tbody><tr><td><code>sift-code</code></td><td>在当前文件夹中启动交互式 TUI。等同于 <code>sift-code tui</code>。</td></tr><tr><td><code>sift-code run &lt;task&gt;</code></td><td>以无头方式运行一个任务后退出。<code>sift-code -p &quot;&lt;task&gt;&quot;</code> 只打印最终答案。</td></tr><tr><td><code>sift-code setup</code></td><td>添加或编辑模型提供商，并选择默认模型。</td></tr><tr><td><code>sift-code acp</code></td><td>通过 stdio 为编辑器提供 Agent Client Protocol 服务。</td></tr><tr><td><code>sift-code mcp ...</code></td><td>管理 MCP 服务器。参见<a href="./configuration.html#mcp-servers">MCP 服务器</a>。</td></tr><tr><td><code>sift-code doctor ...</code></td><td>诊断。参见<a href="#doctor">Doctor 命令</a>。</td></tr><tr><td><code>sift-code trust [--revoke]</code></td><td>信任或取消信任当前文件夹。</td></tr><tr><td><code>sift-code hook list|status</code></td><td>查看已配置的钩子。</td></tr><tr><td><code>sift-code sessions</code></td><td>列出并管理已保存的会话。</td></tr><tr><td><code>sift-code schedule ...</code></td><td>管理计划运行。</td></tr><tr><td><code>sift-code sandbox list|revoke</code></td><td>仅限 Windows：列出或撤销为写入受限 shell 授予的文件夹权限。</td></tr><tr><td><code>sift-code upgrade</code></td><td>安装最新版本。别名 <code>update</code>。</td></tr><tr><td><code>sift-code completion bash|zsh|fish</code></td><td>打印 shell 补全脚本。</td></tr><tr><td><code>sift-code version</code></td><td>打印版本。也可用 <code>--version</code> 或 <code>-v</code>。</td></tr></tbody></table></div>
+
+<h2 id="interactive-flags">交互式会话参数<a class="anchor" href="#interactive-flags" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>参数</th><th>含义</th></tr></thead><tbody><tr><td><code>--agent-composition ID</code></td><td>以某个模式启动，例如 <code>builtin:sec-triage</code>。参见<a href="./modes.html">模式</a>。</td></tr><tr><td><code>--model NAME</code></td><td>提供商名称或 <code>provider/model</code>。默认为 <code>default_model</code>。</td></tr><tr><td><code>--preset balanced|delivery</code></td><td>执行设置。默认 <code>balanced</code>。</td></tr><tr><td><code>--permission-mode MODE</code></td><td><code>read-only</code>、<code>ask</code>、<code>acceptEdits</code>、<code>auto</code>、<code>dontAsk</code>、<code>plan</code> 或 <code>bypassPermissions</code>。参见<a href="./safety.html#approval-modes">审批模式</a>。</td></tr><tr><td><code>--yolo</code></td><td>等同于 <code>--permission-mode bypassPermissions</code>。不能与以下参数组合使用：<code>--permission-mode</code>。</td></tr><tr><td><code>--redact</code> / <code>--redact=false</code></td><td>为本次会话强制开启或关闭出站脱敏。</td></tr><tr><td><code>-c</code>、<code>--continue</code></td><td>恢复此文件夹中最近的会话，若无则新建。</td></tr><tr><td><code>-r</code>、<code>--resume [QUERY]</code></td><td>选择要恢复的会话，或按路径、ID 或唯一的标题片段恢复。</td></tr><tr><td><code>--copy</code></td><td>与恢复或继续一起使用：在会话副本中继续。</td></tr><tr><td><code>--dir PATH</code></td><td>先切换到该项目文件夹。</td></tr><tr><td><code>--add-dir PATH</code></td><td>授予工具访问另一个文件夹的权限（可重复）。</td></tr><tr><td><code>--allowed-tools RULES</code></td><td>本次会话的额外允许规则，例如 <code>Bash(go test:*)</code>。</td></tr><tr><td><code>--effort LEVEL</code></td><td>覆盖推理强度。</td></tr><tr><td><code>--max-steps N</code></td><td>限制本次会话的工具调用轮数（0 表示自动）。</td></tr></tbody></table></div>
+<p>如需使用终端回滚缓冲区而非全屏界面，请使用 <code>sift-code tui --inline</code>。</p>
+
+<h2 id="headless-runs">无头运行<a class="anchor" href="#headless-runs" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code -p &quot;list the open ports in scans/nmap.xml&quot;
+sift-code run --agent-composition builtin:net-diag &quot;why does 10.0.4.0/24 lose its default route?&quot;
+sift-code run --output-format stream-json --events-jsonl events.jsonl &quot;triage logs/&quot;</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>参数</th><th>含义</th></tr></thead><tbody><tr><td><code>-p</code>、<code>--print</code></td><td>只打印最终响应。</td></tr><tr><td><code>--output-format text|json|stream-json</code></td><td><code>json</code> 打印一个结果对象；<code>stream-json</code> 每行打印一个事件，最后打印结果。</td></tr><tr><td><code>--events-jsonl PATH</code></td><td>写入经过脱敏的 JSONL 事件流。</td></tr><tr><td><code>--metrics PATH</code></td><td>写入 JSON 格式的 token、缓存和费用摘要。</td></tr><tr><td><code>--trajectory PATH</code></td><td>以 JSONL 格式追加完整事件流。</td></tr><tr><td><code>-y</code>、<code>--auto</code></td><td>使用 <code>auto</code> 审批模式，使写入操作可以无人值守地进行。</td></tr><tr><td><code>--resume QUERY</code>、<code>-c</code></td><td>继续之前的会话。</td></tr></tbody></table></div>
+<p>无头运行默认使用 <code>ask</code>，它会拒绝任何需要审批的操作。<code>--auto</code>、<code>--yolo</code> 和 <code>--permission-mode</code> 不能组合使用。<code>plan</code> 模式仅支持交互式。</p>
+
+<h2 id="sift-subcommands">sift 子命令<a class="anchor" href="#sift-subcommands" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>这些命令管理安全与网络工具所依赖的外部组件。它们只写入你的用户配置或缓存。</p>
+<div class="table-wrap"><table><thead><tr><th>命令</th><th>作用</th></tr></thead><tbody><tr><td><code>sift-code doctor sift [--json] [--root DIR]</code></td><td>报告 sift-code 状态：出站脱敏、~/.ssh/config 是否存在、SuzieQ（url 已脱敏、key env、key 是否设置、verify_tls）、Batfish 地址/运行时/内存、Nuclei 范围/速率/隔离/模板、Nornir python/范围/凭据、情报缓存、Volatility 设置、read_only MCP 服务器，以及安装了哪些分诊/系统 CLI。</td></tr><tr><td><code>sift-code intel update</code></td><td>通过已配置的代理下载 CISA KEV 目录（www.cisa.gov）和 EPSS 评分（epss.empiricalsecurity.com）到 &lt;user cache&gt;/sift-code/intel，逐一校验，并将 [sift.intel] dir 保存到用户配置。仅允许重定向到上述主机；每个数据源上限 64 MB。</td></tr><tr><td><code>sift-code intel status</code></td><td>显示已缓存的 KEV 版本/条目数和 EPSS 评分日期及获取时长，或显示 'no feeds cached'。</td></tr><tr><td><code>sift-code volatility status [--root DIR]</code></td><td>显示镜像、是否存在、运行时、RAM/CPU 限制、symbols 目录；出现问题时以退出码 1 退出。</td></tr><tr><td><code>sift-code volatility pull [--root DIR]</code></td><td>根据内嵌配方构建默认镜像 localhost/sift-code-volatility3:2.28.2，或拉取已配置的 [sift.volatility] 镜像。超时 20 分钟。</td></tr><tr><td><code>sift-code volatility stop [--root DIR]</code></td><td>移除标签为 io.sift-code.managed=volatility 的容器。</td></tr><tr><td><code>sift-code batfish status [--root DIR]</code></td><td>显示 Batfish 是否在 127.0.0.1:&lt;port&gt; 上响应、运行时，以及 sift-code 容器数量。不会启动任何内容。</td></tr><tr><td><code>sift-code batfish stop [--root DIR]</code></td><td>仅移除标签为 io.sift-code.managed=batfish 的容器。</td></tr><tr><td><code>sift-code nuclei status</code></td><td>显示 nuclei 路径/版本、模板目录及其时长、范围、速率限制，以及隔离是否可用。未安装 nuclei 时以退出码 1 退出。</td></tr><tr><td><code>sift-code nuclei scope list</code></td><td>列出 [sift.nuclei] 范围（当 'scope' 没有子命令时也是默认行为）。</td></tr><tr><td><code>sift-code nuclei scope add ENTRY...</code></td><td>将主机、*.domain、IP 或 CIDR 条目添加到用户配置（会规范化并转为小写；覆盖所有地址的 CIDR 会被拒绝）。</td></tr><tr><td><code>sift-code nuclei scope remove ENTRY...</code></td><td>从 [sift.nuclei] 范围中移除条目。</td></tr><tr><td><code>sift-code nuclei update-templates</code></td><td>运行 <code>nuclei -update-templates -nc</code>（从 GitHub 下载）。超时 15 分钟。</td></tr><tr><td><code>sift-code nornir setup</code></td><td>使用 uv：<code>uv python install 3.12</code>，在 &lt;user cache&gt;/sift-code/nornir 创建 venv，pip install nornir==3.6.1 nornir-napalm==0.6.0 napalm==5.2.0，保存 [sift.nornir] python。超时 20 分钟。</td></tr><tr><td><code>sift-code nornir status</code></td><td>显示 python 路径（以及是否缺失）、设备范围、凭据环境变量是否已设置，以及沙盒是否可用。</td></tr><tr><td><code>sift-code nornir scope list | add ENTRY... | remove ENTRY...</code></td><td>编辑 [sift.nornir] 范围（条目规则与 Nuclei 范围相同）。范围为空 = 无可访问设备。</td></tr><tr><td><code>sift-code mcp add --preset &lt;name&gt; [--as &lt;server&gt;]</code></td><td>安装已声明并固定版本的只读 MCP 预设（仅 'netbox'）。检查所需环境变量，探测服务器，保存到用户配置。也接受 --preset=&lt;name&gt; 和 --as=&lt;server&gt; 形式。</td></tr></tbody></table></div>
+
+<h2 id="doctor">Doctor 命令<a class="anchor" href="#doctor" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>命令</th><th>报告内容</th></tr></thead><tbody><tr><td><code>sift-code doctor</code></td><td>经脱敏的本地诊断信息。添加 <code>--json</code> 输出 JSON。</td></tr><tr><td><code>sift-code doctor sift</code></td><td>脱敏状态、sift 工具配置、只读 MCP 服务器，以及安装了哪些扫描器。</td></tr><tr><td><code>sift-code doctor capabilities</code></td><td>已加载的技能、命令、钩子、MCP 服务器和指令文件，以及相关问题。<code>--live</code> 还会启动 MCP 服务器进行探测。</td></tr><tr><td><code>sift-code doctor runtime</code></td><td>运行时诊断。</td></tr><tr><td><code>sift-code doctor repair</code></td><td>查找无效配置；<code>--apply</code> 会将其隔离并恢复最近一份有效副本。</td></tr></tbody></table></div>
+
+<h2 id="slash-commands">斜杠命令<a class="anchor" href="#slash-commands" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>输入 <code>/</code> 即可在 TUI 中查看列表，或使用 <code>/help</code>。技能和你的自定义命令也会出现在其中。</p>
+<h3 id="session-commands">会话与上下文<a class="anchor" href="#session-commands" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>命令</th><th>作用</th></tr></thead><tbody><tr><td><code>/agent [id]</code></td><td>列出模式，或在发送第一条消息前选择一个。</td></tr><tr><td><code>/new</code></td><td>开始新会话。</td></tr><tr><td><code>/clear</code></td><td>丢弃当前上下文（会先确认）。</td></tr><tr><td><code>/compact</code></td><td>立即压缩上下文。</td></tr><tr><td><code>/context</code></td><td>显示上下文用量和阈值。</td></tr><tr><td><code>/rewind</code></td><td>将代码、对话或两者回退到之前的轮次。</td></tr><tr><td><code>/branch, /switch, /tree</code></td><td>创建、切换和查看对话分支。</td></tr><tr><td><code>/resume</code></td><td>恢复已保存的会话。</td></tr><tr><td><code>/rename &lt;title&gt;</code></td><td>重命名会话。</td></tr><tr><td><code>/export</code></td><td>将会话导出为 Markdown。</td></tr><tr><td><code>/status</code></td><td>显示会话状态。</td></tr><tr><td><code>/goal &lt;objective&gt;|status|pause|resume|clear</code></td><td>设置或管理长期目标。</td></tr><tr><td><code>/queue</code></td><td>查看和管理排队的后续消息。</td></tr><tr><td><code>/steer &lt;text&gt;</code></td><td>向正在运行的轮次发送引导。</td></tr><tr><td><code>/btw &lt;question&gt;</code></td><td>提一个不会被保存的旁支问题。</td></tr></tbody></table></div>
+<h3 id="model-commands">模型与行为<a class="anchor" href="#model-commands" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>命令</th><th>作用</th></tr></thead><tbody><tr><td><code>/model [ref]</code></td><td>切换模型。</td></tr><tr><td><code>/provider [name]</code></td><td>切换提供商。</td></tr><tr><td><code>/effort [level]</code></td><td>设置推理强度。</td></tr><tr><td><code>/preset [balanced|delivery]</code></td><td>切换执行设置。</td></tr><tr><td><code>/setup</code></td><td>配置模型连接。</td></tr><tr><td><code>/redact [on|off]</code></td><td>显示脱敏状态和次数，或将其开启/关闭。</td></tr><tr><td><code>/sandbox</code></td><td>显示沙盒状态。</td></tr><tr><td><code>/reasoning-language auto|zh|en</code></td><td>可见推理内容的语言。</td></tr><tr><td><code>/language auto|en|zh</code></td><td>界面语言。</td></tr><tr><td><code>/currency auto|CNY|USD</code></td><td>费用显示货币。</td></tr></tbody></table></div>
+<h3 id="extension-commands">技能、工具与记忆<a class="anchor" href="#extension-commands" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>命令</th><th>作用</th></tr></thead><tbody><tr><td><code>/skills [enable|disable &lt;name&gt;]</code></td><td>列出或切换技能。添加 --global 作用于所有项目。</td></tr><tr><td><code>/mcp</code></td><td>打开 MCP 服务器面板。</td></tr><tr><td><code>/hooks</code></td><td>管理钩子。</td></tr><tr><td><code>/docs &lt;query&gt;</code></td><td>搜索此版本附带的文档。</td></tr><tr><td><code>/memory</code></td><td>查看指令和已保存的记忆。</td></tr><tr><td><code>/remember &lt;note&gt;</code></td><td>保存一条记忆笔记。</td></tr><tr><td><code>/forget &lt;name&gt;</code></td><td>归档一条已保存的记忆。</td></tr><tr><td><code>/reload</code></td><td>重新加载工具、技能、命令、钩子和提供商，同时保留会话。</td></tr></tbody></table></div>
+<h3 id="interface-commands">界面<a class="anchor" href="#interface-commands" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>命令</th><th>作用</th></tr></thead><tbody><tr><td><code>/theme [auto|light|dark|&lt;style&gt;]</code></td><td>切换主题。深色样式：graphite、ember、aurora、midnight。浅色：sandstone、porcelain、linen、glacier。</td></tr><tr><td><code>/verbose</code></td><td>切换思考文本显示。</td></tr><tr><td><code>/diff-fold</code></td><td>折叠或展开差异。</td></tr><tr><td><code>/copy</code></td><td>将一条回复复制到剪贴板。</td></tr><tr><td><code>/paste-image</code></td><td>粘贴剪贴板中的图片。</td></tr><tr><td><code>/cls</code></td><td>清屏，保留上下文。</td></tr><tr><td><code>/mouse</code></td><td>切换鼠标捕获。</td></tr><tr><td><code>/version</code></td><td>显示已安装的版本。</td></tr><tr><td><code>/quit</code></td><td>退出。</td></tr></tbody></table></div>
+<p>其他输入形式：<code>!&lt;command&gt;</code> 由你自己运行 shell 命令，不经过模型；<code>@path</code> 附加文件引用；<code># &lt;note&gt;</code> 向项目的常驻指令中添加一行。</p>
+
+<h2 id="keyboard-shortcuts">键盘快捷键<a class="anchor" href="#keyboard-shortcuts" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>按键</th><th>操作</th></tr></thead><tbody><tr><td><kbd>Enter</kbd></td><td>发送（轮次运行时会将其排队为后续消息）。</td></tr><tr><td><kbd>Shift</kbd>+<kbd>Enter</kbd>、<kbd>Alt</kbd>+<kbd>Enter</kbd>、<kbd>Ctrl</kbd>+<kbd>J</kbd></td><td>换行。</td></tr><tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>引导正在运行的轮次。</td></tr><tr><td><kbd>Tab</kbd></td><td>补全。</td></tr><tr><td><kbd>Esc</kbd></td><td>取消正在运行的轮次或清空输入。在空提示符下连按两次 Esc 打开回退。</td></tr><tr><td><kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>循环切换审批模式：read-only、ask、auto、YOLO、plan。</td></tr><tr><td><kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>切换到 YOLO 及切回。</td></tr><tr><td><kbd>Ctrl</kbd>+<kbd>O</kbd></td><td>显示或隐藏推理。</td></tr><tr><td><kbd>Ctrl</kbd>+<kbd>B</kbd></td><td>展开最近一段较长的 shell 输出。</td></tr><tr><td><kbd>Ctrl</kbd>+<kbd>L</kbd></td><td>清除可见的对话记录。</td></tr><tr><td><kbd>PgUp</kbd>、<kbd>PgDn</kbd></td><td>滚动。</td></tr><tr><td><kbd>Ctrl</kbd>+<kbd>V (Alt</kbd>+<kbd>V on Windows)</kbd></td><td>粘贴图片。</td></tr><tr><td><kbd>Ctrl</kbd>+<kbd>C</kbd></td><td>复制所选内容，否则取消，否则清空；在空提示符下按两次退出。</td></tr><tr><td><kbd>Ctrl</kbd>+<kbd>D</kbd></td><td>在空提示符下退出。</td></tr></tbody></table></div>
+<h3 id="approval-keys">审批卡片<a class="anchor" href="#approval-keys" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>按键</th><th>回答</th></tr></thead><tbody><tr><td><kbd>y</kbd></td><td>允许一次。</td></tr><tr><td><kbd>a</kbd></td><td>在本次会话中允许。</td></tr><tr><td><kbd>p</kbd></td><td>始终允许（保存一条规则）。</td></tr><tr><td><kbd>n</kbd> 或 <kbd>Esc</kbd></td><td>拒绝。</td></tr><tr><td><kbd>Enter</kbd></td><td>选择高亮的选项。</td></tr></tbody></table></div>
+
+      </article>
+      <nav class="guide-pager" aria-label="上一页 / 下一页">
+        <a class="pager-prev" href="./skills.html"><small>← 上一页</small><strong>技能</strong></a>
+        <a class="pager-next" href="./workflows.html"><small>下一页 →</small><strong>工作流程</strong></a>
+      </nav>
+    </main>
+
+    <aside class="guide-toc" aria-label="本页内容">
+        <h4>本页内容</h4>
+        <ul>
+          <li><a class="toc-h2" href="#verbs">命令行动词</a></li>
+          <li><a class="toc-h2" href="#interactive-flags">交互式会话参数</a></li>
+          <li><a class="toc-h2" href="#headless-runs">无头运行</a></li>
+          <li><a class="toc-h2" href="#sift-subcommands">sift 子命令</a></li>
+          <li><a class="toc-h2" href="#doctor">Doctor 命令</a></li>
+          <li><a class="toc-h2" href="#slash-commands">斜杠命令</a></li>
+          <li><a class="toc-h3" href="#session-commands">会话与上下文</a></li>
+          <li><a class="toc-h3" href="#model-commands">模型与行为</a></li>
+          <li><a class="toc-h3" href="#extension-commands">技能、工具与记忆</a></li>
+          <li><a class="toc-h3" href="#interface-commands">界面</a></li>
+          <li><a class="toc-h2" href="#keyboard-shortcuts">键盘快捷键</a></li>
+          <li><a class="toc-h3" href="#approval-keys">审批卡片</a></li>
+        </ul>
+    </aside>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>sift-code</strong>
+        <span>MIT 许可证 &middot; 从 <a href="https://github.com/esengine/DeepSeek-Reasonix" target="_blank" rel="noopener">esengine/DeepSeek-Reasonix</a>（<code>v2.61.0</code>）分叉、独立维护的纯终端版本。</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">代码仓库</a>
+        <a href="https://github.com/wyn-cmd/sift-code/releases" target="_blank" rel="noopener">版本发布</a>
+        <a href="https://github.com/wyn-cmd/sift-code/issues" target="_blank" rel="noopener">发现错误？请在 GitHub 上提交 issue。</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../site.js"></script>
+  <script src="./search-index.js"></script>
+  <script src="../../guide.js"></script>
+</body>
+</html>

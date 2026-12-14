@@ -701,7 +701,7 @@ func detectDocumentLanguage(name, content string) string {
 func documentAudience(name string) string {
 	stem := strings.TrimSuffix(strings.TrimSuffix(name, ".md"), ".zh-CN")
 	switch strings.ToUpper(stem) {
-	case "THEME_ASSETS", "STUDIO_RELEASE", "DOCS_STANDARD":
+	case "DOCS_STANDARD":
 		return "maintainer"
 	case "CHECKPOINTS", "SPEC", "TASK_CONTRACT", "TOOL_CONTRACT":
 		return "developer"

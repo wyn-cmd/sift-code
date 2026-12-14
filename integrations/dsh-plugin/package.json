@@ -1,20 +1,20 @@
 {
-  "name": "dsh-plugin-reasonix",
+  "name": "dsh-plugin-sift-code",
   "version": "0.1.0",
-  "description": "Use Reasonix as a subagent in DeepSeek Harness (dsh) through its ACP provider. Configuration only, no code.",
-  "homepage": "https://reasonix.io",
-  "author": "Reasonix",
+  "description": "Use sift-code as a subagent in DeepSeek Harness (dsh) through its ACP provider. Configuration only, no code.",
+  "homepage": "https://github.com/wyn-cmd/sift-code",
+  "author": "wyn-cmd",
   "keywords": [
     "dsh-plugin",
     "deepseek-harness",
-    "reasonix",
+    "sift-code",
     "acp",
     "subagent"
   ],
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/esengine/DeepSeek-Reasonix.git",
+    "url": "git+https://github.com/wyn-cmd/sift-code.git",
     "directory": "integrations/dsh-plugin"
   },
   "files": [

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live-system tools | sift-code Guide</title>
+  <meta name="description" content="Read-only tools that look at real infrastructure: network state in SuzieQ and NetBox, modelled behaviour in Batfish, and memory images in Volatility 3.">
+  <meta property="og:title" content="Live-system tools | sift-code Guide">
+  <meta property="og:type" content="article">
+  <link rel="alternate" hreflang="zh-CN" href="../zh-CN/guide/tools-live.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f14'/%3E%3Cpath d='M6 8h20l-7.5 8.5V24l-5-2.5v-5L6 8z' fill='none' stroke='%232dd4bf' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="../guide.css">
+</head>
+<body data-guide-root="./">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="../index.html" aria-label="sift-code Home">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="#0e141b" stroke="rgba(45,212,191,0.35)" stroke-width="1.2"/>
+          <path d="M7 9h18l-6.8 7.6V23.5l-4.4-2.2v-4.7L7 9z" fill="none" stroke="#2dd4bf" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="16" cy="12" r="1.4" fill="#38bdf8"/>
+        </svg>
+        <span class="brand-name">sift-code</span>
+        <span class="brand-tag">Guide</span>
+      </a>
+
+      <nav class="nav" aria-label="Primary">
+        <a href="./index.html">Guide</a>
+        <a href="./modes.html">Modes</a>
+        <a href="./tools-native.html">Tools</a>
+        <a href="./skills.html">Skills</a>
+        <a href="./cli.html">CLI</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="lang-switch" role="group" aria-label="Language / 语言">
+          <a href="./tools-live.html" hreflang="en" lang="en" aria-current="true">EN</a>
+          <a href="../zh-CN/guide/tools-live.html" hreflang="zh-CN" lang="zh-CN">中文</a>
+        </div>
+        <a class="btn btn-primary" href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          GitHub
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <div class="guide-shell">
+    <aside class="guide-sidebar" aria-label="Guide">
+      <div class="guide-search">
+        <input id="guide-search-input" type="search" placeholder="Search the guide  ( / )" autocomplete="off" aria-label="Search the guide  ( / )">
+        <div id="guide-search-results" class="guide-search-results" role="listbox"></div>
+      </div>
+        <div class="guide-nav-group">
+          <h4>Start</h4>
+          <ul>
+            <li><a href="./index.html">Overview</a></li>
+            <li><a href="./getting-started.html">Getting started</a></li>
+            <li><a href="./modes.html">Modes</a></li>
+          </ul>
+        </div>
+        <div class="guide-nav-group">
+          <h4>Reference</h4>
+          <ul>
+            <li><a href="./tools-native.html">Built-in tools</a></li>
+            <li><a href="./tools-scanners.html">Scanner tools</a></li>
+            <li><a href="./tools-live.html" aria-current="page">Live-system tools</a></li>
+            <li><a href="./tools-active.html">Active tools</a></li>
+            <li><a href="./skills.html">Skills</a></li>
+            <li><a href="./cli.html">CLI & commands</a></li>
+          </ul>
+        </div>
+        <div class="guide-nav-group">
+          <h4>Guides</h4>
+          <ul>
+            <li><a href="./workflows.html">Workflows</a></li>
+            <li><a href="./safety.html">Safety model</a></li>
+            <li><a href="./configuration.html">Configuration</a></li>
+          </ul>
+        </div>
+    </aside>
+    <div class="guide-sidebar-backdrop"></div>
+
+    <main class="guide-main" id="top">
+      <button class="btn btn-secondary guide-menu-btn" type="button" aria-expanded="false">☰ Menu</button>
+      <div class="guide-breadcrumb"><a href="../index.html">sift-code</a> / <a href="./index.html">Guide</a> / Live-system tools</div>
+      <article class="guide-article">
+        <header>
+          <p class="section-kicker">Reference</p>
+          <h1>Live-system tools</h1>
+          <p class="guide-lead">Read-only tools that look at real infrastructure: network state in SuzieQ and NetBox, modelled behaviour in Batfish, and memory images in Volatility 3.</p>
+        </header>
+
+<h2 id="overview">Overview<a class="anchor" href="#overview" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>Tool</th><th>What it does</th></tr></thead><tbody><tr><td><a href="#suzieq_query"><code>suzieq_query</code></a></td><td>Read multi-vendor network operational state from a configured SuzieQ REST server (GET only).</td></tr><tr><td><a href="#batfish_query"><code>batfish_query</code></a></td><td>Model device configs offline with Batfish (parse issues, sessions, routes, ACLs, reachability), optionally comparing before/after.</td></tr><tr><td><a href="#volatility_inspect"><code>volatility_inspect</code></a></td><td>Read-only memory forensics with Volatility 3 in an isolated, networkless container.</td></tr><tr><td><a href="#netbox_mcp_preset"><code>NetBox (MCP preset)</code></a></td><td>Pinned, read-only NetBox MCP server (NetBox Labs netbox-mcp-server 1.5.1): IPAM, DCIM, circuits, changelogs.</td></tr></tbody></table></div>
+<p>Each tool reaches only the endpoint it is configured for. Batfish and Volatility run in local containers that you build or start once, and each start is something you approve.</p>
+<h2 id="network-state">Network state<a class="anchor" href="#network-state" aria-hidden="true" tabindex="-1">#</a></h2>
+<section class="ref-entry">
+<h3 id="suzieq_query"><code>suzieq_query</code> <span class="ref-badges"><span class="pill pill-amber">Live system</span></span><a class="anchor" href="#suzieq_query" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">Read multi-vendor network operational state from a configured SuzieQ REST server (GET only).</p>
+<p>Queries SuzieQ's REST API v2 at &lt;url&gt;/api/v2/&lt;table&gt;/&lt;verb&gt;?&lt;filters&gt;. The model chooses table, verb and filters; the server address comes only from the user config. Read-only tool.</p>
+<dl class="ref-meta"><dt>Modes</dt><dd><span class="badge-cat">net-diag</span> <span class="badge-cat">net-change</span></dd><dt>Setup</dt><dd>Run a SuzieQ REST server you can reach. In the user config (~/.reasonix/config.toml; project reasonix.toml cannot set it): [sift.suzieq] url = &quot;https://suzieq.example:8000&quot; Optional: api_key_env = &quot;NAME&quot; (default SUZIEQ_API_KEY), verify_tls = false to skip certificate checks (default true). Export the API key: export SUZIEQ_API_KEY=... (also read from the Reasonix .env). Check: sift-code doctor sift (shows url, key env, key set, verify_tls). Switch to builtin:net-diag or builtin:net-change.</dd><dt>Approval</dt><dd>None. Read-only; no approval card. The only endpoint is the configured server.</dd><dt>Scope</dt><dd>Reaches only [sift.suzieq] url (http or https). API key sent in the access_token header; redirects are refused (not followed) so the key never travels elsewhere; key is redacted from error text.</dd><dt>Limits</dt><dd>Response body capped at 16 MB (error asks for more filters/columns). Errors are typed: not configured, key missing, request refused (bad table/verb/filter), unauthorized (401/403), query refused (4xx), unavailable (5xx/unreachable/timeout).</dd></dl>
+
+<h4>Parameters</h4>
+<div class="table-wrap"><table><thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead><tbody><tr><td><code>table</code></td><td>string</td><td>yes</td><td>—</td><td>SuzieQ table.<br><small><code>address</code> <code>arpnd</code> <code>bgp</code> <code>device</code> <code>devconfig</code> <code>evpnVni</code> <code>fs</code> <code>interface</code> <code>inventory</code> <code>lldp</code> <code>mac</code> <code>mlag</code> <code>namespace</code> <code>network</code> <code>ospf</code> <code>path</code> <code>route</code> <code>sqPoller</code> <code>topology</code> <code>vlan</code></small></td></tr><tr><td><code>verb</code></td><td>string</td><td>no</td><td><code>show</code></td><td>Verb the table allows.<br><small><code>show</code> <code>summarize</code> <code>unique</code> <code>top</code> <code>assert (bgp, ospf, interface, evpnVni)</code> <code>lpm (route only)</code> <code>find (network only; its only verb)</code></small></td></tr><tr><td><code>filters</code></td><td>object</td><td>no</td><td>—</td><td>SuzieQ query parameters (namespace, hostname, columns, view, start_time, end_time, query_str, state, vrf, peer, prefix, ...). Values: string/number/bool or list. Max 20 keys, 1-50 values each, each value &lt;=512 bytes; key must match ^[A-Za-z][A-Za-z0-9_]{0,39}$; access_token, token, format, verb, request are refused.</td></tr><tr><td><code>max_rows</code></td><td>integer</td><td>no</td><td><code>200</code></td><td>Rows to return.<br><small>max 1000</small></td></tr><tr><td><code>timeout_sec</code></td><td>integer</td><td>no</td><td><code>30</code></td><td>Request timeout in seconds.<br><small>max 120</small></td></tr></tbody></table></div>
+<h4>Output</h4><p>Table rendered as rows titled 'suzieq_query &lt;table&gt; &lt;verb&gt;'. summarize output is flattened to one row per namespace.</p>
+<h4>Example call</h4><div class="code-block"><span class="code-label">json</span><button class="code-copy" type="button">COPY</button><pre><code>{
+  &quot;table&quot;: &quot;bgp&quot;,
+  &quot;verb&quot;: &quot;show&quot;,
+  &quot;filters&quot;: {
+    &quot;hostname&quot;: [
+      &quot;leaf01&quot;
+    ],
+    &quot;state&quot;: &quot;NotEstd&quot;,
+    &quot;columns&quot;: [
+      &quot;hostname&quot;,
+      &quot;peer&quot;,
+      &quot;state&quot;
+    ]
+  }
+}</code></pre></div>
+<h4>Tips</h4><ul><li>Use columns to keep output small.</li><li>Use assert on bgp/ospf/interface/evpnVni for a pass/fail check.</li><li>A redirect error means url must be set to the final address.</li></ul>
+</section>
+<section class="ref-entry">
+<h3 id="netbox_mcp_preset"><code>NetBox (MCP preset)</code> <span class="ref-badges"><span class="pill pill-amber">Live system</span></span><a class="anchor" href="#netbox_mcp_preset" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">Pinned, read-only NetBox MCP server (NetBox Labs netbox-mcp-server 1.5.1): IPAM, DCIM, circuits, changelogs.</p>
+<p>A declared MCP preset (internal/ext/mcpsetup/presets.go). Installs an MCP server entry named 'netbox' running <code>uvx netbox-mcp-server@1.5.1</code> with read_only = true (only tools the server annotates readOnlyHint register) and load = always (MCP tools are inherited by every built-in mode except minimal, which selects none).</p>
+<dl class="ref-meta"><dt>Modes</dt><dd><span class="badge-cat">general</span> <span class="badge-cat">sec-triage</span> <span class="badge-cat">net-diag</span> <span class="badge-cat">sec-active</span> <span class="badge-cat">net-change</span></dd><dt>Setup</dt><dd>Install uv (provides uvx). Export NETBOX_URL and NETBOX_TOKEN (use a read-only NetBox API token); optional NETBOX_VERIFY_SSL (default true). The config stores only ${...} references, not the values. CLI: sift-code mcp add --preset netbox [--as &lt;name&gt;] (required env vars are checked first; the server is probed, then saved to the user config). TUI: open /mcp, press p to list presets, Enter to review, then y (all your projects), l (this project, this machine only) or p (this project, shared in the repo); n cancels. Install is blocked while required env vars are missing. Check: sift-code doctor sift lists read_only MCP servers.</dd><dt>Approval</dt><dd>Installing is an explicit user action (CLI command or TUI review). Tool calls themselves follow normal MCP handling; only read-only tools are registered.</dd><dt>Scope</dt><dd>Talks to NETBOX_URL with NETBOX_TOKEN via the pinned server; env: NETBOX_URL=${NETBOX_URL}, NETBOX_TOKEN=${NETBOX_TOKEN}, VERIFY_SSL=${NETBOX_VERIFY_SSL:-true}.</dd><dt>Limits</dt><dd>Version pinned to 1.5.1. Only preset currently declared: netbox. Adding fails if a server with the same name exists.</dd></dl>
+
+<h4>Parameters</h4>
+<p>No parameters.</p>
+<h4>Output</h4><p>Whatever the NetBox MCP tools return (unknown in detail; defined by the upstream server).</p>
+<h4>Example call</h4><div class="code-block"><span class="code-label">json</span><button class="code-copy" type="button">COPY</button><pre><code>{
+  &quot;command&quot;: &quot;sift-code mcp add --preset netbox&quot;
+}</code></pre></div>
+<h4>Tips</h4><ul><li>Use --as to install a second NetBox under another name.</li><li>Pair with suzieq_query in net-diag for intended (NetBox) vs operational (SuzieQ) state.</li></ul>
+</section>
+<h2 id="modelling">Pre-change modelling<a class="anchor" href="#modelling" aria-hidden="true" tabindex="-1">#</a></h2>
+<section class="ref-entry">
+<h3 id="batfish_query"><code>batfish_query</code> <span class="ref-badges"><span class="pill pill-amber">Live system</span></span><a class="anchor" href="#batfish_query" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">Model device configs offline with Batfish (parse issues, sessions, routes, ACLs, reachability), optionally comparing before/after.</p>
+<p>Zips a workspace folder of configs into a Batfish snapshot, uploads it to a local Batfish container on 127.0.0.1, and runs one allow-listed question. With before_dir it compares two snapshots. Reaches no device.</p>
+<dl class="ref-meta"><dt>Modes</dt><dd><span class="badge-cat">net-diag</span> <span class="badge-cat">net-change</span></dd><dt>Setup</dt><dd>Install podman or docker. Optional [sift.batfish] in user config: runtime = &quot;podman&quot;|&quot;docker&quot; (default: podman, else docker), port = 9996 (default), memory = &quot;8g&quot; (default; format like 8g). No pull step: on first use, if nothing answers on the port, you are asked to approve starting the container; the image is downloaded if missing. Manage: sift-code batfish status | sift-code batfish stop.</dd><dt>Approval</dt><dd>Starting the container needs a fresh human approval every time it is not already running (no approval mode bypasses it, no grant persists). Card text: 'A tool wants to start a local container with &lt;runtime&gt;: batfish/batfish 2026.08.27.3685 (&lt;digest&gt;), published only on 127.0.0.1:&lt;port&gt;, memory limit &lt;memory&gt;. batfish_query models network configs offline; no host folder is mounted and the image is downloaded if missing. Allow it?' With no approver attached, the call fails. Queries against a running service need no approval.</dd><dt>Scope</dt><dd>Only http://127.0.0.1:&lt;port&gt;. Container: name sift-code-batfish, label io.sift-code.managed=batfish, published on loopback only, no mounts, --cap-drop ALL, no-new-privileges, --pids-limit 4096, --memory from config, --rm. Image pinned: docker.io/batfish/batfish@sha256:7909378197c5a3974f2e8180af58cef0ca17b74d1cd9ba39f2d1fddb64737e55. An existing service already answering on the port is used as-is.</dd><dt>Limits</dt><dd>Snapshot: max 5000 files, 16 MB per file, 128 MB total; symlinks and dot-entries skipped; folder must resolve inside the workspace. Container readiness wait 3 minutes.</dd></dl>
+
+<h4>Parameters</h4>
+<div class="table-wrap"><table><thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead><tbody><tr><td><code>question</code></td><td>string</td><td>yes</td><td>—</td><td>Batfish question name.<br><small><code>initIssues</code> <code>fileParseStatus</code> <code>parseWarning</code> <code>undefinedReferences</code> <code>unusedStructures</code> <code>nodeProperties</code> <code>interfaceProperties</code> <code>ipOwners</code> <code>layer3Edges</code> <code>bgpEdges</code> <code>ospfEdges</code> <code>bgpPeerConfiguration</code> <code>bgpSessionStatus</code> <code>bgpSessionCompatibility</code> <code>ospfSessionCompatibility</code> <code>routes</code> <code>bgpRib</code> <code>lpmRoutes</code> <code>filterLineReachability</code> <code>searchFilters</code> <code>testFilters</code> <code>traceroute</code> <code>reachability</code> <code>detectLoops</code> <code>differentialReachability</code> <code>compareFilters</code></small></td></tr><tr><td><code>config_dir</code></td><td>string</td><td>yes</td><td>—</td><td>Workspace-relative folder of configs (proposed state). A folder with configs/, hosts/, iptables/, aws_configs/, azure_configs/, batfish/, sonic_configs/ or checkpoint_management/ is uploaded as a snapshot layout; otherwise every file is treated as a device config.</td></tr><tr><td><code>before_dir</code></td><td>string</td><td>no</td><td>—</td><td>Workspace-relative folder with current configs; answer compares the two. Required by differentialReachability and compareFilters.</td></tr><tr><td><code>parameters</code></td><td>object</td><td>no</td><td>—</td><td>The question's own declared variables only (e.g. {&quot;nodes&quot;:&quot;/leaf/&quot;}); each value &lt;=4 KB; undeclared names are refused; required ones must be given.</td></tr><tr><td><code>max_rows</code></td><td>integer</td><td>no</td><td><code>200</code></td><td>Rows to return.<br><small>max 1000</small></td></tr><tr><td><code>timeout_sec</code></td><td>integer</td><td>no</td><td><code>300</code></td><td>Time for parsing and answering; container start not counted.<br><small>max 1800</small></td></tr></tbody></table></div>
+<h4>Output</h4><p>First answer table, labelled 'batfish_query &lt;question&gt; on &lt;config_dir&gt; (&lt;n&gt; files[, compared with &lt;before_dir&gt;, &lt;m&gt; files][; k symlinks or hidden files skipped])'.</p>
+<h4>Example call</h4><div class="code-block"><span class="code-label">json</span><button class="code-copy" type="button">COPY</button><pre><code>{
+  &quot;question&quot;: &quot;bgpSessionStatus&quot;,
+  &quot;config_dir&quot;: &quot;configs/proposed&quot;,
+  &quot;before_dir&quot;: &quot;configs/current&quot;
+}</code></pre></div>
+<h4>Tips</h4><ul><li>Run initIssues/fileParseStatus first to see whether configs parsed.</li><li>Use before_dir to see what a change does before pushing it with nornir_change.</li><li>sift-code batfish stop removes only containers sift-code started.</li></ul>
+</section>
+<h2 id="memory-forensics">Memory forensics<a class="anchor" href="#memory-forensics" aria-hidden="true" tabindex="-1">#</a></h2>
+<section class="ref-entry">
+<h3 id="volatility_inspect"><code>volatility_inspect</code> <span class="ref-badges"><span class="pill pill-amber">Live system</span></span><a class="anchor" href="#volatility_inspect" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">Read-only memory forensics with Volatility 3 in an isolated, networkless container.</p>
+<p>Runs one allow-listed Volatility 3 plugin against a memory image in the workspace, with the image bind-mounted read-only, --network none, offline mode and resource limits. Returns parsed JSON rows. Credential-dumping plugins (hashdump, cachedump, lsadump) and dump flags are excluded.</p>
+<dl class="ref-meta"><dt>Modes</dt><dd><span class="badge-cat">sec-triage</span></dd><dt>Setup</dt><dd>Install podman or docker. Run once: sift-code volatility pull (builds localhost/sift-code-volatility3:2.28.2 from a recipe embedded in the binary; a custom [sift.volatility] image is pulled instead). Optional [sift.volatility] in user config: runtime (podman|docker), image, memory (default 4g), cpus (default 2; 0.25-64), symbols_dir (existing local ISF symbol folder, mounted read-only). Check: sift-code volatility status. Switch to builtin:sec-triage.</dd><dt>Approval</dt><dd>None. Read-only tool, no approval card. The image must already be present locally (--pull never).</dd><dt>Scope</dt><dd>No network (--network none, Volatility --offline; never fetches remote symbols). Mounts only the memory image (read-only, at /evidence/image) and optional symbols_dir (read-only). Container: --read-only, tmpfs /tmp 256m noexec, --cap-drop ALL, no-new-privileges, --pids-limit 256, SELinux label=disable, label io.sift-code.managed=volatility, name sift-code-vol-&lt;random&gt;, --rm.</dd><dt>Limits</dt><dd>stdout capped at 16 MiB (note asks to narrow with pid/filter). Timed-out containers are removed. If symbols are missing, the error suggests setting [sift.volatility] symbols_dir.</dd></dl>
+
+<h4>Parameters</h4>
+<div class="table-wrap"><table><thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead><tbody><tr><td><code>image</code></td><td>string</td><td>yes</td><td>—</td><td>Workspace-relative memory image path (.raw, .mem, .dmp, .vmem, .lime, .elf). Must be a non-empty regular file inside the workspace after symlink resolution; no commas/newlines in the path.</td></tr><tr><td><code>plugin</code></td><td>string</td><td>yes</td><td>—</td><td>Allow-listed plugin.<br><small><code>banners.Banners</code> <code>isfinfo.IsfInfo</code> <code>windows.info</code> <code>windows.pslist</code> <code>windows.pstree</code> <code>windows.psscan</code> <code>windows.cmdline</code> <code>windows.netscan</code> <code>windows.netstat</code> <code>windows.dlllist</code> <code>windows.malfind</code> <code>windows.handles</code> <code>windows.filescan</code> <code>windows.envars</code> <code>windows.svcscan</code> <code>windows.modules</code> <code>windows.modscan</code> <code>windows.ssdt</code> <code>windows.ldrmodules</code> <code>windows.getsids</code> <code>windows.privileges</code> <code>windows.registry.hivelist</code> <code>windows.registry.printkey</code> <code>windows.scheduled_tasks</code> <code>linux.pslist</code> <code>linux.pstree</code> <code>linux.psscan</code> <code>linux.bash</code> <code>linux.sockstat</code> <code>linux.lsof</code> <code>linux.lsmod</code> <code>linux.elfs</code> <code>linux.envars</code> <code>linux.mountinfo</code> <code>linux.proc</code> <code>linux.check_syscall</code> <code>linux.check_modules</code> <code>linux.hidden_modules</code> <code>linux.malfind</code> <code>mac.pslist</code> <code>mac.pstree</code> <code>mac.bash</code> <code>mac.netstat</code> <code>mac.lsof</code> <code>mac.lsmod</code> <code>mac.mount</code> <code>mac.malfind</code> <code>mac.check_syscall</code></small></td></tr><tr><td><code>pid</code></td><td>integer</td><td>no</td><td>—</td><td>Process filter; only process-scoped plugins accept it (e.g. pslist, pstree, psscan, cmdline, dlllist, malfind, handles, envars, ldrmodules, getsids, privileges, linux.bash/sockstat/lsof/elfs/mountinfo/proc, mac.pslist/pstree/bash/lsof/malfind).</td></tr><tr><td><code>key</code></td><td>string</td><td>no</td><td>—</td><td>Registry key path; only windows.registry.printkey accepts it. Characters limited to letters, digits, _ \ . - space /; may not start with -.</td></tr><tr><td><code>filter</code></td><td>string</td><td>no</td><td>—</td><td>Case-insensitive substring filter on parsed rows, applied before max_rows.</td></tr><tr><td><code>max_rows</code></td><td>integer</td><td>no</td><td><code>200</code></td><td>Rows to return.<br><small>max 1000</small></td></tr><tr><td><code>timeout_seconds</code></td><td>integer</td><td>no</td><td><code>120</code></td><td>Container timeout.<br><small>max 600</small></td></tr></tbody></table></div>
+<h4>Output</h4><p>Rows labelled 'volatility &lt;plugin&gt; (&lt;file&gt;)' or with filter '... filter=&quot;x&quot; matched n/m'. __children trees are flattened with a depth column.</p>
+<h4>Example call</h4><div class="code-block"><span class="code-label">json</span><button class="code-copy" type="button">COPY</button><pre><code>{
+  &quot;image&quot;: &quot;evidence/host1.mem&quot;,
+  &quot;plugin&quot;: &quot;windows.pslist&quot;,
+  &quot;filter&quot;: &quot;powershell&quot;
+}</code></pre></div>
+<h4>Tips</h4><ul><li>Start with windows.info / banners.Banners to identify the OS.</li><li>Use pid and filter to keep output under the row cap.</li><li>sift-code volatility stop removes stray labelled containers.</li></ul>
+</section>
+<h2 id="settings">Settings these tools read<a class="anchor" href="#settings" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>All [sift.*] keys are user/global only (~/.reasonix/config.toml); a project reasonix.toml setting them is ignored. In internal/contract/settings/declare.go each is Class Guarded (the model can only point at it, never write it), Effect OnOpen (takes effect when a session opens; scopes are re-read from user config on every tool call).</p>
+<div class="table-wrap"><table><thead><tr><th>Key</th><th>Type</th><th>Default</th><th>Used by</th></tr></thead><tbody><tr><td><code>sift.suzieq.url</code></td><td>string</td><td>unset</td><td>suzieq_query</td></tr><tr><td><code>sift.suzieq.api_key_env</code></td><td>string</td><td>SUZIEQ_API_KEY</td><td>suzieq_query</td></tr><tr><td><code>sift.suzieq.verify_tls</code></td><td>bool</td><td>true</td><td>suzieq_query</td></tr><tr><td><code>sift.batfish.runtime</code></td><td>string</td><td>auto (podman, else docker)</td><td>batfish_query</td></tr><tr><td><code>sift.batfish.port</code></td><td>int</td><td>9996</td><td>batfish_query</td></tr><tr><td><code>sift.batfish.memory</code></td><td>string</td><td>8g</td><td>batfish_query</td></tr><tr><td><code>sift.intel.dir</code></td><td>string</td><td>unset (set by intel update)</td><td>trivy_scan, ioc_extract (not in this list)</td></tr><tr><td><code>sift.volatility.runtime</code></td><td>string</td><td>auto (podman, else docker)</td><td>volatility_inspect</td></tr><tr><td><code>sift.volatility.image</code></td><td>string</td><td>localhost/sift-code-volatility3:2.28.2</td><td>volatility_inspect</td></tr><tr><td><code>sift.volatility.memory</code></td><td>string</td><td>4g</td><td>volatility_inspect</td></tr><tr><td><code>sift.volatility.cpus</code></td><td>string</td><td>2</td><td>volatility_inspect</td></tr><tr><td><code>sift.volatility.symbols_dir</code></td><td>string</td><td>unset</td><td>volatility_inspect</td></tr></tbody></table></div>
+
+      </article>
+      <nav class="guide-pager" aria-label="Previous / Next">
+        <a class="pager-prev" href="./tools-scanners.html"><small>← Previous</small><strong>Scanner tools</strong></a>
+        <a class="pager-next" href="./tools-active.html"><small>Next →</small><strong>Active tools</strong></a>
+      </nav>
+    </main>
+
+    <aside class="guide-toc" aria-label="On this page">
+        <h4>On this page</h4>
+        <ul>
+          <li><a class="toc-h2" href="#overview">Overview</a></li>
+          <li><a class="toc-h2" href="#network-state">Network state</a></li>
+          <li><a class="toc-h3" href="#suzieq_query">suzieq_query</a></li>
+          <li><a class="toc-h3" href="#netbox_mcp_preset">NetBox (MCP preset)</a></li>
+          <li><a class="toc-h2" href="#modelling">Pre-change modelling</a></li>
+          <li><a class="toc-h3" href="#batfish_query">batfish_query</a></li>
+          <li><a class="toc-h2" href="#memory-forensics">Memory forensics</a></li>
+          <li><a class="toc-h3" href="#volatility_inspect">volatility_inspect</a></li>
+          <li><a class="toc-h2" href="#settings">Settings these tools read</a></li>
+        </ul>
+    </aside>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>sift-code</strong>
+        <span>MIT License &middot; Independent terminal-only continuation forked from <a href="https://github.com/esengine/DeepSeek-Reasonix" target="_blank" rel="noopener">esengine/DeepSeek-Reasonix</a> (<code>v2.61.0</code>).</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">Repository</a>
+        <a href="https://github.com/wyn-cmd/sift-code/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/wyn-cmd/sift-code/issues" target="_blank" rel="noopener">Found a mistake? Open an issue on GitHub.</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../site.js"></script>
+  <script src="./search-index.js"></script>
+  <script src="../guide.js"></script>
+</body>
+</html>

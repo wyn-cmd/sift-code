@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skills | sift-code Guide</title>
+  <meta name="description" content="Skills are written playbooks that drive the tools for you: which to run, in what order, what to check, and how to report. sift-code ships 20 of them.">
+  <meta property="og:title" content="Skills | sift-code Guide">
+  <meta property="og:type" content="article">
+  <link rel="alternate" hreflang="zh-CN" href="../zh-CN/guide/skills.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f14'/%3E%3Cpath d='M6 8h20l-7.5 8.5V24l-5-2.5v-5L6 8z' fill='none' stroke='%232dd4bf' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="../guide.css">
+</head>
+<body data-guide-root="./">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="../index.html" aria-label="sift-code Home">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="#0e141b" stroke="rgba(45,212,191,0.35)" stroke-width="1.2"/>
+          <path d="M7 9h18l-6.8 7.6V23.5l-4.4-2.2v-4.7L7 9z" fill="none" stroke="#2dd4bf" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="16" cy="12" r="1.4" fill="#38bdf8"/>
+        </svg>
+        <span class="brand-name">sift-code</span>
+        <span class="brand-tag">Guide</span>
+      </a>
+
+      <nav class="nav" aria-label="Primary">
+        <a href="./index.html">Guide</a>
+        <a href="./modes.html">Modes</a>
+        <a href="./tools-native.html">Tools</a>
+        <a href="./skills.html">Skills</a>
+        <a href="./cli.html">CLI</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="lang-switch" role="group" aria-label="Language / 语言">
+          <a href="./skills.html" hreflang="en" lang="en" aria-current="true">EN</a>
+          <a href="../zh-CN/guide/skills.html" hreflang="zh-CN" lang="zh-CN">中文</a>
+        </div>
+        <a class="btn btn-primary" href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          GitHub
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <div class="guide-shell">
+    <aside class="guide-sidebar" aria-label="Guide">
+      <div class="guide-search">
+        <input id="guide-search-input" type="search" placeholder="Search the guide  ( / )" autocomplete="off" aria-label="Search the guide  ( / )">
+        <div id="guide-search-results" class="guide-search-results" role="listbox"></div>
+      </div>
+        <div class="guide-nav-group">
+          <h4>Start</h4>
+          <ul>
+            <li><a href="./index.html">Overview</a></li>
+            <li><a href="./getting-started.html">Getting started</a></li>
+            <li><a href="./modes.html">Modes</a></li>
+          </ul>
+        </div>
+        <div class="guide-nav-group">
+          <h4>Reference</h4>
+          <ul>
+            <li><a href="./tools-native.html">Built-in tools</a></li>
+            <li><a href="./tools-scanners.html">Scanner tools</a></li>
+            <li><a href="./tools-live.html">Live-system tools</a></li>
+            <li><a href="./tools-active.html">Active tools</a></li>
+            <li><a href="./skills.html" aria-current="page">Skills</a></li>
+            <li><a href="./cli.html">CLI & commands</a></li>
+          </ul>
+        </div>
+        <div class="guide-nav-group">
+          <h4>Guides</h4>
+          <ul>
+            <li><a href="./workflows.html">Workflows</a></li>
+            <li><a href="./safety.html">Safety model</a></li>
+            <li><a href="./configuration.html">Configuration</a></li>
+          </ul>
+        </div>
+    </aside>
+    <div class="guide-sidebar-backdrop"></div>
+
+    <main class="guide-main" id="top">
+      <button class="btn btn-secondary guide-menu-btn" type="button" aria-expanded="false">☰ Menu</button>
+      <div class="guide-breadcrumb"><a href="../index.html">sift-code</a> / <a href="./index.html">Guide</a> / Skills</div>
+      <article class="guide-article">
+        <header>
+          <p class="section-kicker">Reference</p>
+          <h1>Skills</h1>
+          <p class="guide-lead">Skills are written playbooks that drive the tools for you: which to run, in what order, what to check, and how to report. sift-code ships 20 of them.</p>
+        </header>
+
+<h2 id="running-a-skill">Running a skill<a class="anchor" href="#running-a-skill" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Type the skill name as a slash command, followed by what it should work on:</p>
+<div class="code-block"><span class="code-label">TUI</span><button class="code-copy" type="button">COPY</button><pre><code>/sec-audit focus on auth/ and the CI workflows
+/pcap-hunt captures/incident-0412.pcapng
+/ctf challenges/baby-rev/</code></pre></div>
+<ul>
+  <li><strong>Subagent skills</strong> (most of them) run as an isolated sub-agent. Their tool calls stay out of your conversation and only the final report comes back. Read-only skills run with the read-only tool set.</li>
+  <li><strong>Inline skills</strong> (<code>/web-scan</code>, <code>/network-change-review</code>, <code>/reasonix-guide</code>) run in your conversation so you see every approval card.</li>
+  <li>The built-in skills are <em>manual</em>: the model does not pick them up unprompted, but you, or the model when you ask it to, can call any of them by name.</li>
+  <li>Run a skill in the mode it is built for (the <em>Best mode</em> line). In a mode without its tools, the skill reports what it could not cover.</li>
+</ul>
+<div class="callout callout-tip"><span class="callout-title">Reports map to MITRE ATT&amp;CK</span><p>Where it fits, the security skills tag findings with MITRE ATT&amp;CK techniques, grade severity, and end with what was checked and what was not.</p></div>
+<h2 id="all-skills">All skills at a glance<a class="anchor" href="#all-skills" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>Skill</th><th>Group</th><th>Runs as</th><th>What it does</th></tr></thead><tbody><tr><td><a href="#skill-sec-audit"><code>/sec-audit</code></a></td><td>Security triage</td><td>subagent, read-only</td><td>Read-only security audit of a codebase and its configs for secrets, CI/MCP hygiene, auth/authz flaws, injection, and unsafe defaults.</td></tr><tr><td><a href="#skill-incident-triage"><code>/incident-triage</code></a></td><td>Security triage</td><td>subagent, read-only</td><td>Read-only triage of incident artifacts (logs, auth bursts, captures, memory images, timelines) into a UTC timeline with defanged IOCs.</td></tr><tr><td><a href="#skill-container-image-audit"><code>/container-image-audit</code></a></td><td>Security triage</td><td>subagent, read-only</td><td>Read-only Trivy audit of Dockerfiles, Compose files, Helm charts and Kubernetes manifests for misconfiguration, baked-in secrets and vulnerable packages.</td></tr><tr><td><a href="#skill-k8s-audit"><code>/k8s-audit</code></a></td><td>Security triage</td><td>subagent, read-only</td><td>Read-only Kubernetes review combining the CIS benchmark on a node (kube_bench) with Trivy misconfiguration scans of manifests, Helm charts and Kustomize output.</td></tr><tr><td><a href="#skill-linux-host-triage"><code>/linux-host-triage</code></a></td><td>Security triage</td><td>subagent, read-only</td><td>Read-only hunt for persistence, privilege escalation and unexpected network exposure on a live Linux host using osquery and its logs.</td></tr><tr><td><a href="#skill-mem-forensics"><code>/mem-forensics</code></a></td><td>Security triage</td><td>subagent, read-only</td><td>Read-only memory image triage with volatility_inspect in an isolated, networkless container.</td></tr><tr><td><a href="#skill-vuln-prioritise"><code>/vuln-prioritise</code></a></td><td>Security triage</td><td>subagent, read-only</td><td>Turns a dependency or image vulnerability scan into a short ordered fix list using KEV, EPSS, reachability and fix availability rather than CVSS alone.</td></tr><tr><td><a href="#skill-web-log-intrusion"><code>/web-log-intrusion</code></a></td><td>Security triage</td><td>subagent, read-only</td><td>Read-only investigation of web server and WAF access logs for exploitation attempts, web shells and successful compromise.</td></tr><tr><td><a href="#skill-detection-rule"><code>/detection-rule</code></a></td><td>Security triage</td><td>subagent</td><td>Drafts a Sigma rule for an observed behaviour, validates it and tests it against attack and benign log samples with sigma_check.</td></tr><tr><td><a href="#skill-ctf"><code>/ctf</code></a></td><td>CTF &amp; reverse engineering</td><td>subagent</td><td>Routes a CTF challenge to the right static-analysis workflow (rev, pwn, crypto, forensics, web or OSINT) and drives it to a flag.</td></tr><tr><td><a href="#skill-ctf-rev"><code>/ctf-rev</code></a></td><td>CTF &amp; reverse engineering</td><td>subagent, read-only</td><td>Static reverse engineering of a CTF or malware binary: triage, disassembly, logic recovery and memory-safety bug explanation.</td></tr><tr><td><a href="#skill-ctf-crypto"><code>/ctf-crypto</code></a></td><td>CTF &amp; reverse engineering</td><td>subagent, read-only</td><td>Analyses a cryptography CTF challenge: identifies the scheme from its source, names the weakness class and plans the recovery.</td></tr><tr><td><a href="#skill-ctf-forensics"><code>/ctf-forensics</code></a></td><td>CTF &amp; reverse engineering</td><td>subagent, read-only</td><td>Works a forensics CTF challenge by carving and inspecting pcaps, disk images, memory dumps, documents and images for hidden data.</td></tr><tr><td><a href="#skill-pcap-hunt"><code>/pcap-hunt</code></a></td><td>Network</td><td>subagent, read-only</td><td>Read-only packet capture investigation with pure-Go pcap_inspect, deepened with tshark or pcap-triage when needed.</td></tr><tr><td><a href="#skill-dns-exfil-hunt"><code>/dns-exfil-hunt</code></a></td><td>Network</td><td>subagent, read-only</td><td>Read-only hunt for DNS tunnelling, exfiltration and DNS-based C2 in a packet capture.</td></tr><tr><td><a href="#skill-linux-net-diag"><code>/linux-net-diag</code></a></td><td>Network</td><td>subagent, read-only</td><td>Systematic read-only diagnosis of Linux host networking and connectivity, bottom-up from L2 to L7.</td></tr><tr><td><a href="#skill-net-review"><code>/net-review</code></a></td><td>Network</td><td>subagent, read-only</td><td>Read-only review of network configs, firewalls, ACLs, routing and Kubernetes NetworkPolicy for blast radius, lockouts, shadowed rules and weak crypto.</td></tr><tr><td><a href="#skill-web-scan"><code>/web-scan</code></a></td><td>Active</td><td>inline</td><td>Approval-gated Nuclei scan of one live target, from a quick pass to a written report.</td></tr><tr><td><a href="#skill-network-change-review"><code>/network-change-review</code></a></td><td>Active</td><td>inline</td><td>Plans, models and applies one device configuration change with Batfish and Nornir, through to an approved, verified commit.</td></tr><tr><td><a href="#skill-reasonix-guide"><code>/reasonix-guide</code></a></td><td>General</td><td>inline</td><td>Inline self-diagnostics guide for configuring and troubleshooting skills, commands, hooks, MCP servers and instruction files.</td></tr></tbody></table></div>
+<h2 id="security-triage">Security triage<a class="anchor" href="#security-triage" aria-hidden="true" tabindex="-1">#</a></h2>
+<section class="ref-entry">
+<h3 id="skill-sec-audit"><code>/sec-audit</code> <span class="ref-badges"><span class="pill pill-teal">read-only</span><span class="badge-cat">subagent</span></span><a class="anchor" href="#skill-sec-audit" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">Read-only security audit of a codebase and its configs for secrets, CI/MCP hygiene, auth/authz flaws, injection, and unsafe defaults.</p>
+<dl class="ref-meta">
+<dt>Use for</dt><dd>Auditing a whole repository or workspace before release or after a suspected leak.</dd>
+
+<dt>Best mode</dt><dd>builtin:sec-triage</dd>
+<dt>Drives</dt><dd><code>secret_scan</code>, <code>config_audit</code>, <code>semgrep_scan</code>, <code>gitleaks_scan</code>, <code>trivy_scan</code>, <code>sift_tool</code>, <code>glob</code>, <code>grep</code>, <code>read_file</code>, wyn-cmd scanners if installed: entropy-scan, env-audit, mcp-config-audit, workflow-pin-audit, agent-skill-audit</dd>
+<dt>Boundaries</dt><dd>Never modifies files or executes untrusted code; never prints raw secrets (masked or [REDACTED:...]); trivy_scan stays offline unless the user accepts update_db: true.</dd>
+</dl>
+<h4>Workflow</h4>
+<ol><li>Run secret_scan, config_audit, semgrep_scan, gitleaks_scan (git history) and trivy_scan (vuln, misconfig, secret)</li><li>List any scanner reported as not installed under coverage</li><li>Check sift_tool list for installed wyn-cmd scanners and run relevant ones</li><li>Review auth, authz, input validation, injection, SSRF/path traversal and crypto with glob/grep/read_file</li><li>Write the severity-grouped report</li></ol>
+<h4>Report</h4><p>Findings grouped Critical/High/Medium/Low/Info, each with path:line, root cause, impact and remediation; ends with what was checked and what was not covered.</p>
+<h4>Example</h4><div class="code-block"><span class="code-label">prompt</span><button class="code-copy" type="button">COPY</button><pre><code>/sec-audit review this repo before we open-source it</code></pre></div>
+</section>
+<section class="ref-entry">
+<h3 id="skill-incident-triage"><code>/incident-triage</code> <span class="ref-badges"><span class="pill pill-teal">read-only</span><span class="badge-cat">subagent</span></span><a class="anchor" href="#skill-incident-triage" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">Read-only triage of incident artifacts (logs, auth bursts, captures, memory images, timelines) into a UTC timeline with defanged IOCs.</p>
+<dl class="ref-meta">
+<dt>Use for</dt><dd>An incident folder of logs, JSONL, PCAP, EVTX, HAR or config snapshots needs a first-pass timeline.</dd>
+
+<dt>Best mode</dt><dd>builtin:sec-triage</dd>
+<dt>Drives</dt><dd><code>ls</code>, <code>glob</code>, <code>log_triage</code>, <code>secret_scan</code>, <code>yara_scan</code>, <code>volatility_inspect</code>, <code>pcap_inspect</code>, <code>tshark_inspect</code>, <code>osquery_query</code>, <code>sift_tool</code>, <code>ioc_extract</code>, <code>sigma_check</code>, wyn-cmd CLIs if installed: pcap-triage, evtx-triage, logsentinel, authlog-sessions, incident-timeline, har-sanitize</dd>
+<dt>Boundaries</dt><dd>Strictly read-only; never executes scripts, binaries or archives found in the incident directory; recommends containment without mutating evidence.</dd>
+</dl>
+<h4>Workflow</h4>
+<ol><li>Inventory artifacts with ls/glob</li><li>Summarise large logs with log_triage before reading raw files</li><li>Run secret_scan, yara_scan, volatility_inspect, pcap_inspect/tshark_inspect or osquery_query as the artifacts call for</li><li>Use installed wyn-cmd tools for specialised formats and ioc_extract for indicators</li><li>Draft a Sigma rule for confirmed patterns (see /detection-rule)</li><li>Correlate into a UTC timeline and report</li></ol>
+<h4>Report</h4><p>UTC timeline with file:line references, defanged IOC list, hypotheses labelled High/Medium/Low confidence, recommended containment and next checks.</p>
+<h4>Example</h4><div class="code-block"><span class="code-label">prompt</span><button class="code-copy" type="button">COPY</button><pre><code>/incident-triage incidents/2026-12-10-vpn-breach/</code></pre></div>
+</section>
+<section class="ref-entry">
+<h3 id="skill-container-image-audit"><code>/container-image-audit</code> <span class="ref-badges"><span class="pill pill-teal">read-only</span><span class="badge-cat">subagent</span></span><a class="anchor" href="#skill-container-image-audit" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">Read-only Trivy audit of Dockerfiles, Compose files, Helm charts and Kubernetes manifests for misconfiguration, baked-in secrets and vulnerable packages.</p>
+<dl class="ref-meta">
+<dt>Use for</dt><dd>Reviewing container build files and manifests in the workspace.</dd>
+<dt>Not for</dt><dd>Whole-codebase audits (use sec-audit).</dd>
+<dt>Best mode</dt><dd>builtin:sec-triage</dd>
+<dt>Drives</dt><dd><code>glob</code>, trivy_scan (misconfig, secret, vuln), <code>secret_scan</code></dd>
+<dt>Boundaries</dt><dd>Never builds or runs an image; trivy_scan is offline unless the user accepts update_db: true.</dd>
+</dl>
+<h4>Workflow</h4>
+<ol><li>Find Dockerfile*, compose files, Chart.yaml and manifests with glob</li><li>Run trivy_scan mode misconfig per folder (root user, privileged, host mounts, limits, unpinned images)</li><li>Run trivy_scan mode secret and secret_scan on the same paths</li><li>Run trivy_scan mode vuln on lock files and manifests, HIGH/CRITICAL first</li><li>Report with fixes and ATT&amp;CK mapping</li></ol>
+<h4>Report</h4><p>Findings by severity with path:line, a concrete Dockerfile/manifest fix, whether it blocks deployment, and ATT&amp;CK mapping (T1611, T1552.001, T1525).</p>
+<h4>Example</h4><div class="code-block"><span class="code-label">prompt</span><button class="code-copy" type="button">COPY</button><pre><code>/container-image-audit deploy/</code></pre></div>
+</section>
+<section class="ref-entry">
+<h3 id="skill-k8s-audit"><code>/k8s-audit</code> <span class="ref-badges"><span class="pill pill-teal">read-only</span><span class="badge-cat">subagent</span></span><a class="anchor" href="#skill-k8s-audit" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">Read-only Kubernetes review combining the CIS benchmark on a node (kube_bench) with Trivy misconfiguration scans of manifests, Helm charts and Kustomize output.</p>
+<dl class="ref-meta">
+<dt>Use for</dt><dd>Hardening a cluster or reviewing workloads before deployment.</dd>
+
+<dt>Best mode</dt><dd>builtin:sec-triage</dd>
+<dt>Drives</dt><dd><code>kube_bench</code>, trivy_scan (misconfig), <code>grep</code>, <code>read_file</code></dd>
+<dt>Boundaries</dt><dd>Changes neither the cluster nor the workload definitions; skips kube_bench on a laptop and says so.</dd>
+</dl>
+<h4>Workflow</h4>
+<ol><li>Establish what is in reach: manifests always; kube_bench only on a control-plane or worker node</li><li>Run kube_bench with targets matching the node role; report WARNs that could not run as missing coverage</li><li>Run trivy_scan misconfig on manifest folders, prioritising privileged/host access, root, capabilities, limits, NetworkPolicies, service-account tokens</li><li>Review RBAC manifests for wildcards, escalate/bind/impersonate, secret writes, cluster-admin bindings</li><li>Report</li></ol>
+<h4>Report</h4><p>Findings by severity with CIS id or manifest path:line, risk and exact fix; node and workload findings kept separate; list of what could not be checked and why.</p>
+<h4>Example</h4><div class="code-block"><span class="code-label">prompt</span><button class="code-copy" type="button">COPY</button><pre><code>/k8s-audit k8s/overlays/prod</code></pre></div>
+</section>
+<section class="ref-entry">
+<h3 id="skill-linux-host-triage"><code>/linux-host-triage</code> <span class="ref-badges"><span class="pill pill-teal">read-only</span><span class="badge-cat">subagent</span></span><a class="anchor" href="#skill-linux-host-triage" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">Read-only hunt for persistence, privilege escalation and unexpected network exposure on a live Linux host using osquery and its logs.</p>
+<dl class="ref-meta">
+<dt>Use for</dt><dd>A Linux host is suspected compromised.</dd>
+<dt>Not for</dt><dd>Connectivity problems (use linux-net-diag).</dd>
+<dt>Best mode</dt><dd>builtin:sec-triage</dd>
+<dt>Drives</dt><dd><code>osquery_query</code>, <code>log_triage</code></dd>
+<dt>Boundaries</dt><dd>Never kills processes, deletes files or changes configuration; recommends those steps instead.</dd>
+</dl>
+<h4>Workflow</h4>
+<ol><li>Query running state: deleted or /tmp-resident processes, listeners, outbound sockets (one SELECT per call)</li><li>Check persistence: crontab, authorized_keys, non-vendor systemd units, startup_items, kernel_modules</li><li>Check SUID binaries outside standard paths</li><li>Check accounts and logins (logged_in_users, last, uid 0 or interactive shells)</li><li>Run log_triage on auth/audit logs in the workspace</li><li>Report with ATT&amp;CK mapping</li></ol>
+<h4>Report</h4><p>Findings by severity with the exact query or file:line evidence and confidence, ATT&amp;CK mapping (e.g. T1053.003, T1098.004, T1543.002, T1548.001, T1110, T1078), containment steps and what was not checked.</p>
+<h4>Example</h4><div class="code-block"><span class="code-label">prompt</span><button class="code-copy" type="button">COPY</button><pre><code>/linux-host-triage this box has been making odd outbound connections since Friday</code></pre></div>
+</section>
+<section class="ref-entry">
+<h3 id="skill-mem-forensics"><code>/mem-forensics</code> <span class="ref-badges"><span class="pill pill-teal">read-only</span><span class="badge-cat">subagent</span></span><a class="anchor" href="#skill-mem-forensics" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">Read-only memory image triage with volatility_inspect in an isolated, networkless container.</p>
+<dl class="ref-meta">
+<dt>Use for</dt><dd>A Windows, Linux or macOS memory dump needs process, network, injection and persistence triage.</dd>
+
+<dt>Best mode</dt><dd>builtin:sec-triage</dd>
+<dt>Drives</dt><dd><code>volatility_inspect</code>, <code>ioc_extract</code></dd>
+<dt>Boundaries</dt><dd>Read-only: the image is mounted read-only in an offline container with bounded CPU, memory and output; never modifies the evidence. Missing Linux/macOS symbols point to [sift.volatility] symbols_dir.</dd>
+</dl>
+<h4>Workflow</h4>
+<ol><li>Identify OS and symbol support (banners.Banners or windows.info); if the image is missing tell the user to run <code>sift-code volatility pull</code></li><li>Enumerate processes and execution context (pstree, psscan, cmdline/bash, envars)</li><li>Check network and code injection (netscan/sockstat, malfind, dll/module lists)</li><li>Check persistence and kernel integrity (svcscan, scheduled_tasks, ssdt, check_syscall)</li><li>Defang indicators with ioc_extract and report</li></ol>
+<h4>Report</h4><p>Image and OS profile, suspicious processes with lineage, network and injection findings, defanged IOCs, next triage or containment steps.</p>
+<h4>Example</h4><div class="code-block"><span class="code-label">prompt</span><button class="code-copy" type="button">COPY</button><pre><code>/mem-forensics evidence/ws042.raw</code></pre></div>
+</section>
+<section class="ref-entry">
+<h3 id="skill-vuln-prioritise"><code>/vuln-prioritise</code> <span class="ref-badges"><span class="pill pill-teal">read-only</span><span class="badge-cat">subagent</span></span><a class="anchor" href="#skill-vuln-prioritise" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">Turns a dependency or image vulnerability scan into a short ordered fix list using KEV, EPSS, reachability and fix availability rather than CVSS alone.</p>
+<dl class="ref-meta">
+<dt>Use for</dt><dd>After trivy_scan finds more vulnerabilities than can be fixed at once.</dd>
+
+<dt>Best mode</dt><dd>builtin:sec-triage</dd>
+<dt>Drives</dt><dd>trivy_scan (vuln, sbom), <code>ioc_extract</code>, <code>grep</code>, <code>read_file</code></dd>
+<dt>Boundaries</dt><dd>Read-only; the KEV/EPSS lookup is local and the vulnerability list never leaves the machine; ranks without feeds and says so when they are missing.</dd>
+</dl>
+<h4>Workflow</h4>
+<ol><li>Run trivy_scan mode vuln (sbom if inventory is wanted)</li><li>Read KEV status and EPSS from the local cache; if no feeds are cached ask the user to run <code>sift-code intel update</code></li><li>Check reachability of High/Critical findings with grep/read_file</li><li>Rank: KEV and reachable; reachable High/Critical with a fix (by EPSS); KEV not shown reachable; the rest</li><li>Report</li></ol>
+<h4>Report</h4><p>Numbered fix list (package, installed to fixed version, CVEs closed, rank reason, upgrade risk), findings accepted for now with reasons, and missing inputs.</p>
+<h4>Example</h4><div class="code-block"><span class="code-label">prompt</span><button class="code-copy" type="button">COPY</button><pre><code>/vuln-prioritise services/api</code></pre></div>
+</section>
+<section class="ref-entry">
+<h3 id="skill-web-log-intrusion"><code>/web-log-intrusion</code> <span class="ref-badges"><span class="pill pill-teal">read-only</span><span class="badge-cat">subagent</span></span><a class="anchor" href="#skill-web-log-intrusion" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">Read-only investigation of web server and WAF access logs for exploitation attempts, web shells and successful compromise.</p>
+<dl class="ref-meta">
+<dt>Use for</dt><dd>nginx, Apache, IIS or WAF logs need an intrusion review.</dd>
+<dt>Not for</dt><dd>General log triage (use incident-triage).</dd>
+<dt>Best mode</dt><dd>builtin:sec-triage</dd>
+<dt>Drives</dt><dd><code>log_triage</code>, <code>grep</code></dd>
+<dt>Boundaries</dt><dd>Read-only; never prints captured credentials or session tokens in full.</dd>
+</dl>
+<h4>Workflow</h4>
+<ol><li>Profile traffic with log_triage (status bursts, top clients, anomalies)</li><li>Search for SQLi, traversal/LFI, command/template injection and scanner user agents</li><li>Check whether attempts succeeded (200s, large responses, new paths)</li><li>Look for web shells (new .php/.jsp/.aspx with POST bodies or cmd= parameters)</li><li>Report per attacking client</li></ol>
+<h4>Report</h4><p>UTC timeline per attacking client with file:line evidence and likely success, ATT&amp;CK mapping (T1190, T1505.003, T1595, T1110).</p>
+<h4>Example</h4><div class="code-block"><span class="code-label">prompt</span><button class="code-copy" type="button">COPY</button><pre><code>/web-log-intrusion logs/nginx/access.log*</code></pre></div>
+</section>
+<section class="ref-entry">
+<h3 id="skill-detection-rule"><code>/detection-rule</code> <span class="ref-badges"><span class="pill pill-sky">writes allowed</span><span class="badge-cat">subagent</span></span><a class="anchor" href="#skill-detection-rule" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">Drafts a Sigma rule for an observed behaviour, validates it and tests it against attack and benign log samples with sigma_check.</p>
+<dl class="ref-meta">
+<dt>Use for</dt><dd>After an investigation confirms activity worth alerting on, or to review an existing rule.</dd>
+
+<dt>Best mode</dt><dd>builtin:sec-triage, the only mode that loads <code>sigma_check</code>. The rule is written as a <code>.yml</code> file in the workspace, which asks for your approval.</dd>
+<dt>Drives</dt><dd><code>sigma_check</code>, file write (drafts a .yml rule in the workspace)</dd>
+<dt>Boundaries</dt><dd>Reports modifiers sigma_check cannot evaluate (e.g. base64offset) as untested rather than claiming coverage. Not read-only: it writes the rule file.</dd>
+</dl>
+<h4>Workflow</h4>
+<ol><li>Pin down the behaviour, log source and exact fields/values</li><li>Draft the rule .yml (fresh UUID, status experimental, logsource, ATT&amp;CK tags, selection, filters, falsepositives)</li><li>Validate with sigma_check and fix every problem</li><li>Test against the attack sample (must match) and a benign sample (should match nothing)</li><li>Hand over the rule and conversion backend</li></ol>
+<h4>Report</h4><p>The rule file, what it matched in each sample, known false positives, and the suggested backend (e.g. <code>sigma convert -t splunk</code>).</p>
+<h4>Example</h4><div class="code-block"><span class="code-label">prompt</span><button class="code-copy" type="button">COPY</button><pre><code>/detection-rule alert on certutil downloading to %TEMP% as seen in logs/sysmon.jsonl</code></pre></div>
+</section>
+<h2 id="ctf">CTF &amp; reverse engineering<a class="anchor" href="#ctf" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Start with <code>/ctf</code>: it reads the challenge and routes to <code>/ctf-rev</code>, <code>/ctf-crypto</code>, or <code>/ctf-forensics</code>, or handles web and OSINT challenges itself. These skills do static analysis and explain vulnerabilities; they do not generate exploits.</p><section class="ref-entry">
+<h3 id="skill-ctf"><code>/ctf</code> <span class="ref-badges"><span class="pill pill-sky">writes allowed</span><span class="badge-cat">subagent</span></span><a class="anchor" href="#skill-ctf" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">Routes a CTF challenge to the right static-analysis workflow (rev, pwn, crypto, forensics, web or OSINT) and drives it to a flag.</p>
+<dl class="ref-meta">
+<dt>Use for</dt><dd>Given a CTF challenge folder, a binary, a capture, or a prompt naming a flag format.</dd>
+<dt>Not for</dt><dd>Exploit generation (it does static analysis and vulnerability explanation only).</dd>
+<dt>Best mode</dt><dd>builtin:sec-triage</dd>
+<dt>Drives</dt><dd>/ctf-rev, /ctf-crypto, /ctf-forensics, /sec-audit, <code>ioc_extract</code>, exiftool (if installed)</dd>
+<dt>Boundaries</dt><dd>Treats every file as untrusted; never runs files outside the sandbox or downloaded helper scripts; does not write working exploits.</dd>
+</dl>
+<h4>Workflow</h4>
+<ol><li>Read the README/prompt and list files</li><li>Classify as rev/pwn, crypto, forensics, web or OSINT</li><li>Hand off to the matching skill (or the built-in web/OSINT notes)</li><li>Report the flag or the most promising next step</li></ol>
+<h4>Report</h4><p>The flag when found; otherwise the single best next step, its evidence and the missing tool or input, each claim labelled fact or hypothesis.</p>
+<h4>Example</h4><div class="code-block"><span class="code-label">prompt</span><button class="code-copy" type="button">COPY</button><pre><code>/ctf challenges/rev-200/</code></pre></div>
+</section>
+<section class="ref-entry">
+<h3 id="skill-ctf-rev"><code>/ctf-rev</code> <span class="ref-badges"><span class="pill pill-teal">read-only</span><span class="badge-cat">subagent</span></span><a class="anchor" href="#skill-ctf-rev" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">Static reverse engineering of a CTF or malware binary: triage, disassembly, logic recovery and memory-safety bug explanation.</p>
+<dl class="ref-meta">
+<dt>Use for</dt><dd>Rev challenges and static analysis of pwn binaries.</dd>
+<dt>Not for</dt><dd>Exploit generation (no payload, ROP chain or shellcode).</dd>
+<dt>Best mode</dt><dd>builtin:sec-triage</dd>
+<dt>Drives</dt><dd><code>binary_triage</code>, objdump (if installed), radare2 (if installed)</dd>
+<dt>Boundaries</dt><dd>Read-only static analysis; never runs the binary; never produces a working exploit.</dd>
+</dl>
+<h4>Workflow</h4>
+<ol><li>Triage with binary_triage (arch, mitigations, unsafe imports, interesting symbols); triage a shipped libc too</li><li>Review and decode bucketed strings</li><li>Disassemble key functions with objdump or radare2 via the sandboxed shell</li><li>Follow user input to where it is used</li><li>Explain any bug: class, location, missing mitigation</li></ol>
+<h4>Report</h4><p>What the binary does, the mitigation table, the vulnerability (class, location, missing mitigation, why it matters), and the intended path to the flag.</p>
+<h4>Example</h4><div class="code-block"><span class="code-label">prompt</span><button class="code-copy" type="button">COPY</button><pre><code>/ctf-rev challenges/pwn-babybof/chall</code></pre></div>
+</section>
+<section class="ref-entry">
+<h3 id="skill-ctf-crypto"><code>/ctf-crypto</code> <span class="ref-badges"><span class="pill pill-teal">read-only</span><span class="badge-cat">subagent</span></span><a class="anchor" href="#skill-ctf-crypto" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">Analyses a cryptography CTF challenge: identifies the scheme from its source, names the weakness class and plans the recovery.</p>
+<dl class="ref-meta">
+<dt>Use for</dt><dd>Crypto challenges with a script and sample output.</dd>
+
+<dt>Best mode</dt><dd>builtin:sec-triage</dd>
+<dt>Drives</dt><dd><code>crypto_decode</code>, <code>read_file</code>, pycryptodome/sympy/sage (named for the user's solve script)</dd>
+<dt>Boundaries</dt><dd>Analysis and maths only; any script is kept outside the challenge directory and Python is run with -I.</dd>
+</dl>
+<h4>Workflow</h4>
+<ol><li>Triage ciphertext with crypto_decode (detect, rot, xor)</li><li>Read the generator source fully</li><li>Match a weakness class (PRNG/LCG, LFSR, RSA, nonce reuse, ECB/CBC/padding oracle, custom)</li><li>Anchor on the known flag prefix</li><li>Plan the solve as maths or a short script sketch</li></ol>
+<h4>Report</h4><p>The scheme and what it leaks, the weakness class and why it applies, recovery steps with the known-plaintext anchor, required libraries and missing parameters.</p>
+<h4>Example</h4><div class="code-block"><span class="code-label">prompt</span><button class="code-copy" type="button">COPY</button><pre><code>/ctf-crypto challenges/crypto-lcg/chall.py output.txt</code></pre></div>
+</section>
+<section class="ref-entry">
+<h3 id="skill-ctf-forensics"><code>/ctf-forensics</code> <span class="ref-badges"><span class="pill pill-teal">read-only</span><span class="badge-cat">subagent</span></span><a class="anchor" href="#skill-ctf-forensics" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">Works a forensics CTF challenge by carving and inspecting pcaps, disk images, memory dumps, documents and images for hidden data.</p>
+<dl class="ref-meta">
+<dt>Use for</dt><dd>Pcap, stego and artifact-recovery challenges.</dd>
+
+<dt>Best mode</dt><dd>builtin:sec-triage</dd>
+<dt>Drives</dt><dd><code>file_carve</code>, <code>binary_triage</code>, <code>ioc_extract</code>, <code>pcap_inspect</code>, <code>tshark_inspect</code>, <code>volatility_inspect</code>, <code>crypto_decode</code>, <code>binwalk</code>, <code>exiftool</code>, <code>foremost</code>, <code>steghide</code>, <code>john</code></dd>
+<dt>Boundaries</dt><dd>Never alters the artifact; treats every file as untrusted; password cracking is offline against provided artifacts only, never an online attack.</dd>
+</dl>
+<h4>Workflow</h4>
+<ol><li>First pass: file_carve structure map, binary_triage strings, ioc_extract, exiftool</li><li>Captures: pcap_inspect then tshark_inspect (dns, http, tls_sni, conversations)</li><li>Images: file_carve, binwalk/foremost carving, steghide, bit-plane checks</li><li>Archives/documents: carve objects, crack provided .kdbx/ZIP hashes offline with john</li><li>Memory dumps: volatility_inspect or /mem-forensics</li></ol>
+<h4>Report</h4><p>Artifact type and hiding method, recovered content or flag with the step that surfaced it, defanged indicators, what remains and which tool or wordlist is missing.</p>
+<h4>Example</h4><div class="code-block"><span class="code-label">prompt</span><button class="code-copy" type="button">COPY</button><pre><code>/ctf-forensics challenges/forensics-stego/cat.png</code></pre></div>
+</section>
+<h2 id="network">Network<a class="anchor" href="#network" aria-hidden="true" tabindex="-1">#</a></h2>
+<section class="ref-entry">
+<h3 id="skill-pcap-hunt"><code>/pcap-hunt</code> <span class="ref-badges"><span class="pill pill-teal">read-only</span><span class="badge-cat">subagent</span></span><a class="anchor" href="#skill-pcap-hunt" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">Read-only packet capture investigation with pure-Go pcap_inspect, deepened with tshark or pcap-triage when needed.</p>
+<dl class="ref-meta">
+<dt>Use for</dt><dd>A general overview of a .pcap/.pcapng capture.</dd>
+
+<dt>Best mode</dt><dd>builtin:net-diag (tools also in builtin:sec-triage)</dd>
+<dt>Drives</dt><dd><code>pcap_inspect</code>, <code>sift_tool</code>, <code>tshark_inspect</code>, pcap-triage (if installed)</dd>
+<dt>Boundaries</dt><dd>Read-only.</dd>
+</dl>
+<h4>Workflow</h4>
+<ol><li>Run pcap_inspect for counts, protocol mix, top flows/ports, SYN/RST and DNS</li><li>Check sift_tool list for pcap-triage; use tshark_inspect only for payload, SNI or HTTP detail</li><li>Interpret anomalies (SYN without completion, RST storms, odd DNS)</li><li>Summarise</li></ol>
+<h4>Report</h4><p>Concise summary with exact flow tuples (src-&gt;dst:port), observed anomalies and next display-filter expressions.</p>
+<h4>Example</h4><div class="code-block"><span class="code-label">prompt</span><button class="code-copy" type="button">COPY</button><pre><code>/pcap-hunt captures/incident.pcapng</code></pre></div>
+</section>
+<section class="ref-entry">
+<h3 id="skill-dns-exfil-hunt"><code>/dns-exfil-hunt</code> <span class="ref-badges"><span class="pill pill-teal">read-only</span><span class="badge-cat">subagent</span></span><a class="anchor" href="#skill-dns-exfil-hunt" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">Read-only hunt for DNS tunnelling, exfiltration and DNS-based C2 in a packet capture.</p>
+<dl class="ref-meta">
+<dt>Use for</dt><dd>A capture may hide data in DNS.</dd>
+<dt>Not for</dt><dd>A general capture overview (use pcap-hunt).</dd>
+<dt>Best mode</dt><dd>builtin:sec-triage or builtin:net-diag (both carry pcap_inspect and tshark_inspect)</dd>
+<dt>Drives</dt><dd><code>pcap_inspect</code>, tshark_inspect (dns, fields)</dd>
+<dt>Boundaries</dt><dd>Read-only.</dd>
+</dl>
+<h4>Workflow</h4>
+<ol><li>Overview with pcap_inspect and tshark_inspect mode dns</li><li>Extract query detail with tshark_inspect mode fields</li><li>Score base domains (unique subdomains, long/high-entropy labels, TXT/NULL, beaconing, NXDOMAIN)</li><li>Exclude CDN, telemetry and anti-virus look-alikes</li><li>Report</li></ol>
+<h4>Report</h4><p>Per suspect domain: querying sources, count, example name, indicators and confidence; ATT&amp;CK mapping (T1071.004, T1048, T1568); next filters and blocking/monitoring steps.</p>
+<h4>Example</h4><div class="code-block"><span class="code-label">prompt</span><button class="code-copy" type="button">COPY</button><pre><code>/dns-exfil-hunt captures/dns-weekend.pcap</code></pre></div>
+</section>
+<section class="ref-entry">
+<h3 id="skill-linux-net-diag"><code>/linux-net-diag</code> <span class="ref-badges"><span class="pill pill-teal">read-only</span><span class="badge-cat">subagent</span></span><a class="anchor" href="#skill-linux-net-diag" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">Systematic read-only diagnosis of Linux host networking and connectivity, bottom-up from L2 to L7.</p>
+<dl class="ref-meta">
+<dt>Use for</dt><dd>Connectivity problems on a Linux host (interfaces, routes, sockets, nftables/iptables, WireGuard, DNS).</dd>
+
+<dt>Best mode</dt><dd>builtin:net-diag</dd>
+<dt>Drives</dt><dd><code>ip</code>, <code>ss</code>, <code>nft</code>, <code>iptables</code>, <code>wg</code>, <code>dig</code>, <code>ping</code>, <code>traceroute</code>, <code>mtr</code>, <code>net_calc</code>, <code>net_config_lint</code>, <code>osquery_query</code></dd>
+<dt>Boundaries</dt><dd>Read-only commands only; never applies changes without explicit user approval.</dd>
+</dl>
+<h4>Workflow</h4>
+<ol><li>Interfaces and L2: ip -br link/addr, ip neigh</li><li>Routing: ip route/rule/get, subnet maths with net_calc</li><li>Sockets: ss -tunap or one joined osquery SELECT</li><li>Firewall and VPN: nft list ruleset / iptables -S, wg show, net_config_lint</li><li>Path and DNS: dig, ping, traceroute/mtr</li><li>Present root cause layer by layer</li></ol>
+<h4>Report</h4><p>Root cause layer by layer with exact command output as evidence, plus minimal reversible fix commands.</p>
+<h4>Example</h4><div class="code-block"><span class="code-label">prompt</span><button class="code-copy" type="button">COPY</button><pre><code>/linux-net-diag wg0 is up but I can't reach 10.20.0.0/16</code></pre></div>
+</section>
+<section class="ref-entry">
+<h3 id="skill-net-review"><code>/net-review</code> <span class="ref-badges"><span class="pill pill-teal">read-only</span><span class="badge-cat">subagent</span></span><a class="anchor" href="#skill-net-review" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">Read-only review of network configs, firewalls, ACLs, routing and Kubernetes NetworkPolicy for blast radius, lockouts, shadowed rules and weak crypto.</p>
+<dl class="ref-meta">
+<dt>Use for</dt><dd>Reviewing Linux, Cisco/Junos/Arista, cloud security group, NetworkPolicy or nginx/HAProxy configs, or modelling a proposed change.</dd>
+
+<dt>Best mode</dt><dd>builtin:net-diag</dd>
+<dt>Drives</dt><dd><code>net_config_lint</code>, <code>net_calc</code>, <code>suzieq_query</code>, <code>batfish_query</code>, netbox MCP server (netbox_get_objects, netbox_search_objects)</dd>
+<dt>Boundaries</dt><dd>Read-only; a Batfish container starts only with user approval, otherwise it says the change was not modelled.</dd>
+</dl>
+<h4>Workflow</h4>
+<ol><li>Run net_config_lint on each config</li><li>Verify all CIDR/mask maths with net_calc</li><li>Check lockout risks, shadowed/broad rules and security hygiene</li><li>Compare intended (NetBox) vs running (SuzieQ) state where available</li><li>Model proposed changes with batfish_query (before_dir vs config_dir)</li><li>Report</li></ol>
+<h4>Report</h4><p>Findings by severity with file:line, blast-radius assessment and rollback-safe recommendations.</p>
+<h4>Example</h4><div class="code-block"><span class="code-label">prompt</span><button class="code-copy" type="button">COPY</button><pre><code>/net-review configs/edge-fw/ against the proposed configs in configs/edge-fw-new/</code></pre></div>
+</section>
+<h2 id="active">Active<a class="anchor" href="#active" aria-hidden="true" tabindex="-1">#</a></h2>
+<section class="ref-entry">
+<h3 id="skill-web-scan"><code>/web-scan</code> <span class="ref-badges"><span class="pill pill-amber">approval cards</span><span class="badge-cat">inline</span></span><a class="anchor" href="#skill-web-scan" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">Approval-gated Nuclei scan of one live target, from a quick pass to a written report.</p>
+<dl class="ref-meta">
+<dt>Use for</dt><dd>Scanning a single live URL or host the user is authorised to test.</dd>
+
+<dt>Best mode</dt><dd>builtin:sec-active</dd>
+<dt>Drives</dt><dd><code>nuclei_scan</code>, <code>read_file</code></dd>
+<dt>Boundaries</dt><dd>Never expands to other hosts, subdomains or ranges; never reaches the target except via nuclei_scan; stops if the user declines scope; dos, fuzz, bruteforce and intrusive templates never run; reports missing templates or confinement limits instead of working around them.</dd>
+</dl>
+<h4>Workflow</h4>
+<ol><li>Confirm the exact target; ask if none given</li><li>Run nuclei_scan profile quick (out-of-scope targets prompt the user)</li><li>Widen to cves only on CVE-exposed software, full only on request, saying why</li><li>Triage saved JSONL under .sift/scans/ and mark likely false positives</li><li>Report</li></ol>
+<h4>Report</h4><p>Findings by severity with template id, matched URL, redacted extracted values, confidence and remediation; coverage listing profiles run, results file path and what was not tested.</p>
+<h4>Example</h4><div class="code-block"><span class="code-label">prompt</span><button class="code-copy" type="button">COPY</button><pre><code>/web-scan https://staging.example.com</code></pre></div>
+</section>
+<section class="ref-entry">
+<h3 id="skill-network-change-review"><code>/network-change-review</code> <span class="ref-badges"><span class="pill pill-amber">approval cards</span><span class="badge-cat">inline</span></span><a class="anchor" href="#skill-network-change-review" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">Plans, models and applies one device configuration change with Batfish and Nornir, through to an approved, verified commit.</p>
+<dl class="ref-meta">
+<dt>Use for</dt><dd>The user wants a device configuration change made.</dd>
+<dt>Not for</dt><dd>Reviewing configs without changing devices (use net-review).</dd>
+<dt>Best mode</dt><dd>builtin:net-change</dd>
+<dt>Drives</dt><dd><code>nornir_get</code>, <code>nornir_change</code>, <code>batfish_query</code></dd>
+<dt>Boundaries</dt><dd>Never reaches a device except through nornir_get and nornir_change; commits nothing the user has not approved; stops if the user declines.</dd>
+</dl>
+<h4>Workflow</h4>
+<ol><li>Scope the change and ask about ambiguity</li><li>Capture the before state with nornir_get</li><li>Model with batfish_query when before/after configs exist; stop on unintended breakage</li><li>State blast radius and rollback-timer protection</li><li>Apply the smallest candidate with nornir_change (merge, default revert_in) after the user approves the diff</li><li>Verify with the same getters and report each device's outcome</li><li>Point to the change record under .sift/changes/</li></ol>
+<h4>Report</h4><p>Per-device outcome exactly as the tool returned it, what changed and was verified, and the change record path under .sift/changes/.</p>
+<h4>Example</h4><div class="code-block"><span class="code-label">prompt</span><button class="code-copy" type="button">COPY</button><pre><code>/network-change-review add a deny for 203.0.113.0/24 to ACL EDGE-IN on edge-rtr-01</code></pre></div>
+</section>
+<h2 id="general">General<a class="anchor" href="#general" aria-hidden="true" tabindex="-1">#</a></h2>
+<section class="ref-entry">
+<h3 id="skill-reasonix-guide"><code>/reasonix-guide</code> <span class="ref-badges"><span class="pill pill-amber">approval cards</span><span class="badge-cat">inline</span></span><a class="anchor" href="#skill-reasonix-guide" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">Inline self-diagnostics guide for configuring and troubleshooting skills, commands, hooks, MCP servers and instruction files.</p>
+<dl class="ref-meta">
+<dt>Use for</dt><dd>The user asks how to configure, or why a skill, command, hook or MCP server is missing or not loading.</dd>
+
+<dt>Best mode</dt><dd>builtin:general</dd>
+<dt>Drives</dt><dd>doctor capabilities --json (static), doctor capabilities --live (only with explicit consent to start MCP servers)</dd>
+<dt>Boundaries</dt><dd>Does not invent auto-fixes; surfaces issue codes and remediations from the report.</dd>
+</dl>
+<h4>Workflow</h4>
+<ol><li>Run the static capability report (no network, no MCP subprocesses)</li><li>Run the live probe only if the user explicitly allows starting third-party MCP servers</li><li>Match symptoms to stable issue codes, sources and remediations in the report</li><li>Follow the per-area ordered triage (skills, commands, hooks, MCP, instructions)</li></ol>
+<h4>Report</h4><p>Evidence from the capability report with issue codes, sources and remediations.</p>
+<h4>Example</h4><div class="code-block"><span class="code-label">prompt</span><button class="code-copy" type="button">COPY</button><pre><code>/reasonix-guide my project skill in .claude/skills isn't showing up</code></pre></div>
+</section>
+<h2 id="writing-your-own">Writing your own skills<a class="anchor" href="#writing-your-own" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>A skill is a folder holding a <code>SKILL.md</code> file: YAML front matter, then the playbook in Markdown. Put it in <code>.reasonix/skills/&lt;name&gt;/</code> in a project, or <code>&lt;Reasonix home&gt;/skills/&lt;name&gt;/</code> for all projects. A project skill overrides a global or built-in skill with the same name.</p>
+<div class="code-block"><span class="code-label">.reasonix/skills/tls-review/SKILL.md</span><button class="code-copy" type="button">COPY</button><pre><code>---
+name: tls-review
+description: Review TLS settings in nginx and HAProxy configs and flag weak protocols or ciphers.
+runAs: subagent
+read-only: true
+invocation: manual
+---
+
+# TLS Review Playbook
+
+1. Find nginx and HAProxy configs with glob.
+2. Run config_audit on each one.
+3. Report each weak setting with path:line and the fix.</code></pre></div>
+<p>See <a href="./configuration.html#custom-skills">Configuration: custom skills</a> for every front matter key and the full list of skill folders.</p>
+
+      </article>
+      <nav class="guide-pager" aria-label="Previous / Next">
+        <a class="pager-prev" href="./tools-active.html"><small>← Previous</small><strong>Active tools</strong></a>
+        <a class="pager-next" href="./cli.html"><small>Next →</small><strong>CLI & commands</strong></a>
+      </nav>
+    </main>
+
+    <aside class="guide-toc" aria-label="On this page">
+        <h4>On this page</h4>
+        <ul>
+          <li><a class="toc-h2" href="#running-a-skill">Running a skill</a></li>
+          <li><a class="toc-h2" href="#all-skills">All skills at a glance</a></li>
+          <li><a class="toc-h2" href="#security-triage">Security triage</a></li>
+          <li><a class="toc-h3" href="#skill-sec-audit">/sec-audit</a></li>
+          <li><a class="toc-h3" href="#skill-incident-triage">/incident-triage</a></li>
+          <li><a class="toc-h3" href="#skill-container-image-audit">/container-image-audit</a></li>
+          <li><a class="toc-h3" href="#skill-k8s-audit">/k8s-audit</a></li>
+          <li><a class="toc-h3" href="#skill-linux-host-triage">/linux-host-triage</a></li>
+          <li><a class="toc-h3" href="#skill-mem-forensics">/mem-forensics</a></li>
+          <li><a class="toc-h3" href="#skill-vuln-prioritise">/vuln-prioritise</a></li>
+          <li><a class="toc-h3" href="#skill-web-log-intrusion">/web-log-intrusion</a></li>
+          <li><a class="toc-h3" href="#skill-detection-rule">/detection-rule</a></li>
+          <li><a class="toc-h2" href="#ctf">CTF &amp; reverse engineering</a></li>
+          <li><a class="toc-h3" href="#skill-ctf">/ctf</a></li>
+          <li><a class="toc-h3" href="#skill-ctf-rev">/ctf-rev</a></li>
+          <li><a class="toc-h3" href="#skill-ctf-crypto">/ctf-crypto</a></li>
+          <li><a class="toc-h3" href="#skill-ctf-forensics">/ctf-forensics</a></li>
+          <li><a class="toc-h2" href="#network">Network</a></li>
+          <li><a class="toc-h3" href="#skill-pcap-hunt">/pcap-hunt</a></li>
+          <li><a class="toc-h3" href="#skill-dns-exfil-hunt">/dns-exfil-hunt</a></li>
+          <li><a class="toc-h3" href="#skill-linux-net-diag">/linux-net-diag</a></li>
+          <li><a class="toc-h3" href="#skill-net-review">/net-review</a></li>
+          <li><a class="toc-h2" href="#active">Active</a></li>
+          <li><a class="toc-h3" href="#skill-web-scan">/web-scan</a></li>
+          <li><a class="toc-h3" href="#skill-network-change-review">/network-change-review</a></li>
+          <li><a class="toc-h2" href="#general">General</a></li>
+          <li><a class="toc-h3" href="#skill-reasonix-guide">/reasonix-guide</a></li>
+          <li><a class="toc-h2" href="#writing-your-own">Writing your own skills</a></li>
+        </ul>
+    </aside>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>sift-code</strong>
+        <span>MIT License &middot; Independent terminal-only continuation forked from <a href="https://github.com/esengine/DeepSeek-Reasonix" target="_blank" rel="noopener">esengine/DeepSeek-Reasonix</a> (<code>v2.61.0</code>).</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">Repository</a>
+        <a href="https://github.com/wyn-cmd/sift-code/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/wyn-cmd/sift-code/issues" target="_blank" rel="noopener">Found a mistake? Open an issue on GitHub.</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../site.js"></script>
+  <script src="./search-index.js"></script>
+  <script src="../guide.js"></script>
+</body>
+</html>

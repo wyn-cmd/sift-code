@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>快速入门 | sift-code 指南</title>
+  <meta name="description" content="安装二进制文件，连接模型提供商，检查你已有哪些扫描器，并运行你的第一个分诊会话。">
+  <meta property="og:title" content="快速入门 | sift-code 指南">
+  <meta property="og:type" content="article">
+  <link rel="alternate" hreflang="en" href="../../guide/getting-started.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f14'/%3E%3Cpath d='M6 8h20l-7.5 8.5V24l-5-2.5v-5L6 8z' fill='none' stroke='%232dd4bf' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../site.css">
+  <link rel="stylesheet" href="../../guide.css">
+</head>
+<body data-guide-root="./">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="../index.html" aria-label="sift-code 首页">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="#0e141b" stroke="rgba(45,212,191,0.35)" stroke-width="1.2"/>
+          <path d="M7 9h18l-6.8 7.6V23.5l-4.4-2.2v-4.7L7 9z" fill="none" stroke="#2dd4bf" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="16" cy="12" r="1.4" fill="#38bdf8"/>
+        </svg>
+        <span class="brand-name">sift-code</span>
+        <span class="brand-tag">指南</span>
+      </a>
+
+      <nav class="nav" aria-label="Primary">
+        <a href="./index.html">指南</a>
+        <a href="./modes.html">模式</a>
+        <a href="./tools-native.html">工具</a>
+        <a href="./skills.html">技能</a>
+        <a href="./cli.html">命令行</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="lang-switch" role="group" aria-label="Language / 语言">
+          <a href="../../guide/getting-started.html" hreflang="en" lang="en">EN</a>
+          <a href="./getting-started.html" hreflang="zh-CN" lang="zh-CN" aria-current="true">中文</a>
+        </div>
+        <a class="btn btn-primary" href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          GitHub
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <div class="guide-shell">
+    <aside class="guide-sidebar" aria-label="指南">
+      <div class="guide-search">
+        <input id="guide-search-input" type="search" placeholder="搜索指南  ( / )" autocomplete="off" aria-label="搜索指南  ( / )">
+        <div id="guide-search-results" class="guide-search-results" role="listbox"></div>
+      </div>
+        <div class="guide-nav-group">
+          <h4>入门</h4>
+          <ul>
+            <li><a href="./index.html">概览</a></li>
+            <li><a href="./getting-started.html" aria-current="page">快速开始</a></li>
+            <li><a href="./modes.html">工作模式</a></li>
+          </ul>
+        </div>
+        <div class="guide-nav-group">
+          <h4>参考</h4>
+          <ul>
+            <li><a href="./tools-native.html">内置工具</a></li>
+            <li><a href="./tools-scanners.html">扫描器工具</a></li>
+            <li><a href="./tools-live.html">在线系统工具</a></li>
+            <li><a href="./tools-active.html">主动工具</a></li>
+            <li><a href="./skills.html">技能</a></li>
+            <li><a href="./cli.html">命令行与命令</a></li>
+          </ul>
+        </div>
+        <div class="guide-nav-group">
+          <h4>指南</h4>
+          <ul>
+            <li><a href="./workflows.html">工作流程</a></li>
+            <li><a href="./safety.html">安全模型</a></li>
+            <li><a href="./configuration.html">配置与集成</a></li>
+          </ul>
+        </div>
+    </aside>
+    <div class="guide-sidebar-backdrop"></div>
+
+    <main class="guide-main" id="top">
+      <button class="btn btn-secondary guide-menu-btn" type="button" aria-expanded="false">☰ 目录</button>
+      <div class="guide-breadcrumb"><a href="../index.html">sift-code</a> / <a href="./index.html">指南</a> / 快速开始</div>
+      <article class="guide-article">
+        <header>
+          <p class="section-kicker">入门</p>
+          <h1>快速入门</h1>
+          <p class="guide-lead">安装二进制文件，连接模型提供商，检查你已有哪些扫描器，并运行你的第一个分诊会话。</p>
+        </header>
+
+<h2 id="requirements">系统要求<a class="anchor" href="#requirements" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+  <li>macOS（Intel 或 Apple 芯片）、Linux（amd64 或 arm64）或 Windows（amd64 或 arm64）。Windows 版本未签名。</li>
+  <li>DeepSeek 或任意兼容 OpenAI 或 Anthropic 接口的提供商的 API 密钥。</li>
+  <li>可选：你想驱动的外部扫描器（Semgrep、Trivy、YARA、tshark 等），以及用于 Batfish 和 Volatility 3 的 podman 或 Docker。</li>
+</ul>
+
+<h2 id="install">安装<a class="anchor" href="#install" aria-hidden="true" tabindex="-1">#</a></h2>
+<h3 id="install-macos-linux">macOS 和 Linux<a class="anchor" href="#install-macos-linux" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>安装脚本会检测你的操作系统和架构，下载发布归档和 <code>SHA256SUMS</code>，校验校验和，并安装到 <code>~/.local/bin</code>。</p>
+<div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>curl -fsSL https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.sh | bash</code></pre></div>
+<p>如需固定版本或选择其他目录，请使用 <code>VERSION</code> 以及 <code>INSTALL_DIR</code>：</p>
+<div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>VERSION=v0.8.0 INSTALL_DIR=/usr/local/bin \
+  curl -fsSL https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.sh | bash</code></pre></div>
+<p>在 macOS 上，脚本会清除隔离属性。如果安装目录不在你的 <code>PATH</code> 中，它会打印需要添加的 <code>export PATH=...</code> 行。</p>
+
+<h3 id="install-windows">Windows<a class="anchor" href="#install-windows" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="code-block"><span class="code-label">PowerShell</span><button class="code-copy" type="button">COPY</button><pre><code>irm https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.ps1 | iex</code></pre></div>
+<p>默认安装目录为 <code>%LOCALAPPDATA%\sift-code</code>。固定版本：</p>
+<div class="code-block"><span class="code-label">PowerShell</span><button class="code-copy" type="button">COPY</button><pre><code>&amp; ([scriptblock]::Create((irm https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.ps1))) -Version v0.8.0</code></pre></div>
+
+<h3 id="install-manual">从发布归档手动安装<a class="anchor" href="#install-manual" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>curl -fsSLO https://github.com/wyn-cmd/sift-code/releases/download/v0.8.0/sift-code-linux-amd64.tar.gz
+tar -xzf sift-code-linux-amd64.tar.gz sift-code
+install -m 0755 sift-code ~/.local/bin/sift-code</code></pre></div>
+<p>将 <code>linux-amd64</code> 替换为 <code>linux-arm64</code>、<code>darwin-amd64</code> 或 <code>darwin-arm64</code>。在 Windows 上，解压 <code>sift-code-windows-&lt;arch&gt;.zip</code>，其中包含 <code>sift-code.exe</code>。</p>
+
+<h3 id="build-from-source">从源码构建<a class="anchor" href="#build-from-source" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>需要 Go 1.26 或更高版本。</p>
+<div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>git clone https://github.com/wyn-cmd/sift-code.git
+cd sift-code
+make build      # writes bin/sift-code</code></pre></div>
+
+<h2 id="upgrade">升级<a class="anchor" href="#upgrade" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code upgrade            # install the latest release
+sift-code upgrade --check    # show what would be installed
+sift-code upgrade --force    # reinstall even if already current</code></pre></div>
+<p><code>sift-code update</code> 是其别名。升级来自 <code>wyn-cmd/sift-code</code> 的 GitHub Releases，且只考虑稳定的 <code>vX.Y.Z</code> 标签。</p>
+
+<h2 id="connect-a-provider">连接模型提供商<a class="anchor" href="#connect-a-provider" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code setup</code></pre></div>
+<p>设置管理器可让你添加兼容 OpenAI 或 Anthropic 接口的提供商，发现或手动输入其模型，测试连接，并选择默认模型。选择 <strong>Save &amp; exit</strong> 以写入更改。在 TUI 中，<code>/setup</code> 会打开同一个管理器。</p>
+<ul>
+  <li>API 密钥写入 <code>&lt;Reasonix home&gt;/.env</code>。配置文件只保存变量名，位于 <code>api_key_env</code>。</li>
+  <li>sift-code 只从该文件读取提供商密钥：不读取项目 <code>.env</code> 文件、shell 环境变量或密钥环。</li>
+  <li><code>sift-code setup --local</code> 将提供商设置写入 <code>./reasonix.toml</code>，仅作用于单个项目；密钥仍写入主目录的 <code>.env</code>。</li>
+</ul>
+<p>位于 <code>&lt;Reasonix home&gt;/config.toml</code> 中的提供商条目如下所示：</p>
+<div class="code-block"><span class="code-label">config.toml</span><button class="code-copy" type="button">COPY</button><pre><code>default_model = &quot;deepseek/deepseek-flash&quot;
+
+[[providers]]
+name        = &quot;deepseek&quot;
+kind        = &quot;anthropic&quot;          # or &quot;openai&quot;
+base_url    = &quot;https://api.deepseek.com/anthropic&quot;
+models      = [&quot;deepseek-flash&quot;, &quot;deepseek-v4-pro&quot;]
+default     = &quot;deepseek-flash&quot;
+api_key_env = &quot;DEEPSEEK_API_KEY&quot;</code></pre></div>
+
+<h2 id="check-your-tools">检查哪些工具已就绪<a class="anchor" href="#check-your-tools" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code doctor sift</code></pre></div>
+<p>该命令报告出站脱敏是否开启，SuzieQ、Batfish、Nuclei、Nornir、漏洞利用情报缓存和 Volatility 的配置情况，连接了哪些只读 MCP 服务器，以及安装了哪些配套 CLI 和系统 CLI。它只检查各二进制文件是否在 <code>PATH</code> 中，不报告版本。添加 <code>--json</code> 可输出机器可读格式。</p>
+<p>内置工具无需安装任何依赖。其余均为可选：只安装你打算使用的扫描器即可。</p>
+
+<h2 id="first-session">你的第一个会话<a class="anchor" href="#first-session" aria-hidden="true" tabindex="-1">#</a></h2>
+<ol class="steps">
+  <li><p>在要分析的文件夹中打开终端，并启动安全分诊模式：</p><div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code --agent-composition builtin:sec-triage</code></pre></div><p>首次在某个文件夹中启动时，sift-code 会询问一次是否信任该文件夹。信任决定是否允许运行该文件夹自身的配置，例如项目钩子。</p></li>
+  <li><p>用自然语言提问，或运行一个技能：</p><div class="code-block"><span class="code-label">TUI</span><button class="code-copy" type="button">COPY</button><pre><code>/sec-audit focus on auth/ and deploy/</code></pre></div></li>
+  <li><p>阅读发现结果。工具输出中的密钥会以占位符形式到达模型，例如 <code>[REDACTED:API_KEY:1]</code>，因此你的密钥永远不会离开本机。要查看哪些内容被隐藏，请运行 <code>/redact</code>。</p></li>
+  <li><p>使用 <code>/quit</code> 退出，或在空提示符下按 <kbd>Ctrl</kbd>+<kbd>D</kbd>。如需稍后恢复，请运行 <code>sift-code -c</code>。</p></li>
+</ol>
+
+<h2 id="one-shot-runs">用于脚本的单次运行<a class="anchor" href="#one-shot-runs" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code -p &quot;summarise the failed SSH logins in logs/auth.log&quot;
+sift-code run --agent-composition builtin:sec-triage --output-format json &quot;audit deploy/ for secrets&quot;
+echo &quot;explain this code&quot; | sift-code run</code></pre></div>
+<p>无头运行默认使用 <code>ask</code> 姿态，由于无人审批，它会拒绝写入操作。只有在可以接受无人值守写入时才添加 <code>--auto</code>。所有参数请参阅<a href="./cli.html#headless-runs">CLI 参考</a>。</p>
+
+<h2 id="next-steps">后续步骤<a class="anchor" href="#next-steps" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+  <li><a href="./modes.html">选择适合</a>你当前工作的模式。</li>
+  <li>浏览<a href="./skills.html">技能</a>，并在你自己的工件上试用一个。</li>
+  <li>使用主动工具前，请阅读<a href="./safety.html">安全模型</a>。</li>
+</ul>
+
+      </article>
+      <nav class="guide-pager" aria-label="上一页 / 下一页">
+        <a class="pager-prev" href="./index.html"><small>← 上一页</small><strong>概览</strong></a>
+        <a class="pager-next" href="./modes.html"><small>下一页 →</small><strong>工作模式</strong></a>
+      </nav>
+    </main>
+
+    <aside class="guide-toc" aria-label="本页内容">
+        <h4>本页内容</h4>
+        <ul>
+          <li><a class="toc-h2" href="#requirements">系统要求</a></li>
+          <li><a class="toc-h2" href="#install">安装</a></li>
+          <li><a class="toc-h3" href="#install-macos-linux">macOS 和 Linux</a></li>
+          <li><a class="toc-h3" href="#install-windows">Windows</a></li>
+          <li><a class="toc-h3" href="#install-manual">从发布归档手动安装</a></li>
+          <li><a class="toc-h3" href="#build-from-source">从源码构建</a></li>
+          <li><a class="toc-h2" href="#upgrade">升级</a></li>
+          <li><a class="toc-h2" href="#connect-a-provider">连接模型提供商</a></li>
+          <li><a class="toc-h2" href="#check-your-tools">检查哪些工具已就绪</a></li>
+          <li><a class="toc-h2" href="#first-session">你的第一个会话</a></li>
+          <li><a class="toc-h2" href="#one-shot-runs">用于脚本的单次运行</a></li>
+          <li><a class="toc-h2" href="#next-steps">后续步骤</a></li>
+        </ul>
+    </aside>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>sift-code</strong>
+        <span>MIT 许可证 &middot; 从 <a href="https://github.com/esengine/DeepSeek-Reasonix" target="_blank" rel="noopener">esengine/DeepSeek-Reasonix</a>（<code>v2.61.0</code>）分叉、独立维护的纯终端版本。</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">代码仓库</a>
+        <a href="https://github.com/wyn-cmd/sift-code/releases" target="_blank" rel="noopener">版本发布</a>
+        <a href="https://github.com/wyn-cmd/sift-code/issues" target="_blank" rel="noopener">发现错误？请在 GitHub 上提交 issue。</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../site.js"></script>
+  <script src="./search-index.js"></script>
+  <script src="../../guide.js"></script>
+</body>
+</html>

@@ -1,14 +1,14 @@
 - insert:
-    - id: subagent-acp-reasonix
+    - id: subagent-acp-sift-code
       name: '@deepseek-ai/dsh-subagent-acp'
       config:
-        providerName: reasonix
-        command: reasonix
+        providerName: sift-code
+        command: sift-code
         args: ['acp']
         permission: reject
-    - id: tool-subagent-reasonix
+    - id: tool-subagent-sift-code
       name: '@deepseek-ai/dsh-tool-subagent'
       config:
-        provider: reasonix
-        toolName: reasonix
+        provider: sift-code
+        toolName: sift_code
         maxDepth: provider-managed

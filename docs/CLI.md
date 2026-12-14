@@ -81,17 +81,15 @@ lists configured providers & lets you:
 - remove providers.
 
 Choose **Save & exit** to review & confirm the pending operations. Canceling
-discards them. Setup reloads the latest config while saving: unrelated desktop
-or CLI changes are retained, while an overlapping change is reported as a
+discards them. Setup reloads the latest config while saving: unrelated changes
+made elsewhere are retained, while an overlapping change is reported as a
 conflict instead of being overwritten.
 
 Provider definitions contain only the `api_key_env` variable name. Key values
 are stored in the shared Reasonix home `.env`, even with `--local`. When a
 variable name is already used by another provider, setup asks whether to share
 that credential; choose a different variable name when the providers use
-different keys. Providers added or removed through setup are also added to or
-removed from desktop provider access, so the same models are available in the
-desktop app.
+different keys.
 
 ### Configure fee display currency
 
@@ -116,8 +114,7 @@ runtime without discarding the conversation.
 
 ### Configure automatic compaction
 
-The desktop app & CLI share the user-global automatic compaction threshold.
-Inspect the effective percentage & its source, set the global default, or add
+Automatic compaction uses a user-global threshold. Inspect the effective percentage & its source, set the global default, or add
 a project override:
 
 ```sh
@@ -176,8 +173,8 @@ built-in renderer is kept. Like `[cli].update_channel` it is user/global only:
 a project-local `reasonix.toml` cannot set it.
 
 `[agent].embedded_diff_detection = true` marks a shell result whose whole output
-is a unified diff (e.g. `bash` running `git diff`), so the CLI/TUI & desktop
-render it as a coloured diff instead of flat text.
+is a unified diff (e.g. `bash` running `git diff`), so the CLI/TUI renders
+it as a coloured diff instead of flat text.
 
 Detection is whole-text: `git show` & `git log -p` are recognised by their
 `commit …` header, while mixed output & `--stat` stay prose. The default is
@@ -454,7 +451,7 @@ reasonix --resume provider-config --copy
 
 For one-shot runs, `reasonix run --resume QUERY "task"` accepts a session file
 path, a session ID, or an opaque machine session ID from `--events-jsonl` /
-`reasonix session show --json`. Session leases prevent the desktop app & CLI
+`reasonix session show --json`. Session leases prevent two Reasonix processes
 from writing the same transcript concurrently.
 
 ## Permissions

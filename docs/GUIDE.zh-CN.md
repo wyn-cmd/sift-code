@@ -16,7 +16,6 @@
 - [CLI 命令参考](./CLI.zh-CN.md)
 - [环境变量](#环境变量)
 - [配置路径](./CONFIG_PATHS.md)
-- [日志与崩溃文件](#日志与崩溃文件)
 - [思考语言](./REASONING_LANGUAGE.md)
 - [任务合约与暂停策略](./TASK_CONTRACT.md)
 - [自定义 OpenAI-compatible provider](#自定义-openai-compatible-provider)
@@ -29,7 +28,6 @@
 - [内置文档检索](#内置文档检索)
 - [@ 引用](#-引用)
 - [双模型协同](#双模型协同)
-- [跨项目任务派发](#跨项目任务派发)
 - [让模型修改设置](#让模型修改设置)
 - [Google Gemini 原生接口（实验）](#google-gemini-原生接口实验)
 
@@ -39,11 +37,11 @@
 **Reasonix v1.8.1** 开始，用户配置位于 macOS/Linux 的
 `~/.reasonix/config.toml`，Windows 为 `%AppData%\reasonix\config.toml`；迁移和相关数据路径见
 [配置路径](./CONFIG_PATHS.md)。标注为“仅用户/全局”的字段（包括 agent 轮数上限）不会被 `./reasonix.toml` 覆盖。
-Provider 通过 `api_key_env` 命名密钥，真实密钥值保存在 CLI 与桌面端共用的
+Provider 通过 `api_key_env` 命名密钥，真实密钥值保存在
 Reasonix 全局 `<Reasonix home>/.env`。项目 `.env`、home `.env`、继承的 shell 环境变量、旧 credentials 和系统 keyring 都不再作为 provider key 的运行时 fallback；旧凭据只作为迁移来源读取。项目 `.env` 仍会作为当前 workspace 范围内的 MCP/plugin 非 provider `${VAR}` 展开来源，但不会导入 provider key 或 Reasonix 控制变量。全局 `config.toml` 和 `.env` 的完整结构见
 [配置路径](./CONFIG_PATHS.md)。
 
-桌面端和 CLI 端的可见思考语言设置，见 [思考语言](./REASONING_LANGUAGE.md)。
+可见思考语言设置，见 [思考语言](./REASONING_LANGUAGE.md)。
 `SessionStart` hook 可通过 stdout 或 `hookSpecificOutput.additionalContext` 把插件/工作流 bootstrap 内容一次性注入下一轮真实用户输入上下文，而不是写入稳定 system prompt。
 插件包可通过 `hooks/session-start-codex` 或插件根目录 `CLAUDE.md` 提供该启动上下文；Claude 风格 `.claude/settings.json` command hooks 也会按同名事件映射到 Reasonix hooks。
 
@@ -89,7 +87,7 @@ reasoning_language = "auto"      # 可见思考过程语言：auto|zh|en
 # write_lease = "strict"              # 仅用户配置文件；默认 optimistic：没有声明路径的写入（bash、MCP）不占住整个工作区；strict 则让它占住整个工作区
 # write_lease_max_wait_minutes = 0    # 写入在另一个会话占着路径时最多等多少分钟，超时以 workspace.claim_timeout 失败；0（默认）= 一直等到本轮结束，建议值 120（只认用户级配置）
 # plan_approval = "auto"             # 仅用户配置文件；提交的计划不再等待批准点击，直接开始执行，对话里会留下说明，默认 ask
-# default_mode = "plan"              # 仅用户配置文件；新对话从计划模式开始（恢复的对话保持自己的模式；设置里有对应开关），默认 normal
+# default_mode = "plan"              # 仅用户配置文件；新对话从计划模式开始（恢复的对话保持自己的模式），默认 normal
 # subagent_claims = "strict"          # 仅用户配置文件；默认 optimistic：没有声明 write_paths 的子代理只占用正在写的路径；strict 则让它占整个工作区
 # compact_ratio 是唯一自动维护阈值（默认 0.90；预设 0.70/0.80/0.90）
 # max_output_tokens = 0            # 推荐：自动（DeepSeek 默认 high → 约 64K；不是无限）
@@ -110,7 +108,7 @@ web_search  = true
 
 [tools]
 enabled = []   # 省略/为空 = 全部内置工具
-# disabled = ["web_fetch", "ask"]   # 按名称从每个请求里移除（框架工具和 MCP 工具也算）；模型仍去调用时会被拒绝并说明原因；宿主自己要读的工具（todo_write、complete_step、await_user、conclude_blocked、update_goal、use_capability）会保留，并给出警告；项目配置只能追加名称，设置里会把这些标为“被项目关闭”；设置里每个工具有开关；对之后新开的对话生效
+# disabled = ["web_fetch", "ask"]   # 按名称从每个请求里移除（框架工具和 MCP 工具也算）；模型仍去调用时会被拒绝并说明原因；宿主自己要读的工具（todo_write、complete_step、await_user、conclude_blocked、update_goal、use_capability）会保留，并给出警告；项目配置只能追加名称；对之后新开的对话生效
 bash_timeout_seconds = 120   # 前台安全上限；设为 0 表示不设工具层超时
 protect_changed_files = true   # 模型读过或写过的文件之后被改动时，拒绝整文件覆盖
 browser_tools = true   # 内置浏览器工具；浏览器在第一次使用时才启动
@@ -157,11 +155,7 @@ allow = ["Bash(go test:*)"]                  # 从不询问
 # egress_unlisted = "allow"    # 无人值守长任务用（只认用户级配置）：allowed_domains 之外的主机不再询问，每个主机提示一次；denied_domains 仍然拒绝
 
 [peers]
-# enabled = true               # 本机你的各个会话可以互发消息；未配对会话的消息要对方会话的用户批准；设置里也有开关，下个回合起生效（只认用户级配置）
-# dispatch = true              # 模型可用 dispatch_to_project 把任务交给你另一个项目里的会话（对方做完会自己把最终答复送回来），也可用 open_projects 请你把文件夹开成项目（一张卡逐条列出路径，你批准前不会加入也不会被信任，任何模式都不会代你回答，下面的 open_nested 开关除外）；需要 enabled；打开就是你对这些会话的任务和回信的总同意，不再出审批卡；新开的会话沿用发起方的模型、预设、审批档位和计划模式，所以 YOLO 的发起方开出的也是 YOLO 会话，会连目标项目的“要问我”规则一起答掉（拒绝规则仍然生效）（只认用户级配置）
-# max_dispatch_depth = 1       # 派发最多能连着开几层会话；0 表示不限（只认用户级配置）
-# max_dispatched_sessions = 8  # 一个会话通过派发最多同时开着几个会话；0 表示不限（只认用户级配置）
-# open_nested = false          # open_projects 打开会话自己工作区之内的文件夹时不弹审批卡；设置里也有开关（只认用户级配置）
+# enabled = true               # 本机你的各个会话可以互发消息；未配对会话的消息要对方会话的用户批准；下个回合起生效（只认用户级配置）
 # release_projects = []        # 这些项目收到你其它会话的消息时不弹批准卡；它们自己的审批与沙盒照旧；宿主自己设的暂停（切换会话、@ 引用读不了、重新打开）不拦它们，你主动按下的暂停会拦住，消息留在队列里（只认用户级配置）
 
 [mods]
@@ -169,7 +163,6 @@ allow = ["Bash(go test:*)"]                  # 从不询问
 # hook_budget_ms = 0           # 单个钩子自身的运行时限，毫秒；0 保持 10000（只认用户级配置）
 
 [desktop]
-# max_workspaces = 0           # 侧栏最多记住的项目数；0 = 不限制（只认用户级配置）
 # session_ref_tokens = 8000     # 引用一段历史会话（@session:<id>）时最多给一条消息添加多少 token；500..200000
 
 [[plugins]]
@@ -222,14 +215,14 @@ DeepSeek Harness（`dsh`）可以通过 ACP 把任务委派给 Reasonix 作为�
 
 ## 自定义 OpenAI-compatible provider
 
-在桌面端打开 **设置 -> 模型 -> 接入 -> 添加模型服务 -> 自定义供应商**，用于接入代理、
+运行 `reasonix setup` 添加自定义供应商（见 [CLI 命令参考](./CLI.zh-CN.md#配置供应商)），用于接入代理、
 聚合平台或自建 OpenAI-compatible chat API / Anthropic-compatible Messages API 服务。
 
-常用服务优先使用 **添加模型服务 -> 推荐预设**。新建的官方 DeepSeek provider 默认使用
+常用服务优先使用推荐预设。新建的官方 DeepSeek provider 默认使用
 Anthropic-compatible Messages 端点，并开启 provider 侧 `web_search`；两种协议都复用同一个
 `DEEPSEEK_API_KEY`。启动时，Reasonix 会自动升级仍使用官方端点、标准密钥和标准模型设置且
 未修改过的旧 `deepseek-flash` / `deepseek-pro` 条目。修改过的官方 Chat Completions 配置保持
-原样，设置页会提供 **升级到推荐协议** 操作。代理地址、自定义 Headers、模型列表和能力覆盖
+原样。代理地址、自定义 Headers、模型列表和能力覆盖
 都不会自动迁移。已有单独命名的 `deepseek-anthropic` 条目继续兼容，但新增
 接入不再展示这个重复预设。Reasonix 还可以预填以下可编辑的自定义 provider：
 Kimi CN、Kimi Global、Kimi Coding Plan、MiMo API、MiMo Anthropic、MiMo Token Plan
@@ -260,10 +253,10 @@ Kimi CN 和 Kimi Global 直连 API 预设也包含 `kimi-k3`，支持图像输�
 上下文窗口以及官方 `low`/`high`/`max` 推理强度（默认 `max`）。对官方 K3 端点，Reasonix
 会在多轮请求中保留完整 assistant message，使用 `max_completion_tokens` 传递输出上限，
 并省略 K3 的固定采样参数。未修改过的旧版 Kimi 直连模型目录会自动升级且不会改变默认模型；
-自定义模型目录和端点保持不变。添加后仍然可以打开 provider 卡片，继续修改模型、请求头、
+自定义模型目录和端点保持不变。添加后仍然可以在 `config.toml` 中继续修改模型、请求头、
 端点或兼容设置。
 
-**API 地址** 填写服务端点。默认模式下，Reasonix 会预览并把聊天请求发送到：
+**API 地址** 填写服务端点。默认模式下，Reasonix 会把聊天请求发送到：
 
 ```text
 <API 地址>/chat/completions
@@ -271,7 +264,6 @@ Kimi CN 和 Kimi Global 直连 API 预设也包含 `kimi-k3`，支持图像输�
 
 如果服务商给的是完整请求 URL，例如 `https://gateway.example.com/v1/chat/completions`，
 开启 **完整 URL**。开启后 Reasonix 会直接使用该地址，不再追加 `/chat/completions`。
-输入框下方的预览就是最终请求地址。
 
 模型发现会基于 API 地址尝试 `/models`、`/v1/models` 等候选地址。如果网关要求单独的
 模型列表端点，在 **兼容设置** 中填写 `models_url`，例如
@@ -289,15 +281,15 @@ Kimi CN 和 Kimi Global 直连 API 预设也包含 `kimi-k3`，支持图像输�
 
 | 字段 | 作用 | 什么时候改 |
 | --- | --- | --- |
-| `api_key_env` | 该 provider 使用的 API key 环境变量名。桌面端保存的真实 key 会写入 Reasonix home `.env` 的同名变量；TOML 配置里只保存变量名。 | 多个 provider 需要不同 key 时改名；服务不需要 API key 时可以留空。 |
+| `api_key_env` | 该 provider 使用的 API key 环境变量名。`reasonix setup` 保存的真实 key 会写入 Reasonix home `.env` 的同名变量；TOML 配置里只保存变量名。 | 多个 provider 需要不同 key 时改名；服务不需要 API key 时可以留空。 |
 | `models_url` | 只用于自动发现模型列表的 URL。聊天请求仍使用上方的 API 地址或完整 URL。 | `/models` 或 `/v1/models` 不是该网关模型列表地址时填写。 |
 | 额外请求头 | 静态 HTTP header，一行一个 `Header: value`。 | OpenRouter 等网关要求 `HTTP-Referer`、`X-Title` 或类似站点来源 header 时使用。API key 仍放在上方密钥字段，不要重复写到这里。 |
 | 额外请求体 | 合并到聊天请求体顶层的 JSON 对象。 | 仅用于服务商专用开关，例如 `{"enable_thinking": true}`。`model`、`messages`、`tools`、`stream`、`thinking` 等核心字段仍由 Reasonix 控制，且不接受 `null` 值。 |
 | Authorization: Bearer | 对 Anthropic-compatible provider，把已保存的 API key 用 `Authorization: Bearer <key>` 发送，而不是 `x-api-key`。 | MiniMax Global、Vercel AI Gateway 等网关文档明确要求 Bearer 认证时开启。 |
 | 模型能力模式 | 指定 Reasonix 对该 provider 使用哪种 reasoning 请求协议。 | 默认用“自动识别”。只有网关被误判，或模型文档要求特定 reasoning 格式时再切换。 |
 | Thinking 覆盖 | provider 专用的 `thinking.type` 覆盖项。 | 默认用 Auto。只有后端文档明确支持 `enabled`、`disabled` 或 `adaptive` 时再手动指定；不支持的值可能让中转站拒绝请求。 |
-| 余额查询 URL | 可选的钱包余额查询接口。 | 服务商提供余额接口，且希望桌面端状态栏显示余额时填写。密钥只会发给这个地址，不会跟随跳转。 |
-| 余额格式 | 该接口返回内容的格式：`deepseek`、`moonshot` 或 `openrouter`（`balance_format`）。 | 供应商自己的域名（`api.deepseek.com`、`api.moonshot.cn`/`.ai`、`openrouter.ai`）不用设置，按该供应商的格式读取。其他地址（例如中转站）必须填写格式，否则显示为未配置，也不会请求该接口。已有的这类条目升级时会写成 `deepseek`，这正是它们一直以来的读取方式。Reasonix 1.x 重写共用配置文件时会丢掉它不认识的键，所以被丢掉的格式会在下次启动时，按配置旁边的 `provider-keys.json` 补回，除非你在连接编辑页里主动清掉了它。 |
+| 余额查询 URL | 可选的钱包余额查询接口。 | 服务商提供余额接口，且希望状态栏显示余额时填写。密钥只会发给这个地址，不会跟随跳转。 |
+| 余额格式 | 该接口返回内容的格式：`deepseek`、`moonshot` 或 `openrouter`（`balance_format`）。 | 供应商自己的域名（`api.deepseek.com`、`api.moonshot.cn`/`.ai`、`openrouter.ai`）不用设置，按该供应商的格式读取。其他地址（例如中转站）必须填写格式，否则显示为未配置，也不会请求该接口。已有的这类条目升级时会写成 `deepseek`，这正是它们一直以来的读取方式。Reasonix 1.x 重写共用配置文件时会丢掉它不认识的键，所以被丢掉的格式会在下次启动时，按配置旁边的 `provider-keys.json` 补回，除非你主动清掉了它。 |
 | 上下文窗口 | Reasonix 用于自动清理上下文的 provider 级 token 预算。`0` 表示禁用自动 compaction。 | 按该 provider 的模型上下文上限填写；所选模型规格不同时使用下方的逐模型覆盖。 |
 
 每个已选模型还提供一个可选的 **上下文窗口** 输入框。留空时继承 provider
@@ -428,129 +420,15 @@ deny = ["Bash(git push*)"]
 - 不存在“仅本次会话”的作用域：hooks 来自设置文件，对每个加载它们的会话生效。
 - 原生 hook 不能替用户回答审批提示；只有 `PreToolUse` 的阻断会拒绝一次调用。
 
-## Studio 定时明暗
-
-在 **设置 → 外观 → 明暗** 选择 **定时**，每天在指定的本机时间段内使用深色，
-其余时间使用浅色。初始时间段为 20:00–07:00，修改任一时间立即生效。
-
-开始时间进入深色，结束时间恢复浅色，支持跨午夜。开始与结束相同时全天为浅色；
-若要全天深色，请选择 **深色**。
-
-**跟随系统**、**浅色** 和 **深色** 保持原有行为。选择它们会停止定时，
-但保留已设置的时间。标题栏的明暗切换按钮也会选择固定模式。
-
-模式和时间段与其他主题偏好一样保存在本机。桌面端在重启后恢复。若无法写入存储，选择仅在当前窗口有效。
-
-定时使用当前设备的时钟和时区，不使用服务器时区。夏令时跳过或重复的时间
-按实际本地时钟处理。重新聚焦窗口、恢复页面或重新加载时会重新判断当前明暗。
-
-已选主题包和文字对比度仍然生效；定时仅切换主题包的深浅版本。
-桌面窗口的原生边框和背景也跟随同一次明暗判断。
-
-页面加载前，桌面 shell 使用上次保存的明暗作为启动底色；
-页面随后按当前时钟重新判断并同步 shell。CLI/TUI 的主题设置不受影响。
-
 ## 快捷键
 
-这里按使用端来写，因为用户通常是先知道“我现在在桌面端/CLI”，再找对应按键。
-桌面端仍用 `Shift+Tab` 切换 Plan；CLI 则用它在 Ask、Auto、Plan 之间循环。
-桌面端默认用 macOS 的 `Cmd+Y` 或 Windows/Linux 的 `Ctrl+Y` 切换 YOLO；
-如果在 Windows/Linux 上改绑了 YOLO，`Ctrl+Y` 会成为输入框的标准重做兼容键。
-桌面端粘贴继续走系统快捷键；CLI 则把终端原生文本粘贴和应用接管的图片粘贴拆成不同快捷键。
+CLI 把终端原生文本粘贴和应用接管的图片粘贴拆成不同快捷键。
 
 `[ui].shortcut_layout` 仍被接受以兼容旧配置，但下面的快捷键行为已经跨布局统一。
 
 CLI/TUI 文本输入可通过 `[ui].cursor_shape` 设置光标形状，支持 `underline`、`block`
 和 `bar`。默认值是 `bar`：位置清晰，同时不会在中英混排输入时覆盖 CJK 双宽字符。
 想使用传统终端块状光标可设为 `block`，偏好更弱的下划线光标可设为 `underline`。
-该设置不影响桌面端或 Web 输入框。
-
-### 桌面端 GUI
-
-桌面端快捷键在 **设置 → 快捷键** 中管理。选择可配置的行后按下新的组合键，Reasonix 会为桌面端保存该绑定。
-撤销、重做等标准编辑快捷键会以锁定行展示，因为 WebView 的原生文本历史依赖这些平台组合键。
-如果新组合键和已有动作冲突，会拒绝保存，避免一个快捷键触发两个动作。按 `?` 或点击 topic bar
-里的帮助按钮可打开快捷键帮助表；帮助表由同一份快捷键 registry 生成，因此会同步显示自定义后的绑定。
-
-全局快捷键：
-
-| 按键或控件 | 作用 | 说明 |
-| --- | --- | --- |
-| macOS `Cmd+K`，Windows/Linux `Ctrl+K` | 打开或关闭命令面板 | 打开时会聚焦搜索框；`Esc` 关闭命令面板。 |
-| macOS `Cmd+,`，Windows/Linux `Ctrl+,` | 打开设置 | 在设置里的 **快捷键** 页可自定义桌面端绑定。 |
-| macOS `Cmd+W`，Windows/Linux `Ctrl+W` | 关闭当前顶部标签页 | 最后一个标签页仍由原有关闭保护保留。 |
-| `Cmd+B` / `Ctrl+B` | 显示或隐藏左侧边栏 | 和点击侧边栏开关是同一个动作。 |
-| `Cmd+Shift+B` / `Ctrl+Shift+B` | 展开或收起最近的 shell 输出 | 和点击折叠 shell 输出提示是同一个动作。 |
-| macOS `Cmd+1`-`Cmd+9`，其它平台 `Ctrl+1`-`Ctrl+9` | 跳转到侧边栏中对应编号的可见对话 | 短暂按住 `Cmd`/`Ctrl` 会显示编号标记；已有自定义快捷键占用相同按键时，自定义动作优先生效。 |
-| macOS `Cmd++`、`Cmd+-`、`Cmd+0`；其它平台 `Ctrl++`、`Ctrl+-`、`Ctrl+0` | 放大、缩小或重置界面大小 | 与 **设置 → 外观 → 大小 → 界面** 使用同一组档位（80% 到 180%）并保存同一项设置。对把加号上报为 `=` 的键盘也兼容。 |
-| `?` | 打开键盘快捷键帮助表 | 帮助表显示当前实际生效的桌面端绑定。 |
-
-输入框快捷键：
-
-| 按键或控件 | 作用 | 说明 |
-| --- | --- | --- |
-| `Enter` | 发送当前消息 | IME 组合输入确认不会被截获。 |
-| `Shift+Enter` | 插入换行 | 输入框保持焦点。 |
-| `Shift+Tab` | 切换 Plan 开/关 | Plan 只改变“先规划”的工作流；内置 writer 仍走当前 Ask/Auto/YOLO 与 Sandbox，MCP writer/destructive 目标在整个规划阶段保持硬阻断。 |
-| macOS `Cmd+Z`，Windows/Linux `Ctrl+Z` | 撤销输入框中的最近一次编辑 | 普通键入继续由 WebView 原生历史管理；Reasonix 接管的粘贴、剪切、折叠块和结构化 token 会作为完整事务恢复。 |
-| macOS `Cmd+Shift+Z`，Windows/Linux `Ctrl+Shift+Z` | 重做输入框中的最近一次编辑 | Windows/Linux 改绑 YOLO 后也可使用 `Ctrl+Y`。 |
-| `Cmd+Y` / `Ctrl+Y`（默认） | 切换 YOLO 开/关 | 关闭 YOLO 时会尽量恢复之前的 Ask/Auto 基底；当前绑定可在 **设置 → 快捷键** 查看。 |
-| macOS `Cmd+V`，Windows/Linux `Ctrl+V` | 粘贴剪贴板内容 | 剪贴板图片会作为附件加入。Studio 对通过「添加附件」、粘贴或拖入的普通文件，优先引用原生路径；拿不到原生路径时，流式上传到工作区。 |
-| 输入边界处的普通 `Up` / `Down` | 回放更旧或更新的已提交提示词 | 带修饰键的方向键和原生文本导航仍交给 textarea。 |
-| 运行中按 `Esc` | 取消当前 turn | 如果后端尚未开始回复，会恢复草稿。 |
-
-**设置 → 外观 → 会话显示 → 输入框提示**控制空白任务输入框中的引导文字，默认显示。
-关闭后立即隐藏任务和排队占位提示，并记住本机选择。
-
-输入框的无障碍名称、已输入文字、队列内容、输入法处理和发送快捷键不变。
-重新开启后，以主题原有对比度恢复自适应提示。
-
-菜单与控件：
-
-| 按键或控件 | 作用 | 说明 |
-| --- | --- | --- |
-| 斜杠、`@` 或 past-chat 菜单中的 `Up` / `Down` | 移动高亮项 | past-chat 搜索框使用同一套导航键。 |
-| 这些菜单中的 `Enter` / `Tab` | 接受高亮项 | 类似目录的条目可能继续打开下一层菜单。 |
-| 这些菜单中的 `Esc` | 关闭当前菜单或退出 past-chat 搜索 | 关闭后可继续正常输入。 |
-| Ask / Auto / YOLO 审批控件 | 直接选择工具审批姿态 | 点击操作不受快捷键规则影响。 |
-| 工具审批卡片 | `Left` / `Right`、`Enter`、`1`-`4`、`Esc` | 移动高亮动作、确认当前高亮、直接选择编号动作，或拒绝。默认高亮是“允许一次”。 |
-| 计划审批卡片 | `Left` / `Right`、`Enter`、`1`-`3`、`Esc` | 在“修改计划 / 开始执行 / 退出计划”之间移动。默认高亮是“开始执行”。 |
-| Plan 控件 | 切换 Plan 开/关 | 和 `Shift+Tab` 是同一个模式。 |
-| 协作菜单里的 Goal | 启动、查看或清除 Goal | Goal 不进入任何快捷键循环。 |
-
-Studio 会在同一桌面配置中记住侧边栏项目的展开、收起状态，
-包括「收起所有项目 / 展开所有项目」，重新打开后仍然保留。新项目默认展开。
-这些显示偏好仅保存在当前设备，不修改会话，也不会同步到其他客户端。
-
-#### Studio 文件附件
-
-普通本地文件（包括大型 APK）在桌面壳能取得原生路径时，直接使用路径引用。
-选择工作区外的单个文件，只授予该文件的读取权限，不包含同目录的其他文件；
-选择文件夹则包含其后代，但目录内指向目录外的符号链接不会扩大授权。
-
-没有原生路径的文件，以二进制流写入 `.reasonix/attachments`；失败或取消时，
-清理未完成文件。移除正在上传的附件会取消传输。
-
-流式传输约束内存占用；普通文件每次上传默认有 1 GiB 安全上限，以保护磁盘空间。
-原生路径引用不复制文件字节。
-
-| 入口 | 限制 |
-| --- | --- |
-| 普通文件的原生路径引用 | 无附件体积上限；文件保留在原位置。 |
-| 普通文件的二进制流上传 | 每次请求默认 1 GiB 安全上限，可在用户配置中调整；仍受磁盘空间及上游传输限制。 |
-| 图片上传 | 每张 10 MiB，前端上传前和内核都会检查。 |
-| 兼容旧客户端的 JSON/Base64 附件接口 | 普通文件上限 25 MiB。 |
-| 加密云中继 | 每个请求体上限 16 MiB，超出时停止读取。这是中继限制，与原生路径引用、直连上传分开计算。 |
-
-在用户 `config.toml` 的 `[attachments]` 节中设置 `max_stream_bytes = 1073741824`，
-可指定普通文件上传的字节上限。
-
-- `0` 表示不限制，负值使用默认值。项目 `reasonix.toml` 无权修改该设置。
-- 超过上限一个字节也会被拒绝，并清理部分文件。
-- 类型化 `attachment.too_large` 响应包含 `limit_bytes` 和 `limit_source`（`default` 或 `user`）。
-- 用户配置语法损坏时，需先修复配置再上传。图片和中继限制独立生效。
-
-这些限制针对附件传输。引用的文件按需读取，完整文件字节不会自动全部放入模型输入。
 
 ### CLI / TUI
 
@@ -631,49 +509,6 @@ Studio 会在同一桌面配置中记住侧边栏项目的展开、收起状态�
 | YOLO | 跳过普通工具审批；`deny`、用户 `ask` 问题和计划批准提示仍会等待。 |
 | Plan | 要求模型先规划——这是 plan-first 工作流，不是全部工具只读。内置 writer 仍遵守当前 Ask/Auto/YOLO 与 Sandbox；已安装 MCP writer、destructive 目标与未信任 reader 在整个规划阶段硬阻断（审批不能放行，退出 Plan 后恢复）；`complete_step` 等显式阶段工具需等到计划批准后。 |
 | Goal | 持续追一个已保存目标，直到完成、阻塞或清除。 |
-
-已保存项目的操作菜单提供上移和下移。用键盘打开菜单后，方向键或 Home/End 可导航，Escape 会返回触发按钮。移动只改变侧栏顺序，不改变启动项目。
-
-项目标题旁的**最近**按会话最后保存的活动时间跨项目查找，也能找到已经离开**进行中**的已完成会话。
-未读状态、置顶顺序和仅仅打开会话都不会改变这个排序。
-
-列表每页读取 50 个会话，上一页、下一页和会话／项目搜索覆盖完整匹配历史，
-不受侧栏 300 行显示上限限制。
-
-点选后打开会话或聚焦已有面板，切回**全部**、清空侧栏搜索并展开所属项目。
-worktree 会话保留自己的工作目录。
-
-归档会话仍在**归档**中。最近遵循已保存的隐藏旧版会话设置，明确搜索时仍能找到旧版历史。
-文件已删除或目录不可用时，显示正常的打开错误。
-
-活动时间来自持久化的会话元数据，重启后仍然有效。每次打开最近都从空搜索的第一页开始，
-不会另建访问历史，也不改变已保存的项目顺序。
-
-Reasonix 管理的普通 worktree 会话统一列在原项目下，不再为隔离目录单列同名项目。
-只有独立工作树会在顶部和底部目录选择器显示中性色的“独立工作树”标识。
-普通目录不显示徽标，底部只显示分支名。
-
-悬停可查看目录说明和实际路径；独立工作树仅分离代码目录，端口、数据库等运行资源仍可能共享。
-底部选择独立工作树但尚未发送时，说明会提示发送消息时才创建；侧栏也会标记隔离会话。
-
-打开历史会话仍使用它原来的工作目录，在项目上新建会话则使用原目录。
-排序、搜索、分页、置顶和归档覆盖整个项目。
-
-旧版历史首次读取时，侧栏先显示已发现的会话，再在后台补全摘要和轮数；
-“正在读取摘要”的会话仍可直接打开。搜索尚未完成时会明确提示，暂时没有结果不代表没有历史。
-部分摘要读取失败时可以重试，其他会话仍可使用。摘要缓存保存在新版管理的目录中，不改写旧版历史。
-
-升级引起的历史搜索索引重建在后台执行。打开和读取会话时，后台读取会让出资源；
-索引尚未完成时搜索结果仍可能不完整，任务会在前台操作结束后继续。
-
-移除项目会关闭所属的空闲面板，但保留所有工作目录和会话文件。
-历史会话无需搬移，重启后直接按原项目归组；Reasonix 管理目录以外的 worktree 仍作为独立项目使用。
-
-服务端支持分页时，长会话正文先显示最近 200 条消息，向上滚动或选择“加载更早的消息”继续读取。
-会话内查找会按需读取较早页面，并提示查找尚未完成；清空查找词后停止继续预读。
-回退、压缩或切换会话后，会重新读取最近内容。分页只影响展示，不会截断模型使用的完整会话。
-
-项目列表最多保存 32 项，新增第 33 项前需先移除一项。`serve-workspaces.json` 现在使用含 `paths` 和 `launch` 的对象；旧版本只能读取数组，无法保留新格式。排序后不要与旧版本共用同一状态目录。
 
 ## 权限与沙盒
 
@@ -801,7 +636,7 @@ MCP 等独立沙盒继续使用自己的隔离规范，不继承父会话临时�
 **Windows 说明：**Windows 上的 OS 级 Bash 沙箱默认关闭，用户设置
 `[sandbox] windows_integrity = true` 才启用（见下面“在 Windows 上”）。关闭时生效模式为
 `off`。旧配置即使写了 `bash = "enforce"` 也会解析为 `off`，`reasonix doctor`
-会提示该设置被忽略，桌面设置中的选择器也为只读。Bash 命令会在不受 OS 沙箱限制的
+会提示该设置被忽略。Bash 命令会在不受 OS 沙箱限制的
 环境中运行；专用文件工具仍会在进程内执行 `workspace_root`、`allow_write` 和
 `forbid_read` 边界。已保存的凭据变量仍不会进入子进程环境，但获得批准的无沙箱 shell
 以当前用户身份运行，不能作为保护其他用户可读文件的安全边界。
@@ -862,7 +697,7 @@ Docker Desktop（Linux 虚拟机、Debian 12、bubblewrap 0.8.0）上，用每�
 反馈编码质量问题时，可运行 `reasonix doctor quality <branch-id-or-path>`（加
 `--json` 输出结构化结果）。命令会读取指定 session，但只输出不含内容的计数与
 Profile 分类：模型家族、运行模式、协作/审批模式、消息和工具调用数、验证与已持久化的
-compaction 摘要数，以及可用时的桌面端 token/cache telemetry。结果不会包含对话正文、
+compaction 摘要数。结果不会包含对话正文、
 路径、session 标识、工具参数与输出、服务端点或自定义模型名，适合粘贴到公开 Issue
 或 Discussion。它不同于 `reasonix doctor session`：后者生成的支持 zip 含完整未脱敏
 会话，只能在可信支持渠道分享。
@@ -889,7 +724,6 @@ reasonix doctor capabilities --live --timeout 5s
 | 入口 | 用法 |
 | --- | --- |
 | CLI | 见上方 `reasonix doctor capabilities` |
-| 桌面端 | **设置 → 诊断** — 刷新、复制脱敏 JSON、可选「包含当前会话运行状态」（只读活动标签 Host，**不**启动 MCP） |
 | Agent | `/reasonix-guide`（内置 inline Skill）或自然语言描述症状；优先静态 doctor JSON，再问是否 `--live` |
 
 退出码：`0` 允许 warning/info；`1` 表示存在 `error`（或 live 启动失败）；`2` 为参数错误。与 `reasonix doctor`（provider/沙箱）以及 `reasonix plugin doctor <name>`（单个插件包）相互独立。
@@ -923,19 +757,19 @@ refresh token 轮换；发现和 token 请求与 MCP 连接使用相同的 Reaso
 OAuth client 与 token 状态保存在工作区之外、该 server 私有的 Reasonix 状态目录中，文件权限
 为 `0600`，并绑定完整的 resource URL。显式静态 `Authorization` header 始终优先。
 **清除认证** 只删除 Reasonix 本地 OAuth 状态，不会退出第三方浏览器会话。Reasonix 仅在用户
-主动点击或运行登录命令后打开浏览器，不会因后台工具调用失败而自动弹出浏览器。删除 MCP server
+主动在 `/mcp` 面板登录或运行登录命令后打开浏览器，不会因后台工具调用失败而自动弹出浏览器。删除 MCP server
 也会删除其本地 OAuth 状态；若删除后有同一 resource 的低优先级声明生效，则保留该状态。
 
 如果在 Reasonix 外删除了服务器的配置文件或来源目录，运行中会话里的「移除」也能清掉
 残留连接、启动失败记录或按需工具。未知名称仍会报错，配置无法读取或写入时不会伪报移除成功。
 由插件包管理的服务器仍需停用或移除对应插件；删除可写声明后，同名的低优先级声明可能重新生效。
 
-可在 **设置 → MCP 服务器 → 浏览市场** 打开官方 MCP Registry，也可使用
-`reasonix mcp browse [query]` 与 `reasonix mcp install <registry-name>`。Registry
+可使用 `reasonix mcp browse [query]` 与 `reasonix mcp install <registry-name>`
+浏览和安装官方 MCP Registry 条目。Registry
 只在用户显式浏览或安装时联网，不进入启动路径。需要 secret 或必填参数的条目只显示为手动配置，
 不会写入不完整配置；Registry 故障时可回退到同一查询的缓存结果。
 
-普通配置流程现在只有一步：使用桌面端的“添加并连接”、终端 `/mcp` 面板的 `n`，或直接让
+普通配置流程现在只有一步：使用终端 `/mcp` 面板的 `n`，或直接让
 Reasonix 安装一个 package 或 URL。此类主动安装写入用户全局 `config.toml`（按 `p` 写入
 `reasonix.toml`），安装本身就是授权：
 server 会在当前会话连接，现在和下次启动都不会再弹出第二套信任步骤。当前项目
@@ -995,10 +829,10 @@ headers = { Authorization = "Bearer ${STRIPE_KEY}" }
 ```
 
 启用的 MCP 服务器会在会话开始后于后台自动连接，因此工具上线期间聊天仍可正常使用。
-用 `/mcp` 或桌面端 MCP 面板可刷新状态、重连服务器、查看失败原因，或在当前会话内禁用某个服务器。
+用 `/mcp` 面板可刷新状态、重连服务器、查看失败原因，或在当前会话内禁用某个服务器。
 若要跨 skills / hooks / 插件包 / MCP 做只读健康检查（不改配置），见
 [能力诊断](./CAPABILITY_DIAGNOSTICS.md)
-（`reasonix doctor capabilities` 或 **设置 → 诊断**）。
+（`reasonix doctor capabilities`）。
 
 交互调用方只会为冷启动短暂等待；即使等待结束，共享启动仍会在后台继续，不会被杀掉后反复重启，
 服务器上线后重试工具即可。`mcp_startup_timeout_seconds`（默认 `30`）限制从进程启动、授权、
@@ -1043,13 +877,10 @@ RPC 调用。两者都可按服务器覆盖。
 `review.md` 即 `/review`，子目录构成命名空间（`git/commit.md` → `/git:commit`）。文件正文
 是 prompt 模板，调用即作为一轮对话发出。
 
-在 Studio 里，每条已完成的回复下有「分支为新会话」按钮：把对话复制到这条回复为止，生成标题为「原标题 · 分支」的新会话，原会话保持不变。它依赖运行中产生的回合边界，所以重启后恢复的会话不提供。
-
 ### 子智能体 Profile
 
 子智能体 profile 是带有 `runAs: subagent` 和 `invocation: manual` 的手动 Skill。
-它与桌面设置页共用项目级/全局 Skill 目录，因此任一端创建的 profile 在会话刷新后都会被
-另一端发现。交互式聊天里使用 `/<name> <任务>` 调用；Reasonix 会启动隔离子智能体，
+它保存在项目级/全局 Skill 目录中，会话刷新后即可发现新建的 profile。交互式聊天里使用 `/<name> <任务>` 调用；Reasonix 会启动隔离子智能体，
 父会话只保留任务和最终答案。
 
 Headless CLI 提供显式管理和运行命令，同时不改变普通 `reasonix run` 的任务语义：
@@ -1068,7 +899,7 @@ workspace 可用时，`create` 默认写入项目级目录，否则默认写入�
 这类空值会清除对应配置。Profile 编辑器会拒绝
 custom path 或包含更多手写结构的 Skill，避免丢失 frontmatter、references 或 scripts；
 这些文件仍应通过 Skills 工作流管理。内置 profile 没有可编辑文件，因此 `edit` 对它们只接受
-`--model` 和 `--effort`，并写入与桌面设置页相同的按名称覆盖配置。
+`--model` 和 `--effort`，并写入按名称覆盖配置。
 
 完整 CLI 参数、Skill 文件格式、模型优先级、安全行为和排障说明见
 [子智能体 Profile](./SUBAGENT_PROFILES.md)。
@@ -1154,9 +985,6 @@ feedback、更新、重复项、敏感/超长内容，以及所有 `forget` 仍�
 /memory recover <archive-path>
 ```
 
-桌面 Context Center 展示相同的 provenance、冲突、revision history、recall trace 和恢复操作。
-打开 Suggestions tab 会自动扫描近期本地用户回合；候选会与两个 scope 的记忆和指令正文去重，
-但只有用户接受后才会保存。
 旧事实会原地获得确定性 ID 和 revision 1；缺失 scope 时根据所在目录推导。Migration 幂等，
 旧客户端仍能安全路由，旧 Memory v5 transcript 也继续可读。完整行为、隐私与 cache 契约见
 [`Context Engine v2`](SESSION_MEMORY_RETRIEVAL.md)。
@@ -1172,31 +1000,11 @@ Review the staged diff. Focus on $ARGUMENTS, list bugs with file:line.
 `$ARGUMENTS` 展开为全部空格分隔参数，`$1`…`$N` 为位置参数。MCP prompts 也以
 `/mcp__<server>__<prompt>` 形式出现在这里。
 
-## 日志与崩溃文件
-
-Studio 的日志放在窗口配置目录下，不在 Reasonix home 里：
-
-| 平台 | 日志目录 |
-| --- | --- |
-| macOS | `~/Library/Application Support/Reasonix Studio/io.reasonix.studio.<实例>/logs` |
-| Windows | `%APPDATA%\Reasonix Studio\io.reasonix.studio.<实例>\logs` |
-| Linux | `~/.config/Reasonix Studio/io.reasonix.studio.<实例>/logs` |
-
-| 文件 | 内容 |
-| --- | --- |
-| `shell.log` | 窗口进程：启动、内核启动与握手，以及内核如何退出（`host: died code=… signal=…`），并附崩溃文件末尾几行。 |
-| `host.log` | 内核自己的输出。成功的轮询请求不再按 INFO 记录，错误能保留更久。 |
-| `crash/host-<时间>-<版本>-<pid>.log` | 内核被致命错误或 panic 终止时 Go 运行时打印的内容，例如 `fatal error: out of memory`。保留最新 5 个，每个只留最后 256 KiB；正常退出不留文件。 |
-
-除崩溃文件外，每个日志达 1 MiB 就轮转（保留 3 份）。内核意外退出后，下次启动会提示一次。
-
-反馈问题时请附上 `shell.log`、`host.log` 和 `crash/` 里较新的文件。`shell.log` 和 `host.log` 已抹去启动凭据；崩溃文件是运行时的原始输出，可能含堆栈、路径和 panic 文本，分享前请先自行检查。
-
 ## 内置文档检索
 
-Reasonix 会把 `docs/` 中的 Markdown 文档随 CLI 和桌面端一起编译发布。只读 `docs` 工具
+Reasonix 会把 `docs/` 中的 Markdown 文档随 CLI 一起编译发布。只读 `docs` 工具
 通过本地 BM25 检索这份与当前安装版本完全一致的离线语料，并可按命中的 `section_id` 读取
-完整章节及来源。涉及 Reasonix 配置、CLI/桌面端行为、权限、MCP、记忆、恢复、Provider 或
+完整章节及来源。涉及 Reasonix 配置、CLI 行为、权限、MCP、记忆、恢复、Provider 或
 维护流程的问题，Agent 应先查询这里，再考虑联网搜索或凭经验回答。
 
 普通路径不需要设置、联网、向量数据库或 embedding 服务。搜索会优先匹配提问语言，同时支持
@@ -1209,10 +1017,10 @@ Reasonix 会把 `docs/` 中的 Markdown 文档随 CLI 和桌面端一起编译�
 输入 `/docs <问题>`（例如 `/docs 如何配置 MCP 服务器`）时，Reasonix 会先在本地完成检索，再把
 命中的文档片段交给当前配置的 AI 生成带来源的回答。这个命令路径不依赖模型是否主动
 选择 `docs` 工具；普通自然语言问题仍可由模型自动调用该工具。已有自定义命令以及兼容插件或
-Skill 别名会继续拥有 `/docs`；发生冲突时，CLI 与桌面端通常会改为通过 `/reasonix:docs` 暴露
+Skill 别名会继续拥有 `/docs`；发生冲突时，CLI 通常会改为通过 `/reasonix:docs` 暴露
 内置语料。如果这个限定名也已被占用，Reasonix 会选择下一个空闲的 `reasonix:` 限定后备名，
 不会覆盖原命令。
-如果 Pull Request 修改了用户可见的 CLI、桌面端、配置、Provider、权限或工具行为，必须声明
+如果 Pull Request 修改了用户可见的 CLI、配置、Provider、权限或工具行为，必须声明
 是否已同步更新内置文档；如果无需更新，则必须说明现有的版本匹配说明为何仍然正确。
 
 ## Goal
@@ -1266,17 +1074,10 @@ evaluator 判定。旧 `.reasonix/autoresearch/<task-id>/` 目录保持只读：
   范围只支持可读的普通文本文件；所选内容超过 64 KiB 会拒绝，而非静默截断。
 - 整文件引用和工作区查看器中的手动选中文本引用保持不变。
 
-Studio 文件面板里，右键文件或文件夹可选择「复制路径」（工作区中的绝对路径）或
-「复制引用」（可粘贴到输入框的 `@` 引用）。空格和制表符会被转义，目录引用以 `/`
-结尾。引用语法无法表示的名称会禁用「复制引用」；工作区提供绝对根路径后才可
-「复制路径」。每次复制一个条目，不打开文件，也不发送消息。
-
-含 `:` 的路径可能被识别为 MCP 资源，因此会禁用「复制引用」，但仍可复制路径。
-
 ## 双模型协同
 
 `reasonix setup` 现在统一管理 provider、模型列表、凭据、连接测试和默认模型；所有修改
-会暂存到“保存并退出”，并同步维护桌面端 provider access。完整用法见
+会暂存到“保存并退出”。完整用法见
 [CLI 命令参考](./CLI.zh-CN.md#配置供应商)。若要让两个模型协同（执行器 + 规划器，
 各自独立、缓存稳定的 session），向导后手动在 `reasonix.toml` 加一行即可：
 
@@ -1390,7 +1191,6 @@ destructive MCP 目标、来自未授权 server 的 reader，以及一切会改�
 | `fleet` 且 `read_only: true` | 可带 Profile 的并行批量（单项强制只读） |
 | `read_only_skill` | 以既有 skill 驱动的同等隔离 |
 | `reasonix review`（CLI） | 只读评审 diff 或分支 |
-| 桌面端 preview/review 子代理 | 桌面端只读分析面 |
 
 `reasonix review` 把被评审的 checkout 视为不可信输入，只运行你自己的配置：
 
@@ -1415,10 +1215,10 @@ destructive MCP 目标、来自未授权 server 的 reader，以及一切会改�
 
 仍在运行的子代理可以收到补充指示：
 
-- 模型调用 `task` 时把 `task_id` 设为该子代理的 `sa_...` 引用、指示写在 `prompt` 里；你则在设置或子代理的界面里发送。
+- 模型调用 `task` 时把 `task_id` 设为该子代理的 `sa_...` 引用、指示写在 `prompt` 里。
 - 子代理在下一次调用工具时读到它，标明来自委派它的会话（或来自你）；它自己的批准照常生效。
 - 子代理若已结束，`task_id` 的效果与 `continue_from` 相同，接着它的对话继续。
-- 单条大小和每分钟条数由 `max_subagent_steer_bytes`、`max_subagent_steers_per_minute` 限制（只认用户级配置，设置 → 工具 → 给运行中子代理的指示；填 `0` 表示不设上限）。
+- 单条大小和每分钟条数由 `max_subagent_steer_bytes`、`max_subagent_steers_per_minute` 限制（只认用户级配置；填 `0` 表示不设上限）。
 
 交互式双模型 Planner 使用专用构造路径（`NewPlannerAgent`）：仍阻止 bash、文件写入与普通
 writer，但可通过固定的 `use_capability` 代理调用已授权、非 destructive 的 MCP，不再要求
@@ -1463,10 +1263,7 @@ provider 可见核心工具面（直接读/bash/编辑/写入、后台 shell 生
 审批姿态；当前 turn、审批/询问、后台任务或另一场运行时切换尚未结束时会拒绝切换。该命令只
 修改当前会话，不持久化新的全局默认值。
 
-桌面端标签页提供相同三档（轻量 / 均衡 / 交付），并 dual-write `agentPreset` 与兼容
-`tokenMode`（`economy`/`full`/`delivery`）一版。
-
-交互式前端中的计划模式始终由用户显式选择：桌面端在“协作方式”中选择计划模式，CLI 用
+交互式前端中的计划模式始终由用户显式选择：CLI 用
 `Shift+Tab` 切换到 Plan。Reasonix 先生成计划，待用户批准后工作流才切换到实施；规划期间的
 工具调用仍遵守当前 Permissions 与 Sandbox。旧的 `agent.auto_plan` 与
 `agent.auto_plan_classifier` 会被忽略，并在升级时从用户配置中移除。可见思考语言可通过以下方式修改：
@@ -1474,7 +1271,7 @@ provider 可见核心工具面（直接读/bash/编辑/写入、后台 shell 生
 `reasonix config reasoning-language auto|zh|en`。只有明确想为
 reasoning-language 写项目级覆盖时，才给 shell 命令加 `--local`。
 
-桌面端“工具权限”里的询问、自动和 Yolo 模式的区别与使用场景，
+询问、自动和 Yolo 工具审批模式的区别与使用场景，
 见 [`TOOL_APPROVAL_MODES.md`](./TOOL_APPROVAL_MODES.md)。
 
 分离 session（让各模型前缀缓存稳定）背后的取舍见
@@ -1514,9 +1311,7 @@ searxng_url = "http://localhost:8888"
 
 - SearXNG 内部某些引擎被限流，只要还有一个引擎能回答，搜索就不算失败。
 
-设置里的「联网：搜索与抓取」在地址旁有「测试连接」按钮：它向已保存的地址发一次搜索（先保存框里的内容），不跟随重定向、不走代理，并说明这个实例为什么没有应答。
-
-它不会连链路本地、云元数据和未指定地址；本机和局域网地址可以。真实搜索失败时，模型收到的是同一个码。
+SearXNG 搜索失败时，模型收到下表中的码。
 
 | 码 | 含义 | 怎么办 |
 |---|---|---|
@@ -1524,7 +1319,6 @@ searxng_url = "http://localhost:8888"
 | `search.searxng_unreachable` | 这个地址没有任何应答。 | 确认它在运行，主机和端口写对。 |
 | `search.searxng_not_searxng` | 回了 200，但不是 SearXNG 的 JSON 结果。 | 地址要指向 SearXNG 本身，不是登录页或别的服务。 |
 | `search.searxng_redirected` | 这个地址会重定向。 | 直接填最终地址，例如 `https` 的那个。 |
-| `search.searxng_address_refused` | 测试不连这个地址（链路本地、云元数据或未指定地址）。 | 自托管实例用本机或局域网地址。 |
 | `search.searxng_status` | 其他 HTTP 状态，比如 429、500。 | 稍后重试，或查看实例的日志。 |
 - 搜索结果是第三方内容，会向模型标注为外部内容。
 
@@ -1592,81 +1386,6 @@ video_protocol = "inline_data_url"   # 或 "moonshot_file"
 - Gemini：视频输入在原生 Gemini 接口里（内联数据、Files API、YouTube 链接）；OpenAI 兼容页没有列视频内容块，而 Reasonix 是通过那个端点接 Gemini 的。
 - 智谱 GLM：文档只给了公网 HTTPS 地址的 `video_url` 示例，没写 base64 与限制，所以不能在不替用户把文件传到别处的前提下发送本地文件。
 
-## 跨项目任务派发
-
-当一个项目需要另一个项目的会话提供答案，而不是让当前会话跨项目根目录修改文件时，
-可以使用派发。会话间消息和派发仍为实验功能，默认开启；用户明确设为关闭的开关，
-升级后仍保持关闭。请从 **Reasonix Studio 中的
-本机会话**发起；终端、协议会话不能打开接收任务的会话。
-
-1. 将目标文件夹添加到侧栏的项目列表并打开，先在那里回答工作区信任问题。
-   目标必须是项目列表中实际存在的目录；若多个项目的文件夹同名，请使用完整路径。
-2. 如果此前关闭过开关，在发起会话打开 **设置 → Agent 行为 → 会话间消息（实验）**，
-   打开 **启用会话间消息** 和 **允许模型把任务交给别的会话**。
-   开关写入用户配置，不是 `reasonix.toml`，在回合之间生效；如果当前回合还在运行，
-   保存后请在下个回合发送任务。这两个 UI 开关不需要重启会话。
-3. 给出具体请求，并附上对方项目需要的上下文，例如：
-
-   > 我们在 `/work/shop-web` 里要展示订单配送状态。请把任务交给
-   > `/work/shop-api` 的 `shop-api` 项目：检查订单状态 API，报告端点、响应字段和
-   > 可能的状态值，不要修改文件。把答案带回这里，并解释这个前端该怎样调用。
-
-   模型通过 `dispatch_to_project` 在目标项目打开会话。同一个发起会话后续再向该项目
-   派发时，只要之前派出的会话仍开着，就会复用它；不会接管任意已有对话。
-4. 可以在目标项目的会话里查看工作过程。对方回合结束时，最终答复会自动送回
-   **发起会话**，标注为来自另一个会话的数据。回到发起对话查看回信和模型的后续处理。
-   最初的派发回执只说明已送达，不代表已完成。如果你亲手暂停了接收队列，
-   总同意不会替你恢复；需要恢复队列，才会处理排队的任务或回信。
-
-默认行为等价于以下用户配置。将 `dispatch` 设为 `false` 可关闭任务派发，
-将 `enabled` 设为 `false` 可关闭全部会话间消息：
-
-```toml
-[peers]
-enabled = true
-dispatch = true
-```
-
-**同意与权限。** 打开派发就是对配对会话间任务和回信的长期同意，不会为每条消息单独
-出审批卡。不属于派发配对的普通会话间消息仍需批准，除非你在 **放行的项目** 中另行
-放行了接收项目。派发不要求配置此列表；它也不是工作区信任：放行项目只跳过来信的
-同意步骤，不会跳过工具权限或沙盒规则。可以在该列表随时撤销放行。
-
-新派出的会话继承发起方的模型、预设、审批档位和计划模式。特别是 YOLO 发起方会
-打开 YOLO 会话：该模式下目标项目的 `ask` 权限规则会自动放行，`deny` 规则仍然有效。
-工作区权限与沙盒限制仍然适用；同意派发不代表保证不会修改文件。
-请据此选择发起会话的模式和任务范围。
-
-**信任与限制。** 对已在侧栏、尚未决定信任的项目，在允许整工作区信任时，
-派发点名本身就可能自动信任它。已经拒绝信任的项目会被拒绝派发。
-
-若信任需要你回答，目标窗格会打开并显示信任问题，任务**尚未发送**：
-请在那里回答，然后再要求派发。
-
-对于尚未加入项目列表的文件夹，可以自己添加，
-或让模型通过 `open_projects` 请求；其审批卡会列出路径，即使在 YOLO 模式下也必须
-由你明确批准，才会添加或信任。
-
-有一个设置可以放宽这一条：
-
-- 用户级配置 `peers.open_nested = true`（设置里也有开关）开启后，一次调用里的文件夹只要全部严格位于发起会话自己的工作区之内（解析链接之后），就直接添加并信任，不弹卡，并用通知列出这些路径。
-- 只要有一个文件夹在工作区之外，整次调用仍然弹卡。
-- 默认关闭，项目里的 `reasonix.toml` 无法开启它。
-- 被信任的文件夹里的配置可以运行程序，请只在你信任这个仓库时开启。
-
-计划模式下不能使用 `open_projects`，需要先批准计划。
-
-不存在或重名不明确的项目、当前项目本身都会被拒绝（当前项目应在本地完成或用
-subagent）。
-
-默认最多派发一层，每个发起会话最多保持八个派出会话打开；
-只能由用户级配置 `peers.max_dispatch_depth` 和 `peers.max_dispatched_sessions`
-调整，`0` 表示取消对应上限。
-
-绑定工作区的 agent composition 不能向另一个工作区派发。
-关闭派发也会停止自动回信。同一对话切换模型或重载扩展后，配对关系和回信仍可继续；
-这些关系保存在内存里，不要依赖它们跨应用重启保留。
-
 ## 让模型修改设置
 
 模型有一个 `setting` 工具。需要的功能被关着时（比如把任务交给另一个项目），它可以请你把开关打开，而不是让你自己去设置里找。能被某项设置解除的拒绝会以 `(fix: setting ...)` 结尾，工具也可以按设置 id 里的词列出设置。
@@ -1674,7 +1393,7 @@ subagent）。
 - 在你回答卡片之前什么都不会改。卡片写明设置名、旧值、新值和生效时间，文字由 Reasonix 生成，模型自己的理由只作为引用附在下面。
 - 每项设置在代码里都有类别。偏好（字号、重试次数等）可以同意一次后本会话内不再问；提高权限的设置（会话间消息、向其他项目派发、模型本可借此放松的保护）每次都问，包括 YOLO 在内的任何审批模式都不会代答。
 - 边界类设置（审批模式、沙盒、网络、规则、hooks、模型服务的密钥与地址、安全上限，以及这个工具自己的开关）模型永远不会改，只能把你带到那里（`op=open`）。
-- 卡片显示完整的新值；长到显示不下的值会被拒绝，而不是截断。改动写入你的用户级文件，项目文件不能授予，取值按设置页同一套规则校验。
+- 卡片显示完整的新值；长到显示不下的值会被拒绝，而不是截断。改动写入你的用户级文件，项目文件不能授予，取值按该设置自身的规则校验。
 - 每回合最多向你提出三次；计划模式下不提出（模型仍可查看设置、把你带到某一项）。
 - 想去掉这个工具：在用户文件里设 `[tools] setting_tool = false`，或在显式的 `[tools] enabled` 列表里不写 `setting`。
 ## Google Gemini 原生接口（实验）
@@ -1727,7 +1446,7 @@ Reasonix 按 Google 公布的标价计费，每百万 token（https://ai.google.
 
 ### 把视频地址交给模型厂商
 
-有的厂商从公开地址读取视频，而不是读文件。`read_video` 可以用 `url` 代替 `path`，但必须先在设置里打开（「联网」→「视频地址」，或用户文件里的 `[tools] video_url_passthrough = true`；项目文件无法设置它）。打开本身就是一次确认：模型也可以提议打开，每次都由你点卡片同意。
+有的厂商从公开地址读取视频，而不是读文件。`read_video` 可以用 `url` 代替 `path`，但必须先在用户文件里设 `[tools] video_url_passthrough = true` 打开（项目文件无法设置它）。打开本身就是一次确认：模型也可以提议打开，每次都由你点卡片同意。
 
 - 地址由厂商自己去访问，本机不下载任何东西。只有接受“厂商的服务器会打开这个地址”才应打开。
 - 只交出你在对话里亲手写的地址。模型从网页、文件、工具结果里看到的或自己编的地址都会被拒绝（`video.url_not_from_user`），所以网页作者无法让厂商去访问他选的地址。

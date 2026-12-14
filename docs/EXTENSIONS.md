@@ -12,9 +12,6 @@ rewrite input, intercept tool calls, replace the system prompt, contribute
 streaming model providers, publish structured UI, & ship prompts &
 themes, using a stable, versioned contract.
 
-For local validation & the Studio publication workflow, see the
-[community author guide](MARKET_AUTHOR_GUIDE.md).
-
 Two kinds of plugin capabilities exist:
 
 - **Declarative** (any plugin package): skills, agents, commands, prompts,
@@ -129,8 +126,7 @@ installation, & first observable intercept in one directory. The normal
 development loop is:
 
 1. Add `apiVersion: "reasonix.io/plugin/v2"` to `reasonix-plugin.json` &
-   declare `contributes` & (optionally) `runtime`; see
-   [Plugin Packages](./PLUGIN_PACKAGES.md#manifest-v2-extensions).
+   declare `contributes` & (optionally) `runtime`.
 2. Implement the Sidecar. The [Go SDK](../sdk/go/README.md) (standard library
    only) handles transport, handshake, sequencing, content references, &
    shutdown; the [wire contract](./EXTENSION_PROTOCOL.md) &

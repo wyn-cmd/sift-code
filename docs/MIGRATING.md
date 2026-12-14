@@ -19,7 +19,6 @@ This guide is for people who run Reasonix 1.x & want to try or move to 2.x. It l
 | --- | --- | --- |
 | Branch | `main-v2` | `studio` (default) |
 | Status | Maintenance / stable | Active development |
-| Desktop app | 1.x desktop, from the [download page](https://reasonix.io/?download=desktop#start) | Reasonix Studio, from the [`studio-v2.*` releases](https://github.com/esengine/DeepSeek-Reasonix/releases?q=studio-v&expanded=true) |
 | CLI | `npm i -g reasonix`, or `brew install esengine/reasonix/reasonix` | Archives attached to each `studio-v2.*` release |
 | Issue label | `v2` | `v3` |
 
@@ -101,22 +100,21 @@ To make a script behave as it did in 1.x, trust the folder once (`reasonix trust
 | `REASONIX_SESSION_LOG` | `v1` switched session saves back to the schema-1 writer | Removed. 2.x writes one session format. |
 | Default permission mode | Workspace | Auto, 1.x's Workspace, where the OS sandbox confines writes & the folder is trusted; Ask otherwise. See [Trusting a folder](#trusting-a-folder). |
 | `/recover-context`, `/continue-checks` | Slash commands | Retired; 2.x has no such command. |
-| Studio-only slash commands | None | `/version`, `/locate`, `/setup` & `/auth`. `/setup` & `/auth` open the setup panel; `/locate` is a built-in read-only skill that returns file & line ranges. |
+| Slash commands new in 2.x | None | `/version`, `/locate`, `/setup` & `/auth`. `/setup` & `/auth` open the setup panel; `/locate` is a built-in read-only skill that returns file & line ranges. |
 | `reasonix bot` | IM gateway | Removed. The `[bot]` config section is kept untouched. |
 
 ## Steps: run 2.x beside 1.x
 
-1. Download Reasonix Studio for your platform from the latest [`studio-v2.*` release](https://github.com/esengine/DeepSeek-Reasonix/releases?q=studio-v&expanded=true) & install it. Studio updates itself after that.
-2. For the 2.x terminal UI, download the `reasonix` archive for your platform from the same release & unpack it into a directory of your choice.
-3. Start the 2.x terminal UI from the unpacked directory:
+1. Download the `reasonix` archive for your platform from the latest [`studio-v2.*` release](https://github.com/esengine/DeepSeek-Reasonix/releases?q=studio-v&expanded=true) & unpack it into a directory of your choice.
+2. Start the 2.x terminal UI from the unpacked directory:
 
    ```sh
    ./reasonix tui
    ```
 
-4. Report 2.x problems with **Version line: 2.x** in the issue form, & the version from Studio's settings or `reasonix --version`.
+3. Report 2.x problems with **Version line: 2.x** in the issue form, & the version from `reasonix --version`.
 
 ## Steps: go back to 1.x
 
-1. Keep using the 1.x desktop app or `reasonix` from npm or Homebrew. Config, keys, skills, & memory are the same files.
+1. Keep using `reasonix` from npm or Homebrew. Config, keys, skills, & memory are the same files.
 2. Sessions 2.x saved open in 1.x. 1.x 1.38.8 or later copies them into `sessions-v4` first (rule S3).

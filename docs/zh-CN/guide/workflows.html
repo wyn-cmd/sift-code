@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>工作流程 | sift-code 指南</title>
+  <meta name="description" content="常见任务的端到端演练。每个流程都会说明所用的模式、技能，以及结果中需要检查什么。">
+  <meta property="og:title" content="工作流程 | sift-code 指南">
+  <meta property="og:type" content="article">
+  <link rel="alternate" hreflang="en" href="../../guide/workflows.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f14'/%3E%3Cpath d='M6 8h20l-7.5 8.5V24l-5-2.5v-5L6 8z' fill='none' stroke='%232dd4bf' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../site.css">
+  <link rel="stylesheet" href="../../guide.css">
+</head>
+<body data-guide-root="./">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="../index.html" aria-label="sift-code 首页">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="#0e141b" stroke="rgba(45,212,191,0.35)" stroke-width="1.2"/>
+          <path d="M7 9h18l-6.8 7.6V23.5l-4.4-2.2v-4.7L7 9z" fill="none" stroke="#2dd4bf" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="16" cy="12" r="1.4" fill="#38bdf8"/>
+        </svg>
+        <span class="brand-name">sift-code</span>
+        <span class="brand-tag">指南</span>
+      </a>
+
+      <nav class="nav" aria-label="Primary">
+        <a href="./index.html">指南</a>
+        <a href="./modes.html">模式</a>
+        <a href="./tools-native.html">工具</a>
+        <a href="./skills.html">技能</a>
+        <a href="./cli.html">命令行</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="lang-switch" role="group" aria-label="Language / 语言">
+          <a href="../../guide/workflows.html" hreflang="en" lang="en">EN</a>
+          <a href="./workflows.html" hreflang="zh-CN" lang="zh-CN" aria-current="true">中文</a>
+        </div>
+        <a class="btn btn-primary" href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          GitHub
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <div class="guide-shell">
+    <aside class="guide-sidebar" aria-label="指南">
+      <div class="guide-search">
+        <input id="guide-search-input" type="search" placeholder="搜索指南  ( / )" autocomplete="off" aria-label="搜索指南  ( / )">
+        <div id="guide-search-results" class="guide-search-results" role="listbox"></div>
+      </div>
+        <div class="guide-nav-group">
+          <h4>入门</h4>
+          <ul>
+            <li><a href="./index.html">概览</a></li>
+            <li><a href="./getting-started.html">快速开始</a></li>
+            <li><a href="./modes.html">工作模式</a></li>
+          </ul>
+        </div>
+        <div class="guide-nav-group">
+          <h4>参考</h4>
+          <ul>
+            <li><a href="./tools-native.html">内置工具</a></li>
+            <li><a href="./tools-scanners.html">扫描器工具</a></li>
+            <li><a href="./tools-live.html">在线系统工具</a></li>
+            <li><a href="./tools-active.html">主动工具</a></li>
+            <li><a href="./skills.html">技能</a></li>
+            <li><a href="./cli.html">命令行与命令</a></li>
+          </ul>
+        </div>
+        <div class="guide-nav-group">
+          <h4>指南</h4>
+          <ul>
+            <li><a href="./workflows.html" aria-current="page">工作流程</a></li>
+            <li><a href="./safety.html">安全模型</a></li>
+            <li><a href="./configuration.html">配置与集成</a></li>
+          </ul>
+        </div>
+    </aside>
+    <div class="guide-sidebar-backdrop"></div>
+
+    <main class="guide-main" id="top">
+      <button class="btn btn-secondary guide-menu-btn" type="button" aria-expanded="false">☰ 目录</button>
+      <div class="guide-breadcrumb"><a href="../index.html">sift-code</a> / <a href="./index.html">指南</a> / 工作流程</div>
+      <article class="guide-article">
+        <header>
+          <p class="section-kicker">指南</p>
+          <h1>工作流程</h1>
+          <p class="guide-lead">常见任务的端到端演练。每个流程都会说明所用的模式、技能，以及结果中需要检查什么。</p>
+        </header>
+
+<h2 id="code-audit">发布前审计代码库<a class="anchor" href="#code-audit" aria-hidden="true" tabindex="-1">#</a></h2>
+<ol class="steps">
+  <li><p>安装需要覆盖的扫描器（Semgrep、Trivy、Gitleaks），并用 <code>sift-code doctor sift</code> 确认。</p></li>
+  <li><p>在仓库根目录以安全分诊模式启动：</p><div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code --agent-composition builtin:sec-triage</code></pre></div></li>
+  <li><p>运行审计，并指明你最关注的部分：</p><div class="code-block"><span class="code-label">TUI</span><button class="code-copy" type="button">COPY</button><pre><code>/sec-audit focus on auth/, payment handlers, and .github/workflows</code></pre></div></li>
+  <li><p>该技能会运行 <code>secret_scan</code>、<code>config_audit</code>、<code>semgrep_scan</code>、<code>gitleaks_scan</code>（包括 git 历史）和 <code>trivy_scan</code>，然后人工审查代码中的认证与注入问题。</p></li>
+  <li><p>如果 Trivy 报告的漏洞多到无法一次修完，可接着运行 <code>/vuln-prioritise</code>。先运行 <code>sift-code intel update</code>，这样已知被利用的 CVE 会排在最前面。</p></li>
+</ol>
+<div class="callout"><span class="callout-title">查看覆盖范围部分</span><p>报告末尾会列出检查了什么、没检查什么。未安装的扫描器会出现在那里，而不会被悄悄跳过。</p></div>
+
+<h2 id="incident-triage">分诊事件目录<a class="anchor" href="#incident-triage" aria-hidden="true" tabindex="-1">#</a></h2>
+<ol class="steps">
+  <li><p>把取证材料（日志、抓包、导出的事件）复制到一个工作目录。切勿让智能体直接操作你承受不起改动的在线证据库。</p></li>
+  <li><p>在该目录中启动 <code>builtin:sec-triage</code> 并运行：</p><div class="code-block"><span class="code-label">TUI</span><button class="code-copy" type="button">COPY</button><pre><code>/incident-triage evidence/, suspected SSH brute force on bastion-02 around 03:00 UTC</code></pre></div></li>
+  <li><p>Web 服务器日志用 <code>/web-log-intrusion logs/nginx/</code>；可实时查询的 Linux 主机用 <code>/linux-host-triage</code>。</p></li>
+  <li><p>用 <code>/detection-rule</code> 将已确认的行为转为告警。它会把 Sigma 规则起草为 <code>.yml</code> 文件（写入需你批准），并用 <code>sigma_check</code> 针对一个攻击样本和一个良性样本进行测试。</p></li>
+</ol>
+
+<h2 id="packet-hunt">在抓包文件中狩猎<a class="anchor" href="#packet-hunt" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="code-block"><span class="code-label">shell + TUI</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code --agent-composition builtin:net-diag
+/pcap-hunt captures/edge-0412.pcapng</code></pre></div>
+<p>该技能先使用 <code>pcap_inspect</code>（纯 Go 实现，无需安装），如果装有 tshark，再用 <code>tshark_inspect</code> 获取协议细节。如果 DNS 看起来可疑，可对同一文件接着运行 <code>/dns-exfil-hunt</code>。</p>
+
+<h2 id="memory-forensics">分析内存镜像<a class="anchor" href="#memory-forensics" aria-hidden="true" tabindex="-1">#</a></h2>
+<ol class="steps">
+  <li><p>构建一次固定版本的 Volatility 3 镜像（需要 podman 或 Docker，仅构建时需要网络）：</p><div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code volatility pull
+sift-code volatility status</code></pre></div></li>
+  <li><p>将内存镜像放入工作区，并在 <code>builtin:sec-triage</code> 中运行：</p><div class="code-block"><span class="code-label">TUI</span><button class="code-copy" type="button">COPY</button><pre><code>/mem-forensics images/ws-17.raw</code></pre></div></li>
+  <li><p>每次 <code>volatility_inspect</code> 调用都在无网络的容器中离线运行，镜像以只读方式挂载，并施加 CPU 与内存限制。</p></li>
+</ol>
+
+<h2 id="network-review">上线前审查网络变更<a class="anchor" href="#network-review" aria-hidden="true" tabindex="-1">#</a></h2>
+<ol class="steps">
+  <li><p>把当前配置和拟议配置分别放进两个目录，例如 <code>current/</code> 和 <code>proposed/</code>。</p></li>
+  <li><p>在 <code>builtin:net-diag</code> 中：</p><div class="code-block"><span class="code-label">TUI</span><button class="code-copy" type="button">COPY</button><pre><code>/net-review compare proposed/ against current/, focus on BGP and edge ACLs</code></pre></div></li>
+  <li><p>若要检查行为而非语法，可要求进行 Batfish 差异可达性检查。第一次 <code>batfish_query</code> 会请求启动本地 Batfish 容器。</p></li>
+</ol>
+
+<h2 id="web-scan">扫描你获授权测试的 Web 应用<a class="anchor" href="#web-scan" aria-hidden="true" tabindex="-1">#</a></h2>
+<ol class="steps">
+  <li><p>准备 Nuclei 和你的范围：</p><div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code nuclei update-templates
+sift-code nuclei scope add staging.example.internal</code></pre></div></li>
+  <li><p>启动 <code>builtin:sec-active</code> 并运行：</p><div class="code-block"><span class="code-label">TUI</span><button class="code-copy" type="button">COPY</button><pre><code>/web-scan https://staging.example.internal</code></pre></div></li>
+  <li><p>扫描先使用快速配置，只有在发现结果有必要时才扩大。范围之外的目标会触发审批卡片。结果以 JSONL 格式保存在 <code>.sift/scans/</code> 下。</p></li>
+</ol>
+
+<h2 id="device-change">在有安全保障的前提下变更一台设备<a class="anchor" href="#device-change" aria-hidden="true" tabindex="-1">#</a></h2>
+<ol class="steps">
+  <li><p>配置 Nornir 并把设备加入范围：</p><div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code nornir setup
+sift-code nornir scope add leaf-01</code></pre></div></li>
+  <li><p>将设备凭据导出到 sift-code 读取的变量中（默认为 <code>SIFT_NORNIR_USERNAME</code> 和 <code>SIFT_NORNIR_PASSWORD</code>）。</p></li>
+  <li><p>启动 <code>builtin:net-change</code> 并描述变更：</p><div class="code-block"><span class="code-label">TUI</span><button class="code-copy" type="button">COPY</button><pre><code>/network-change-review add NTP server 10.0.0.12 to leaf-01</code></pre></div></li>
+  <li><p>该技能用 <code>nornir_get</code> 读取当前状态，可用 Batfish 对变更建模，然后调用 <code>nornir_change</code>。你会在审批卡片中看到每台设备计算出的差异，在你批准之前不会提交任何内容。自动回滚计时器默认开启，除非你将其关闭。</p></li>
+</ol>
+
+<h2 id="ctf">解 CTF 题目<a class="anchor" href="#ctf" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="code-block"><span class="code-label">shell + TUI</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code --agent-composition builtin:sec-triage
+/ctf challenges/baby-rev/</code></pre></div>
+<p><code>/ctf</code> 会识别题目类别，并转交给 <code>/ctf-rev</code>、<code>/ctf-crypto</code> 或 <code>/ctf-forensics</code>。全部为静态分析：所提供的文件绝不会在沙盒之外运行。</p>
+
+      </article>
+      <nav class="guide-pager" aria-label="上一页 / 下一页">
+        <a class="pager-prev" href="./cli.html"><small>← 上一页</small><strong>命令行与命令</strong></a>
+        <a class="pager-next" href="./safety.html"><small>下一页 →</small><strong>安全模型</strong></a>
+      </nav>
+    </main>
+
+    <aside class="guide-toc" aria-label="本页内容">
+        <h4>本页内容</h4>
+        <ul>
+          <li><a class="toc-h2" href="#code-audit">发布前审计代码库</a></li>
+          <li><a class="toc-h2" href="#incident-triage">分诊事件目录</a></li>
+          <li><a class="toc-h2" href="#packet-hunt">在抓包文件中狩猎</a></li>
+          <li><a class="toc-h2" href="#memory-forensics">分析内存镜像</a></li>
+          <li><a class="toc-h2" href="#network-review">上线前审查网络变更</a></li>
+          <li><a class="toc-h2" href="#web-scan">扫描你获授权测试的 Web 应用</a></li>
+          <li><a class="toc-h2" href="#device-change">在有安全保障的前提下变更一台设备</a></li>
+          <li><a class="toc-h2" href="#ctf">解 CTF 题目</a></li>
+        </ul>
+    </aside>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>sift-code</strong>
+        <span>MIT 许可证 &middot; 从 <a href="https://github.com/esengine/DeepSeek-Reasonix" target="_blank" rel="noopener">esengine/DeepSeek-Reasonix</a>（<code>v2.61.0</code>）分叉、独立维护的纯终端版本。</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">代码仓库</a>
+        <a href="https://github.com/wyn-cmd/sift-code/releases" target="_blank" rel="noopener">版本发布</a>
+        <a href="https://github.com/wyn-cmd/sift-code/issues" target="_blank" rel="noopener">发现错误？请在 GitHub 上提交 issue。</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../site.js"></script>
+  <script src="./search-index.js"></script>
+  <script src="../../guide.js"></script>
+</body>
+</html>

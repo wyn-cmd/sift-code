@@ -1,8 +1,8 @@
 # Configuration Paths
 
-Starting with **Reasonix v1.8.1**, Reasonix uses one user-facing home directory
-for global configuration & user-owned state. CLI & desktop share this
-location.
+sift-code keeps one user-facing home directory, the Reasonix home, for global
+configuration & user-owned state, so an existing Reasonix install carries over
+unchanged.
 
 ## Reasonix Home
 
@@ -36,7 +36,6 @@ non-destructively when `<Reasonix home>/.env` is missing them.
 | Global slash commands | `<Reasonix home>/commands/` |
 | Global skills | `<Reasonix home>/skills/` |
 | Global hooks | `<Reasonix home>/settings.json` |
-| Remote-SSH managed known_hosts | `<Reasonix home>/remote/known_hosts` |
 | Sessions | `<state root>/sessions/` |
 | Archives | `<state root>/archive/` |
 | Memory | `<state root>/memory/` & `<state root>/projects/` |
@@ -48,7 +47,7 @@ non-destructively when `<Reasonix home>/.env` is missing them.
 `<state root>` defaults to `<Reasonix home>`. It only differs when
 `REASONIX_STATE_HOME` is set.
 
-Session JSONL, event logs, metadata sidecars, & `desktop-projects.json` are
+Session JSONL, event logs, metadata sidecars, & the project registry are
 the authoritative session data, & listing or opening a conversation reads
 nothing else.
 The history projection is documented in
@@ -62,16 +61,13 @@ mean `<Reasonix home>/config.toml`.
 
 ## Global `config.toml`
 
-`<Reasonix home>/config.toml` stores non-secret configuration shared by the CLI
-& desktop app. It may contain the same provider, plugin, UI, desktop, tool,
-skill, sandbox, & agent settings that Reasonix renders into user config.
+`<Reasonix home>/config.toml` stores non-secret configuration. It may contain
+the provider, plugin, UI, tool, skill, sandbox, & agent settings that sift-code
+renders into user config.
 Provider entries store the name of the credential variable in `api_key_env`, not
 the secret value.
 
-A `[bot]` table written by a 1.x install is kept as written when the file is
-saved; this line does not run the IM bot gateway.
-
-Saved provider & bot credential variables are removed from every
+Saved provider credential variables are removed from every
 model-controlled child-process environment. The global credential `.env` is
 also hidden from Reasonix's file readers, sandboxed shell commands, & MCP
 servers; this does not change the visibility of a project's ordinary `.env`.
@@ -95,9 +91,6 @@ show_turn_usage = false       # hide per-request token/cost receipts in the TUI;
 [cli]
 diff_fences = true                                     # render a fenced diff/patch block through the colourised diff renderer; default false; user/global only
 diff_formatter = "delta --color-only --paging=never"   # external formatter for a fenced diff block, a writer diff card, and a whole-diff shell result; user/global only
-
-[desktop]
-provider_access = ["deepseek"]
 
 [[providers]]
 name        = "deepseek"
@@ -131,8 +124,7 @@ The diff-rendering options (`[cli].diff_fences`, `[cli].diff_formatter`,
 
 ### Custom provider `api_key_env` names
 
-When a custom provider is added from the desktop settings or `reasonix setup`,
-Reasonix stores a generated `api_key_env` in `config.toml` & writes the secret
+When a custom provider is added with `sift-code setup`, sift-code stores a generated `api_key_env` in `config.toml` & writes the secret
 value to the matching key in the global `.env`. The generated name is stable, so
 the same provider keeps using the same credential slot after restart.
 
@@ -159,14 +151,10 @@ providers accidentally share `CUSTOM_API_KEY`, edit each provider's
 
 ### Custom provider endpoint URLs
 
-The desktop custom-provider form treats its **API address** as the exact request
-URL & stores it in `request_url`; Reasonix does not append or rewrite its path.
-Existing TOML entries are not reinterpreted: legacy `chat_url` keeps its former
-OpenAI-only behavior, while Anthropic & Responses continue deriving their path
-from `base_url` until the provider is explicitly saved in the current desktop UI.
-Saving an OpenAI-compatible provider mirrors the exact address into legacy
-`chat_url`, so previous releases continue using the same target. Previous
-releases cannot honor arbitrary Anthropic or Responses request paths.
+`request_url` is the exact request URL; sift-code does not append or rewrite
+its path. Existing TOML entries are not reinterpreted: legacy `chat_url` keeps
+its OpenAI-only behavior, & an Anthropic or Responses provider without
+`request_url` derives its path from `base_url`.
 If model discovery needs a separate address, set `models_url`; otherwise Reasonix
 probes candidates derived from `base_url`.
 
@@ -177,7 +165,7 @@ core fields such as `model`, `messages`, `tools`, or `stream` to be overridden.
 
 ### Web search model
 
-Settings > Model preferences > Web search saves `agent.web_search_model`.
+`agent.web_search_model` selects the model that serves web search.
 
 Empty or `"auto"` changes nothing: the conversation provider's own built-in
 search keeps serving, on that provider's account only.
@@ -188,13 +176,12 @@ An unavailable assignment emits a `web_search_model_<reason>` notice
 (`bad_ref`, `not_added`, `removed`, `unsupported`, `no_credentials`) & leaves
 search off. It never selects another account.
 
-Project `reasonix.toml` can override the global preference;
-the settings row shows that override while editing the global value.
+Project `reasonix.toml` can override the global preference.
 
 ## Global `.env`
 
 `<Reasonix home>/.env` is the single runtime source for provider API keys saved
-by Reasonix. The setup wizard, desktop settings, CLI missing-key prompts, &
+by Reasonix. The setup wizard, CLI missing-key prompts, &
 provider-key delete actions all read or write this file through the same
 credential helpers.
 
@@ -291,8 +278,7 @@ the same key. If the new global config already exists, it wins & legacy config
 files are only kept as compatibility fallbacks.
 
 Starting in **v1.9.1**, Reasonix also backfills MCP servers from known legacy
-paths, legacy `config.json`, desktop-registered projects, & restored tab
-projects into the global `<Reasonix home>/config.toml`. Existing global
+paths, legacy `config.json`, registered projects, & restored tab projects into the global `<Reasonix home>/config.toml`. Existing global
 `[[plugins]]` entries win by name, so project or legacy entries never overwrite a
 server the user already configured globally. Source files are left untouched, &
 the backfill writes a one-time marker so a user-deleted global MCP server is not
@@ -301,15 +287,13 @@ recreated repeatedly from an old project config.
 ## Manual Migration Rescue
 
 If Reasonix has already created the new home directory but some legacy data was
-not present yet, or if the desktop app was opened before the old paths were
-available, run the migration rescue command from either frontend:
+not present yet, run the migration rescue command in the TUI:
 
 ```text
 /migrate
 ```
 
-In the CLI TUI, type `/migrate` into the chat input. In the desktop app, type the
-same command into the composer. The command prints progress notices while it:
+Type `/migrate` into the chat input. The command prints progress notices while it:
 
 1. checks legacy config & credentials,
 2. scans known legacy memory locations,
@@ -346,27 +330,3 @@ Version limits:
 - Plain `/migrate` rescans the legacy locations listed above. Use
   `/migrate --from <path>` only for a known v0.x session source; it is not a
   backup restore tool or a downgrade importer.
-
-## Logs & crash files
-
-Studio keeps its logs next to its window profile, not in the Reasonix home:
-
-| Platform | Logs directory |
-| --- | --- |
-| macOS | `~/Library/Application Support/Reasonix Studio/io.reasonix.studio.<instance>/logs` |
-| Windows | `%APPDATA%\Reasonix Studio\io.reasonix.studio.<instance>\logs` |
-| Linux | `~/.config/Reasonix Studio/io.reasonix.studio.<instance>/logs` |
-
-| File | What it holds |
-| --- | --- |
-| `shell.log` | The window process: launch, kernel start & handshake, & how the kernel exited (`host: died code=… signal=…`) with the tail of its crash file. |
-| `host.log` | The kernel's own output. Successful polling requests are not logged at INFO, so errors stay in it longer. |
-| `crash/host-<time>-<version>-<pid>.log` | What the Go runtime printed when the kernel was killed by a fatal error or panic, for example `fatal error: out of memory`. Newest 5 are kept, each cut to its last 256 KiB. A clean exit leaves none. |
-
-Each file rotates at 1 MiB (3 files kept) except the crash files above. After an
-unexpected kernel exit the next launch says so once.
-
-When reporting a problem, attach `shell.log`, `host.log`, & any newer file in
-`crash/`. `shell.log` & `host.log` are redacted of the launch credential; the
-crash files are the runtime's raw output & may contain stack frames, paths &
-panic text. Read them before sharing.

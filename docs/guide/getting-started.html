@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Getting started | sift-code Guide</title>
+  <meta name="description" content="Install the binary, connect a model provider, check which scanners you have, and run your first triage session.">
+  <meta property="og:title" content="Getting started | sift-code Guide">
+  <meta property="og:type" content="article">
+  <link rel="alternate" hreflang="zh-CN" href="../zh-CN/guide/getting-started.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f14'/%3E%3Cpath d='M6 8h20l-7.5 8.5V24l-5-2.5v-5L6 8z' fill='none' stroke='%232dd4bf' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="../guide.css">
+</head>
+<body data-guide-root="./">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="../index.html" aria-label="sift-code Home">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="#0e141b" stroke="rgba(45,212,191,0.35)" stroke-width="1.2"/>
+          <path d="M7 9h18l-6.8 7.6V23.5l-4.4-2.2v-4.7L7 9z" fill="none" stroke="#2dd4bf" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="16" cy="12" r="1.4" fill="#38bdf8"/>
+        </svg>
+        <span class="brand-name">sift-code</span>
+        <span class="brand-tag">Guide</span>
+      </a>
+
+      <nav class="nav" aria-label="Primary">
+        <a href="./index.html">Guide</a>
+        <a href="./modes.html">Modes</a>
+        <a href="./tools-native.html">Tools</a>
+        <a href="./skills.html">Skills</a>
+        <a href="./cli.html">CLI</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="lang-switch" role="group" aria-label="Language / 语言">
+          <a href="./getting-started.html" hreflang="en" lang="en" aria-current="true">EN</a>
+          <a href="../zh-CN/guide/getting-started.html" hreflang="zh-CN" lang="zh-CN">中文</a>
+        </div>
+        <a class="btn btn-primary" href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          GitHub
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <div class="guide-shell">
+    <aside class="guide-sidebar" aria-label="Guide">
+      <div class="guide-search">
+        <input id="guide-search-input" type="search" placeholder="Search the guide  ( / )" autocomplete="off" aria-label="Search the guide  ( / )">
+        <div id="guide-search-results" class="guide-search-results" role="listbox"></div>
+      </div>
+        <div class="guide-nav-group">
+          <h4>Start</h4>
+          <ul>
+            <li><a href="./index.html">Overview</a></li>
+            <li><a href="./getting-started.html" aria-current="page">Getting started</a></li>
+            <li><a href="./modes.html">Modes</a></li>
+          </ul>
+        </div>
+        <div class="guide-nav-group">
+          <h4>Reference</h4>
+          <ul>
+            <li><a href="./tools-native.html">Built-in tools</a></li>
+            <li><a href="./tools-scanners.html">Scanner tools</a></li>
+            <li><a href="./tools-live.html">Live-system tools</a></li>
+            <li><a href="./tools-active.html">Active tools</a></li>
+            <li><a href="./skills.html">Skills</a></li>
+            <li><a href="./cli.html">CLI & commands</a></li>
+          </ul>
+        </div>
+        <div class="guide-nav-group">
+          <h4>Guides</h4>
+          <ul>
+            <li><a href="./workflows.html">Workflows</a></li>
+            <li><a href="./safety.html">Safety model</a></li>
+            <li><a href="./configuration.html">Configuration</a></li>
+          </ul>
+        </div>
+    </aside>
+    <div class="guide-sidebar-backdrop"></div>
+
+    <main class="guide-main" id="top">
+      <button class="btn btn-secondary guide-menu-btn" type="button" aria-expanded="false">☰ Menu</button>
+      <div class="guide-breadcrumb"><a href="../index.html">sift-code</a> / <a href="./index.html">Guide</a> / Getting started</div>
+      <article class="guide-article">
+        <header>
+          <p class="section-kicker">Start</p>
+          <h1>Getting started</h1>
+          <p class="guide-lead">Install the binary, connect a model provider, check which scanners you have, and run your first triage session.</p>
+        </header>
+
+<h2 id="requirements">Requirements<a class="anchor" href="#requirements" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+  <li>macOS (Intel or Apple silicon), Linux (amd64 or arm64), or Windows (amd64 or arm64). Windows builds are unsigned.</li>
+  <li>An API key for DeepSeek or any OpenAI-compatible or Anthropic-compatible provider.</li>
+  <li>Optional: the external scanners you want to drive (Semgrep, Trivy, YARA, tshark, and so on), and podman or Docker for Batfish and Volatility 3.</li>
+</ul>
+
+<h2 id="install">Install<a class="anchor" href="#install" aria-hidden="true" tabindex="-1">#</a></h2>
+<h3 id="install-macos-linux">macOS and Linux<a class="anchor" href="#install-macos-linux" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>The installer detects your OS and architecture, downloads the release archive and <code>SHA256SUMS</code>, verifies the checksum, and installs to <code>~/.local/bin</code>.</p>
+<div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>curl -fsSL https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.sh | bash</code></pre></div>
+<p>Pin a version or choose another directory with <code>VERSION</code> and <code>INSTALL_DIR</code>:</p>
+<div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>VERSION=v0.8.0 INSTALL_DIR=/usr/local/bin \
+  curl -fsSL https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.sh | bash</code></pre></div>
+<p>On macOS the script clears the quarantine attribute. If the install directory is not on your <code>PATH</code>, it prints the <code>export PATH=...</code> line to add.</p>
+
+<h3 id="install-windows">Windows<a class="anchor" href="#install-windows" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="code-block"><span class="code-label">PowerShell</span><button class="code-copy" type="button">COPY</button><pre><code>irm https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.ps1 | iex</code></pre></div>
+<p>The default install directory is <code>%LOCALAPPDATA%\sift-code</code>. To pin a version:</p>
+<div class="code-block"><span class="code-label">PowerShell</span><button class="code-copy" type="button">COPY</button><pre><code>&amp; ([scriptblock]::Create((irm https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.ps1))) -Version v0.8.0</code></pre></div>
+
+<h3 id="install-manual">Manual install from a release archive<a class="anchor" href="#install-manual" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>curl -fsSLO https://github.com/wyn-cmd/sift-code/releases/download/v0.8.0/sift-code-linux-amd64.tar.gz
+tar -xzf sift-code-linux-amd64.tar.gz sift-code
+install -m 0755 sift-code ~/.local/bin/sift-code</code></pre></div>
+<p>Swap <code>linux-amd64</code> for <code>linux-arm64</code>, <code>darwin-amd64</code>, or <code>darwin-arm64</code>. On Windows, unzip <code>sift-code-windows-&lt;arch&gt;.zip</code>, which holds <code>sift-code.exe</code>.</p>
+
+<h3 id="build-from-source">Build from source<a class="anchor" href="#build-from-source" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>Requires Go 1.26 or later.</p>
+<div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>git clone https://github.com/wyn-cmd/sift-code.git
+cd sift-code
+make build      # writes bin/sift-code</code></pre></div>
+
+<h2 id="upgrade">Upgrade<a class="anchor" href="#upgrade" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code upgrade            # install the latest release
+sift-code upgrade --check    # show what would be installed
+sift-code upgrade --force    # reinstall even if already current</code></pre></div>
+<p><code>sift-code update</code> is an alias. Upgrades come from the GitHub Releases of <code>wyn-cmd/sift-code</code> and only consider stable <code>vX.Y.Z</code> tags.</p>
+
+<h2 id="connect-a-provider">Connect a model provider<a class="anchor" href="#connect-a-provider" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code setup</code></pre></div>
+<p>The setup manager lets you add an OpenAI-compatible or Anthropic-compatible provider, discover or enter its models, test the connection, and choose a default model. Choose <strong>Save &amp; exit</strong> to write the changes. Inside the TUI, <code>/setup</code> opens the same manager.</p>
+<ul>
+  <li>The API key is written to <code>&lt;Reasonix home&gt;/.env</code>. The configuration file only stores the variable name in <code>api_key_env</code>.</li>
+  <li>sift-code reads provider keys only from that file: not from project <code>.env</code> files, your shell environment, or a keyring.</li>
+  <li><code>sift-code setup --local</code> writes provider settings to <code>./reasonix.toml</code> for one project; the key still goes to the home <code>.env</code>.</li>
+</ul>
+<p>A provider entry in <code>&lt;Reasonix home&gt;/config.toml</code> looks like this:</p>
+<div class="code-block"><span class="code-label">config.toml</span><button class="code-copy" type="button">COPY</button><pre><code>default_model = &quot;deepseek/deepseek-flash&quot;
+
+[[providers]]
+name        = &quot;deepseek&quot;
+kind        = &quot;anthropic&quot;          # or &quot;openai&quot;
+base_url    = &quot;https://api.deepseek.com/anthropic&quot;
+models      = [&quot;deepseek-flash&quot;, &quot;deepseek-v4-pro&quot;]
+default     = &quot;deepseek-flash&quot;
+api_key_env = &quot;DEEPSEEK_API_KEY&quot;</code></pre></div>
+
+<h2 id="check-your-tools">Check which tools are ready<a class="anchor" href="#check-your-tools" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code doctor sift</code></pre></div>
+<p>This reports whether egress redaction is on, how SuzieQ, Batfish, Nuclei, Nornir, the exploit-intelligence cache, and Volatility are configured, which read-only MCP servers are connected, and which companion and system CLIs are installed. It only checks whether each binary is on <code>PATH</code>; it does not report versions. Add <code>--json</code> for machine-readable output.</p>
+<p>The built-in tools need nothing installed. Everything else is optional: install only the scanners you plan to use.</p>
+
+<h2 id="first-session">Your first session<a class="anchor" href="#first-session" aria-hidden="true" tabindex="-1">#</a></h2>
+<ol class="steps">
+  <li><p>Open a terminal in the folder you want to analyse and start the security triage mode:</p><div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code --agent-composition builtin:sec-triage</code></pre></div><p>The first time you start in a folder, sift-code asks once whether to trust it. Trust decides whether the folder's own configuration, such as project hooks, is allowed to run.</p></li>
+  <li><p>Ask in plain language, or run a skill:</p><div class="code-block"><span class="code-label">TUI</span><button class="code-copy" type="button">COPY</button><pre><code>/sec-audit focus on auth/ and deploy/</code></pre></div></li>
+  <li><p>Read the findings. Secrets in tool output reach the model as placeholders such as <code>[REDACTED:API_KEY:1]</code>, so your keys never leave the machine. Check what was hidden with <code>/redact</code>.</p></li>
+  <li><p>Leave with <code>/quit</code>, or press <kbd>Ctrl</kbd>+<kbd>D</kbd> on an empty prompt. Resume later with <code>sift-code -c</code>.</p></li>
+</ol>
+
+<h2 id="one-shot-runs">One-shot runs for scripts<a class="anchor" href="#one-shot-runs" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code -p &quot;summarise the failed SSH logins in logs/auth.log&quot;
+sift-code run --agent-composition builtin:sec-triage --output-format json &quot;audit deploy/ for secrets&quot;
+echo &quot;explain this code&quot; | sift-code run</code></pre></div>
+<p>Headless runs default to the <code>ask</code> posture, which refuses writes because nobody is there to approve them. Add <code>--auto</code> only when unattended writes are acceptable. See the <a href="./cli.html#headless-runs">CLI reference</a> for every flag.</p>
+
+<h2 id="next-steps">Next steps<a class="anchor" href="#next-steps" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+  <li><a href="./modes.html">Choose a mode</a> for the work you are doing.</li>
+  <li>Browse the <a href="./skills.html">skills</a> and try one on your own artefacts.</li>
+  <li>Read the <a href="./safety.html">safety model</a> before using the active tools.</li>
+</ul>
+
+      </article>
+      <nav class="guide-pager" aria-label="Previous / Next">
+        <a class="pager-prev" href="./index.html"><small>← Previous</small><strong>Overview</strong></a>
+        <a class="pager-next" href="./modes.html"><small>Next →</small><strong>Modes</strong></a>
+      </nav>
+    </main>
+
+    <aside class="guide-toc" aria-label="On this page">
+        <h4>On this page</h4>
+        <ul>
+          <li><a class="toc-h2" href="#requirements">Requirements</a></li>
+          <li><a class="toc-h2" href="#install">Install</a></li>
+          <li><a class="toc-h3" href="#install-macos-linux">macOS and Linux</a></li>
+          <li><a class="toc-h3" href="#install-windows">Windows</a></li>
+          <li><a class="toc-h3" href="#install-manual">Manual install from a release archive</a></li>
+          <li><a class="toc-h3" href="#build-from-source">Build from source</a></li>
+          <li><a class="toc-h2" href="#upgrade">Upgrade</a></li>
+          <li><a class="toc-h2" href="#connect-a-provider">Connect a model provider</a></li>
+          <li><a class="toc-h2" href="#check-your-tools">Check which tools are ready</a></li>
+          <li><a class="toc-h2" href="#first-session">Your first session</a></li>
+          <li><a class="toc-h2" href="#one-shot-runs">One-shot runs for scripts</a></li>
+          <li><a class="toc-h2" href="#next-steps">Next steps</a></li>
+        </ul>
+    </aside>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>sift-code</strong>
+        <span>MIT License &middot; Independent terminal-only continuation forked from <a href="https://github.com/esengine/DeepSeek-Reasonix" target="_blank" rel="noopener">esengine/DeepSeek-Reasonix</a> (<code>v2.61.0</code>).</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">Repository</a>
+        <a href="https://github.com/wyn-cmd/sift-code/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/wyn-cmd/sift-code/issues" target="_blank" rel="noopener">Found a mistake? Open an issue on GitHub.</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../site.js"></script>
+  <script src="./search-index.js"></script>
+  <script src="../guide.js"></script>
+</body>
+</html>

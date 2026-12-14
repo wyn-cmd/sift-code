@@ -240,6 +240,19 @@ Closes the gaps Phase 5 carried forward & runs every adapter against the real to
 
 ---
 
+### Future: Plugin packages & extensions (Planned)
+
+- **Goal:** install & run plugin packages under sift-code's own branding, trust, & sandbox rules.
+- A package bundles skills, agents, commands, MCP servers, & Manifest v2 extensions as one unit.
+- Code extensions built with the Go SDK (`sdk/go`) are part of the same goal.
+- **Status:** the upstream plugin install path is still in the tree. Its guide (`PLUGIN_PACKAGES.md`) targeted the removed Studio market & is removed until this lands.
+- `EXTENSIONS.md`, `EXTENSION_PROTOCOL.md`, & `EXTENSION_RUNTIME_V2*.md` stay as developer reference, because the protocol generator, the SDK, & their tests read them.
+- The user guide does not present plugins or extensions as supported until this lands.
+- **Done when:** a package from a source sift-code controls installs, loads, & shows in `doctor capabilities`.
+- Also: an SDK extension from `sdk/go/examples` runs inside it, both have tests, & a new guide documents them.
+
+---
+
 ## Standard Verification Checklist (Before Opening Any PR)
 
 ```sh

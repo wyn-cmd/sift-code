@@ -74,14 +74,12 @@ provider，并支持：
 - 删除 provider。
 
 选择“保存并退出”后会先展示并确认待执行操作；取消会丢弃本次修改。保存时 setup 会重新
-加载最新配置：桌面端或其他 CLI 产生的不相关修改会被保留，改到同一项时则报告冲突，
+加载最新配置：其他地方产生的不相关修改会被保留，改到同一项时则报告冲突，
 不会直接覆盖。
 
 Provider 定义只保存 `api_key_env` 变量名。即使使用 `--local`，Key 的真实值也始终保存
-在 CLI 与桌面端共用的 Reasonix 全局 `.env` 中。如果变量名已被其他 provider 使用，
-setup 会询问是否共享该凭据；两个 provider 使用不同 Key 时，应改用不同变量名。通过
-setup 添加或删除 provider 时，也会同步维护桌面端 provider access，因此相同模型可以
-直接在桌面端使用。
+在 Reasonix 全局 `.env` 中。如果变量名已被其他 provider 使用，
+setup 会询问是否共享该凭据；两个 provider 使用不同 Key 时，应改用不同变量名。
 
 ### 配置费用展示币种
 
@@ -103,7 +101,7 @@ CLI 使用原币或按 ISO 排序的币种桶。语言和主机 locale 不再选
 
 ### 配置自动压缩阈值
 
-桌面端与 CLI 共用用户全局的自动压缩阈值。可以查看当前生效值及来源、修改全局默认值，
+自动压缩使用用户全局阈值。可以查看当前生效值及来源、修改全局默认值，
 或为当前项目添加覆盖：
 
 ```sh
@@ -152,7 +150,7 @@ diff 卡片，以及整段输出就是 diff 的 shell 结果（见下方
 无法设置。
 
 `[agent].embedded_diff_detection = true` 会把整段输出为 unified diff 的 shell 结果
-（例如 `bash` 运行 `git diff`）标记出来，让 CLI/TUI 与桌面端把它画成彩色 diff 而不是
+（例如 `bash` 运行 `git diff`）标记出来，让 CLI/TUI 把它画成彩色 diff 而不是
 平文本。
 
 检测是整段文本的：`git show` / `git log -p` 由 `commit …` 头识别，混合输出与
@@ -398,7 +396,7 @@ reasonix --resume provider-config --copy
 
 一次性运行可用 `reasonix run --resume QUERY "任务"`，支持 session 文件路径、
 session ID，或来自 `--events-jsonl` / `reasonix session show --json` 的不透明
-machine session ID。Session lease 会阻止桌面端和 CLI 同时写入同一个 transcript。
+machine session ID。Session lease 会阻止两个 Reasonix 进程同时写入同一个 transcript。
 
 ## 权限
 
