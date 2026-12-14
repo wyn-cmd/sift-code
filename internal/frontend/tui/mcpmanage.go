@@ -31,6 +31,11 @@ type mcpDraftServer struct {
 	DisplayHeaders map[string]string `json:"displayHeaders,omitempty"`
 	DisplayCommand string            `json:"displayCommand,omitempty"`
 	DisplayArgs    []string          `json:"displayArgs,omitempty"`
+	// Preset names a declared preset; the kernel installs its own declaration of it.
+	Preset     string   `json:"preset,omitempty"`
+	Summary    string   `json:"summary,omitempty"`
+	ReadOnly   bool     `json:"readOnly,omitempty"`
+	MissingEnv []string `json:"missingEnv,omitempty"`
 }
 
 type mcpDraftRisk struct {
@@ -182,7 +187,7 @@ func (m *model) mcpReviewKey(msg tea.KeyPressMsg) (tea.Cmd, bool) {
 		}
 		return nil, true
 	}
-	if p.review.tooLong() || time.Now().Before(p.review.armedAt) {
+	if p.review.tooLong() || p.review.missingEnv() || time.Now().Before(p.review.armedAt) {
 		return nil, true
 	}
 	draft := p.review.draft
@@ -205,9 +210,12 @@ func (m *model) onMCPInstalled(msg mcpInstalledMsg) tea.Cmd {
 	keep := ""
 	for _, r := range msg.results {
 		keep = r.Name
-		if r.State == "ready" {
+		switch r.State {
+		case "ready":
 			m.tr.AddNotice("info", fmt.Sprintf(i18n.M.McpAddInstalledFmt, textutil.SanitizeLaunch(r.Name), r.ToolCount))
-		} else {
+		case "issue":
+			m.tr.AddNotice("error", fmt.Sprintf(i18n.M.McpAddFailedFmt, textutil.SanitizeLaunch(strings.Join(strings.Fields(r.Message), " "))))
+		default:
 			m.tr.AddNotice("warn", fmt.Sprintf(i18n.M.McpAddNeedsFmt, textutil.SanitizeLaunch(r.Name), textutil.SanitizeLaunch(strings.Join(strings.Fields(r.Message), " "))))
 		}
 	}
@@ -307,6 +315,7 @@ func (m *model) mcpReviewLines() []string {
 		if env := joinPairs(s.DisplayEnv, s.DisplayHeaders); env != "" {
 			lines = append(lines, wrapRows("  ", fmt.Sprintf(i18n.M.McpReviewEnvFmt, textutil.SanitizeLaunch(env)), width, termrender.Dim)...)
 		}
+		lines = append(lines, presetReviewLines(s, width)...)
 	}
 	if len(m.mcp.review.draft.Risks) > 0 {
 		lines = append(lines, termrender.Yellow("  "+i18n.M.McpReviewRisksHead))
@@ -316,6 +325,9 @@ func (m *model) mcpReviewLines() []string {
 	}
 	if m.mcp.review.tooLong() {
 		return panel(append(lines, wrapRows("", i18n.M.McpReviewTooLong, width, termrender.Red)...), m.width, accentEdge)
+	}
+	if m.mcp.review.missingEnv() {
+		return panel(append(lines, termrender.Dim(i18n.M.McpPresetBlockedHint)), m.width, accentEdge)
 	}
 	for _, row := range wrapParts(i18n.M.McpReviewKeys, " · ", width) {
 		lines = append(lines, termrender.Dim(row))
@@ -347,6 +359,8 @@ func (m *model) onMCPMsg(msg tea.Msg) (tea.Cmd, bool) {
 		return m.onMCPInstalled(msg), true
 	case mcpRemovedMsg:
 		return m.onMCPRemoved(msg), true
+	case mcpPresetsMsg:
+		return m.onMCPPresets(msg), true
 	}
 	return nil, false
 }

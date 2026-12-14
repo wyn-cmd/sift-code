@@ -1,6 +1,7 @@
 package sift
 
 import (
+	"bytes"
 	"context"
 	"crypto/tls"
 	"encoding/json"
@@ -145,7 +146,7 @@ func (t *suzieqQueryTool) Execute(ctx context.Context, raw json.RawMessage) (str
 	if len(body) > suzieqMaxBody {
 		return "", fmt.Errorf("suzieq_query: %w: response exceeded 16MB; add filters or columns", ErrSuzieQRequest)
 	}
-	cols, rows, err := parseJSONRows(body)
+	cols, rows, err := parseJSONRows(suzieqSummaryRows(body))
 	if err != nil {
 		return "", fmt.Errorf("suzieq_query: %w: unparsable response: %w", ErrSuzieQUnavailable, err)
 	}
@@ -157,6 +158,45 @@ func (t *suzieqQueryTool) Execute(ctx context.Context, raw json.RawMessage) (str
 		verb = "show"
 	}
 	return capRender(renderRows("suzieq_query "+args.Table+" "+verb, cols, rows, clampCount(args.MaxRows, 200, 1000))), nil
+}
+
+// suzieqSummaryRows turns summarize's {namespace: {metric: value}} object into
+// one row per namespace; every other verb already answers with a row array.
+func suzieqSummaryRows(body []byte) []byte {
+	var byNS map[string]json.RawMessage
+	if json.Unmarshal(body, &byNS) != nil || len(byNS) == 0 {
+		return body
+	}
+	dec := json.NewDecoder(bytes.NewReader(body))
+	if tok, err := dec.Token(); err != nil || tok != json.Delim('{') {
+		return body
+	}
+	out := []byte{'['}
+	for dec.More() {
+		tok, err := dec.Token()
+		if err != nil {
+			return body
+		}
+		var metrics json.RawMessage
+		if dec.Decode(&metrics) != nil {
+			return body
+		}
+		metrics = bytes.TrimSpace(metrics)
+		if len(metrics) < 2 || metrics[0] != '{' {
+			return body
+		}
+		ns, _ := json.Marshal(tok)
+		if len(out) > 1 {
+			out = append(out, ',')
+		}
+		out = append(append([]byte(nil), out...), `{"namespace":`...)
+		out = append(out, ns...)
+		if inner := bytes.TrimSpace(metrics[1 : len(metrics)-1]); len(inner) > 0 {
+			out = append(append(out, ','), inner...)
+		}
+		out = append(out, '}')
+	}
+	return append(out, ']')
 }
 
 // requestURL validates table, verb and filters and builds the GET URL.

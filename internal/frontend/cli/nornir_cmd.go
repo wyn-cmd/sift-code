@@ -56,7 +56,9 @@ func nornirSetup(stdout, stderr io.Writer) int {
 	python := filepath.Join(venv, "bin", "python")
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Minute)
 	defer cancel()
+	// An explicit install is allowed even where python-downloads = "manual".
 	steps := [][]string{
+		{"python", "install", "3.12"},
 		{"venv", "--clear", "--python", "3.12", venv},
 		append([]string{"pip", "install", "--python", python}, nornirPackages...),
 	}

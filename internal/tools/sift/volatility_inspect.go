@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/rand"
+	_ "embed"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -20,6 +21,9 @@ import (
 
 	"reasonix/internal/base/proc"
 )
+
+//go:embed volatility.Containerfile
+var volatilityRecipe []byte
 
 var (
 	// ErrVolatilityNoRuntime means neither podman nor docker (or the configured runtime) is on PATH.
@@ -39,8 +43,8 @@ var (
 )
 
 const (
-	// VolatilityDefaultImage is the container image used when [sift.volatility] image is unset.
-	VolatilityDefaultImage = "ghcr.io/volatilityfoundation/volatility3:stable"
+	// VolatilityDefaultImage is used when [sift.volatility] image is unset; pull builds it from volatilityRecipe.
+	VolatilityDefaultImage = "localhost/sift-code-volatility3:2.28.2"
 	volatilityLabelKey     = "io.sift-code.managed"
 	volatilityLabelValue   = "volatility"
 	volatilityNamePrefix   = "sift-code-vol-"
@@ -299,6 +303,8 @@ func (h *volatilityHost) runArgs(ep VolatilityEndpoint, containerName, imageFile
 		"--pids-limit", "256",
 		"--cap-drop", "ALL",
 		"--security-opt", "no-new-privileges",
+		// SELinux denies an unlabelled bind mount, & relabelling would rewrite the evidence's xattrs.
+		"--security-opt", "label=disable",
 		"--label", volatilityLabelKey + "=" + volatilityLabelValue,
 		"--mount", "type=bind,src=" + imageFile + ",dst=/evidence/image,readonly",
 	}
@@ -378,8 +384,8 @@ func ProbeVolatility(ctx context.Context, ep VolatilityEndpoint) VolatilityStatu
 	return st
 }
 
-// PullVolatility explicitly pulls the configured Volatility 3 container image on user command
-// and returns the resolved image reference.
+// PullVolatility makes the configured image present on user command & returns its
+// reference: the default is built from the embedded pinned recipe, any other pulled.
 func PullVolatility(ctx context.Context, ep VolatilityEndpoint, stdout, stderr io.Writer) (string, error) {
 	h := newVolatilityHost(".", ep)
 	valid, err := h.validate()
@@ -390,7 +396,20 @@ func PullVolatility(ctx context.Context, ep VolatilityEndpoint, stdout, stderr i
 	if err != nil {
 		return "", err
 	}
-	cmd := exec.CommandContext(ctx, path, "pull", valid.Image)
+	args := []string{"pull", valid.Image}
+	if valid.Image == VolatilityDefaultImage {
+		dir, err := os.MkdirTemp("", "sift-volatility-build-")
+		if err != nil {
+			return valid.Image, err
+		}
+		defer os.RemoveAll(dir)
+		recipe := filepath.Join(dir, "Containerfile")
+		if err := os.WriteFile(recipe, volatilityRecipe, 0o644); err != nil {
+			return valid.Image, err
+		}
+		args = []string{"build", "-t", valid.Image, "-f", recipe, dir}
+	}
+	cmd := exec.CommandContext(ctx, path, args...)
 	proc.HideWindow(cmd)
 	cmd.Stdout, cmd.Stderr = stdout, stderr
 	if err := cmd.Run(); err != nil {
@@ -436,7 +455,7 @@ func parseVolatilityJSON(out []byte) ([]string, [][]string, error) {
 	}
 	var roots []json.RawMessage
 	if err := json.Unmarshal(trimmed, &roots); err != nil {
-		return nil, nil, fmt.Errorf("%w: %v", ErrVolatilityOutput, err)
+		return nil, nil, fmt.Errorf("%w: %w", ErrVolatilityOutput, err)
 	}
 	var cols []string
 	index := map[string]int{}
@@ -468,7 +487,7 @@ func parseVolatilityJSON(out []byte) ([]string, [][]string, error) {
 		for dec.More() {
 			tok, err := dec.Token()
 			if err != nil {
-				return fmt.Errorf("%w: %v", ErrVolatilityOutput, err)
+				return fmt.Errorf("%w: %w", ErrVolatilityOutput, err)
 			}
 			key, _ := tok.(string)
 			if key == "__children" {
@@ -481,7 +500,7 @@ func parseVolatilityJSON(out []byte) ([]string, [][]string, error) {
 			}
 			var v any
 			if err := dec.Decode(&v); err != nil {
-				return fmt.Errorf("%w: %v", ErrVolatilityOutput, err)
+				return fmt.Errorf("%w: %w", ErrVolatilityOutput, err)
 			}
 			i := addCol(key)
 			for len(row) <= i {

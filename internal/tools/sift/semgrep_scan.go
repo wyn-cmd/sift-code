@@ -73,8 +73,16 @@ func (t *semgrepScanTool) Execute(ctx context.Context, raw json.RawMessage) (str
 	if err != nil {
 		return "", fmt.Errorf("semgrep_scan: %w", err)
 	}
-	env := []string{"SEMGREP_SEND_METRICS=off", "SEMGREP_ENABLE_VERSION_CHECK=0"}
-	res, err := t.h.run(ctx, "semgrep", argv, env, clampTimeout(args.TimeoutSec, 300, 900))
+	state, spec, cleanup, err := t.h.stateDir("sift-semgrep-")
+	if err != nil {
+		return "", fmt.Errorf("semgrep_scan: %w", err)
+	}
+	defer cleanup()
+	// Semgrep saves settings on every run and exits 1 when it cannot.
+	env := []string{"SEMGREP_SEND_METRICS=off", "SEMGREP_ENABLE_VERSION_CHECK=0",
+		"SEMGREP_SETTINGS_FILE=" + filepath.Join(state, "settings.yml"), "SEMGREP_LOG_FILE=" + filepath.Join(state, "semgrep.log"),
+		"SEMGREP_VERSION_CACHE_PATH=" + filepath.Join(state, "version")}
+	res, err := t.h.runUnder(ctx, spec, "semgrep", argv, env, clampTimeout(args.TimeoutSec, 300, 900))
 	if err != nil {
 		return "", fmt.Errorf("semgrep_scan: %w", err)
 	}

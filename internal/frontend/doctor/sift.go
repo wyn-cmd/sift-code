@@ -76,7 +76,7 @@ type SuzieQStatus struct {
 
 var systemNetSecTools = []string{
 	"tshark", "tcpdump", "mtr", "dig", "ss", "nft", "iptables", "wg",
-	"semgrep", "trivy", "yara", "osqueryi", "gitleaks", "kube-bench", "nuclei", "nmap",
+	"semgrep", "trivy", "yara", "yr", "osqueryi", "gitleaks", "kube-bench", "nuclei", "nmap",
 	"objdump", "readelf", "nm", "binwalk", "exiftool", "steghide", "foremost", "radare2", "gdb", "john",
 }
 

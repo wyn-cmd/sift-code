@@ -30,6 +30,7 @@ func registerSift(reg *tool.Registry, cfg *config.Config, root string, bash sand
 				return sift.NornirCredentials{Username: u.Value, Password: p.Value, Secret: s.Value}, u.Set && p.Set
 			}},
 		Intel: sift.IntelEndpoint{Dir: cfg.Sift.Intel.Dir},
+		Trivy: sift.TrivyEndpoint{CacheDir: sift.ResolveTrivyCacheDir(sandbox.EffectiveGetenv(cfg.Tools.Shell.Env))},
 		Volatility: sift.VolatilityEndpoint{
 			Runtime:    cfg.Sift.Volatility.Runtime,
 			Image:      cfg.Sift.Volatility.Image,

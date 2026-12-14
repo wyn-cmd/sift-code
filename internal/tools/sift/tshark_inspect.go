@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"os"
 	"regexp"
 	"strings"
 )
@@ -26,7 +27,7 @@ func newTsharkInspectTool(h scannerHost) *tsharkInspectTool { return &tsharkInsp
 
 func (t *tsharkInspectTool) Name() string { return "tshark_inspect" }
 func (t *tsharkInspectTool) Description() string {
-	return "Dissect a workspace .pcap/.pcapng with tshark (read-only -r, name resolution off, no live capture, no shell). Modes: protocols (hierarchy), conversations, endpoints, http (requests), dns, tls_sni, packets (one-line summaries, optional display_filter), fields (custom -e fields with display_filter). Use after pcap_inspect when payload/TLS/HTTP detail is needed."
+	return "Dissect a workspace .pcap/.pcapng with tshark (read-only -r, name resolution off, no live capture, no shell, personal Lua plugins & preferences not loaded). Modes: protocols (hierarchy), conversations, endpoints, http (requests), dns, tls_sni, packets (one-line summaries, optional display_filter), fields (custom -e fields with display_filter). Use after pcap_inspect when payload/TLS/HTTP detail is needed."
 }
 func (t *tsharkInspectTool) ReadOnly() bool { return true }
 func (t *tsharkInspectTool) Schema() json.RawMessage {
@@ -60,7 +61,12 @@ func (t *tsharkInspectTool) Execute(ctx context.Context, raw json.RawMessage) (s
 	if err != nil {
 		return "", fmt.Errorf("tshark_inspect: %w", err)
 	}
-	res, err := t.h.run(ctx, "tshark", argv, nil, clampTimeout(args.TimeoutSec, 120, 600))
+	home, err := os.MkdirTemp("", "sift-tshark-")
+	if err != nil {
+		return "", fmt.Errorf("tshark_inspect: %w", err)
+	}
+	defer os.RemoveAll(home)
+	res, err := t.h.run(ctx, "tshark", argv, tsharkIsolatedEnv(home), clampTimeout(args.TimeoutSec, 120, 600))
 	if err != nil {
 		return "", fmt.Errorf("tshark_inspect: %w", err)
 	}
@@ -111,6 +117,13 @@ func (t *tsharkInspectTool) argv(path, mode, filter string, fields []string) ([]
 		argv = append(argv, "-Y", filter)
 	}
 	return argv, nil
+}
+
+// tsharkIsolatedEnv points every personal Wireshark location at an empty
+// directory: tshark otherwise runs the user's Lua plugins & init.lua, code the
+// capture under analysis can steer, and WIRESHARK_CONFIG_DIR alone misses plugins.
+func tsharkIsolatedEnv(home string) []string {
+	return []string{"HOME=" + home, "XDG_CONFIG_HOME=" + home, "XDG_DATA_HOME=" + home, "WIRESHARK_CONFIG_DIR=" + home, "APPDATA=" + home}
 }
 
 func checkDisplayFilter(f string) error {

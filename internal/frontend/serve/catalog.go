@@ -445,6 +445,7 @@ func (s *Server) mcpRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /mcp/enabled", s.mcpEnabled)
 	mux.HandleFunc("POST /mcp/load", s.mcpLoad)
 	mux.HandleFunc("POST /mcp/parse", s.mcpParse)
+	mux.HandleFunc("GET /mcp/presets", s.mcpPresets)
 	mux.HandleFunc("POST /mcp/install", s.mcpInstall)
 	mux.HandleFunc("POST /mcp/remove", s.mcpRemove)
 }
@@ -599,6 +600,11 @@ type draftServer struct {
 	DisplayHeaders map[string]string `json:"displayHeaders,omitempty"`
 	DisplayCommand string            `json:"displayCommand,omitempty"`
 	DisplayArgs    []string          `json:"displayArgs,omitempty"`
+	// Preset names a declared preset; install then ignores the fields above.
+	Preset     string   `json:"preset,omitempty"`
+	Summary    string   `json:"summary,omitempty"`
+	ReadOnly   bool     `json:"readOnly,omitempty"`
+	MissingEnv []string `json:"missingEnv,omitempty"`
 }
 
 type draftRisk struct {
@@ -626,19 +632,23 @@ func (s *Server) mcpParse(w http.ResponseWriter, r *http.Request) {
 	}
 	servers := make([]draftServer, 0, len(draft.Entries))
 	for _, e := range draft.Entries {
-		servers = append(servers, draftServer{
-			Name: e.Name, Transport: transportOf(e), Command: e.Command, Args: e.Args,
-			URL: e.URL, Env: e.Env, Headers: e.Headers,
-			DisplayURL: mcpsetup.RedactURL(e.URL),
-			DisplayEnv: secrets.RedactConfigMap(e.Env), DisplayHeaders: secrets.RedactConfigMap(e.Headers),
-			DisplayCommand: secrets.RedactConfigValue("", e.Command), DisplayArgs: secrets.RedactArgs(e.Args),
-		})
+		servers = append(servers, draftOf(e))
 	}
 	risks := make([]draftRisk, 0, len(draft.Risks))
 	for _, k := range draft.Risks {
 		risks = append(risks, draftRisk{Server: k.Server, Kind: k.Kind, Field: k.Field, Detail: k.Detail})
 	}
 	writeJSON(w, map[string]any{"servers": servers, "risks": risks})
+}
+
+func draftOf(e config.PluginEntry) draftServer {
+	return draftServer{
+		Name: e.Name, Transport: transportOf(e), Command: e.Command, Args: e.Args,
+		URL: e.URL, Env: e.Env, Headers: e.Headers,
+		DisplayURL: mcpsetup.RedactURL(e.URL),
+		DisplayEnv: secrets.RedactConfigMap(e.Env), DisplayHeaders: secrets.RedactConfigMap(e.Headers),
+		DisplayCommand: secrets.RedactConfigValue("", e.Command), DisplayArgs: secrets.RedactArgs(e.Args),
+	}
 }
 
 // transportOf names the wire an entry uses; an empty Type with a command is the
@@ -683,6 +693,10 @@ func (s *Server) mcpInstall(w http.ResponseWriter, r *http.Request) {
 		scope = control.MCPScopeProject
 	case string(control.MCPScopeLocal):
 		scope = control.MCPScopeLocal
+	}
+	if preset := strings.TrimSpace(body.Server.Preset); preset != "" {
+		s.installMCPPreset(w, preset, entry.Name, scope)
+		return
 	}
 	result, err := s.ctl().InstallMCPServer(entry, scope)
 	if err != nil {

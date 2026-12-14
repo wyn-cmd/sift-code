@@ -397,8 +397,8 @@
             <p>Pure-Go parser for classic <code>.pcap</code> &amp; <code>.pcapng</code> captures covering flow summaries, protocol mix, TCP SYN/RST counts, &amp; DNS queries.</p>
           </article>
           <article class="tool-card" data-cat="native">
-            <div class="tool-head"><code>sift_tool</code><span class="badge-cat">Native Go</span></div>
-            <p>Allowlisted bridge to companion <code>wyn-cmd</code> CLI utilities when installed on <code>PATH</code>, reported by <code>sift-code doctor sift</code>.</p>
+            <div class="tool-head"><code>sift_tool</code><span class="badge-cat badge-sky">Sandboxed</span></div>
+            <p>Allowlisted bridge to companion <code>wyn-cmd</code> CLI utilities when installed on <code>PATH</code>, run inside the same OS sandbox as the scanners &amp; reported by <code>sift-code doctor sift</code>.</p>
           </article>
 
           <article class="tool-card" data-cat="scanners">
@@ -411,11 +411,11 @@
           </article>
           <article class="tool-card" data-cat="scanners">
             <div class="tool-head"><code>yara_scan</code><span class="badge-cat badge-sky">Sandboxed</span></div>
-            <p>Executes YARA &ge;4.0 rules inside workspace confinement, returning matched rules, files, &amp; string offsets without leaking raw bytes.</p>
+            <p>Executes YARA &ge;4.0 or YARA-X (<code>yr</code>) rules inside workspace confinement, returning matched rules, files, &amp; string offsets without leaking raw bytes.</p>
           </article>
           <article class="tool-card" data-cat="scanners">
             <div class="tool-head"><code>tshark_inspect</code><span class="badge-cat badge-sky">Sandboxed</span></div>
-            <p>Offline-only (<code>-n -r</code>) packet inspection with fixed modes (<code>protocols</code>, <code>conversations</code>, <code>http</code>, <code>dns</code>, &amp; <code>tls_sni</code>) &amp; validated display filters.</p>
+            <p>Offline-only (<code>-n -r</code>) packet inspection with fixed modes (<code>protocols</code>, <code>conversations</code>, <code>http</code>, <code>dns</code>, &amp; <code>tls_sni</code>) &amp; validated display filters. Never loads your personal Wireshark Lua plugins or profiles.</p>
           </article>
 
           <article class="tool-card" data-cat="live">
@@ -436,7 +436,7 @@
           </article>
           <article class="tool-card" data-cat="scanners">
             <div class="tool-head"><code>volatility_inspect</code><span class="badge-cat badge-sky">Isolated Container</span></div>
-            <p>Offline Volatility 3 memory forensics in a networkless, read-only container with CPU/memory caps, single-file image mounts, &amp; an allow-list of triage plugins.</p>
+            <p>Offline Volatility 3 memory forensics in a networkless, read-only container with CPU/memory caps, single-file image mounts, &amp; an allow-list of triage plugins. <code>sift-code volatility pull</code> builds the pinned image locally.</p>
           </article>
 
           <article class="tool-card" data-cat="native">
@@ -454,7 +454,7 @@
           </article>
           <article class="tool-card" data-cat="live">
             <div class="tool-head"><code>NetBox MCP</code><span class="badge-cat badge-teal">MCP Preset</span></div>
-            <p>One-command <code>sift-code mcp add --preset netbox</code> with enforced <code>read_only = true</code> filtering so write/destructive MCP tools stay withheld.</p>
+            <p>One-command <code>sift-code mcp add --preset netbox</code> (or <code>p</code> in the TUI's <code>/mcp</code> panel) with enforced <code>read_only = true</code> filtering so write/destructive MCP tools stay withheld.</p>
           </article>
 
           <article class="tool-card" data-cat="active">

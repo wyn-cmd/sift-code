@@ -3,18 +3,62 @@ package sift
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
 	"sort"
 	"strings"
+
+	"reasonix/internal/safety/sandbox"
 )
 
 type trivyScanTool struct {
 	h     scannerHost
 	intel IntelEndpoint
+	ep    TrivyEndpoint
 }
 
-func newTrivyScanTool(h scannerHost, intel IntelEndpoint) *trivyScanTool {
-	return &trivyScanTool{h: h, intel: intel}
+// TrivyEndpoint is where trivy_scan's cache lives, which update_db alone may write.
+type TrivyEndpoint struct {
+	CacheDir string
+}
+
+// ErrTrivyCacheUnknown means update_db was asked but no cache directory could be named.
+var ErrTrivyCacheUnknown = errors.New("trivy cache directory is unknown; set TRIVY_CACHE_DIR")
+
+// ResolveTrivyCacheDir names the cache Trivy itself defaults to: TRIVY_CACHE_DIR,
+// else the OS user cache directory's trivy folder, read through getenv.
+func ResolveTrivyCacheDir(getenv func(string) string) string {
+	if dir := strings.TrimSpace(getenv("TRIVY_CACHE_DIR")); dir != "" {
+		return dir
+	}
+	var base string
+	switch runtime.GOOS {
+	case "windows":
+		base = getenv("LocalAppData")
+	case "darwin", "ios":
+		if home := getenv("HOME"); home != "" {
+			base = filepath.Join(home, "Library", "Caches")
+		}
+	default:
+		base = getenv("XDG_CACHE_HOME")
+		if !filepath.IsAbs(base) {
+			base = ""
+			if home := getenv("HOME"); home != "" {
+				base = filepath.Join(home, ".cache")
+			}
+		}
+	}
+	if strings.TrimSpace(base) == "" {
+		return ""
+	}
+	return filepath.Join(base, "trivy")
+}
+
+func newTrivyScanTool(h scannerHost, intel IntelEndpoint, ep TrivyEndpoint) *trivyScanTool {
+	return &trivyScanTool{h: h, intel: intel, ep: ep}
 }
 
 func (t *trivyScanTool) Name() string { return "trivy_scan" }
@@ -107,7 +151,11 @@ func (t *trivyScanTool) Execute(ctx context.Context, raw json.RawMessage) (strin
 	if err != nil {
 		return "", fmt.Errorf("trivy_scan: %w", err)
 	}
-	res, err := t.h.run(ctx, "trivy", argv, trivyEnv(args.UpdateDB), clampTimeout(args.TimeoutSec, 300, 900))
+	spec, env, err := t.cacheGrant(args.UpdateDB)
+	if err != nil {
+		return "", fmt.Errorf("trivy_scan: %w", err)
+	}
+	res, err := t.h.runUnder(ctx, spec, "trivy", argv, env, clampTimeout(args.TimeoutSec, 300, 900))
 	if err != nil {
 		return "", fmt.Errorf("trivy_scan: %w", err)
 	}
@@ -163,6 +211,25 @@ func (t *trivyScanTool) argv(path, mode string, severity []string) ([]string, er
 
 // trivyEnv sets options through TRIVY_* variables so a Trivy release that
 // predates one of them ignores it instead of rejecting an unknown flag.
+// cacheGrant makes Trivy's cache writable only when update_db asks for a
+// download: HOME is read-only in the sandbox, and an offline scan only reads it.
+func (t *trivyScanTool) cacheGrant(updateDB bool) (sandbox.Spec, []string, error) {
+	env := trivyEnv(updateDB)
+	if !updateDB {
+		return t.h.sb, env, nil
+	}
+	dir := t.ep.CacheDir
+	if dir == "" {
+		return sandbox.Spec{}, nil, ErrTrivyCacheUnknown
+	}
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return sandbox.Spec{}, nil, err
+	}
+	spec := t.h.sb
+	spec.WriteRoots = append(append([]string(nil), t.h.sb.WriteRoots...), dir)
+	return spec, append(env, "TRIVY_CACHE_DIR="+dir), nil
+}
+
 func trivyEnv(updateDB bool) []string {
 	env := []string{"TRIVY_DISABLE_TELEMETRY=true", "TRIVY_SKIP_VERSION_CHECK=true", "TRIVY_NO_PROGRESS=true"}
 	if !updateDB {

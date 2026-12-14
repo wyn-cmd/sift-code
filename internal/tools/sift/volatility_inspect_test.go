@@ -1,11 +1,13 @@
 package sift
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -126,6 +128,7 @@ func TestVolatilityRunArgsAreHardenedAndOffline(t *testing.T) {
 		"--pids-limit 256",
 		"--cap-drop ALL",
 		"--security-opt no-new-privileges",
+		"--security-opt label=disable",
 		"--mount type=bind,src=/work/mem.raw,dst=/evidence/image,readonly",
 		"--mount type=bind,src=" + symDir + ",dst=/symbols,readonly",
 		"local/vol3:pinned --offline -r json -f /evidence/image -s /symbols windows.pstree --pid 444",
@@ -257,5 +260,41 @@ func TestVolatilityFilterAndErrorPaths(t *testing.T) {
 	}
 	if !slices.Equal(cleaned, []string{"sift-code-vol-test123"}) {
 		t.Fatalf("timeout cleanup called rm -f on %v, want [sift-code-vol-test123]", cleaned)
+	}
+}
+
+// The default image has no upstream registry entry, so pull builds it from the
+// embedded recipe; an image the user names is pulled as named.
+func TestPullVolatilityBuildsTheDefaultFromThePinnedRecipe(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("fake runtime is a shell script")
+	}
+	dir := testenv.TempDir(t)
+	log := filepath.Join(dir, "calls")
+	fake := filepath.Join(dir, "podman")
+	script := "#!/bin/sh\necho \"$*\" >> " + log + "\n" +
+		"if [ \"$1\" = build ]; then cat \"$5\" > " + filepath.Join(dir, "recipe") + "; fi\n"
+	if err := os.WriteFile(fake, []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
+	var out, errb bytes.Buffer
+	img, err := PullVolatility(context.Background(), VolatilityEndpoint{Runtime: "podman"}, &out, &errb)
+	if err != nil || img != VolatilityDefaultImage {
+		t.Fatalf("default pull = %q, %v (%s)", img, err, errb.String())
+	}
+	recipe, _ := os.ReadFile(filepath.Join(dir, "recipe"))
+	for _, want := range []string{"python:3.12-slim@sha256:", "volatility3==2.28.2 --hash=sha256:", "--require-hashes", "--no-deps", "ENTRYPOINT [\"vol\"]"} {
+		if !strings.Contains(string(recipe), want) {
+			t.Errorf("recipe the runtime built lacks %q:\n%s", want, recipe)
+		}
+	}
+	if _, err := PullVolatility(context.Background(), VolatilityEndpoint{Runtime: "podman", Image: "registry.example/vol3:1"}, &out, &errb); err != nil {
+		t.Fatal(err)
+	}
+	raw, _ := os.ReadFile(log)
+	calls := strings.Split(strings.TrimSpace(string(raw)), "\n")
+	if len(calls) != 2 || !strings.HasPrefix(calls[0], "build -t "+VolatilityDefaultImage+" -f ") || calls[1] != "pull registry.example/vol3:1" {
+		t.Fatalf("runtime calls = %q", calls)
 	}
 }

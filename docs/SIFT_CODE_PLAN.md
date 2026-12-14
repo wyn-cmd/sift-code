@@ -1,7 +1,7 @@
 ---
 owner: "@wyn-cmd"
 status: active
-reviewed: 2026-12-13
+reviewed: 2026-12-14
 ---
 
 # `sift-code` Architecture & Development Plan
@@ -91,8 +91,8 @@ Read-only scanners over files already in the workspace. Registered only for hard
 - [x] **YARA** → `yara_scan`: `yara -w -N [-r] [-s]` (YARA ≥ 4.0); reports rule → file & string ids/offsets, never matched bytes.
 - [x] **tshark** → `tshark_inspect`: `-n -r` only (no live capture, no name resolution, no `-w`); fixed modes `protocols`, `conversations`, `endpoints`, `http`, `dns`, `tls_sni`, plus `packets`/`fields` with a validated display filter & field names.
 - [x] Skills `/sec-audit`, `/incident-triage`, `/pcap-hunt` point at the new tools.
-- Verified against real binaries: Semgrep 1.189.0 & Trivy 0.77.0. **Not yet run against real binaries:** YARA & tshark (covered by fake-binary argv & parser tests only).
-- Known gaps carried forward: YARA-X (`yr`) is not supported; tshark still loads the user's own Wireshark Lua plugins; `sift_tool` itself still runs unsandboxed.
+- Verified against real binaries: all four, in `v0.8.0` (see Phase 6).
+- The gaps carried forward from here (YARA-X, tshark Lua plugins, unsandboxed `sift_tool`) are closed in `v0.8.0`.
 
 #### Group 2 -> `v0.3.0` Live read-only state (Done)
 
@@ -126,8 +126,7 @@ Read-only scanners over files already in the workspace. Registered only for hard
 - The effect test drives `net-diag` model calls to a fake `osqueryi` & a stub SuzieQ server, verifying that results reach the provider with a planted token redacted.
 - A second effect test puts a read-only NetBox server's tools in the `net-diag` schema & calls one while its write & destructive tools stay out.
 - The built binary was run end to end against stand-ins (`mcp add --preset netbox`, then `net-diag` calling NetBox, SuzieQ, & `osqueryi`, with secrets redacted in every result).
-- Not yet run against real services (osqueryi 5.x, `netbox-mcp-server` 1.5.1 against NetBox, & a live SuzieQ server).
-- Known gap where the `/mcp` TUI panel has no preset picker, so presets are CLI only.
+- Run against real osqueryi, `netbox-mcp-server` 1.5.1 on NetBox 4.4, & a live SuzieQ server in `v0.8.0`; the `/mcp` panel gained a preset picker there too.
 - Known gap where `read_only` trusts the server's own annotations. It narrows a well-behaved server rather than containing a hostile one.
 
 #### Group 3 -> `v0.4.0` Pre-change modelling (Done, [PR #10](https://github.com/wyn-cmd/sift-code/pull/10))
@@ -144,7 +143,7 @@ Read-only scanners over files already in the workspace. Registered only for hard
 - User-only `[sift.batfish]` holds `runtime`, `port` (default 9996), & `memory` (default `8g`), & `doctor sift` reports them.
 - Typed failures include `ErrBatfishNoRuntime`, `ErrBatfishConfig`, `ErrBatfishStartDenied`, `ErrBatfishStart`, `ErrBatfishUnavailable`, `ErrBatfishQuestion`, & `ErrBatfishTimeout`.
 - Verified by unit tests against a stub coordinator & a fake runtime, a control test showing YOLO does not answer the start prompt, & two `boot.Build` effect tests (answers reach the provider redacted, & a headless run never asks the runtime to run anything).
-- Not yet run against a real Batfish container. The question templates & endpoints were checked against Batfish's own source.
+- Run against the real pinned Batfish container in `v0.8.0`.
 
 #### Group 4 -> `v0.5.0` Active, approval-gated tools (Done)
 - [x] **Nuclei** (`nuclei_scan`, new `builtin:sec-active` composition, while `sec-triage` stays read-only)
@@ -181,7 +180,7 @@ Read-only scanners over files already in the workspace. Registered only for hard
   - Offline extraction of URLs, domains, IPv4 & IPv6, emails, hashes, & CVEs, refanging inputs & defanging outputs.
   - Private ranges & file-name look-alikes are excluded by default.
 - Verified by unit tests against fixtures & fake binaries, & by the `boot.Build` effect test showing each tool reaches the provider only for its compositions.
-- Not yet run against real gitleaks or kube-bench binaries, or a live cluster.
+- Run against real gitleaks & kube-bench binaries in `v0.8.0`; not yet against a live cluster.
 
 #### Group 6 -> `v0.6.0` Static binary analysis & CTF readiness (Done)
 - [x] **`binary_triage`** in `sec-triage` performs native (no subprocess) static analysis of a workspace binary, never executing it.
@@ -202,10 +201,42 @@ Read-only scanners over files already in the workspace. Registered only for hard
   - Runs Volatility 3 with `--offline -r json` against a strict allow-list of read-only Windows, Linux, macOS, & banner/ISF plugins (deliberately excluding credential dumpers such as `hashdump`, `cachedump`, & `lsadump`, & exposing no file-dumping flags).
   - Flattens `__children` tree rows cleanly into bounded tabular output with optional case-insensitive `filter` matching before `max_rows` truncation (default 200 rows, max 1000, stdout capped at 16 MiB, rendered output capped at 24 KiB, timeout default 120 s / max 600 s).
   - User-only `[sift.volatility]` settings (`runtime`, `image`, `memory`, `cpus`, `symbols_dir`) are declared `Guarded` & cannot be overridden by project configs.
-  - CLI management uses `sift-code volatility status`, `sift-code volatility pull` (pull is explicit so analysis never touches the network), & `sift-code volatility stop` (removes stray labelled containers), & `sift-code doctor sift` reports Volatility settings.
+  - CLI management uses `sift-code volatility status`, `sift-code volatility pull` (explicit so analysis never touches the network; builds the default image from an embedded recipe since `v0.8.0`), & `sift-code volatility stop` (removes stray labelled containers), & `sift-code doctor sift` reports Volatility settings.
   - Added the `/mem-forensics` read-only embedded skill & updated `/ctf-forensics` & `/incident-triage` to drive `volatility_inspect`.
   - Verified by unit tests against a stub container runtime, user-only config scoping tests, & `boot.Build` effect tests confirming `volatility_inspect` reaches the provider only for `builtin:sec-triage` & secrets in its output are redacted before LLM egress.
-  - Not yet run against a live Volatility 3 container image & real memory dump.
+  - Run against a real Volatility 3 image in `v0.8.0`, which also fixed SELinux hosts & the missing default image (see Phase 6).
+
+### Phase 6: `v0.8.0` Hardening & real-binary verification
+Closes the gaps Phase 5 carried forward & runs every adapter against the real tool it drives.
+
+**Hardening**
+- `sift_tool` now runs its allow-listed CLIs inside the same OS sandbox spec as the other adapters, with the same typed failure causes.
+- `tshark_inspect` points `HOME`, `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, & `WIRESHARK_CONFIG_DIR` at an empty per-run directory, so personal Lua plugins & profiles never load.
+- `semgrep_scan` keeps its settings, log, & version cache in a per-run write root. `trivy_scan` grants its cache directory only when `update_db` is set. Both failed under the sandbox's read-only `$HOME`.
+- `volatility_inspect` passes `--security-opt label=disable`, because SELinux refuses an unlabelled bind mount & relabelling would rewrite the evidence's xattrs. Network, read-only root, dropped capabilities, & `no-new-privileges` are unchanged.
+- `sift-code volatility pull` builds the default image (`localhost/sift-code-volatility3:2.28.2`) from a recipe embedded in the binary. A configured `[sift.volatility] image` is still pulled as named.
+  - The recipe pins `python:3.12-slim` by digest & the Volatility 3 2.28.2 & pefile wheels by hash, installed with `--require-hashes --no-deps`.
+  - The previous default, `ghcr.io/volatilityfoundation/volatility3:stable`, does not exist.
+- `suzieq_query` renders `summarize`'s per-namespace object as one row per namespace instead of failing.
+- `sift-code nornir setup` runs `uv python install 3.12` first, so it works where uv's Python downloads are `manual` (Fedora's packaged uv).
+
+**Missing features**
+- `yara_scan` gains `engine` (`auto` | `yara` | `yara-x`). YARA-X gets its file list on stdin with symlinks skipped, since `yr` follows them. `auto` prefers `yara`, whose `-N` refuses symlinks itself. `doctor sift` reports `yr`.
+- The `/mcp` TUI panel opens a preset picker with `p`. A preset whose environment is missing shows what to set & cannot be installed. `GET /mcp/presets` serves the list, & an install by preset name ignores any launch fields the caller sends.
+
+**Real-binary verification (`make realbin`)**
+- `scripts/realbin/run.sh` builds a Debian image with pinned, checksum-verified YARA, YARA-X 1.25.0, tshark, Semgrep 1.189.0, Trivy 0.77.0, gitleaks 8.30.1, osquery 5.24.1, kube-bench 0.17.0, & Nuclei 3.11.1. It runs the adapters inside it under the real bubblewrap sandbox; Nuclei targets a separate canary container.
+- `scripts/realbin/services.sh` runs Batfish, SuzieQ (demo data), Nornir (real NAPALM EOS driver against a fake eAPI), Volatility 3 2.28.2, & NetBox 4.4 through the shipped `netbox` preset & `builtin:net-diag`.
+- Running them found the yr list file, Semgrep, Trivy, SuzieQ, Nornir setup, & SELinux failures fixed above. None showed up in fake-binary tests.
+- Needs podman (or `SIFT_REALBIN_RUNTIME=docker`), uv, & the network, so it stays out of CI.
+
+**Docs**
+- Both READMEs carry the site's logo & two images from the project web page, state that the fork has one maintainer, & describe the `v0.8.0` tools. `README.zh-CN.md` is now a translation of the English README instead of the archived upstream one.
+
+**Still open**
+- `volatility pull` has been verified with podman only; the Docker build path is untested.
+- `read_only` MCP still trusts the server's own annotations.
+- kube-bench has not been run against a live cluster; no adapter has been run on macOS's Seatbelt sandbox.
 
 ---
 
@@ -219,4 +250,5 @@ go test ./internal/tools/sift/... ./internal/safety/shellsafe/... ./internal/bas
         ./internal/contract/tool/... ./internal/ext/skill/...
 go test ./internal/assembly/boot -run "TestCompositionUnselectedAndStandardPreserveWireBytesAndLegacyStorage|TestEgressRedactorAutoActivationPolicy"
 go test ./internal/tools/builtin -run "Budget"
+make realbin   # when a change touches an external adapter; needs podman, uv & the network
 ```
