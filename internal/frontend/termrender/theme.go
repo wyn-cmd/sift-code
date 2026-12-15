@@ -112,9 +112,6 @@ var (
 // ActiveTheme returns the palette every styling helper currently draws with.
 func ActiveTheme() Palette { return activeTheme }
 
-// ThemeName is the active palette's mode: "dark" or "light".
-func ThemeName() string { return activeTheme.Name }
-
 func noTerminalBackground() (terminalRGB, bool) { return terminalRGB{}, false }
 
 // cursorShape is the active cursor shape for the textarea input, configured
@@ -415,3 +412,6 @@ func ApplyTextareaTheme(ti *textarea.Model) {
 	}
 	ti.SetStyles(styles)
 }
+
+// ThemeName is the active palette's mode: "dark" or "light".
+func ThemeName() string { return activeTheme.Name }

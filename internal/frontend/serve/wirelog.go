@@ -51,31 +51,6 @@ var wireLogKinds = map[string]bool{
 	"extension_surface": true, "extension_status": true,
 }
 
-// wireLogSkipped names the kinds deliberately left out, so every kind is
-// classified by one list or the other. A frame in neither is a decision nobody
-// made — which is how the plan verdict was absent from every replay while the
-// kernel was emitting it.
-var wireLogSkipped = map[string]bool{
-	// Stream deltas: one frame per chunk, most of the file, nothing to read back
-	// that the message frame does not already carry.
-	"reasoning": true, "text": true, "phase": true,
-	"tool_progress": true, "compaction_progress": true,
-	// Live surfaces a reopened window re-reads from the host rather than replays.
-	"mcp_surface_ready": true,
-	"workspace_changed": true, "turn_phase": true, "inbox_changed": true,
-	// Content-free invalidation: a reopened window reads /adjudications, and
-	// replaying the notice would tell it to re-read something it just read.
-	"adjudications_changed": true,
-	// Content-free invalidation: a reopened pane reads the undo offer from
-	// /rewind/undo, so replaying the notice would only repeat that read.
-	"rewind_changed": true,
-	// The agent's tabs are read from the session that owns them.
-	"browser_tabs_changed": true,
-	// A takeover only stops a pending question's countdown; a reopened window is
-	// told what is left by the pending ask itself, not by a replayed frame.
-	"ask_engaged": true,
-}
-
 // codeTrajectoryUnreadable refuses a read that could not establish coverage.
 // It is not "the session has no frames": that answer is a claim, and a log this
 // handler could not read supports none.
@@ -287,4 +262,29 @@ func (s *Server) trajectory(w http.ResponseWriter, _ *http.Request) {
 		view.Events = append(view.Events, json.RawMessage(line))
 	}
 	writeJSON(w, view)
+}
+
+// wireLogSkipped names the kinds deliberately left out, so every kind is
+// classified by one list or the other. A frame in neither is a decision nobody
+// made — which is how the plan verdict was absent from every replay while the
+// kernel was emitting it.
+var wireLogSkipped = map[string]bool{
+	// Stream deltas: one frame per chunk, most of the file, nothing to read back
+	// that the message frame does not already carry.
+	"reasoning": true, "text": true, "phase": true,
+	"tool_progress": true, "compaction_progress": true,
+	// Live surfaces a reopened window re-reads from the host rather than replays.
+	"mcp_surface_ready": true,
+	"workspace_changed": true, "turn_phase": true, "inbox_changed": true,
+	// Content-free invalidation: a reopened window reads /adjudications, and
+	// replaying the notice would tell it to re-read something it just read.
+	"adjudications_changed": true,
+	// Content-free invalidation: a reopened pane reads the undo offer from
+	// /rewind/undo, so replaying the notice would only repeat that read.
+	"rewind_changed": true,
+	// The agent's tabs are read from the session that owns them.
+	"browser_tabs_changed": true,
+	// A takeover only stops a pending question's countdown; a reopened window is
+	// told what is left by the pending ask itself, not by a replayed frame.
+	"ask_engaged": true,
 }

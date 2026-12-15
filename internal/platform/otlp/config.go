@@ -19,8 +19,6 @@ type Settings struct {
 }
 
 var (
-	ErrEndpointInvalid     = config.ErrOTLPEndpointInvalid
-	ErrEndpointCredentials = config.ErrOTLPEndpointCredentials
 	ErrHeaderInvalid       = config.ErrOTLPHeaderInvalid
 	ErrSecretOverPlainHTTP = errors.New("otlp header value would travel over plain http to a non-loopback host")
 )
@@ -52,3 +50,7 @@ func loopback(host string) bool {
 	ip := net.ParseIP(host)
 	return ip != nil && ip.IsLoopback()
 }
+
+var ErrEndpointInvalid = config.ErrOTLPEndpointInvalid
+
+var ErrEndpointCredentials = config.ErrOTLPEndpointCredentials

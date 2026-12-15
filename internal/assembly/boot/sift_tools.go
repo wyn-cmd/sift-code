@@ -22,6 +22,15 @@ func registerSift(reg *tool.Registry, cfg *config.Config, root string, bash sand
 		Nuclei: sift.NucleiEndpoint{RateLimit: cfg.Sift.Nuclei.RateLimitOr(), ListenSocket: listenEgressSocket,
 			TemplatesDir: sift.ResolveNucleiTemplatesDir(sandbox.EffectiveGetenv(cfg.Tools.Shell.Env)),
 			Scope:        func() []string { return config.LoadForEdit(roots.UserConfigPath()).Sift.Nuclei.Scope }},
+		Nmap: sift.NmapEndpoint{RateLimit: cfg.Sift.Nmap.RateLimitOr(),
+			DataDir:     sift.ResolveNmapDataDir(sandbox.EffectiveGetenv(cfg.Tools.Shell.Env)),
+			HostNetwork: func() bool { return config.LoadForEdit(roots.UserConfigPath()).Sift.Nmap.HostNetwork },
+			Scope:       func() []string { return config.LoadForEdit(roots.UserConfigPath()).Sift.Nmap.Scope }},
+		Engagement: sift.EngagementEndpoint{Settings: func() sift.EngagementSettings {
+			e := config.LoadForEdit(roots.UserConfigPath()).Sift.Engagement
+			return sift.EngagementSettings{Name: e.Name, Client: e.Client, Reference: e.Reference, AuthorisedBy: e.AuthorisedBy,
+				Tester: e.Tester, WindowStart: e.WindowStart, WindowEnd: e.WindowEnd, ReportTemplate: e.ReportTemplate}
+		}},
 		Nornir: sift.NornirEndpoint{Python: nr.Python, CredentialHint: userEnv + " and " + passEnv + " (and " + secretEnv + " for an enable secret)",
 			Scope: func() []string { return config.LoadForEdit(roots.UserConfigPath()).Sift.Nornir.Scope },
 			Credentials: func() (sift.NornirCredentials, bool) {

@@ -367,13 +367,6 @@ func canonicalTempRoot(root string) string {
 	return filepath.Clean(abs)
 }
 
-// resetProcessCleanupForTest clears the process-level cleanup map (tests only).
-func resetProcessCleanupForTest() {
-	processCleanup.Lock()
-	processCleanup.done = nil
-	processCleanup.Unlock()
-}
-
 // cleanupStale removes reasonix-session-tmp-* direct children of root that are
 // older than 24h and whose owner lock is free. Failures are logged only.
 func cleanupStale(root string, now func() time.Time) {
@@ -462,4 +455,11 @@ func safeRemoveDir(path, parent string) error {
 		return fmt.Errorf("refusing to remove non-directory %q", path)
 	}
 	return os.RemoveAll(path)
+}
+
+// resetProcessCleanupForTest clears the process-level cleanup map (tests only).
+func resetProcessCleanupForTest() {
+	processCleanup.Lock()
+	processCleanup.done = nil
+	processCleanup.Unlock()
 }

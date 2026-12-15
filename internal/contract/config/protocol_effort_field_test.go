@@ -5,31 +5,6 @@ import (
 	"testing"
 )
 
-func TestProtocolsDeclareWhereEffortLands(t *testing.T) {
-	want := map[string]string{
-		"openai":    "reasoning_effort",
-		"responses": "reasoning.effort",
-		"anthropic": "output_config.effort",
-		"gemini":    "generation_config.thinking_level",
-		"typesafe":  "",
-	}
-	seen := 0
-	for _, p := range Protocols() {
-		field, ok := want[p.Kind]
-		if !ok {
-			t.Errorf("protocol %q has no expectation here: declare where its effort lands", p.Kind)
-			continue
-		}
-		seen++
-		if p.EffortField != field {
-			t.Errorf("%s: EffortField = %q, want %q", p.Kind, p.EffortField, field)
-		}
-	}
-	if seen != len(want) {
-		t.Errorf("saw %d protocols, want %d", seen, len(want))
-	}
-}
-
 func TestEffortFieldFollowsAliases(t *testing.T) {
 	p, ok := ProtocolFor("dashscope-responses")
 	if !ok || p.EffortField != "reasoning.effort" {

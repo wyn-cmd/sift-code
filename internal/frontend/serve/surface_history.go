@@ -26,20 +26,6 @@ func surfaceMarker(raw []byte) ([]byte, bool) {
 	return raw, err == nil
 }
 
-// surfaceReplay is what a reopened window gets back: the surfaces the session
-// had, and whether it can say that is all of them. A log kept to its cap is
-// ordinary; Incomplete is set only when a surface frame was among those dropped.
-type surfaceReplay struct {
-	Surfaces   []*eventwire.ExtensionSurface `json:"surfaces"`
-	Incomplete string                        `json:"incomplete,omitempty"`
-}
-
-// replayDropped says a surface frame was refused after the log reached its cap.
-const replayDropped = "dropped"
-
-// codeSurfaceReplayUnreadable is a history that could not be read at all.
-const codeSurfaceReplayUnreadable = "surface.replay_unreadable"
-
 func (s *Server) extensionSurfaces(w http.ResponseWriter, r *http.Request) {
 	s.bindMu.Lock()
 	defer s.bindMu.Unlock()
@@ -89,3 +75,17 @@ func (s *Server) extensionSurfaces(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, surfaceReplay{Surfaces: out, Incomplete: incomplete})
 }
+
+// surfaceReplay is what a reopened window gets back: the surfaces the session
+// had, and whether it can say that is all of them. A log kept to its cap is
+// ordinary; Incomplete is set only when a surface frame was among those dropped.
+type surfaceReplay struct {
+	Surfaces   []*eventwire.ExtensionSurface `json:"surfaces"`
+	Incomplete string                        `json:"incomplete,omitempty"`
+}
+
+// replayDropped says a surface frame was refused after the log reached its cap.
+const replayDropped = "dropped"
+
+// codeSurfaceReplayUnreadable is a history that could not be read at all.
+const codeSurfaceReplayUnreadable = "surface.replay_unreadable"

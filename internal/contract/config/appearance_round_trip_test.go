@@ -48,30 +48,6 @@ func TestAppearanceSurvivesSaveAndLoad(t *testing.T) {
 	}
 }
 
-func TestClampTextSizeHoldsTheDeclaredRange(t *testing.T) {
-	for _, c := range []struct{ in, want float64 }{{0, 0}, {-1, 0}, {5, TextSizeMax}, {0.2, TextSizeMin}, {1.1, 1.1}} {
-		if got := ClampTextSize(c.in); got != c.want {
-			t.Errorf("ClampTextSize(%v) = %v, want %v", c.in, got, c.want)
-		}
-	}
-}
-
-func TestClampZoomHoldsTheDeclaredRange(t *testing.T) {
-	for _, c := range []struct{ in, want float64 }{
-		{0, 0},
-		{-1, 0},
-		{ZoomMin - 0.1, ZoomMin},
-		{ZoomMax + 0.1, ZoomMax},
-		{1, 1},
-		{ZoomMin, ZoomMin},
-		{ZoomMax, ZoomMax},
-	} {
-		if got := ClampZoom(c.in); got != c.want {
-			t.Errorf("ClampZoom(%v) = %v, want %v", c.in, got, c.want)
-		}
-	}
-}
-
 func TestRenderedZoomCommentNamesTheDeclaredRange(t *testing.T) {
 	path := filepath.Join(testenv.TempDir(t), "config.toml")
 	cfg := LoadForEdit(path)

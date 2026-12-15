@@ -30,9 +30,6 @@ type filePrior struct {
 	Existed bool
 }
 
-// DefaultFilePriorStore belongs to the compatibility runtime owner.
-var DefaultFilePriorStore = DefaultRuntimeOwner.FilePriors
-
 // NewFilePriorStore returns an empty store.
 func NewFilePriorStore() *FilePriorStore {
 	return newFilePriorStore(defaultFilePriorMaxBytes, defaultFilePriorMaxEntryBytes)
@@ -119,3 +116,6 @@ func (s *FilePriorStore) Forget(id string) {
 func ApplyFileWriteCompensation(receiptID string) error {
 	return RuntimeOwnerOrDefault(nil).ApplyFileWriteCompensation(receiptID)
 }
+
+// DefaultFilePriorStore belongs to the compatibility runtime owner.
+var DefaultFilePriorStore = DefaultRuntimeOwner.FilePriors

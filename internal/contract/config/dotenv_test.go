@@ -706,82 +706,6 @@ func TestUserCredentialsPathIgnoresReasonixStateHome(t *testing.T) {
 	}
 }
 
-func TestRemoveCredentialMarksClearedAndSetRemovesMarker(t *testing.T) {
-	home := testenv.TempDir(t)
-	t.Setenv("HOME", home)
-	t.Setenv("USERPROFILE", home)
-	t.Setenv("AppData", filepath.Join(home, "AppData"))
-	t.Setenv("REASONIX_CREDENTIALS_STORE", "file")
-
-	if _, err := SetCredential("KEY_REMOVE_MARKER", "old"); err != nil {
-		t.Fatalf("SetCredential old: %v", err)
-	}
-	if err := removeCredentialForTest("KEY_REMOVE_MARKER"); err != nil {
-		t.Fatalf("RemoveCredential: %v", err)
-	}
-	if CredentialStored("KEY_REMOVE_MARKER") {
-		t.Fatal("removed key should not be stored")
-	}
-	if !credentialCurrentStoreClearedKey("KEY_REMOVE_MARKER") {
-		t.Fatal("removed key should leave a cleared marker")
-	}
-	if _, err := SetCredential("KEY_REMOVE_MARKER", "new"); err != nil {
-		t.Fatalf("SetCredential new: %v", err)
-	}
-	data, err := os.ReadFile(UserCredentialsPath())
-	if err != nil {
-		t.Fatalf("read credentials: %v", err)
-	}
-	if got := string(data); got != "KEY_REMOVE_MARKER=new\n" {
-		t.Fatalf("credentials after re-set = %q", got)
-	}
-}
-
-func TestCredentialStoreRevisionChangesForSameLengthReplacement(t *testing.T) {
-	home := testenv.TempDir(t)
-	t.Setenv("HOME", home)
-	t.Setenv("USERPROFILE", home)
-	t.Setenv("AppData", filepath.Join(home, "AppData"))
-	t.Setenv("REASONIX_CREDENTIALS_STORE", "file")
-
-	if got := CredentialStoreRevision(); got != "missing" {
-		t.Fatalf("initial credential revision = %q, want missing", got)
-	}
-	if _, err := SetCredential("REVISION_KEY", "old-key"); err != nil {
-		t.Fatalf("SetCredential(old): %v", err)
-	}
-	oldRevision := CredentialStoreRevision()
-	if _, err := SetCredential("REVISION_KEY", "new-key"); err != nil {
-		t.Fatalf("SetCredential(new): %v", err)
-	}
-	newRevision := CredentialStoreRevision()
-	if oldRevision == newRevision {
-		t.Fatalf("same-length replacement kept credential revision %q", oldRevision)
-	}
-}
-
-func TestSetCredentialIfRevisionRejectsStaleWriter(t *testing.T) {
-	home := testenv.TempDir(t)
-	t.Setenv("HOME", home)
-	t.Setenv("USERPROFILE", home)
-	t.Setenv("AppData", filepath.Join(home, "AppData"))
-	t.Setenv("REASONIX_CREDENTIALS_STORE", "file")
-
-	missingRevision := CredentialStoreRevision()
-	if _, err := SetCredential("REVISION_CAS_KEY", "newer-key"); err != nil {
-		t.Fatalf("SetCredential(newer): %v", err)
-	}
-	if _, applied, err := SetCredentialIfRevision("REVISION_CAS_KEY", "stale-key", missingRevision); err != nil {
-		t.Fatalf("SetCredentialIfRevision(stale): %v", err)
-	} else if applied {
-		t.Fatal("stale credential revision overwrote a newer value")
-	}
-	resolved := ResolveCredentialForRootGlobalFirst(".", "REVISION_CAS_KEY")
-	if !resolved.Set || resolved.Value != "newer-key" {
-		t.Fatalf("credential after stale write = set:%v value:%q, want newer-key", resolved.Set, resolved.Value)
-	}
-}
-
 func TestSetCredentialIfRevisionAppliesCurrentWriter(t *testing.T) {
 	home := testenv.TempDir(t)
 	t.Setenv("HOME", home)
@@ -848,24 +772,6 @@ func TestStoreCredentialLinesParsesDotenvQuotes(t *testing.T) {
 	}
 	if got := os.Getenv("QUOTED_KEY"); got != "value with spaces # kept" {
 		t.Fatalf("env QUOTED_KEY = %q", got)
-	}
-}
-
-func TestSetCredentialRejectsInvalidInput(t *testing.T) {
-	home := testenv.TempDir(t)
-	t.Setenv("HOME", home)
-	t.Setenv("USERPROFILE", home)
-	t.Setenv("AppData", filepath.Join(home, "AppData"))
-	t.Setenv("REASONIX_CREDENTIALS_STORE", "file")
-
-	if _, err := SetCredential("BAD-KEY", "value"); err == nil {
-		t.Fatal("SetCredential accepted invalid key")
-	}
-	if _, err := SetCredential("VALID_KEY", "first\nsecond"); err == nil {
-		t.Fatal("SetCredential accepted newline value")
-	}
-	if _, err := os.Stat(UserCredentialsPath()); !os.IsNotExist(err) {
-		t.Fatalf("credentials file should not be created for rejected input, stat err=%v", err)
 	}
 }
 

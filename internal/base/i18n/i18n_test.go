@@ -175,27 +175,3 @@ func TestDetectLanguagePriority(t *testing.T) {
 		t.Errorf("traditional Chinese current language = %q/%q, want zh-TW", got, CurrentLanguage())
 	}
 }
-
-// The window's own words are a setting of their own, so it reads a catalogue
-// rather than installing one. Reading, it still has to follow the machine when
-// nobody chose — which is what Catalog("") could not do.
-func TestCatalogForFollowsTheMachineWithoutInstallingIt(t *testing.T) {
-	t.Setenv("REASONIX_LANG", "")
-	t.Setenv("LC_ALL", "")
-	t.Setenv("LC_MESSAGES", "")
-	t.Setenv("LANG", "")
-	restore := osLanguage
-	osLanguage = func() string { return "zh-CN" }
-	t.Cleanup(func() { osLanguage = restore })
-
-	before := CurrentLanguage()
-	if got := CatalogFor(""); got.TrayOpen != Chinese.TrayOpen {
-		t.Errorf("auto on a Chinese machine = %q, want the Chinese catalogue", got.TrayOpen)
-	}
-	if got := CatalogFor("en"); got.TrayOpen != English.TrayOpen {
-		t.Errorf("an explicit setting lost to the machine: %q", got.TrayOpen)
-	}
-	if CurrentLanguage() != before {
-		t.Error("reading a catalogue installed it as the process language")
-	}
-}

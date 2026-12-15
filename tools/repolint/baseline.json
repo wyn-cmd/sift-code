@@ -13,7 +13,7 @@
     "doc-prose": 1028,
     "error-text": 0,
     "essay": 2410,
-    "file-size": 14633,
+    "file-size": 14585,
     "flat-view": 0,
     "frontend-parity": 13,
     "function-size": 1745,
@@ -21,7 +21,7 @@
     "layering": 0,
     "marker": 0,
     "narrative": 0,
-    "orphan": 53,
+    "orphan": 52,
     "process-input": 82,
     "refusal-path": 0,
     "release-note": 0,
@@ -220,7 +220,7 @@
     },
     "internal/contract/config/credentials.go": {
       "essay": 1,
-      "file-size": 26,
+      "file-size": 6,
       "process-input": 4
     },
     "internal/contract/config/credentials_keyring_unix.go": {
@@ -288,7 +288,7 @@
     },
     "internal/contract/config/provider_presets.go": {
       "claude-dialect": 1,
-      "file-size": 28
+      "file-size": 7
     },
     "internal/contract/config/render.go": {
       "complexity": 85,
@@ -517,7 +517,7 @@
     },
     "internal/ext/plugin/plugin.go": {
       "essay": 28,
-      "file-size": 852,
+      "file-size": 848,
       "orphan": 3
     },
     "internal/ext/plugin/plugin_test.go": {
@@ -578,9 +578,6 @@
     },
     "internal/ext/skill/tools_test.go": {
       "essay": 2
-    },
-    "internal/ext/theme/tokens.go": {
-      "orphan": 1
     },
     "internal/frontend/acp/clientio.go": {
       "essay": 4
@@ -699,7 +696,7 @@
     },
     "internal/frontend/serve/serve.go": {
       "essay": 17,
-      "file-size": 122
+      "file-size": 119
     },
     "internal/frontend/serve/serve_lease_test.go": {
       "essay": 3

@@ -7,20 +7,6 @@ import (
 	"strings"
 )
 
-// MCPInstallInput is the high-level install request for market entries, pasted
-// commands/URLs/JSON, and explicit imports. Old AddMCPServer/UpdateMCPServer
-// remain as compatibility adapters around the same readiness path.
-type MCPInstallInput struct {
-	RegistryName string            `json:"registryName,omitempty"`
-	Definition   string            `json:"definition,omitempty"`
-	Name         string            `json:"name,omitempty"`
-	Env          map[string]string `json:"env,omitempty"`
-	Headers      map[string]string `json:"headers,omitempty"`
-	// Spec is the already-parsed candidate used by in-process callers that
-	// resolved a market entry or argv themselves.
-	Spec Spec `json:"-"`
-}
-
 // MCPInstallResult is the user-visible outcome of an install/update transaction.
 // Only State=="ready" may be phrased as success in CLI/UI copy.
 type MCPInstallResult struct {

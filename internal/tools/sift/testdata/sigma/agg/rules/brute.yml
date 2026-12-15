@@ -1,0 +1,14 @@
+title: Many failed logins from one source
+id: 3f1c2a4e-9b7d-4c1e-8a55-2d6f0b9e7a10
+status: test
+level: high
+logsource:
+  product: linux
+  service: auth
+tags:
+  - attack.t1110
+detection:
+  selection:
+    message|contains: Failed password
+  timeframe: 5m
+  condition: selection | count() by src_ip >= 3

@@ -18,7 +18,6 @@ const muxWriteTimeout = 30 * time.Second
 
 const (
 	codeMuxUnknownConn = "mux.unknown_connection"
-	codeMuxNotLocal    = "mux.pane_not_local"
 )
 
 // eventMuxes tracks the open multiplexed streams of one hub. A browser origin

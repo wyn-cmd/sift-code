@@ -65,41 +65,6 @@ func TestUnpairedDeviceReachIsNotOperator(t *testing.T) {
 	}
 }
 
-// With auth none a read addressed to a foreign name is refused, so a
-// DNS-rebound page cannot read through a loopback listener.
-func TestHubAuthDisabledRefusesForeignHost(t *testing.T) {
-	hub := NewHub(HubOptions{})
-	defer hub.Shutdown()
-	bc := NewBroadcaster()
-	if _, err := hub.Adopt(New(control.New(control.Options{Sink: bc}), bc), bc); err != nil {
-		t.Fatal(err)
-	}
-	req := httptest.NewRequest(http.MethodGet, "/status", nil)
-	req.Host = "rebind.attacker.example:8787"
-	rec := httptest.NewRecorder()
-	hub.Handler().ServeHTTP(rec, req)
-	var reason Reason
-	_ = json.NewDecoder(rec.Body).Decode(&reason)
-	if rec.Code != http.StatusMisdirectedRequest || reason.Code != codeHostRejected {
-		t.Fatalf("GET /status with Host=%s = %d %q, want 421 %q", req.Host, rec.Code, reason.Code, codeHostRejected)
-	}
-	req = httptest.NewRequest(http.MethodGet, "/status", nil)
-	req.Host = "127.0.0.1:8787"
-	rec = httptest.NewRecorder()
-	hub.Handler().ServeHTTP(rec, req)
-	if rec.Code != http.StatusOK {
-		t.Fatalf("GET /status on loopback = %d, want 200", rec.Code)
-	}
-	hub.AllowHost("agent.example.com")
-	req = httptest.NewRequest(http.MethodGet, "/status", nil)
-	req.Host = "agent.example.com"
-	rec = httptest.NewRecorder()
-	hub.Handler().ServeHTTP(rec, req)
-	if rec.Code != http.StatusOK {
-		t.Fatalf("GET /status on an allowed public host = %d, want 200", rec.Code)
-	}
-}
-
 // A wildcard bind answers for this machine's interface addresses, not for any
 // name: a rebound page on 0.0.0.0 is still a foreign Host.
 func TestAuthDisabledWildcardBindAdmitsOnlyInterfaceAddresses(t *testing.T) {

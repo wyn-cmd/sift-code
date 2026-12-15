@@ -9,10 +9,12 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"sync"
 	"testing"
 
 	"reasonix/internal/safety/sandbox"
+	"reasonix/internal/tools/sift"
 )
 
 // nucleiProvider answers the first request with one nuclei_scan call and the second with a final message.
@@ -44,6 +46,13 @@ func nucleiProvider(t *testing.T, args string) (*httptest.Server, func() [][]byt
 // runNucleiTurn runs one sec-active turn with a fake nuclei on PATH and returns the
 // provider requests and the file the fake records its argv in.
 func runNucleiTurn(t *testing.T, scope, args string) ([][]byte, string) {
+	t.Helper()
+	got, argsFile, _ := runNucleiTurnIn(t, scope, args)
+	return got, argsFile
+}
+
+// runNucleiTurnIn is runNucleiTurn that also returns the workspace root.
+func runNucleiTurnIn(t *testing.T, scope, args string) ([][]byte, string, string) {
 	t.Helper()
 	if runtime.GOOS == "windows" {
 		t.Skip("fake nuclei is a POSIX shell script")
@@ -79,7 +88,7 @@ func runNucleiTurn(t *testing.T, scope, args string) ([][]byte, string) {
 	if len(got) < 2 {
 		t.Fatalf("provider saw %d requests", len(got))
 	}
-	return got, argsFile
+	return got, argsFile, root
 }
 
 // An in-scope target is scanned under the real assembly, and what nuclei
@@ -109,5 +118,49 @@ func TestNucleiScanOutOfScopeHeadlessNeverRuns(t *testing.T) {
 	}
 	if _, err := os.Stat(argsFile); err == nil {
 		t.Error("nuclei ran for a target nobody approved")
+	}
+}
+
+// A scan under the real assembly leaves the ledger the report is built from:
+// the authorisation basis, the tool call & the saved file with its hash.
+func TestNucleiScanLeavesAnIntactEngagementLedger(t *testing.T) {
+	_, _, root := runNucleiTurnIn(t, "[sift.nuclei]\nscope = [\"10.20.0.0/24\"]\n[sift.engagement]\nname = \"Acme external\"\n", `{"target":"http://10.20.0.5"}`)
+	entries, check, err := sift.ReadLedger(root)
+	if err != nil || !check.Intact() {
+		t.Fatalf("ledger: %v, %+v", err, check)
+	}
+	var auth, call, artifact bool
+	for _, e := range entries {
+		switch {
+		case e.Kind == sift.LedgerAuth && e.Tool == "nuclei_scan" && e.Auth == "scope" && e.Outcome == "granted" && e.Engagement == "Acme external":
+			auth = true
+		case e.Kind == sift.LedgerTool && e.Tool == "nuclei_scan" && e.Outcome == "ok":
+			call = true
+		case e.Kind == sift.LedgerArtifact && strings.HasPrefix(e.Artifact, ".sift/scans/nuclei-") && len(e.SHA256) == 64:
+			artifact = true
+		}
+	}
+	if !auth || !call || !artifact {
+		t.Fatalf("auth=%v call=%v artifact=%v in %+v", auth, call, artifact, entries)
+	}
+}
+
+// A closed testing window stops an in-scope scan before nuclei starts, tells
+// the model why, & is itself recorded.
+func TestNucleiScanOutsideTheTestingWindowNeverRuns(t *testing.T) {
+	got, argsFile, root := runNucleiTurnIn(t, "[sift.nuclei]\nscope = [\"10.20.0.0/24\"]\n[sift.engagement]\nwindow_end = \"2020-01-31\"\n", `{"target":"http://10.20.0.5"}`)
+	if !bytes.Contains(got[1], []byte("the engagement testing window is closed: it closed 2020-01-31")) {
+		t.Errorf("the refusal did not reach the model:\n%s", got[1])
+	}
+	if _, err := os.Stat(argsFile); err == nil {
+		t.Error("nuclei ran outside the testing window")
+	}
+	entries, _, _ := sift.ReadLedger(root)
+	var refused bool
+	for _, e := range entries {
+		refused = refused || e.Kind == sift.LedgerAuth && e.Auth == "outside-window" && e.Outcome == "refused"
+	}
+	if !refused {
+		t.Errorf("the refusal was not recorded: %+v", entries)
 	}
 }

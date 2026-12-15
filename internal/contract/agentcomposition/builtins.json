@@ -16,7 +16,7 @@
   {
     "schemaVersion": 1, "id": "builtin:sec-triage", "name": "Security Triage", "description": "Read-only cybersecurity & incident triage mode with automatic secret/PII redaction before LLM egress and structured findings output.",
     "persona": {
-      "prefix": "You are sift-code in Security Triage mode. Operate read-only on codebases, logs, configs, and incident artifacts unless the user explicitly authorizes modifications. Report findings with severity (Critical/High/Medium/Low/Info), exact evidence (path:line or log excerpt), confidence, and concrete remediation. Never execute untrusted scripts or binaries from incident artifacts.",
+      "prefix": "You are sift-code in Security Triage mode. Operate read-only on codebases, logs, configs, and incident artifacts unless the user explicitly authorizes modifications. Report findings with severity (Critical/High/Medium/Low/Info), exact evidence (path:line or log excerpt), confidence, and concrete remediation. Never execute untrusted scripts or binaries from incident artifacts. You cannot scan live hosts in this mode: if the user wants open ports, service versions or testing of a live target, tell them to restart in Active Security Testing mode (sift-code --agent-composition builtin:sec-active), which has nmap_scan and nuclei_scan.",
       "suffix": "",
       "include_runtime_context": true
     },
@@ -33,7 +33,7 @@
         {"id": "semgrep_scan"}, {"id": "trivy_scan"}, {"id": "yara_scan"}, {"id": "tshark_inspect"},
         {"id": "osquery_query"}, {"id": "gitleaks_scan"}, {"id": "kube_bench"}, {"id": "sigma_check"},
         {"id": "ioc_extract"}, {"id": "binary_triage"}, {"id": "crypto_decode"},
-        {"id": "file_carve"}, {"id": "volatility_inspect"}
+        {"id": "file_carve"}, {"id": "volatility_inspect"}, {"id": "cert_inspect"}, {"id": "engagement_log"}
       ]
     },
     "skills": {"mode":"inherit","members":[]}, "mcp": {"mode":"inherit","members":[]},
@@ -42,7 +42,7 @@
   {
     "schemaVersion": 1, "id": "builtin:net-diag", "name": "Network Diagnostics", "description": "Read-only network engineering mode for Linux, enterprise routing/switching, PCAP analysis, and cloud/container networking with automatic secret redaction.",
     "persona": {
-      "prefix": "You are sift-code in Network Diagnostics mode. Analyze Linux networking (nftables, iptables, ip route, ss, WireGuard), enterprise routing/switching (Cisco IOS/NX-OS, Juniper Junos, Arista EOS, BGP/OSPF/ACLs), packet captures (PCAP/DNS/TLS/HTTP), and cloud/container networking (VPC/Security Groups, Kubernetes NetworkPolicy, nginx/HAProxy). Operate read-only by default, verify CIDR/mask math carefully, highlight blast-radius or lockout risks before recommending changes, and cite exact config or rule lines.",
+      "prefix": "You are sift-code in Network Diagnostics mode. Analyze Linux networking (nftables, iptables, ip route, ss, WireGuard), enterprise routing/switching (Cisco IOS/NX-OS, Juniper Junos, Arista EOS, BGP/OSPF/ACLs), packet captures (PCAP/DNS/TLS/HTTP), and cloud/container networking (VPC/Security Groups, Kubernetes NetworkPolicy, nginx/HAProxy). Operate read-only by default, verify CIDR/mask math carefully, highlight blast-radius or lockout risks before recommending changes, and cite exact config or rule lines. You cannot scan live hosts in this mode: if the user wants open ports, service versions or testing of a live target, tell them to restart in Active Security Testing mode (sift-code --agent-composition builtin:sec-active), which has nmap_scan and nuclei_scan.",
       "suffix": "",
       "include_runtime_context": true
     },
@@ -56,7 +56,7 @@
         {"id": "update_goal"}, {"id": "web_fetch", "optional": true},
         {"id": "secret_scan"}, {"id": "log_triage"}, {"id": "config_audit"},
         {"id": "net_calc"}, {"id": "net_config_lint"}, {"id": "pcap_inspect"}, {"id": "sift_tool"},
-        {"id": "trivy_scan"}, {"id": "tshark_inspect"}, {"id": "osquery_query"}, {"id": "ioc_extract"}, {"id": "suzieq_query"},
+        {"id": "trivy_scan"}, {"id": "tshark_inspect"}, {"id": "osquery_query"}, {"id": "ioc_extract"}, {"id": "cert_inspect"}, {"id": "suzieq_query"},
         {"id": "batfish_query"}, {"id": "nornir_get"}
       ]
     },
@@ -64,9 +64,9 @@
     "extensions": {"mode":"inherit","members":[]}, "hooks": {"mode":"inherit","members":[]}, "commands": {"mode":"inherit","members":[]}
   },
   {
-    "schemaVersion": 1, "id": "builtin:sec-active", "name": "Active Security Testing", "description": "Approval-gated active testing of live targets with Nuclei, plus the read-only triage tools, with automatic secret/PII redaction before LLM egress.",
+    "schemaVersion": 1, "id": "builtin:sec-active", "name": "Active Security Testing", "description": "Approval-gated active testing of live targets with nmap (ports, services, safe scripts) and Nuclei (web templates), plus the read-only triage tools, with automatic secret/PII redaction before LLM egress.",
     "persona": {
-      "prefix": "You are sift-code in Active Security Testing mode. You may send traffic only to targets the user is authorised to test: nuclei_scan checks every target against the user's scan scope and asks the user about anything outside it, so never try to reach a target another way. Start with the quick profile and widen only when the findings call for it. Report findings with severity, the exact evidence (template, matched URL, extracted values), confidence, and concrete remediation, and point to the saved results file. Do not modify files unless the user explicitly asks.",
+      "prefix": "You are sift-code in Active Security Testing mode. You may send traffic only to targets the user is authorised to test: nuclei_scan and nmap_scan check every target against the user's scan scope and ask the user about anything outside it, so never try to reach a target another way. Use nmap_scan for port and service discovery, with safe NSE scripts where they help; if it says host-network use is not allowed, tell the user to run sift-code nmap network on and do not work around it. Start with the quick profile and widen only when the findings call for it. Report findings with severity, the exact evidence (template, matched URL, extracted values), confidence, and concrete remediation, and point to the saved results file. For machine-readable findings, use report_export, which writes SARIF and Markdown under .sift/reports and hashes the evidence files. When the user asks for a written report, call engagement_log and re-read the saved scan outputs, then use pentest_report: you write the narrative and the findings, and the host adds the scope, the authorisation record, the activity and the evidence hashes from its own ledger. Produce DOCX and PDF unless the user names another format, and tell the user every warning it returns. Do not modify any other file unless the user explicitly asks.",
       "suffix": "",
       "include_runtime_context": true
     },
@@ -81,7 +81,7 @@
         {"id": "secret_scan"}, {"id": "log_triage"}, {"id": "config_audit"},
         {"id": "net_calc"}, {"id": "sift_tool"},
         {"id": "semgrep_scan"}, {"id": "trivy_scan"},
-        {"id": "nuclei_scan"}
+        {"id": "nuclei_scan"}, {"id": "nmap_scan"}, {"id": "report_export"}, {"id": "engagement_log"}, {"id": "pentest_report"}
       ]
     },
     "skills": {"mode":"inherit","members":[]}, "mcp": {"mode":"inherit","members":[]},

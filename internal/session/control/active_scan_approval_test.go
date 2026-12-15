@@ -30,7 +30,7 @@ func TestActiveScanApprovalWaitsForAPersonEvenInYolo(t *testing.T) {
 	c.SetToolApprovalMode(ToolApprovalYolo)
 	done := askScan(c, "Staging.Example.com")
 	a := nextApproval(t, requests)
-	if a.Tool != ActiveScanApprovalTool || a.Subject != "staging.example.com" || !a.Fresh || !a.AllowsSession || !a.AllowsPersist {
+	if a.Tool != ActiveScanApprovalTool || a.Subject != "nuclei_scan:staging.example.com" || !a.Fresh || !a.AllowsSession || !a.AllowsPersist {
 		t.Fatalf("approval = %+v", a)
 	}
 	for _, want := range []string{"staging.example.com", "192.0.2.10", "quick", "50"} {
@@ -52,7 +52,7 @@ func TestActiveScanApprovalWaitsForAPersonEvenInYolo(t *testing.T) {
 	}
 	other := askScan(c, "prod.example.com")
 	b := nextApproval(t, requests)
-	if b.Subject != "prod.example.com" {
+	if b.Subject != "nuclei_scan:prod.example.com" {
 		t.Fatalf("subject = %q", b.Subject)
 	}
 	c.Approve(b.ID, false, false, false)

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -33,15 +34,15 @@ func TestSiftScannerToolsReachProviderOnlyForHardenedCompositions(t *testing.T) 
 	approveWorkspaceAt(t, home, root)
 
 	all := []string{"semgrep_scan", "trivy_scan", "yara_scan", "tshark_inspect", "osquery_query", "gitleaks_scan", "kube_bench", "sigma_check", "ioc_extract", "binary_triage", "crypto_decode", "file_carve", "volatility_inspect",
-		"suzieq_query", "batfish_query", "nuclei_scan", "nornir_get", "nornir_change"}
+		"suzieq_query", "batfish_query", "nuclei_scan", "nornir_get", "nornir_change", "cert_inspect", "report_export"}
 	cases := []struct {
 		selection string
 		want      []string
 	}{
 		{"", nil},
-		{"builtin:sec-triage", all[:13]},
-		{"builtin:net-diag", []string{"trivy_scan", "tshark_inspect", "osquery_query", "ioc_extract", "suzieq_query", "batfish_query", "nornir_get"}},
-		{"builtin:sec-active", []string{"semgrep_scan", "trivy_scan", "nuclei_scan"}},
+		{"builtin:sec-triage", append(slices.Clone(all[:13]), "cert_inspect", "engagement_log")},
+		{"builtin:net-diag", []string{"trivy_scan", "tshark_inspect", "osquery_query", "ioc_extract", "cert_inspect", "suzieq_query", "batfish_query", "nornir_get"}},
+		{"builtin:sec-active", []string{"semgrep_scan", "trivy_scan", "nuclei_scan", "nmap_scan", "report_export", "engagement_log", "pentest_report"}},
 		{"builtin:net-change", []string{"suzieq_query", "batfish_query", "nornir_get", "nornir_change"}},
 	}
 	for _, c := range cases {

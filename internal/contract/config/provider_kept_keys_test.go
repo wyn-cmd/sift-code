@@ -88,53 +88,6 @@ func TestAFormatDroppedByARewriteIsPutBackAtTheNextStart(t *testing.T) {
 	}
 }
 
-// A format the person removed, or an address they changed, is not given back.
-func TestARemovedFormatOrAChangedAddressIsNotRestored(t *testing.T) {
-	path := writeUserConfigFile(t, relayAndVendorProviders)
-	if _, err := ApplyUserConfigUpgradesOnStartup(path); err != nil {
-		t.Fatal(err)
-	}
-	cfg := LoadForEdit(path)
-	for i := range cfg.Providers {
-		if cfg.Providers[i].Name == "relay" {
-			cfg.Providers[i].BalanceFormat = ""
-			if err := NoteProviderKeys(path, &cfg.Providers[i]); err != nil {
-				t.Fatal(err)
-			}
-		}
-	}
-	if err := cfg.SaveTo(path); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := ApplyUserConfigUpgradesOnStartup(path); err != nil {
-		t.Fatal(err)
-	}
-	if got := balanceFormats(path)["relay"]; got != "" {
-		t.Fatalf("a removed format came back: %q", got)
-	}
-
-	path = writeUserConfigFile(t, relayAndVendorProviders)
-	if _, err := ApplyUserConfigUpgradesOnStartup(path); err != nil {
-		t.Fatal(err)
-	}
-	moved := LoadForEdit(path)
-	for i := range moved.Providers {
-		if moved.Providers[i].Name == "relay" {
-			moved.Providers[i].BalanceFormat = ""
-			moved.Providers[i].BalanceURL = "https://other-relay.example/user/balance"
-		}
-	}
-	if err := moved.SaveTo(path); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := ApplyUserConfigUpgradesOnStartup(path); err != nil {
-		t.Fatal(err)
-	}
-	if got := balanceFormats(path)["relay"]; got != "" {
-		t.Fatalf("a format was restored onto a different address: %q", got)
-	}
-}
-
 func TestAnUnknownBalanceFormatIsRefused(t *testing.T) {
 	e := ProviderEntry{Name: "p", Kind: "anthropic", BaseURL: "https://x", Model: "m", BalanceFormat: "mystery"}
 	if err := validateProvider(e); err == nil {

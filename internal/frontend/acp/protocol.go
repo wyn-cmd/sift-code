@@ -721,12 +721,6 @@ type TerminalOutputResult struct {
 	ExitStatus *TerminalExitStatus `json:"exitStatus,omitempty"`
 }
 
-// TerminalWaitResult reports how the command exited.
-type TerminalWaitResult struct {
-	ExitCode *int    `json:"exitCode,omitempty"`
-	Signal   *string `json:"signal,omitempty"`
-}
-
 // TerminalExitStatus mirrors TerminalWaitResult inside terminal/output.
 type TerminalExitStatus struct {
 	ExitCode *int    `json:"exitCode,omitempty"`
@@ -790,4 +784,10 @@ type PermissionRequestResult struct {
 type PermissionOutcome struct {
 	Outcome  string `json:"outcome"`
 	OptionID string `json:"optionId,omitempty"`
+}
+
+// TerminalWaitResult reports how the command exited.
+type TerminalWaitResult struct {
+	ExitCode *int    `json:"exitCode,omitempty"`
+	Signal   *string `json:"signal,omitempty"`
 }

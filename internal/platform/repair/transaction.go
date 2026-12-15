@@ -489,10 +489,88 @@ func repairNodeInsideResolvedRoot(root, path string) bool {
 		!strings.HasPrefix(rel, ".."+string(filepath.Separator))
 }
 
-var (
-	readRepairPreviousFile = os.ReadFile
-	readRepairPreviousLink = os.Readlink
-)
+func verifyUndoRepairBackups(tx *RepairTransaction) error {
+	if tx == nil {
+		return fmt.Errorf("undo repair: transaction identity is incomplete")
+	}
+	for _, change := range tx.Changes {
+		if change.RemoveOnUndo {
+			continue
+		}
+		expected := strings.TrimSpace(change.PreviousStateID)
+		if expected == "" {
+			return fmt.Errorf("undo repair: previous state identity is missing; legacy transaction cannot be undone safely")
+		}
+		if change.Undone {
+			continue
+		}
+		if change.Prepared {
+			applied, err := preparedRepairChangeApplied(change)
+			if err != nil {
+				return fmt.Errorf("undo repair: resolve prepared change: %w", err)
+			}
+			if !applied {
+				continue
+			}
+		}
+		// Lstat: a quarantined symlink counts as present even when its link
+		// target is gone. Undo restores the link node, not its referent.
+		if _, err := os.Lstat(change.PreviousPath); err != nil {
+			return fmt.Errorf("undo repair: previous file %s: %w", change.PreviousPath, err)
+		}
+		if err := verifyRepairPlanReleaseNodeStateFor(change.PreviousPath, change.TargetPath, expected); err != nil {
+			return fmt.Errorf("undo repair: previous state changed: %w", err)
+		}
+	}
+	return nil
+}
+
+func preparedRepairChangeApplied(change RepairChange) (bool, error) {
+	if !change.Prepared {
+		return true, nil
+	}
+	if change.RemoveOnUndo {
+		if _, err := os.Lstat(change.TargetPath); err == nil {
+			// The target was absent when the intent was prepared. Any node now
+			// present makes this the newest repair transaction, but undo removes
+			// it only when CreatedStateID proves the repair owns the exact node.
+			return true, nil
+		} else if os.IsNotExist(err) {
+			return false, nil
+		} else {
+			return false, err
+		}
+	}
+	expected := strings.TrimSpace(change.PreviousStateID)
+	if expected == "" {
+		return false, fmt.Errorf("prepared previous state identity is missing")
+	}
+	targetExists := true
+	if _, err := os.Lstat(change.TargetPath); err != nil {
+		if !os.IsNotExist(err) {
+			return false, err
+		}
+		targetExists = false
+	}
+	if targetExists && verifyRepairPlanReleaseNodeStateFor(change.TargetPath, change.TargetPath, expected) == nil {
+		// The exact source is still live, so the no-replace rename did not
+		// commit. Ignore an unrelated/colliding node at PreviousPath.
+		return false, nil
+	}
+	if _, err := os.Lstat(change.PreviousPath); err == nil {
+		if err := verifyRepairPlanReleaseNodeStateFor(change.PreviousPath, change.TargetPath, expected); err != nil {
+			return false, fmt.Errorf("prepared previous state changed: %w", err)
+		}
+		return true, nil
+	} else if !os.IsNotExist(err) {
+		return false, err
+	}
+	return false, fmt.Errorf("prepared state is not present at its target or previous path")
+}
+
+var readRepairPreviousFile = os.ReadFile
+
+var readRepairPreviousLink = os.Readlink
 
 // UndoLastRepair restores the exact files moved aside by the latest repair. Any
 // currently repaired file is retained as a timestamped redo candidate.
@@ -702,83 +780,4 @@ func UndoLastRepair() (*RepairTransaction, error) {
 		return nil, err
 	}
 	return tx, nil
-}
-
-func verifyUndoRepairBackups(tx *RepairTransaction) error {
-	if tx == nil {
-		return fmt.Errorf("undo repair: transaction identity is incomplete")
-	}
-	for _, change := range tx.Changes {
-		if change.RemoveOnUndo {
-			continue
-		}
-		expected := strings.TrimSpace(change.PreviousStateID)
-		if expected == "" {
-			return fmt.Errorf("undo repair: previous state identity is missing; legacy transaction cannot be undone safely")
-		}
-		if change.Undone {
-			continue
-		}
-		if change.Prepared {
-			applied, err := preparedRepairChangeApplied(change)
-			if err != nil {
-				return fmt.Errorf("undo repair: resolve prepared change: %w", err)
-			}
-			if !applied {
-				continue
-			}
-		}
-		// Lstat: a quarantined symlink counts as present even when its link
-		// target is gone. Undo restores the link node, not its referent.
-		if _, err := os.Lstat(change.PreviousPath); err != nil {
-			return fmt.Errorf("undo repair: previous file %s: %w", change.PreviousPath, err)
-		}
-		if err := verifyRepairPlanReleaseNodeStateFor(change.PreviousPath, change.TargetPath, expected); err != nil {
-			return fmt.Errorf("undo repair: previous state changed: %w", err)
-		}
-	}
-	return nil
-}
-
-func preparedRepairChangeApplied(change RepairChange) (bool, error) {
-	if !change.Prepared {
-		return true, nil
-	}
-	if change.RemoveOnUndo {
-		if _, err := os.Lstat(change.TargetPath); err == nil {
-			// The target was absent when the intent was prepared. Any node now
-			// present makes this the newest repair transaction, but undo removes
-			// it only when CreatedStateID proves the repair owns the exact node.
-			return true, nil
-		} else if os.IsNotExist(err) {
-			return false, nil
-		} else {
-			return false, err
-		}
-	}
-	expected := strings.TrimSpace(change.PreviousStateID)
-	if expected == "" {
-		return false, fmt.Errorf("prepared previous state identity is missing")
-	}
-	targetExists := true
-	if _, err := os.Lstat(change.TargetPath); err != nil {
-		if !os.IsNotExist(err) {
-			return false, err
-		}
-		targetExists = false
-	}
-	if targetExists && verifyRepairPlanReleaseNodeStateFor(change.TargetPath, change.TargetPath, expected) == nil {
-		// The exact source is still live, so the no-replace rename did not
-		// commit. Ignore an unrelated/colliding node at PreviousPath.
-		return false, nil
-	}
-	if _, err := os.Lstat(change.PreviousPath); err == nil {
-		if err := verifyRepairPlanReleaseNodeStateFor(change.PreviousPath, change.TargetPath, expected); err != nil {
-			return false, fmt.Errorf("prepared previous state changed: %w", err)
-		}
-		return true, nil
-	} else if !os.IsNotExist(err) {
-		return false, err
-	}
-	return false, fmt.Errorf("prepared state is not present at its target or previous path")
 }

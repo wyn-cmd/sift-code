@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>技能 | sift-code 指南</title>
-  <meta name="description" content="技能是一套书面剧本，替你驱动各种工具：运行哪些工具、按什么顺序、检查什么、如何报告。sift-code 内置了 20 个技能。">
+  <meta name="description" content="技能是一套书面剧本，替你驱动各种工具：运行哪些工具、按什么顺序、检查什么、如何报告。sift-code 内置了 22 个技能。">
   <meta property="og:title" content="技能 | sift-code 指南">
   <meta property="og:type" content="article">
   <link rel="alternate" hreflang="en" href="../../guide/skills.html">
@@ -70,6 +70,7 @@
             <li><a href="./tools-scanners.html">扫描器工具</a></li>
             <li><a href="./tools-live.html">在线系统工具</a></li>
             <li><a href="./tools-active.html">主动工具</a></li>
+            <li><a href="./engagement.html">授权与报告</a></li>
             <li><a href="./skills.html" aria-current="page">技能</a></li>
             <li><a href="./cli.html">命令行与命令</a></li>
           </ul>
@@ -92,7 +93,7 @@
         <header>
           <p class="section-kicker">参考</p>
           <h1>技能</h1>
-          <p class="guide-lead">技能是一套书面剧本，替你驱动各种工具：运行哪些工具、按什么顺序、检查什么、如何报告。sift-code 内置了 20 个技能。</p>
+          <p class="guide-lead">技能是一套书面剧本，替你驱动各种工具：运行哪些工具、按什么顺序、检查什么、如何报告。sift-code 内置了 22 个技能。</p>
         </header>
 
 <h2 id="running-a-skill">运行技能<a class="anchor" href="#running-a-skill" aria-hidden="true" tabindex="-1">#</a></h2>
@@ -103,12 +104,13 @@
 <ul>
   <li><strong>子智能体技能</strong>（大多数技能属于此类）以隔离的子智能体运行。它们的工具调用不会进入你的对话，只有最终报告会返回。只读技能使用只读工具集运行。</li>
   <li><strong>内联技能</strong> (<code>/web-scan</code>, <code>/network-change-review</code>, <code>/reasonix-guide</code>）在你的对话中运行，因此你能看到每一张审批卡片。</li>
+   <li><strong>仅限用户的技能</strong>（<code>/nmap-scan</code>、<code>/pentest-report</code>）只在你输入时运行。模型在技能列表里看不到它们，也无法启动，所以不会反复触发。</li>
   <li>内置技能均为<em>手动</em>技能：模型不会自行调用它们，但你可以按名称调用任意一个，也可以让模型代为调用。</li>
   <li>请在技能所设计的模式下运行它（见<em>最佳模式</em>一行）。在不具备其所需工具的模式下，技能会报告哪些内容未能覆盖。</li>
 </ul>
 <div class="callout callout-tip"><span class="callout-title">报告映射到 MITRE ATT&amp;CK</span><p>在适用时，安全类技能会为发现项标注 MITRE ATT&amp;CK 技术、评定严重程度，并在结尾说明检查了什么、未检查什么。</p></div>
 <h2 id="all-skills">技能一览<a class="anchor" href="#all-skills" aria-hidden="true" tabindex="-1">#</a></h2>
-<div class="table-wrap"><table><thead><tr><th>技能</th><th>分组</th><th>运行方式</th><th>功能</th></tr></thead><tbody><tr><td><a href="#skill-sec-audit"><code>/sec-audit</code></a></td><td>安全分诊</td><td>子智能体，只读</td><td>对代码库及其配置进行只读安全审计，检查密钥、CI/MCP 规范、认证/授权缺陷、注入和不安全的默认设置。</td></tr><tr><td><a href="#skill-incident-triage"><code>/incident-triage</code></a></td><td>安全分诊</td><td>子智能体，只读</td><td>对事件证据（日志、认证突发、抓包、内存镜像、时间线）进行只读分诊，生成带有已去活化 IOC 的 UTC 时间线。</td></tr><tr><td><a href="#skill-container-image-audit"><code>/container-image-audit</code></a></td><td>安全分诊</td><td>子智能体，只读</td><td>使用 Trivy 对 Dockerfile、Compose 文件、Helm chart 和 Kubernetes 清单进行只读审计，检查错误配置、内置密钥和存在漏洞的软件包。</td></tr><tr><td><a href="#skill-k8s-audit"><code>/k8s-audit</code></a></td><td>安全分诊</td><td>子智能体，只读</td><td>只读 Kubernetes 审查：结合节点上的 CIS 基准检查（kube_bench）与 Trivy 对清单、Helm chart 和 Kustomize 输出的错误配置扫描。</td></tr><tr><td><a href="#skill-linux-host-triage"><code>/linux-host-triage</code></a></td><td>安全分诊</td><td>子智能体，只读</td><td>使用 osquery 及其日志，在运行中的 Linux 主机上只读排查持久化、权限提升和意外的网络暴露。</td></tr><tr><td><a href="#skill-mem-forensics"><code>/mem-forensics</code></a></td><td>安全分诊</td><td>子智能体，只读</td><td>在隔离、无网络的容器中使用 volatility_inspect 对内存镜像进行只读分诊。</td></tr><tr><td><a href="#skill-vuln-prioritise"><code>/vuln-prioritise</code></a></td><td>安全分诊</td><td>子智能体，只读</td><td>将依赖或镜像漏洞扫描结果转化为简短的有序修复清单，依据 KEV、EPSS、可达性和是否有修复版本，而不仅仅是 CVSS。</td></tr><tr><td><a href="#skill-web-log-intrusion"><code>/web-log-intrusion</code></a></td><td>安全分诊</td><td>子智能体，只读</td><td>只读调查 Web 服务器和 WAF 访问日志，查找漏洞利用尝试、Web shell 和成功入侵的迹象。</td></tr><tr><td><a href="#skill-detection-rule"><code>/detection-rule</code></a></td><td>安全分诊</td><td>子智能体</td><td>为观察到的行为起草 Sigma 规则，进行校验，并使用 sigma_check 针对攻击和良性日志样本进行测试。</td></tr><tr><td><a href="#skill-ctf"><code>/ctf</code></a></td><td>CTF 与逆向工程</td><td>子智能体</td><td>将 CTF 题目分派到合适的静态分析工作流（rev、pwn、crypto、forensics、web 或 OSINT），并推进直至拿到 flag。</td></tr><tr><td><a href="#skill-ctf-rev"><code>/ctf-rev</code></a></td><td>CTF 与逆向工程</td><td>子智能体，只读</td><td>对 CTF 或恶意软件二进制进行静态逆向工程：分诊、反汇编、逻辑还原以及内存安全漏洞解释。</td></tr><tr><td><a href="#skill-ctf-crypto"><code>/ctf-crypto</code></a></td><td>CTF 与逆向工程</td><td>子智能体，只读</td><td>分析密码学 CTF 题目：从源码识别加密方案，指出弱点类别并规划恢复方法。</td></tr><tr><td><a href="#skill-ctf-forensics"><code>/ctf-forensics</code></a></td><td>CTF 与逆向工程</td><td>子智能体，只读</td><td>通过提取和检查 pcap、磁盘镜像、内存转储、文档和图片中的隐藏数据来解决取证类 CTF 题目。</td></tr><tr><td><a href="#skill-pcap-hunt"><code>/pcap-hunt</code></a></td><td>网络</td><td>子智能体，只读</td><td>使用纯 Go 实现的 pcap_inspect 进行只读抓包调查，必要时借助 tshark 或 pcap-triage 深入分析。</td></tr><tr><td><a href="#skill-dns-exfil-hunt"><code>/dns-exfil-hunt</code></a></td><td>网络</td><td>子智能体，只读</td><td>在抓包中只读排查 DNS 隧道、数据外泄和基于 DNS 的 C2。</td></tr><tr><td><a href="#skill-linux-net-diag"><code>/linux-net-diag</code></a></td><td>网络</td><td>子智能体，只读</td><td>系统化地只读诊断 Linux 主机网络与连通性，从 L2 到 L7 自底向上排查。</td></tr><tr><td><a href="#skill-net-review"><code>/net-review</code></a></td><td>网络</td><td>子智能体，只读</td><td>只读审查网络配置、防火墙、ACL、路由和 Kubernetes NetworkPolicy，评估影响范围、锁定风险、被遮蔽的规则和弱加密。</td></tr><tr><td><a href="#skill-web-scan"><code>/web-scan</code></a></td><td>主动</td><td>内联</td><td>对单个在线目标执行需审批的 Nuclei 扫描，从快速扫描到书面报告。</td></tr><tr><td><a href="#skill-network-change-review"><code>/network-change-review</code></a></td><td>主动</td><td>内联</td><td>使用 Batfish 和 Nornir 规划、建模并应用一项设备配置变更，直至完成经审批和验证的提交。</td></tr><tr><td><a href="#skill-reasonix-guide"><code>/reasonix-guide</code></a></td><td>通用</td><td>内联</td><td>内联自诊断指南，用于配置和排查技能、命令、hook、MCP 服务器和指令文件。</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>技能</th><th>分组</th><th>运行方式</th><th>功能</th></tr></thead><tbody><tr><td><a href="#skill-sec-audit"><code>/sec-audit</code></a></td><td>安全分诊</td><td>子智能体，只读</td><td>对代码库及其配置进行只读安全审计，检查密钥、CI/MCP 规范、认证/授权缺陷、注入和不安全的默认设置。</td></tr><tr><td><a href="#skill-incident-triage"><code>/incident-triage</code></a></td><td>安全分诊</td><td>子智能体，只读</td><td>对事件证据（日志、认证突发、抓包、内存镜像、时间线）进行只读分诊，生成带有已去活化 IOC 的 UTC 时间线。</td></tr><tr><td><a href="#skill-container-image-audit"><code>/container-image-audit</code></a></td><td>安全分诊</td><td>子智能体，只读</td><td>使用 Trivy 对 Dockerfile、Compose 文件、Helm chart 和 Kubernetes 清单进行只读审计，检查错误配置、内置密钥和存在漏洞的软件包。</td></tr><tr><td><a href="#skill-k8s-audit"><code>/k8s-audit</code></a></td><td>安全分诊</td><td>子智能体，只读</td><td>只读 Kubernetes 审查：结合节点上的 CIS 基准检查（kube_bench）与 Trivy 对清单、Helm chart 和 Kustomize 输出的错误配置扫描。</td></tr><tr><td><a href="#skill-linux-host-triage"><code>/linux-host-triage</code></a></td><td>安全分诊</td><td>子智能体，只读</td><td>使用 osquery 及其日志，在运行中的 Linux 主机上只读排查持久化、权限提升和意外的网络暴露。</td></tr><tr><td><a href="#skill-mem-forensics"><code>/mem-forensics</code></a></td><td>安全分诊</td><td>子智能体，只读</td><td>在隔离、无网络的容器中使用 volatility_inspect 对内存镜像进行只读分诊。</td></tr><tr><td><a href="#skill-vuln-prioritise"><code>/vuln-prioritise</code></a></td><td>安全分诊</td><td>子智能体，只读</td><td>将依赖或镜像漏洞扫描结果转化为简短的有序修复清单，依据 KEV、EPSS、可达性和是否有修复版本，而不仅仅是 CVSS。</td></tr><tr><td><a href="#skill-web-log-intrusion"><code>/web-log-intrusion</code></a></td><td>安全分诊</td><td>子智能体，只读</td><td>只读调查 Web 服务器和 WAF 访问日志，查找漏洞利用尝试、Web shell 和成功入侵的迹象。</td></tr><tr><td><a href="#skill-detection-rule"><code>/detection-rule</code></a></td><td>安全分诊</td><td>子智能体</td><td>为观察到的行为起草 Sigma 规则，进行校验，并使用 sigma_check 针对攻击和良性日志样本进行测试。</td></tr><tr><td><a href="#skill-ctf"><code>/ctf</code></a></td><td>CTF 与逆向工程</td><td>子智能体</td><td>将 CTF 题目分派到合适的静态分析工作流（rev、pwn、crypto、forensics、web 或 OSINT），并推进直至拿到 flag。</td></tr><tr><td><a href="#skill-ctf-rev"><code>/ctf-rev</code></a></td><td>CTF 与逆向工程</td><td>子智能体，只读</td><td>对 CTF 或恶意软件二进制进行静态逆向工程：分诊、反汇编、逻辑还原以及内存安全漏洞解释。</td></tr><tr><td><a href="#skill-ctf-crypto"><code>/ctf-crypto</code></a></td><td>CTF 与逆向工程</td><td>子智能体，只读</td><td>分析密码学 CTF 题目：从源码识别加密方案，指出弱点类别并规划恢复方法。</td></tr><tr><td><a href="#skill-ctf-forensics"><code>/ctf-forensics</code></a></td><td>CTF 与逆向工程</td><td>子智能体，只读</td><td>通过提取和检查 pcap、磁盘镜像、内存转储、文档和图片中的隐藏数据来解决取证类 CTF 题目。</td></tr><tr><td><a href="#skill-pcap-hunt"><code>/pcap-hunt</code></a></td><td>网络</td><td>子智能体，只读</td><td>使用纯 Go 实现的 pcap_inspect 进行只读抓包调查，必要时借助 tshark 或 pcap-triage 深入分析。</td></tr><tr><td><a href="#skill-dns-exfil-hunt"><code>/dns-exfil-hunt</code></a></td><td>网络</td><td>子智能体，只读</td><td>在抓包中只读排查 DNS 隧道、数据外泄和基于 DNS 的 C2。</td></tr><tr><td><a href="#skill-linux-net-diag"><code>/linux-net-diag</code></a></td><td>网络</td><td>子智能体，只读</td><td>系统化地只读诊断 Linux 主机网络与连通性，从 L2 到 L7 自底向上排查。</td></tr><tr><td><a href="#skill-net-review"><code>/net-review</code></a></td><td>网络</td><td>子智能体，只读</td><td>只读审查网络配置、防火墙、ACL、路由和 Kubernetes NetworkPolicy，评估影响范围、锁定风险、被遮蔽的规则和弱加密。</td></tr><tr><td><a href="#skill-web-scan"><code>/web-scan</code></a></td><td>主动</td><td>内联</td><td>对单个在线目标执行需审批的 Nuclei 扫描，从快速扫描到书面报告。</td></tr><tr><td><a href="#skill-nmap-scan"><code>/nmap-scan</code></a></td><td>主动</td><td>内联，仅限用户</td><td>对单台在线主机用 nmap_scan 与安全的 NSE 脚本做需审批的端口与服务发现，最后给出书面的暴露面报告。</td></tr><tr><td><a href="#skill-pentest-report"><code>/pentest-report</code></a></td><td>主动</td><td>内联，仅限用户</td><td>把本次会话的测试整理成渗透测试风格的报告，输出 DOCX、PDF、ODT 或 Markdown，并与项目账本核对。</td></tr><tr><td><a href="#skill-network-change-review"><code>/network-change-review</code></a></td><td>主动</td><td>内联</td><td>使用 Batfish 和 Nornir 规划、建模并应用一项设备配置变更，直至完成经审批和验证的提交。</td></tr><tr><td><a href="#skill-reasonix-guide"><code>/reasonix-guide</code></a></td><td>通用</td><td>内联</td><td>内联自诊断指南，用于配置和排查技能、命令、hook、MCP 服务器和指令文件。</td></tr></tbody></table></div>
 <h2 id="security-triage">安全分诊<a class="anchor" href="#security-triage" aria-hidden="true" tabindex="-1">#</a></h2>
 <section class="ref-entry">
 <h3 id="skill-sec-audit"><code>/sec-audit</code> <span class="ref-badges"><span class="pill pill-teal">只读</span><span class="badge-cat">子智能体</span></span><a class="anchor" href="#skill-sec-audit" aria-hidden="true" tabindex="-1">#</a></h3>
@@ -398,6 +400,36 @@
 <h4>报告</h4><p>每台设备的结果（与工具返回的完全一致）、变更并已验证的内容，以及 .sift/changes/ 下的变更记录路径。</p>
 <h4>示例</h4><div class="code-block"><span class="code-label">prompt</span><button class="code-copy" type="button">COPY</button><pre><code>/network-change-review add a deny for 203.0.113.0/24 to ACL EDGE-IN on edge-rtr-01</code></pre></div>
 </section>
+<section class="ref-entry">
+<h3 id="skill-nmap-scan"><code>/nmap-scan</code> <span class="ref-badges"><span class="pill pill-amber">审批卡片</span><span class="pill pill-sky">仅限用户</span><span class="badge-cat">内联</span></span><a class="anchor" href="#skill-nmap-scan" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">对单台在线主机用 nmap_scan 与安全的 NSE 脚本做需审批的端口与服务发现，最后给出书面的暴露面报告。</p>
+<dl class="ref-meta">
+<dt>适用于</dt><dd>梳理用户指定并获授权测试的单台在线主机所暴露的服务。</dd>
+
+<dt>最佳模式</dt><dd>builtin:sec-active</dd>
+<dt>驱动工具</dt><dd><code>nmap_scan</code>, <code>read_file</code></dd>
+<dt>边界</dt><dd>只在你输入时运行，模型看不到也无法启动它。从不把目标扩展到子网、相邻主机或子域名；只通过 nmap_scan 访问目标；你拒绝范围时即停止；<code>dos</code>、<code>brute</code>、<code>exploit</code>、<code>intrusive</code>、<code>fuzzer</code>、<code>malware</code>、<code>external</code>、<code>broadcast</code> 类脚本从不运行，也不使用脚本参数；把横幅与脚本输出当作数据；缺少 nmap、其脚本或主机网络权限时，如实说明限制，而不是设法绕过。</dd>
+</dl>
+<h4>工作流程</h4>
+<ol><li>确认确切目标；未给出时询问</li><li>用 <code>top100</code> 与服务版本做总览（范围外的目标会提示你）</li><li>只对重要的开放端口运行指定脚本，并先说明原因</li><li>解读：closed、filtered、过时横幅、明文协议、暴露的管理或数据库端口；仅凭横幅不声称存在漏洞</li><li>报告</li><li>对任何 Web 服务建议接着运行 /web-scan</li></ol>
+<h4>报告</h4><p>一张开放端口表，含服务、版本及各自的含义；按风险排列的发现，附证据与修复建议；覆盖范围列出已运行的端口与脚本、<code>.sift/scans/</code> 下的 XML 路径，以及未测试的内容（UDP、操作系统识别、永不运行的脚本类别）。</p>
+<h4>示例</h4><div class="code-block"><span class="code-label">prompt</span><button class="code-copy" type="button">COPY</button><pre><code>/nmap-scan staging.example.com</code></pre></div>
+</section>
+<section class="ref-entry">
+<h3 id="skill-pentest-report"><code>/pentest-report</code> <span class="ref-badges"><span class="pill pill-amber">审批卡片</span><span class="pill pill-sky">仅限用户</span><span class="badge-cat">内联</span></span><a class="anchor" href="#skill-pentest-report" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">把本次会话的测试整理成渗透测试风格的报告，输出 DOCX、PDF、ODT 或 Markdown，并与项目账本核对。</p>
+<dl class="ref-meta">
+<dt>适用于</dt><dd>为已在此工作区完成的测试写报告，交给客户或留作自己的记录。</dd>
+
+<dt>最佳模式</dt><dd>builtin:sec-active</dd>
+<dt>驱动工具</dt><dd><code>engagement_log</code>, <code>pentest_report</code>, <code>read_file</code></dd>
+<dt>边界</dt><dd>只在你输入时运行，模型看不到也无法启动它。无法修改你的项目设置，所以会请你去设置；只报告账本显示 sift 工具做过的事；从不把未确认的扫描器命中当作发现；把工具返回的每条警告都转告你；并明确说明草稿必须由人审阅。</dd>
+</dl>
+<h4>工作流程</h4>
+<ol><li>逐个询问缺少的客户、编号、授权人或测试时间窗口，以及格式和模板</li><li>用 <code>engagement_log</code> 读取账本，并重读保存的扫描文件，而不是凭记忆</li><li>只依据证据构建每条发现；每个指标都有依据时才给出 CVSS 3.1 向量</li><li>撰写执行摘要、方法与局限</li><li>用 <code>pentest_report</code> 生成，并交付文件路径与警告</li></ol>
+<h4>报告</h4><p>报告文件（除非你另有选择，默认为 DOCX 与 PDF），外加工具给出的每条警告，以及草稿需要人工审阅的提醒。</p>
+<h4>示例</h4><div class="code-block"><span class="code-label">prompt</span><button class="code-copy" type="button">COPY</button><pre><code>/pentest-report docx 和 odt，midnight 模板</code></pre></div>
+</section>
 <h2 id="general">通用<a class="anchor" href="#general" aria-hidden="true" tabindex="-1">#</a></h2>
 <section class="ref-entry">
 <h3 id="skill-reasonix-guide"><code>/reasonix-guide</code> <span class="ref-badges"><span class="pill pill-amber">审批卡片</span><span class="badge-cat">内联</span></span><a class="anchor" href="#skill-reasonix-guide" aria-hidden="true" tabindex="-1">#</a></h3>
@@ -433,7 +465,7 @@ invocation: manual
 
       </article>
       <nav class="guide-pager" aria-label="上一页 / 下一页">
-        <a class="pager-prev" href="./tools-active.html"><small>← 上一页</small><strong>主动工具</strong></a>
+        <a class="pager-prev" href="./engagement.html"><small>← 上一页</small><strong>授权与报告</strong></a>
         <a class="pager-next" href="./cli.html"><small>下一页 →</small><strong>命令行与命令</strong></a>
       </nav>
     </main>
@@ -466,6 +498,8 @@ invocation: manual
           <li><a class="toc-h2" href="#active">主动</a></li>
           <li><a class="toc-h3" href="#skill-web-scan">/web-scan</a></li>
           <li><a class="toc-h3" href="#skill-network-change-review">/network-change-review</a></li>
+          <li><a class="toc-h3" href="#skill-nmap-scan">/nmap-scan</a></li>
+          <li><a class="toc-h3" href="#skill-pentest-report">/pentest-report</a></li>
           <li><a class="toc-h2" href="#general">通用</a></li>
           <li><a class="toc-h3" href="#skill-reasonix-guide">/reasonix-guide</a></li>
           <li><a class="toc-h2" href="#writing-your-own">编写自己的技能</a></li>

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Workflows | sift-code Guide</title>
-  <meta name="description" content="End-to-end walkthroughs for common jobs. Each one names the mode, the skill, and what to check in the result.">
+  <meta name="description" content="End-to-end walkthroughs for common jobs. Each one names the mode, the skill, &amp; what to check in the result.">
   <meta property="og:title" content="Workflows | sift-code Guide">
   <meta property="og:type" content="article">
   <link rel="alternate" hreflang="zh-CN" href="../zh-CN/guide/workflows.html">
@@ -70,6 +70,7 @@
             <li><a href="./tools-scanners.html">Scanner tools</a></li>
             <li><a href="./tools-live.html">Live-system tools</a></li>
             <li><a href="./tools-active.html">Active tools</a></li>
+            <li><a href="./engagement.html">Engagement &amp; reporting</a></li>
             <li><a href="./skills.html">Skills</a></li>
             <li><a href="./cli.html">CLI & commands</a></li>
           </ul>
@@ -92,25 +93,25 @@
         <header>
           <p class="section-kicker">Guides</p>
           <h1>Workflows</h1>
-          <p class="guide-lead">End-to-end walkthroughs for common jobs. Each one names the mode, the skill, and what to check in the result.</p>
+          <p class="guide-lead">End-to-end walkthroughs for common jobs. Each one names the mode, the skill, &amp; what to check in the result.</p>
         </header>
 
 <h2 id="code-audit">Audit a codebase before release<a class="anchor" href="#code-audit" aria-hidden="true" tabindex="-1">#</a></h2>
 <ol class="steps">
-  <li><p>Install the scanners you want covered (Semgrep, Trivy, Gitleaks) and confirm with <code>sift-code doctor sift</code>.</p></li>
+  <li><p>Install the scanners you want covered (Semgrep, Trivy, Gitleaks) &amp; confirm with <code>sift-code doctor sift</code>.</p></li>
   <li><p>Start in the security triage mode from the repository root:</p><div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code --agent-composition builtin:sec-triage</code></pre></div></li>
   <li><p>Run the audit, naming the areas you care about most:</p><div class="code-block"><span class="code-label">TUI</span><button class="code-copy" type="button">COPY</button><pre><code>/sec-audit focus on auth/, payment handlers, and .github/workflows</code></pre></div></li>
-  <li><p>The skill runs <code>secret_scan</code>, <code>config_audit</code>, <code>semgrep_scan</code>, <code>gitleaks_scan</code> (including git history), and <code>trivy_scan</code>, then reviews the code by hand for auth and injection issues.</p></li>
+  <li><p>The skill runs <code>secret_scan</code>, <code>config_audit</code>, <code>semgrep_scan</code>, <code>gitleaks_scan</code> (including git history), &amp; <code>trivy_scan</code>, then reviews the code by hand for auth &amp; injection issues.</p></li>
   <li><p>If Trivy reports more vulnerabilities than you can fix at once, follow up with <code>/vuln-prioritise</code>. Run <code>sift-code intel update</code> first so known-exploited CVEs are listed first.</p></li>
 </ol>
-<div class="callout"><span class="callout-title">Check the coverage section</span><p>The report ends with what was checked and what was not. A scanner that is not installed appears there rather than being silently skipped.</p></div>
+<div class="callout"><span class="callout-title">Check the coverage section</span><p>The report ends with what was checked &amp; what was not. A scanner that is not installed appears there rather than being silently skipped.</p></div>
 
 <h2 id="incident-triage">Triage an incident folder<a class="anchor" href="#incident-triage" aria-hidden="true" tabindex="-1">#</a></h2>
 <ol class="steps">
   <li><p>Copy the artefacts (logs, captures, exported events) into a working folder. Never point the agent at a live evidence store you cannot afford to change.</p></li>
-  <li><p>Start <code>builtin:sec-triage</code> in that folder and run:</p><div class="code-block"><span class="code-label">TUI</span><button class="code-copy" type="button">COPY</button><pre><code>/incident-triage evidence/, suspected SSH brute force on bastion-02 around 03:00 UTC</code></pre></div></li>
+  <li><p>Start <code>builtin:sec-triage</code> in that folder &amp; run:</p><div class="code-block"><span class="code-label">TUI</span><button class="code-copy" type="button">COPY</button><pre><code>/incident-triage evidence/, suspected SSH brute force on bastion-02 around 03:00 UTC</code></pre></div></li>
   <li><p>For web server logs, use <code>/web-log-intrusion logs/nginx/</code>; for a Linux host you can query live, <code>/linux-host-triage</code>.</p></li>
-  <li><p>Turn confirmed behaviour into an alert with <code>/detection-rule</code>. It drafts a Sigma rule as a <code>.yml</code> file (you approve the write) and tests it with <code>sigma_check</code> against an attack sample and a benign sample.</p></li>
+  <li><p>Turn confirmed behaviour into an alert with <code>/detection-rule</code>. It drafts a Sigma rule as a <code>.yml</code> file (you approve the write) &amp; tests it with <code>sigma_check</code> against an attack sample &amp; a benign sample.</p></li>
 </ol>
 
 <h2 id="packet-hunt">Hunt through a packet capture<a class="anchor" href="#packet-hunt" aria-hidden="true" tabindex="-1">#</a></h2>
@@ -120,40 +121,40 @@
 
 <h2 id="memory-forensics">Analyse a memory image<a class="anchor" href="#memory-forensics" aria-hidden="true" tabindex="-1">#</a></h2>
 <ol class="steps">
-  <li><p>Build the pinned Volatility 3 image once (needs podman or Docker and network access for the build only):</p><div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code volatility pull
+  <li><p>Build the pinned Volatility 3 image once (needs podman or Docker &amp; network access for the build only):</p><div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code volatility pull
 sift-code volatility status</code></pre></div></li>
-  <li><p>Put the image inside the workspace and run, in <code>builtin:sec-triage</code>:</p><div class="code-block"><span class="code-label">TUI</span><button class="code-copy" type="button">COPY</button><pre><code>/mem-forensics images/ws-17.raw</code></pre></div></li>
-  <li><p>Each <code>volatility_inspect</code> call runs offline in a networkless container with the image mounted read-only and CPU and memory limits applied.</p></li>
+  <li><p>Put the image inside the workspace &amp; run, in <code>builtin:sec-triage</code>:</p><div class="code-block"><span class="code-label">TUI</span><button class="code-copy" type="button">COPY</button><pre><code>/mem-forensics images/ws-17.raw</code></pre></div></li>
+  <li><p>Each <code>volatility_inspect</code> call runs offline in a networkless container with the image mounted read-only &amp; CPU &amp; memory limits applied.</p></li>
 </ol>
 
 <h2 id="network-review">Review a network change before it ships<a class="anchor" href="#network-review" aria-hidden="true" tabindex="-1">#</a></h2>
 <ol class="steps">
-  <li><p>Put the current and proposed configs in two folders, for example <code>current/</code> and <code>proposed/</code>.</p></li>
+  <li><p>Put the current &amp; proposed configs in two folders, for example <code>current/</code> &amp; <code>proposed/</code>.</p></li>
   <li><p>In <code>builtin:net-diag</code>:</p><div class="code-block"><span class="code-label">TUI</span><button class="code-copy" type="button">COPY</button><pre><code>/net-review compare proposed/ against current/, focus on BGP and edge ACLs</code></pre></div></li>
   <li><p>For behaviour rather than syntax, ask for a Batfish differential reachability check. The first <code>batfish_query</code> asks to start the local Batfish container.</p></li>
 </ol>
 
 <h2 id="web-scan">Scan a web application you are authorised to test<a class="anchor" href="#web-scan" aria-hidden="true" tabindex="-1">#</a></h2>
 <ol class="steps">
-  <li><p>Prepare Nuclei and your scope:</p><div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code nuclei update-templates
+  <li><p>Prepare Nuclei &amp; your scope:</p><div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code nuclei update-templates
 sift-code nuclei scope add staging.example.internal</code></pre></div></li>
-  <li><p>Start <code>builtin:sec-active</code> and run:</p><div class="code-block"><span class="code-label">TUI</span><button class="code-copy" type="button">COPY</button><pre><code>/web-scan https://staging.example.internal</code></pre></div></li>
-  <li><p>The scan starts with the quick profile and widens only when the findings justify it. Targets outside your scope trigger an approval card. Results are saved as JSONL under <code>.sift/scans/</code>.</p></li>
+  <li><p>Start <code>builtin:sec-active</code> &amp; run:</p><div class="code-block"><span class="code-label">TUI</span><button class="code-copy" type="button">COPY</button><pre><code>/web-scan https://staging.example.internal</code></pre></div></li>
+  <li><p>The scan starts with the quick profile &amp; widens only when the findings justify it. Targets outside your scope trigger an approval card. Results are saved as JSONL under <code>.sift/scans/</code>.</p></li>
 </ol>
 
 <h2 id="device-change">Make one device change with a safety net<a class="anchor" href="#device-change" aria-hidden="true" tabindex="-1">#</a></h2>
 <ol class="steps">
-  <li><p>Set up Nornir and add the device to scope:</p><div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code nornir setup
+  <li><p>Set up Nornir &amp; add the device to scope:</p><div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code nornir setup
 sift-code nornir scope add leaf-01</code></pre></div></li>
-  <li><p>Export the device credentials in the variables sift-code reads (by default <code>SIFT_NORNIR_USERNAME</code> and <code>SIFT_NORNIR_PASSWORD</code>).</p></li>
-  <li><p>Start <code>builtin:net-change</code> and describe the change:</p><div class="code-block"><span class="code-label">TUI</span><button class="code-copy" type="button">COPY</button><pre><code>/network-change-review add NTP server 10.0.0.12 to leaf-01</code></pre></div></li>
-  <li><p>The skill reads current state with <code>nornir_get</code>, can model the change with Batfish, and then calls <code>nornir_change</code>. You see the diff each device computed in an approval card, and nothing is committed until you approve it. An automatic rollback timer is on unless you turn it off.</p></li>
+  <li><p>Export the device credentials in the variables sift-code reads (by default <code>SIFT_NORNIR_USERNAME</code> &amp; <code>SIFT_NORNIR_PASSWORD</code>).</p></li>
+  <li><p>Start <code>builtin:net-change</code> &amp; describe the change:</p><div class="code-block"><span class="code-label">TUI</span><button class="code-copy" type="button">COPY</button><pre><code>/network-change-review add NTP server 10.0.0.12 to leaf-01</code></pre></div></li>
+  <li><p>The skill reads current state with <code>nornir_get</code>, can model the change with Batfish, &amp; then calls <code>nornir_change</code>. You see the diff each device computed in an approval card, &amp; nothing is committed until you approve it. An automatic rollback timer is on unless you turn it off.</p></li>
 </ol>
 
 <h2 id="ctf">Work a CTF challenge<a class="anchor" href="#ctf" aria-hidden="true" tabindex="-1">#</a></h2>
 <div class="code-block"><span class="code-label">shell + TUI</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code --agent-composition builtin:sec-triage
 /ctf challenges/baby-rev/</code></pre></div>
-<p><code>/ctf</code> identifies the category and hands off to <code>/ctf-rev</code>, <code>/ctf-crypto</code>, or <code>/ctf-forensics</code>. Everything is static analysis: provided files are never run outside the sandbox.</p>
+<p><code>/ctf</code> identifies the category &amp; hands off to <code>/ctf-rev</code>, <code>/ctf-crypto</code>, or <code>/ctf-forensics</code>. Everything is static analysis: provided files are never run outside the sandbox.</p>
 
       </article>
       <nav class="guide-pager" aria-label="Previous / Next">

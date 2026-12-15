@@ -41,6 +41,25 @@ const (
 type scannerHost struct {
 	root string
 	sb   sandbox.Spec
+	// eng & clock are optional: a host built without them has no engagement window.
+	eng   EngagementEndpoint
+	clock func() time.Time
+}
+
+func (h scannerHost) ledger() *ledger {
+	l := newLedger(h.root)
+	l.eng = h.eng.get
+	if h.clock != nil {
+		l.now = h.clock
+	}
+	return l
+}
+
+func (h scannerHost) now() time.Time {
+	if h.clock != nil {
+		return h.clock()
+	}
+	return time.Now()
 }
 
 type scannerResult struct {

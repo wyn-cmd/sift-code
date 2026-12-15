@@ -19,9 +19,6 @@ const (
 	FormatOpenRouter = walletformat.OpenRouter
 )
 
-// Formats is every format a provider may declare.
-func Formats() []Format { return walletformat.All() }
-
 // walletDecoders maps each format to the decoder for its response.
 var walletDecoders = map[Format]func(host string, body []byte) (*Balance, error){
 	FormatDeepSeek:   decodeDeepSeek,

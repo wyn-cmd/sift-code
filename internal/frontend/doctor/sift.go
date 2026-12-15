@@ -6,6 +6,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"reasonix/internal/base/secrets"
 	"reasonix/internal/contract/config"
@@ -26,6 +27,8 @@ type SiftReport struct {
 	ReadOnlyMCP      []string                  `json:"read_only_mcp"`
 	Batfish          BatfishSettings           `json:"batfish"`
 	Nuclei           NucleiSettings            `json:"nuclei"`
+	Nmap             NmapSettings              `json:"nmap"`
+	Engagement       EngagementStatus          `json:"engagement"`
 	Nornir           NornirSettings            `json:"nornir"`
 	Intel            sift.IntelStatus          `json:"intel"`
 	Volatility       VolatilitySettings        `json:"volatility"`
@@ -57,6 +60,29 @@ type NucleiSettings struct {
 	TemplatesDir string   `json:"templates_dir,omitempty"`
 	TemplatesAge string   `json:"templates_age,omitempty"`
 	Confinable   bool     `json:"confinable"`
+}
+
+// EngagementStatus is the authorised test active scans are checked against.
+// WindowNote says why a set window is closed.
+type EngagementStatus struct {
+	Name        string `json:"name,omitempty"`
+	Client      string `json:"client,omitempty"`
+	Reference   string `json:"reference,omitempty"`
+	WindowStart string `json:"window_start,omitempty"`
+	WindowEnd   string `json:"window_end,omitempty"`
+	WindowOpen  bool   `json:"window_open"`
+	WindowNote  string `json:"window_note,omitempty"`
+}
+
+// NmapSettings is what bounds nmap_scan: the user's scope, its rate limit,
+// the script database it would use, and whether this host can confine a scan.
+type NmapSettings struct {
+	Scope      []string `json:"scope"`
+	RateLimit  int      `json:"rate_limit"`
+	ScriptDir  string   `json:"script_dir,omitempty"`
+	Confinable bool     `json:"confinable"`
+	// HostNetwork is whether the user has allowed nmap_scan to use the host network.
+	HostNetwork bool `json:"host_network"`
 }
 
 // BatfishSettings is the [sift.batfish] container batfish_query would start, where "auto" runtime means podman or else docker.
@@ -113,6 +139,8 @@ func CollectSift(cfg *config.Config) SiftReport {
 		ReadOnlyMCP:      readOnly,
 		Batfish:          batfishSettings(cfg.Sift.Batfish),
 		Nuclei:           nucleiSettings(cfg.Sift.Nuclei),
+		Nmap:             nmapSettings(cfg.Sift.Nmap),
+		Engagement:       engagementStatus(cfg.Sift.Engagement, time.Now()),
 		Nornir:           nornirSettings(cfg.Sift.Nornir),
 		Intel:            sift.ProbeIntel(cfg.Sift.Intel.Dir),
 		Volatility:       volatilitySettings(cfg.Sift.Volatility),
@@ -147,6 +175,12 @@ func RenderSiftText(r SiftReport) string {
 	}
 	fmt.Fprintf(&b, "  nuclei scope:       %s; %d requests/s; confinement available=%v\n", scope, r.Nuclei.RateLimit, r.Nuclei.Confinable)
 	fmt.Fprintf(&b, "  nuclei templates:   %s\n", templates)
+	nmapScope := "empty, every target is asked about (sift-code nmap scope add ...)"
+	if len(r.Nmap.Scope) > 0 {
+		nmapScope = strings.Join(r.Nmap.Scope, ", ")
+	}
+	fmt.Fprintf(&b, "  engagement:         %s\n", engagementLine(r.Engagement))
+	fmt.Fprintf(&b, "  nmap scope:         %s; %d connections/s; scripts %s; filesystem confinement=%v; host network allowed=%v\n", nmapScope, r.Nmap.RateLimit, orNone(r.Nmap.ScriptDir), r.Nmap.Confinable, r.Nmap.HostNetwork)
 	if r.Nornir.Python == "" {
 		b.WriteString("  nornir:             not set up (sift-code nornir setup)\n")
 	} else {
@@ -213,6 +247,38 @@ func nucleiSettings(n config.NucleiConfig) NucleiSettings {
 	}
 	return NucleiSettings{Scope: scope, RateLimit: n.RateLimitOr(), TemplatesDir: st.TemplatesDir, TemplatesAge: st.TemplatesAge,
 		Confinable: sandbox.Available() && sandbox.EgressSupported()}
+}
+
+func engagementStatus(e config.EngagementConfig, now time.Time) EngagementStatus {
+	st := EngagementStatus{Name: e.Name, Client: e.Client, Reference: e.Reference, WindowStart: e.WindowStart, WindowEnd: e.WindowEnd, WindowOpen: true}
+	s := sift.EngagementSettings{WindowStart: e.WindowStart, WindowEnd: e.WindowEnd}
+	if err := s.CheckWindow(now); err != nil {
+		st.WindowOpen, st.WindowNote = false, err.Error()
+	}
+	return st
+}
+
+func engagementLine(e EngagementStatus) string {
+	name := orNone(e.Name)
+	if e.Client != "" {
+		name += " for " + e.Client
+	}
+	switch {
+	case !e.WindowOpen:
+		return name + "; testing window CLOSED, active scans are refused (" + e.WindowNote + ")"
+	case e.WindowStart == "" && e.WindowEnd == "":
+		return name + "; no testing window set (sift-code engagement set window_end DATE)"
+	}
+	return name + "; testing window open"
+}
+
+func nmapSettings(n config.NmapConfig) NmapSettings {
+	scope := n.Scope
+	if scope == nil {
+		scope = []string{}
+	}
+	return NmapSettings{Scope: scope, RateLimit: n.RateLimitOr(), ScriptDir: sift.ResolveNmapDataDir(os.Getenv),
+		Confinable: sandbox.Available(), HostNetwork: n.HostNetwork}
 }
 
 func batfishSettings(bf config.BatfishConfig) BatfishSettings {

@@ -39,7 +39,6 @@ func (s *Server) registerBoundaryRoutes(mux *http.ServeMux) {
 	// The file every one of these is written to, for when it is the thing that
 	// is wrong: each save above refuses with the same code, and this is where a
 	// surface reads it before trying, and repairs it after.
-	s.registerConfigFileRoutes(mux)
 }
 
 func (s *Server) permissions(w http.ResponseWriter, _ *http.Request) {

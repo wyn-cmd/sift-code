@@ -27,16 +27,6 @@ type InMemoryStore struct {
 	idemRecs map[string]*IdempotencyRecord  // key → record
 }
 
-// NewInMemoryStore returns a ready-to-use InMemoryStore.
-func NewInMemoryStore() *InMemoryStore {
-	return &InMemoryStore{
-		tasks:   make(map[string]*TaskSnapshot),
-		events:  make(map[string][]TaskEvent),
-		byProj:  make(map[string]map[string]struct{}),
-		lastSeq: make(map[string]int),
-	}
-}
-
 // UpsertTask inserts or replaces a task snapshot and registers it under
 // projectDir.  It is a test/convenience helper — not part of the Store
 // interface.
@@ -393,4 +383,14 @@ func (s *InMemoryStore) ReleaseIdempotency(ctx context.Context, projectDir, key 
 		delete(s.idemRecs, key)
 	}
 	return nil
+}
+
+// NewInMemoryStore returns a ready-to-use InMemoryStore.
+func NewInMemoryStore() *InMemoryStore {
+	return &InMemoryStore{
+		tasks:   make(map[string]*TaskSnapshot),
+		events:  make(map[string][]TaskEvent),
+		byProj:  make(map[string]map[string]struct{}),
+		lastSeq: make(map[string]int),
+	}
 }

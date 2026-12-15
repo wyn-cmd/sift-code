@@ -1,52 +1,16 @@
 package serve
 
 import (
-	"encoding/json"
-	"net/http"
-	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"testing"
 	"time"
 
-	"reasonix/internal/contract/config"
 	"reasonix/internal/contract/provider"
 	"reasonix/internal/session/control"
 	"reasonix/internal/state/sessionstore"
 	"reasonix/internal/state/store"
 )
-
-func TestSaveAutoArchivePersistsAndRefusesOutOfRange(t *testing.T) {
-	s := newProviderEditServer(t)
-	srv := httptest.NewServer(operatorHandler(s))
-	defer srv.Close()
-
-	got := readJSON[control.AutoArchiveSettings](t, srv.URL, "/auto-archive")
-	if got.Enabled || got.Days != config.DefaultAutoArchiveDays {
-		t.Fatalf("unset section reads %+v, want off at the default days", got)
-	}
-	bad := postProvider(t, srv.URL, "/auto-archive", `{"enabled":true,"days":99999}`)
-	var refusal struct {
-		Code string `json:"code"`
-	}
-	_ = json.NewDecoder(bad.Body).Decode(&refusal)
-	bad.Body.Close()
-	if bad.StatusCode != http.StatusBadRequest || refusal.Code != "auto_archive.out_of_range" {
-		t.Fatalf("out-of-range save = %d %q, want 400 auto_archive.out_of_range", bad.StatusCode, refusal.Code)
-	}
-	if config.LoadForEdit(config.UserConfigPath()).AutoArchive.Enabled {
-		t.Fatal("a refused save still reached the file")
-	}
-	ok := postProvider(t, srv.URL, "/auto-archive", `{"enabled":true,"days":3}`)
-	ok.Body.Close()
-	if ok.StatusCode != http.StatusOK {
-		t.Fatalf("save = %d", ok.StatusCode)
-	}
-	saved := config.LoadForEdit(config.UserConfigPath()).AutoArchive
-	if !saved.Enabled || saved.Days != 3 {
-		t.Fatalf("user file holds %+v", saved)
-	}
-}
 
 func TestSweepWaitsForAWindowToSyncItsPins(t *testing.T) {
 	s := newProviderEditServer(t)

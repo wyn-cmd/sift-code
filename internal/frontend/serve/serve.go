@@ -23,7 +23,6 @@ import (
 	"reasonix/internal/contract/event"
 	"reasonix/internal/contract/provider"
 	"reasonix/internal/contract/surface"
-	"reasonix/internal/platform/terminal"
 	"reasonix/internal/runtime/delegation"
 	"reasonix/internal/session/control"
 	"reasonix/internal/state/sessionstore"
@@ -34,8 +33,7 @@ import (
 // Server wires a controller to its HTTP surface. The controller's events must
 // reach the Broadcaster — directly, or through the host's SetPaneSink wrapper.
 type Server struct {
-	terminals *terminal.Manager // the shells this pane opened for the person
-	mu        sync.RWMutex      // guards ctrl and paneSink, which rebuild paths swap and read
+	mu sync.RWMutex // guards ctrl and paneSink, which rebuild paths swap and read
 	// bindMu serializes every entry point that changes the active session
 	// path or controller generation — /resume, /new, /fork, switchModel, and
 	// extension reload. net/http runs handlers
@@ -101,13 +99,12 @@ func New(ctrl control.SessionAPI, bc *Broadcaster) *Server {
 		bc = NewBroadcaster()
 	}
 	s := &Server{
-		ctrl:      ctrl,
-		bc:        bc,
-		titles:    newTitleCache(ctrl.SessionDir()),
-		wire:      &wireLog{},
-		terminals: terminal.NewManager(),
-		fill:      newTitleFiller(),
-		auth:      newAuthGate(),
+		ctrl:   ctrl,
+		bc:     bc,
+		titles: newTitleCache(ctrl.SessionDir()),
+		wire:   &wireLog{},
+		fill:   newTitleFiller(),
+		auth:   newAuthGate(),
 	}
 	if cfg, err := config.Load(); err == nil {
 		bc.SetDisplayCurrency(cfg.ExplicitDisplayCurrency())
@@ -329,19 +326,6 @@ func controllerHasActiveRuntimeWork(ctrl control.SessionAPI) bool {
 	}
 	status := ctrl.RuntimeStatus()
 	return status.Running || status.PendingPrompt || status.BackgroundJobs > 0
-}
-
-// Handler returns the HTTP routes: GET / (a minimal browser client), GET /events
-// (SSE), GET /history, GET /context, and POST command endpoints.
-// Same-origin policy is what protects the unauthenticated agent endpoints, so
-// there is no cross-origin opt-in: a dev frontend proxies through its own
-// origin (see frontend-next/vite.config.ts) rather than being allowed in.
-func (s *Server) Handler() http.Handler {
-	return s.handler()
-}
-
-func (s *Server) handler() http.Handler {
-	return logMiddleware((s.auth.hostGuard(csrfGuard(s.auth.mutationGate(s.routes())))))
 }
 
 func (s *Server) reloadExtensionsHTTP(w http.ResponseWriter, r *http.Request) {
@@ -919,4 +903,17 @@ func (s *Server) resetSessionView() {
 			owner.Notices.Reset()
 		}
 	}
+}
+
+// Handler returns the HTTP routes: GET / (a minimal browser client), GET /events
+// (SSE), GET /history, GET /context, and POST command endpoints.
+// Same-origin policy is what protects the unauthenticated agent endpoints, so
+// there is no cross-origin opt-in: a dev frontend proxies through its own
+// origin (see frontend-next/vite.config.ts) rather than being allowed in.
+func (s *Server) Handler() http.Handler {
+	return s.handler()
+}
+
+func (s *Server) handler() http.Handler {
+	return logMiddleware((s.auth.hostGuard(csrfGuard(s.auth.mutationGate(s.routes())))))
 }

@@ -181,11 +181,6 @@ var (
 	ErrBwrapUnrunnable      = errors.New("bubblewrap could not be started")
 )
 
-// UnavailableReason is the identity behind the unavailable state, for a caller
-// that branches on it with errors.Is. Nil when the sandbox is usable or the
-// platform names no finer reason than its UnavailableCode.
-func UnavailableReason() error { return bwrapFault() }
-
 // AvailableFor reports whether a command launched for spec can be confined: a
 // spec that denies network needs a network namespace that Available alone does
 // not prove.
@@ -220,3 +215,8 @@ func unavailableCode(fault error) string {
 		return "sandbox.unsupported_platform"
 	}
 }
+
+// UnavailableReason is the identity behind the unavailable state, for a caller
+// that branches on it with errors.Is. Nil when the sandbox is usable or the
+// platform names no finer reason than its UnavailableCode.
+func UnavailableReason() error { return bwrapFault() }

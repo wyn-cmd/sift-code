@@ -61,12 +61,6 @@ type RemoteForwardEntry struct {
 	Target string `toml:"target"` // host:port on the other side
 }
 
-// RemoteServeInstallModes are the accepted serve_install values.
-var RemoteServeInstallModes = []string{"auto", "npm", "upload", "never"}
-
-// RemoteProviderModes are the accepted provider values.
-var RemoteProviderModes = []string{"local", "remote"}
-
 // RemoteProviderLocal resolves a remote session's models on this machine, over
 // a forward the connection already carries, so that host needs neither an API
 // key nor egress of its own. It is the default: needing the credentials

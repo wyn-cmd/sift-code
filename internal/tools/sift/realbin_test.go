@@ -363,3 +363,40 @@ http:
 		t.Error("no JSONL saved under .sift/scans")
 	}
 }
+
+func TestRealBinNmap(t *testing.T) {
+	needBin(t, "nmap")
+	target := os.Getenv("SIFT_REALBIN_NUCLEI_TARGET")
+	if target == "" {
+		if strict() {
+			t.Fatal("SIFT_REALBIN_NUCLEI_TARGET is unset; run.sh starts the target container")
+		}
+		t.Skip("no target container")
+	}
+	u, err := url.Parse(target)
+	if err != nil {
+		t.Fatal(err)
+	}
+	root := testenv.TempDir(t)
+	spec := sandbox.Spec{Mode: "enforce", WriteRoots: []string{root}}
+	if !sandbox.AvailableFor(spec) {
+		if strict() {
+			t.Fatal("nmap needs the OS sandbox")
+		}
+		t.Skip("OS sandbox unavailable")
+	}
+	newTool := func(scope []string) *nmapScanTool {
+		return newNmapScanTool(scannerHost{root: root, sb: spec}, NmapEndpoint{RateLimit: 50, DataDir: ResolveNmapDataDir(os.Getenv),
+			Scope:       func() []string { return scope },
+			HostNetwork: func() bool { return true }})
+	}
+	args := `{"target":"` + u.Hostname() + `","ports":"` + u.Port() + `,8081","scripts":["http-title"],"service_version":true,"timeout_min":5}`
+	out := execTool(t, newTool([]string{u.Hostname()}), args)
+	wantAll(t, out, u.Port()+"/tcp open", "http-title: SIFT-NMAP-TITLE", "8081/tcp closed", ".sift/scans/nmap-")
+	if _, err := newTool(nil).Execute(context.Background(), json.RawMessage(args)); !errors.Is(err, ErrNmapApprovalRequired) {
+		t.Errorf("out-of-scope target with nobody to ask: got %v", err)
+	}
+	if _, err := newTool([]string{u.Hostname()}).Execute(context.Background(), json.RawMessage(`{"target":"`+u.Hostname()+`","scripts":["http-brute"]}`)); !errors.Is(err, ErrNmapRejected) {
+		t.Errorf("a brute script: got %v", err)
+	}
+}

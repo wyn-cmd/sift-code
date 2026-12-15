@@ -91,19 +91,6 @@ func fetchModelListingAt(ctx context.Context, e *config.ProviderEntry, client *h
 	return nil, "", lastErr
 }
 
-// ResolveChatBase is the base URL a chat call must be rooted at, given the base
-// the user typed and the model-list URL that answered. A listing found only
-// under {base}/v1 means the typed base is missing its version segment: chat
-// posts to {base}/chat/completions, so the completed base is the one that was
-// proven. Any other answering URL leaves the typed base as it is.
-func ResolveChatBase(typed, answeredURL string) string {
-	base := strings.TrimRight(strings.TrimSpace(typed), "/")
-	if base != "" && answeredURL == base+"/v1/models" && !endsWithVersionSegment(base) {
-		return base + "/v1"
-	}
-	return strings.TrimSpace(typed)
-}
-
 func modelFetchAuthMode(e *config.ProviderEntry) openai.ModelFetchAuthMode {
 	if e == nil || !strings.EqualFold(strings.TrimSpace(e.Kind), "anthropic") {
 		return openai.ModelFetchAuthAuto

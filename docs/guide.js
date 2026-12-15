@@ -16,6 +16,47 @@
     if (e.key === "Escape") setSidebar(false);
   });
 
+  const shell = document.querySelector(".guide-shell");
+  const main = document.querySelector(".guide-main");
+  if (shell && main) {
+    const zh = document.documentElement.lang.startsWith("zh");
+    const labels = {
+      nav: zh ? ["隐藏目录", "显示目录"] : ["Hide menu", "Show menu"],
+      toc: zh ? ["隐藏本页大纲", "显示本页大纲"] : ["Hide outline", "Show outline"],
+    };
+    const tools = document.createElement("div");
+    tools.className = "guide-tools";
+    const store = (key, value) => {
+      try {
+        if (value === undefined) return localStorage.getItem("sift-guide-" + key) === "1";
+        localStorage.setItem("sift-guide-" + key, value ? "1" : "0");
+      } catch {
+        return false;
+      }
+    };
+    const make = (key, panel, className) => {
+      if (!document.querySelector(panel)) return;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = key + "-toggle";
+      const apply = (collapsed) => {
+        shell.classList.toggle(key + "-collapsed", collapsed);
+        btn.setAttribute("aria-expanded", String(!collapsed));
+        btn.textContent = labels[key][collapsed ? 1 : 0];
+      };
+      apply(store(key));
+      btn.addEventListener("click", () => {
+        const collapsed = !shell.classList.contains(key + "-collapsed");
+        apply(collapsed);
+        store(key, collapsed);
+      });
+      tools.appendChild(btn);
+    };
+    make("nav", ".guide-sidebar");
+    make("toc", ".guide-toc");
+    if (tools.children.length) main.insertBefore(tools, main.firstChild);
+  }
+
   document.querySelectorAll(".lang-switch a").forEach((a) => {
     a.addEventListener("click", () => {
       if (location.hash && !a.getAttribute("href").includes("#")) {

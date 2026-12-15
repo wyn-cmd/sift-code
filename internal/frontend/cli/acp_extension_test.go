@@ -194,8 +194,8 @@ func runACPTurnAssistant(t *testing.T, ctrl interface {
 // model and back to the plugin ref.
 func TestACPSessionWithPluginModelStreamsAndSwitches(t *testing.T) {
 	isolateCLIConfigHome(t)
-	if _, err := config.SetCredential("REASONIX_TEST_KEY", "test-key"); err != nil {
-		t.Fatalf("SetCredential: %v", err)
+	if _, _, err := config.SetCredentialIfRevision("REASONIX_TEST_KEY", "test-key", config.CredentialStoreRevision()); err != nil {
+		t.Fatalf("seed credential: %v", err)
 	}
 	project := testenv.TempDir(t)
 	writeACPFixture(t, project)

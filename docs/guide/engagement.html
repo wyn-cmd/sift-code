@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Engagement &amp; reporting | sift-code Guide</title>
+  <meta name="description" content="The authorisation record sift-code keeps for an active test, the tamper-evident ledger behind it, &amp; the tools that turn both into a pentest report.">
+  <meta property="og:title" content="Engagement &amp; reporting | sift-code Guide">
+  <meta property="og:type" content="article">
+  <link rel="alternate" hreflang="zh-CN" href="../zh-CN/guide/engagement.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f14'/%3E%3Cpath d='M6 8h20l-7.5 8.5V24l-5-2.5v-5L6 8z' fill='none' stroke='%232dd4bf' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="../guide.css">
+</head>
+<body data-guide-root="./">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="../index.html" aria-label="sift-code Home">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="#0e141b" stroke="rgba(45,212,191,0.35)" stroke-width="1.2"/>
+          <path d="M7 9h18l-6.8 7.6V23.5l-4.4-2.2v-4.7L7 9z" fill="none" stroke="#2dd4bf" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="16" cy="12" r="1.4" fill="#38bdf8"/>
+        </svg>
+        <span class="brand-name">sift-code</span>
+        <span class="brand-tag">Guide</span>
+      </a>
+
+      <nav class="nav" aria-label="Primary">
+        <a href="./index.html">Guide</a>
+        <a href="./modes.html">Modes</a>
+        <a href="./tools-native.html">Tools</a>
+        <a href="./skills.html">Skills</a>
+        <a href="./cli.html">CLI</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="lang-switch" role="group" aria-label="Language / 语言">
+          <a href="./engagement.html" hreflang="en" lang="en" aria-current="true">EN</a>
+          <a href="../zh-CN/guide/engagement.html" hreflang="zh-CN" lang="zh-CN">中文</a>
+        </div>
+        <a class="btn btn-primary" href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          GitHub
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <div class="guide-shell">
+    <aside class="guide-sidebar" aria-label="Guide">
+      <div class="guide-search">
+        <input id="guide-search-input" type="search" placeholder="Search the guide  ( / )" autocomplete="off" aria-label="Search the guide  ( / )">
+        <div id="guide-search-results" class="guide-search-results" role="listbox"></div>
+      </div>
+        <div class="guide-nav-group">
+          <h4>Start</h4>
+          <ul>
+            <li><a href="./index.html">Overview</a></li>
+            <li><a href="./getting-started.html">Getting started</a></li>
+            <li><a href="./modes.html">Modes</a></li>
+          </ul>
+        </div>
+        <div class="guide-nav-group">
+          <h4>Reference</h4>
+          <ul>
+            <li><a href="./tools-native.html">Built-in tools</a></li>
+            <li><a href="./tools-scanners.html">Scanner tools</a></li>
+            <li><a href="./tools-live.html">Live-system tools</a></li>
+            <li><a href="./tools-active.html">Active tools</a></li>
+            <li><a href="./engagement.html" aria-current="page">Engagement &amp; reporting</a></li>
+            <li><a href="./skills.html">Skills</a></li>
+            <li><a href="./cli.html">CLI & commands</a></li>
+          </ul>
+        </div>
+        <div class="guide-nav-group">
+          <h4>Guides</h4>
+          <ul>
+            <li><a href="./workflows.html">Workflows</a></li>
+            <li><a href="./safety.html">Safety model</a></li>
+            <li><a href="./configuration.html">Configuration</a></li>
+          </ul>
+        </div>
+    </aside>
+    <div class="guide-sidebar-backdrop"></div>
+
+    <main class="guide-main" id="top">
+      <button class="btn btn-secondary guide-menu-btn" type="button" aria-expanded="false">☰ Menu</button>
+      <div class="guide-breadcrumb"><a href="../index.html">sift-code</a> / <a href="./index.html">Guide</a> / Engagement &amp; reporting</div>
+      <article class="guide-article">
+        <header>
+          <p class="section-kicker">Reference</p>
+          <h1>Engagement &amp; reporting</h1>
+          <p class="guide-lead">The authorisation record sift-code keeps for an active test, the tamper-evident ledger behind it, &amp; the tools that turn both into a report you can hand to a client.</p>
+        </header>
+
+<div class="callout callout-danger"><span class="callout-title">A draft is not a deliverable</span><p>The report tools write what the model supplies next to what the host recorded. A person must read the findings, check the evidence, &amp; sign off before a report goes to a client.</p></div>
+<h2 id="overview">Overview<a class="anchor" href="#overview" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>An active test needs three things on record: what you were allowed to touch, what was actually done, &amp; what it found. sift-code keeps the first two itself, so the third can be written against them instead of against the model's memory of a long session.</p>
+<div class="table-wrap"><table><thead><tr><th>Step</th><th>You</th><th>sift-code</th></tr></thead><tbody><tr><td>Record the engagement</td><td><code>sift-code engagement set client ...</code>, <code>authorised_by</code>, <code>tester</code>, &amp; an optional testing window.</td><td>Stores them in your user config, where neither a project file nor the model can edit them. They are printed on the report cover.</td></tr><tr><td>Set the scope</td><td><code>sift-code nuclei scope add ...</code> &amp; <code>sift-code nmap scope add ...</code>.</td><td>Each scanner reads its own list on every call. A target outside it puts a card in front of you.</td></tr><tr><td>Test</td><td>Ask, or run <a href="./skills.html#skill-web-scan"><code>/web-scan</code></a> or <a href="./skills.html#skill-nmap-scan"><code>/nmap-scan</code></a>.</td><td>Checks scope &amp; window, then records every sift tool call, every authorisation decision, &amp; every file it saves with its SHA-256.</td></tr><tr><td>Review</td><td><code>sift-code engagement log</code> &amp; <code>verify</code>.</td><td>Shows the ledger &amp; whether its hash chain is intact.</td></tr><tr><td>Report</td><td>Type <a href="#pentest-report-command"><code>/pentest-report</code></a>, or ask for a report.</td><td>The model writes the narrative &amp; findings. The host adds the cover, scope, authorisation record, tools run, evidence hashes, &amp; integrity statement from the ledger.</td></tr></tbody></table></div>
+<p>The tools are available in <a href="./modes.html#sec-active"><code>builtin:sec-active</code></a>. <code>engagement_log</code> is also in <a href="./modes.html#sec-triage"><code>builtin:sec-triage</code></a>, so a read-only session can still read back what was done.</p>
+<h2 id="authorisation">The authorisation model<a class="anchor" href="#authorisation" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Several independent checks stand between a request &amp; a live target. All of them are held in your user configuration or by the host, so a project file cannot widen them &amp; the model cannot write them.</p>
+<ul><li><strong>Scope lists.</strong> <code>sift.nuclei.scope</code> &amp; <code>sift.nmap.scope</code> take a host name, <code>*.domain</code>, an IP, or a CIDR. A target they cover runs without asking. Loopback, unspecified, multicast, &amp; link-local (cloud metadata) addresses are always refused.</li><li><strong>Approval cards, per scanner.</strong> A target outside the list asks a person every time; no approval mode answers it. You can allow it once, for the session, or always. An allowance for one scanner never covers another, so allowing a host for Nuclei does not allow nmap against it.</li><li><strong>Testing window.</strong> With <code>window_start</code> or <code>window_end</code> set, active scans outside that period are refused. A window that cannot be read refuses scans rather than leaving them open.</li><li><strong>Host-network opt-in.</strong> <code>nmap_scan</code> also needs <code>sift-code nmap network on</code>. See <a href="./tools-active.html#nmap_scan"><code>nmap_scan</code></a>.</li><li><strong>The ledger.</strong> If the host cannot record an authorisation decision, the action it would have allowed is refused.</li></ul>
+<h3 id="engagement-settings">Engagement settings<a class="anchor" href="#engagement-settings" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>These live under <code>[sift.engagement]</code> in your user <code>config.toml</code>. Set them with <code>sift-code engagement set KEY VALUE</code> &amp; remove one with <code>clear KEY</code>.</p>
+<div class="table-wrap"><table><thead><tr><th>Key</th><th>Effect</th></tr></thead><tbody><tr><td><code>name</code>, <code>client</code>, <code>reference</code>, <code>authorised_by</code>, <code>tester</code></td><td>Recorded &amp; printed on the report cover &amp; in its scope &amp; authorisation sections. Not enforced.</td></tr><tr><td><code>window_start</code>, <code>window_end</code></td><td>Enforced. RFC 3339 times, or <code>YYYY-MM-DD</code> dates in the machine's local zone; an end date runs to the end of that day. Either bound may be left out.</td></tr><tr><td><code>report_template</code></td><td>The visual template <code>pentest_report</code> uses when a call names none. See <a href="#templates">Report templates</a>.</td></tr></tbody></table></div>
+<div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code engagement set client &quot;Example Pte Ltd&quot;
+sift-code engagement set authorised_by &quot;J. Tan, CISO&quot;
+sift-code engagement set tester &quot;A. Lim&quot;
+sift-code engagement set window_start 2026-12-14
+sift-code engagement set window_end 2026-12-18
+sift-code engagement status                # settings, window, scope counts, ledger state
+sift-code engagement note &quot;Client agreed by phone to add api.example.com&quot;</code></pre></div>
+<h2 id="ledger">The engagement ledger<a class="anchor" href="#ledger" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>The host appends one line per fact to <code>.sift/engagement/ledger.jsonl</code> in the workspace. Each entry carries the hash of the one before it, so an entry that is edited, removed, or reordered breaks the chain.</p>
+<div class="table-wrap"><table><thead><tr><th>Kind</th><th>What is recorded</th></tr></thead><tbody><tr><td><code>tool</code></td><td>Every sift tool call: the tool, its target, a hash of its arguments, the outcome, &amp; how long it took. Credentials in URLs are removed before writing.</td></tr><tr><td><code>auth</code></td><td>Every active-scan authorisation decision: in scope, approved, denied, refused, or outside the testing window.</td></tr><tr><td><code>artifact</code></td><td>Every file the host saved, such as a scan result or a report, with its SHA-256.</td></tr><tr><td><code>note</code></td><td>Anything you add with <code>sift-code engagement note</code> (up to 500 characters), marked as the tester's own words.</td></tr></tbody></table></div>
+<div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code engagement log 20                 # the last 20 entries
+sift-code engagement verify                 # re-derive the chain
+sift-code engagement verify &lt;CHAIN-HEAD&gt;    # also check it against a head you saved earlier</code></pre></div>
+<p>The ledger covers sift tools. Commands run through the general shell tool are not in it, so the report does not claim them.</p>
+<section class="ref-entry">
+<h3 id="engagement_log"><code>engagement_log</code> <span class="ref-badges"><span class="pill pill-teal">Read-only</span></span><a class="anchor" href="#engagement_log" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">Read the host's engagement ledger: tool calls, authorisation decisions, saved files, &amp; whether the hash chain holds.</p>
+<p>The host writes the ledger, not the model, so this is the source of truth for what was done when writing up findings. Use it before any report instead of recalling the session.</p>
+<dl class="ref-meta"><dt>Modes</dt><dd><span class="badge-cat">sec-active</span> <span class="badge-cat">sec-triage</span></dd><dt>Needs</dt><dd>None; pure Go.</dd><dt>Limits</dt><dd>Read-only. Lists the most recent 100 entries by default, at most 500.</dd></dl>
+
+<h4>Parameters</h4>
+<div class="table-wrap"><table><thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead><tbody><tr><td><code>kind</code></td><td>string</td><td>no</td><td>—</td><td>Only entries of this kind.<br><small><code>tool</code> <code>auth</code> <code>artifact</code> <code>note</code></small></td></tr><tr><td><code>tool</code></td><td>string</td><td>no</td><td>—</td><td>Only entries for this tool.</td></tr><tr><td><code>limit</code></td><td>integer</td><td>no</td><td><code>100</code></td><td>Most recent entries to list.<br><small><code>max 500</code></small></td></tr></tbody></table></div>
+<h4>Output</h4><p>The matching entries with their times, then whether the hash chain is intact. A broken chain is reported first so it cannot be missed.</p>
+<h4>Example call</h4><div class="code-block"><span class="code-label">json</span><button class="code-copy" type="button">COPY</button><pre><code>{
+  &quot;kind&quot;: &quot;auth&quot;,
+  &quot;limit&quot;: 50
+}</code></pre></div>
+<h4>Tips</h4><ul><li>Call it before <code>pentest_report</code> &amp; re-read the saved files under <code>.sift/scans/</code> it points to.</li><li>Anything it does not show was not done by a sift tool.</li></ul>
+</section>
+
+<h2 id="reporting">Reports<a class="anchor" href="#reporting" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Two tools write reports. <code>pentest_report</code> produces a full pentest-style document for a client. <code>report_export</code> produces a compact SARIF or Markdown file for tooling or a ticket. Both write under <code>.sift/reports/</code> &amp; both record what they wrote in the ledger.</p>
+<section class="ref-entry">
+<h3 id="pentest_report"><code>pentest_report</code> <span class="ref-badges"><span class="pill pill-sky">Writes files</span></span><a class="anchor" href="#pentest_report" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">Write the engagement report as DOCX, PDF, ODT, or Markdown, checked against the host's ledger.</p>
+<p>You supply the narrative &amp; the findings. The host adds the cover, document control, the engagement's scope &amp; authorisation record, the tools run, an evidence register with SHA-256 hashes, &amp; an integrity statement, all from its own records, so those parts cannot drift from what happened.</p>
+<dl class="ref-meta"><dt>Modes</dt><dd><span class="badge-cat">sec-active</span></dd><dt>Needs</dt><dd>None. DOCX, ODT, PDF, &amp; Markdown are written natively, with no Word or LibreOffice needed.</dd><dt>Scope</dt><dd>Writes only under <code>.sift/reports/</code> in the workspace. Files named in <code>evidence_files</code> must be workspace files; the host hashes them &amp; checks them against its records.</dd><dt>Limits</dt><dd>At most 200 findings; text fields up to 8000 characters; lists up to 50 items. The PDF uses built-in fonts, so emoji &amp; other characters outside them print as <code>?</code>.</dd></dl>
+
+<h4>Parameters</h4>
+<div class="table-wrap"><table><thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead><tbody><tr><td><code>title</code></td><td>string</td><td>yes</td><td>—</td><td>Report title, for example Web Application Penetration Test.</td></tr><tr><td><code>executive_summary</code></td><td>string</td><td>yes</td><td>—</td><td>Plain-language summary for non-technical readers: what was tested, the overall risk, the few things that matter most.</td></tr><tr><td><code>findings</code></td><td>array</td><td>yes</td><td>—</td><td>Each finding has a title &amp; description, &amp; optionally a CVSS vector, severity, confidence, status, affected items, impact, evidence, evidence files, reproduction steps, remediation, references, CWE ids, &amp; ATT&amp;CK ids.</td></tr><tr><td><code>formats</code></td><td>array&lt;string&gt;</td><td>no</td><td><code>docx, pdf</code></td><td>Only what the user asked for.<br><small><code>docx</code> <code>pdf</code> <code>odt</code> <code>markdown</code></small></td></tr><tr><td><code>template</code></td><td>string</td><td>no</td><td><code>configured, else classic</code></td><td>Visual design.<br><small><code>classic</code> <code>modern</code> <code>midnight</code> <code>mono</code></small></td></tr><tr><td><code>name</code></td><td>string</td><td>no</td><td><code>pentest-report</code></td><td>File name stem.</td></tr><tr><td><code>classification</code></td><td>string</td><td>no</td><td><code>Confidential</code></td><td>Marking printed on every page.</td></tr><tr><td><code>version</code></td><td>string</td><td>no</td><td><code>1.0</code></td><td>Document version.</td></tr><tr><td><code>scope_notes</code></td><td>string</td><td>no</td><td>—</td><td>Rules of engagement &amp; exclusions the user stated. The host lists the scope &amp; approvals itself.</td></tr><tr><td><code>methodology</code></td><td>string</td><td>no</td><td>—</td><td>The approach, in the order it was carried out.</td></tr><tr><td><code>positive_observations</code></td><td>array&lt;string&gt;</td><td>no</td><td>—</td><td>What was found to be done well.</td></tr><tr><td><code>recommendations</code></td><td>array&lt;string&gt;</td><td>no</td><td>—</td><td>Strategic recommendations beyond the individual fixes.</td></tr><tr><td><code>limitations</code></td><td>string</td><td>no</td><td>—</td><td>What was not tested &amp; why.</td></tr></tbody></table></div>
+<h4>Output</h4><p>The paths &amp; SHA-256 of each file written, &amp; any warnings, such as a target the ledger does not show, evidence that changed since it was saved, a broken chain, or a severity overridden by a score. The model is told to pass these on, together with the fact that a person must review the draft.</p>
+<h4>Example call</h4><div class="code-block"><span class="code-label">json</span><button class="code-copy" type="button">COPY</button><pre><code>{
+  &quot;title&quot;: &quot;Web Application Penetration Test&quot;,
+  &quot;formats&quot;: [
+    &quot;docx&quot;,
+    &quot;pdf&quot;
+  ],
+  &quot;template&quot;: &quot;classic&quot;,
+  &quot;executive_summary&quot;: &quot;Testing of staging.example.com found one high-risk issue ...&quot;,
+  &quot;findings&quot;: [
+    {
+      &quot;title&quot;: &quot;Reflected XSS in /search&quot;,
+      &quot;cvss_vector&quot;: &quot;CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N&quot;,
+      &quot;affected&quot;: [
+        &quot;https://staging.example.com/search&quot;
+      ],
+      &quot;description&quot;: &quot;...&quot;,
+      &quot;evidence_files&quot;: [
+        &quot;.sift/scans/nuclei-20261215T031500Z.jsonl&quot;
+      ],
+      &quot;remediation&quot;: &quot;Encode output ...&quot;,
+      &quot;cwe&quot;: [
+        &quot;CWE-79&quot;
+      ]
+    }
+  ],
+  &quot;limitations&quot;: &quot;Authenticated areas were not tested.&quot;
+}</code></pre></div>
+<h4>Tips</h4><ul><li>Give a CVSS 3.1 vector only when you can justify every metric. The host computes the score &amp; sets the severity from it; a finding with only a severity is marked as not scored.</li><li>A scanner hit is a lead, not a finding, until it is confirmed. Mark a finding <code>not-reproduced</code> or <code>accepted</code> when that is what happened.</li><li>Report only what the ledger shows was done, &amp; state what was not tested.</li></ul>
+</section>
+
+<h3 id="templates">Report templates<a class="anchor" href="#templates" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>The template sets the visual design of DOCX, ODT, &amp; PDF output. Pick one with the <code>template</code> argument, set a default with <code>sift-code engagement set report_template NAME</code>, or list them with <code>sift-code engagement templates</code>. With none chosen the report uses <code>classic</code>. An unknown name is refused.</p>
+<div class="table-wrap"><table><thead><tr><th>Template</th><th>Look</th></tr></thead><tbody><tr><td><code>classic</code></td><td>Navy headings with a rule under each chapter title; a quiet, formal cover. The default.</td></tr><tr><td><code>modern</code></td><td>Teal &amp; amber, with a colour band across the cover &amp; a bar beside each chapter title.</td></tr><tr><td><code>midnight</code></td><td>A dark cover panel with a sky-blue accent, serif chapter titles, &amp; a bar beside each.</td></tr><tr><td><code>mono</code></td><td>Greyscale only, so it prints well in black &amp; white; severity reads by shade &amp; label.</td></tr></tbody></table></div>
+<p>Tables use alternating row shading, &amp; severity cells are coloured by level in every template except <code>mono</code>.</p>
+<section class="ref-entry">
+<h3 id="report_export"><code>report_export</code> <span class="ref-badges"><span class="pill pill-sky">Writes files</span></span><a class="anchor" href="#report_export" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">Write findings as SARIF 2.1.0 and/or Markdown, with CWE &amp; ATT&amp;CK ids validated &amp; evidence hashed.</p>
+<p>Records only what you pass in: it finds nothing itself. Each finding needs a title &amp; a severity; ids &amp; severities are validated, &amp; <code>evidence_files</code> are hashed with SHA-256 for chain of custody.</p>
+<dl class="ref-meta"><dt>Modes</dt><dd><span class="badge-cat">sec-active</span></dd><dt>Needs</dt><dd>None; pure Go.</dd><dt>Limits</dt><dd>Writes only under <code>.sift/reports/</code> in the workspace. At most 500 findings, 4000 characters per text field, &amp; 20 evidence files per finding. CWE ids must look like <code>CWE-79</code>, ATT&amp;CK ids like <code>T1190</code> or <code>T1059.001</code>.</dd></dl>
+
+<h4>Parameters</h4>
+<div class="table-wrap"><table><thead><tr><th>Name</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead><tbody><tr><td><code>findings</code></td><td>array</td><td>yes</td><td>—</td><td>Each has a title, a severity, &amp; optionally confidence, description, remediation, a file &amp; line or a target, CWE ids, ATT&amp;CK ids, &amp; evidence files.</td></tr><tr><td><code>format</code></td><td>string</td><td>no</td><td><code>both</code></td><td>Output format.<br><small><code>both</code> <code>sarif</code> <code>markdown</code></small></td></tr><tr><td><code>name</code></td><td>string</td><td>no</td><td><code>findings</code></td><td>Report name, used in the file name.</td></tr><tr><td><code>scope</code></td><td>string</td><td>no</td><td>—</td><td>What was assessed, shown in the Markdown report.</td></tr><tr><td><code>not_tested</code></td><td>string</td><td>no</td><td>—</td><td>What was not covered, shown in the Markdown report.</td></tr></tbody></table></div>
+<h4>Output</h4><p>The report paths &amp; their SHA-256 hashes.</p>
+<h4>Example call</h4><div class="code-block"><span class="code-label">json</span><button class="code-copy" type="button">COPY</button><pre><code>{
+  &quot;name&quot;: &quot;staging-web&quot;,
+  &quot;format&quot;: &quot;both&quot;,
+  &quot;findings&quot;: [
+    {
+      &quot;title&quot;: &quot;Reflected XSS in /search&quot;,
+      &quot;severity&quot;: &quot;high&quot;,
+      &quot;target&quot;: &quot;https://staging.example.com/search&quot;,
+      &quot;cwe&quot;: [
+        &quot;CWE-79&quot;
+      ],
+      &quot;attack&quot;: [
+        &quot;T1190&quot;
+      ],
+      &quot;evidence_files&quot;: [
+        &quot;.sift/scans/nuclei-20261215T031500Z.jsonl&quot;
+      ]
+    }
+  ]
+}</code></pre></div>
+<h4>Tips</h4><ul><li>Use SARIF to feed code-scanning dashboards, &amp; <code>pentest_report</code> when a person will read the result.</li></ul>
+</section>
+
+<h3 id="pentest-report-command">The /pentest-report command<a class="anchor" href="#pentest-report-command" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>Typing <code>/pentest-report</code> starts a guided playbook. It asks for any engagement details that are missing, one question at a time, asks which format &amp; template you want, reads the ledger &amp; saved scan files, builds the findings, writes the narrative, &amp; calls <code>pentest_report</code>.</p>
+<p>It is a user-only command. The model never sees it in its skill list &amp; cannot start it, so it only runs when you type it. You can still ask the model for a report in plain words; the guidance is also built into the tool &amp; the <code>builtin:sec-active</code> persona.</p>
+<h2 id="limits">What to know<a class="anchor" href="#limits" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul><li><strong>The ledger is not signed.</strong> The hash chain exposes an edited, removed, or reordered entry. It does not stop someone with write access to the workspace from rewriting the whole file &amp; recomputing every hash. Each report prints its chain head; keep the report, or just that head, where that person cannot change it, then run <code>sift-code engagement verify CHAIN-HEAD</code>.</li><li><strong>Formats.</strong> DOCX &amp; ODT are checked for well-formed XML &amp; package structure in tests. WordCraft's validator passed the DOCX files, &amp; both formats were rendered with WordCraft for every template. Open one in your own word processor before relying on its layout.</li><li><strong>Default formats.</strong> With no choice from the user, a report is written as DOCX &amp; PDF.</li><li><strong>Windows.</strong> Active scanners do not run on Windows, so there is no active ledger to report from there.</li></ul>
+      </article>
+      <nav class="guide-pager" aria-label="Previous / Next">
+        <a class="pager-prev" href="./tools-active.html"><small>← Previous</small><strong>Active tools</strong></a>
+        <a class="pager-next" href="./skills.html"><small>Next →</small><strong>Skills</strong></a>
+      </nav>
+    </main>
+
+    <aside class="guide-toc" aria-label="On this page">
+        <h4>On this page</h4>
+        <ul>
+          <li><a class="toc-h2" href="#overview">Overview</a></li>
+          <li><a class="toc-h2" href="#authorisation">The authorisation model</a></li>
+          <li><a class="toc-h3" href="#engagement-settings">Engagement settings</a></li>
+          <li><a class="toc-h2" href="#ledger">The engagement ledger</a></li>
+          <li><a class="toc-h3" href="#engagement_log">engagement_log</a></li>
+          <li><a class="toc-h2" href="#reporting">Reports</a></li>
+          <li><a class="toc-h3" href="#pentest_report">pentest_report</a></li>
+          <li><a class="toc-h3" href="#templates">Report templates</a></li>
+          <li><a class="toc-h3" href="#report_export">report_export</a></li>
+          <li><a class="toc-h3" href="#pentest-report-command">The /pentest-report command</a></li>
+          <li><a class="toc-h2" href="#limits">What to know</a></li>
+        </ul>
+    </aside>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>sift-code</strong>
+        <span>MIT License &middot; Independent terminal-only continuation forked from <a href="https://github.com/esengine/DeepSeek-Reasonix" target="_blank" rel="noopener">esengine/DeepSeek-Reasonix</a> (<code>v2.61.0</code>).</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">Repository</a>
+        <a href="https://github.com/wyn-cmd/sift-code/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/wyn-cmd/sift-code/issues" target="_blank" rel="noopener">Found a mistake? Open an issue on GitHub.</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../site.js"></script>
+  <script src="./search-index.js"></script>
+  <script src="../guide.js"></script>
+</body>
+</html>

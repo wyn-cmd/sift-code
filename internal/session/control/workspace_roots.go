@@ -17,10 +17,6 @@ type WorkspaceRoots struct {
 	Extra   []string
 }
 
-// WorkspaceRootRefusal and its codes are config's: the same vetting runs when a
-// grant is stored and every time one is loaded.
-type WorkspaceRootRefusal = config.WorkspaceRootRefusal
-
 const (
 	RootNotDirectory   = config.RootNotDirectory
 	RootCoveredAlready = config.RootCoveredAlready
@@ -117,3 +113,7 @@ func resolvedOrSelf(p string) string {
 	}
 	return filepath.Clean(p)
 }
+
+// WorkspaceRootRefusal and its codes are config's: the same vetting runs when a
+// grant is stored and every time one is loaded.
+type WorkspaceRootRefusal = config.WorkspaceRootRefusal

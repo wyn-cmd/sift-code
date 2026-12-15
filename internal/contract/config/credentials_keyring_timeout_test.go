@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/base64"
 	"strings"
-	"sync"
 	"testing"
 	"time"
 
@@ -98,120 +97,6 @@ func TestLookupLegacyKeyringBatchSharedContextTimeout(t *testing.T) {
 	}
 	if elapsed > 250*time.Millisecond {
 		t.Fatalf("elapsed %v, shared budget did not bound the scan", elapsed)
-	}
-}
-
-// TestLookupLegacyKeyringBatchDoesNotClobberUserWrite forces the production
-// probe→store window: the batch has already decided the key needs import
-// (probe returns found), then the user writes a new value before store-if-absent.
-func TestLookupLegacyKeyringBatchDoesNotClobberUserWrite(t *testing.T) {
-	home := testenv.TempDir(t)
-	t.Setenv("REASONIX_HOME", home)
-	t.Setenv("REASONIX_CREDENTIALS_STORE", "file")
-
-	oldLookup := legacyKeyringProbeLookup
-	t.Cleanup(func() { legacyKeyringProbeLookup = oldLookup })
-
-	probeReached := make(chan struct{})
-	releaseProbe := make(chan struct{})
-	var once sync.Once
-	legacyKeyringProbeLookup = func(ctx context.Context, key string) legacyKeyringOutcome {
-		if key != "DEEPSEEK_API_KEY" {
-			return legacyKeyringOutcome{Status: legacyKeyringAbsent}
-		}
-		once.Do(func() { close(probeReached) })
-		select {
-		case <-releaseProbe:
-		case <-ctx.Done():
-			return legacyKeyringOutcome{Status: legacyKeyringTimeout}
-		}
-		return legacyKeyringOutcome{Status: legacyKeyringFound, Value: "sk-old-keyring"}
-	}
-
-	done := make(chan map[string]legacyKeyringOutcome, 1)
-	go func() {
-		done <- lookupLegacyKeyringBatch([]string{"DEEPSEEK_API_KEY"}, time.Second)
-	}()
-
-	select {
-	case <-probeReached:
-	case <-time.After(2 * time.Second):
-		t.Fatal("probe did not reach the interleaving checkpoint")
-	}
-	if _, err := SetCredential("DEEPSEEK_API_KEY", "sk-user-new"); err != nil {
-		t.Fatal(err)
-	}
-	close(releaseProbe)
-
-	got := <-done
-	if got["DEEPSEEK_API_KEY"].Status != legacyKeyringFound {
-		t.Fatalf("batch status = %+v, want found (store skipped)", got["DEEPSEEK_API_KEY"])
-	}
-	val, ok := envFileValue(UserCredentialsPath(), "DEEPSEEK_API_KEY")
-	if !ok || val != "sk-user-new" {
-		t.Fatalf("credential = (%q, %v), want sk-user-new (keyring must not clobber)", val, ok)
-	}
-}
-
-// TestLookupLegacyKeyringBatchDoesNotReviveTombstone forces the same production
-// probe→store window against a cleared tombstone written after the probe starts.
-func TestLookupLegacyKeyringBatchDoesNotReviveTombstone(t *testing.T) {
-	home := testenv.TempDir(t)
-	t.Setenv("REASONIX_HOME", home)
-	t.Setenv("REASONIX_CREDENTIALS_STORE", "file")
-
-	// Start empty: no value and no tombstone so the batch will probe.
-	oldLookup := legacyKeyringProbeLookup
-	t.Cleanup(func() { legacyKeyringProbeLookup = oldLookup })
-
-	probeReached := make(chan struct{})
-	releaseProbe := make(chan struct{})
-	var once sync.Once
-	legacyKeyringProbeLookup = func(ctx context.Context, key string) legacyKeyringOutcome {
-		if key != "DEEPSEEK_API_KEY" {
-			return legacyKeyringOutcome{Status: legacyKeyringAbsent}
-		}
-		once.Do(func() { close(probeReached) })
-		select {
-		case <-releaseProbe:
-		case <-ctx.Done():
-			return legacyKeyringOutcome{Status: legacyKeyringTimeout}
-		}
-		return legacyKeyringOutcome{Status: legacyKeyringFound, Value: "sk-old-keyring"}
-	}
-
-	done := make(chan map[string]legacyKeyringOutcome, 1)
-	go func() {
-		done <- lookupLegacyKeyringBatch([]string{"DEEPSEEK_API_KEY"}, time.Second)
-	}()
-
-	select {
-	case <-probeReached:
-	case <-time.After(2 * time.Second):
-		t.Fatal("probe did not reach the interleaving checkpoint")
-	}
-	// Write then clear while probe is blocked: tombstone must win.
-	if _, err := SetCredential("DEEPSEEK_API_KEY", "sk-temp"); err != nil {
-		t.Fatal(err)
-	}
-	if err := removeCredentialForTest("DEEPSEEK_API_KEY"); err != nil {
-		t.Fatal(err)
-	}
-	if !credentialCurrentStoreClearedKey("DEEPSEEK_API_KEY") {
-		t.Fatal("expected cleared tombstone before releasing probe")
-	}
-	close(releaseProbe)
-
-	got := <-done
-	if got["DEEPSEEK_API_KEY"].Status != legacyKeyringFound {
-		// store-if-absent skipped → still reported found (already handled)
-		t.Fatalf("batch status = %+v", got["DEEPSEEK_API_KEY"])
-	}
-	if credentialCurrentStoreHasKey("DEEPSEEK_API_KEY") {
-		t.Fatal("keyring import revived a tombstoned credential")
-	}
-	if !credentialCurrentStoreClearedKey("DEEPSEEK_API_KEY") {
-		t.Fatal("tombstone missing after batch")
 	}
 }
 

@@ -28,12 +28,6 @@ var mirroredWireTypesTail = []wireMirror{
 	// attachment
 	{"internal/frontend/serve/drop.go", "droppedRef", tsAttachmentFile, "DroppedRef"},
 	// backup
-	{"internal/ext/configbackup/snapshot.go", "CategoryInfo", tsBackupFile, "BackupCategoryInfo"},
-	{"internal/ext/configbackup/snapshot.go", "Omission", tsBackupFile, "BackupOmission"},
-	{"internal/ext/configbackup/paths.go", "PathRef", tsBackupFile, "BackupPathRef"},
-	{"internal/ext/configbackup/plan.go", "PlanItem", tsBackupFile, "BackupPlanItem"},
-	{"internal/ext/configbackup/plan.go", "Plan", tsBackupFile, "BackupPlan"},
-	{"internal/ext/configbackup/apply.go", "PluginRef", tsBackupFile, "BackupPluginRef"},
 	// boundary
 	{"internal/session/control/config_problem.go", "ConfigProblem", tsBoundaryFile, "ConfigProblem"},
 	{"internal/session/control/peer_mail_send.go", "PeerView", tsBoundaryFile, "PeerView"},
@@ -63,8 +57,6 @@ var mirroredWireTypesTail = []wireMirror{
 	{"internal/platform/openwith/openwith.go", "Status", tsHubFile, "OpenWithTarget"},
 	{"internal/frontend/serve/history_search.go", "historySearchHit", tsHubFile, "HistoryHit"},
 	// look
-	{"internal/frontend/serve/appearance.go", "wallpaperLayerView", tsLookFile, "WallpaperLayer"},
-	{"internal/frontend/serve/appearance.go", "wallpaperAudioView", tsLookFile, "WallpaperAudioTrack"},
 	// mcp
 	// McpDraft is absent: /mcp/parse assembles a map of servers and risks.
 	{"internal/frontend/serve/catalog.go", "mcpTool", tsMcpFile, "McpTool"},
@@ -95,11 +87,6 @@ var mirroredWireTypesTail = []wireMirror{
 	{"internal/session/control/input.go", "InvocationRequest", tsPortFile, "InvocationRequest"},
 	{"internal/frontend/serve/tray.go", "TrayPrefs", tsPortFile, "TrayPrefs"},
 	// provider
-	{"internal/frontend/serve/provider_check.go", "providerModelCheckRequest", tsProviderFile, "ProviderModelCheckRequest"},
-	{"internal/frontend/serve/provider_edit.go", "providerEditBody", tsProviderFile, "ProviderEdit"},
-	{"internal/frontend/serve/provider_model_prices.go", "modelPriceView", tsProviderFile, "ModelRate"},
-	{"internal/frontend/serve/provider_model_limits.go", "modelLimitsView", tsProviderFile, "ModelLimit"},
-	{"internal/frontend/serve/provider_model_effort.go", "modelEffortView", tsProviderFile, "ModelEffort"},
 	{"internal/frontend/serve/provider_setup.go", "providerSetupState", tsProviderFile, "ProviderSetup"},
 	// session
 	{"internal/state/checkpoint/types.go", "FileStage", tsSessionFile, "RewindFileStage"},
@@ -115,10 +102,6 @@ var mirroredWireTypesTail = []wireMirror{
 	{"internal/ext/skillupdate/skillupdate.go", "Plan", tsSkillFile, "SkillUpdatePlan"},
 	{"internal/frontend/serve/skill_source.go", "skillSource", tsSkillFile, "SkillSource"},
 	// storage
-	{"internal/frontend/serve/storage.go", "storageRoot", tsStorageFile, "StorageRoot"},
-	{"internal/frontend/serve/storage.go", "storageMove", tsStorageFile, "StorageMove"},
-	{"internal/frontend/serve/storage.go", "storageRefusal", tsStorageFile, "StorageRefusal"},
-	{"internal/frontend/serve/storage.go", "storagePlan", tsStorageFile, "StoragePlan"},
 	// usage
 	{"internal/contract/pricing/money.go", "Money", tsUsageFile, "Money"},
 	{"internal/state/stats/query.go", "DailyTokens", tsUsageFile, "UsageDay"},

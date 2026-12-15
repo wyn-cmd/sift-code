@@ -103,9 +103,6 @@ func (b bash) Description() string {
 // tools that are real, so boot's contract test asserts each one reaches it.
 var bashSteerTools = []string{"read_file", "edit_file", "write_file", "use_capability"}
 
-// BashSteerTools reports the built-ins bashToolSteer recommends.
-func BashSteerTools() []string { return slices.Clone(bashSteerTools) }
-
 // An abstract "prefer the dedicated tools" loses to a runnable Get-Content line,
 // so the steer states what read_file returns and what those line numbers buy.
 var bashToolSteer = " Use for builds, tests, git, package managers, etc. To read or modify a file use " +
@@ -629,3 +626,6 @@ func envKeyEqual(a, b string) bool {
 	}
 	return a == b
 }
+
+// BashSteerTools reports the built-ins bashToolSteer recommends.
+func BashSteerTools() []string { return slices.Clone(bashSteerTools) }

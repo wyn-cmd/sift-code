@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Safety model | sift-code Guide</title>
-  <meta name="description" content="What protects your machine, your secrets, and the systems you point sift-code at, and where each protection stops.">
+  <meta name="description" content="What protects your machine, your secrets, &amp; the systems you point sift-code at, &amp; where each protection stops.">
   <meta property="og:title" content="Safety model | sift-code Guide">
   <meta property="og:type" content="article">
   <link rel="alternate" hreflang="zh-CN" href="../zh-CN/guide/safety.html">
@@ -70,6 +70,7 @@
             <li><a href="./tools-scanners.html">Scanner tools</a></li>
             <li><a href="./tools-live.html">Live-system tools</a></li>
             <li><a href="./tools-active.html">Active tools</a></li>
+            <li><a href="./engagement.html">Engagement &amp; reporting</a></li>
             <li><a href="./skills.html">Skills</a></li>
             <li><a href="./cli.html">CLI & commands</a></li>
           </ul>
@@ -92,61 +93,63 @@
         <header>
           <p class="section-kicker">Guides</p>
           <h1>Safety model</h1>
-          <p class="guide-lead">What protects your machine, your secrets, and the systems you point sift-code at, and where each protection stops.</p>
+          <p class="guide-lead">What protects your machine, your secrets, &amp; the systems you point sift-code at, &amp; where each protection stops.</p>
         </header>
 
 <h2 id="layers">Protection layers<a class="anchor" href="#layers" aria-hidden="true" tabindex="-1">#</a></h2>
-<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Protects against</th><th>Where it stops</th></tr></thead><tbody><tr><td>Typed tool arguments</td><td>File names or fields turning into shell commands.</td><td><code>bash</code> and <code>sift_tool</code> take free-form arguments; they rely on the sandbox and approvals instead.</td></tr><tr><td>Workspace confinement</td><td>Tools reading or writing outside the project.</td><td>Extra folders you grant with <code>--add-dir</code> or <code>allow_write</code> are reachable too.</td></tr><tr><td>OS sandbox</td><td>Shell commands and scanners writing outside allowed folders.</td><td>Linux and macOS only by default. Windows has an opt-in mode that bounds file creation only.</td></tr><tr><td>Approval modes and rules</td><td>Writes and risky commands running without your say.</td><td><code>--yolo</code> skips ordinary prompts; deny rules and the sandbox still apply.</td></tr><tr><td>Egress redaction</td><td>Secrets in tool output reaching the model provider.</td><td>Only tool output is redacted, not what you type yourself.</td></tr><tr><td>Scope gates</td><td>Active tools reaching hosts or devices you did not list.</td><td>You decide what goes in the scope; keep it narrow.</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Protects against</th><th>Where it stops</th></tr></thead><tbody><tr><td>Typed tool arguments</td><td>File names or fields turning into shell commands.</td><td><code>bash</code> &amp; <code>sift_tool</code> take free-form arguments; they rely on the sandbox &amp; approvals instead.</td></tr><tr><td>Workspace confinement</td><td>Tools reading or writing outside the project.</td><td>Extra folders you grant with <code>--add-dir</code> or <code>allow_write</code> are reachable too.</td></tr><tr><td>OS sandbox</td><td>Shell commands &amp; scanners writing outside allowed folders.</td><td>Linux &amp; macOS only by default. Windows has an opt-in mode that bounds file creation only.</td></tr><tr><td>Approval modes &amp; rules</td><td>Writes &amp; risky commands running without your say.</td><td><code>--yolo</code> skips ordinary prompts; deny rules &amp; the sandbox still apply.</td></tr><tr><td>Egress redaction</td><td>Secrets in tool output reaching the model provider.</td><td>Only tool output is redacted, not what you type yourself.</td></tr><tr><td>Scope gates</td><td>Active tools reaching hosts or devices you did not list.</td><td>You decide what goes in the scope; keep it narrow.</td></tr></tbody></table></div>
 
 <h2 id="approval-modes">Approval modes<a class="anchor" href="#approval-modes" aria-hidden="true" tabindex="-1">#</a></h2>
-<div class="table-wrap"><table><thead><tr><th>Mode</th><th>Behaviour</th></tr></thead><tbody><tr><td><code>read-only</code></td><td>Refuses every call that is not a read. Nothing is asked.</td></tr><tr><td><code>ask</code></td><td>Asks before writes and anything an <code>ask</code> rule matches. Headless runs refuse instead of asking.</td></tr><tr><td><code>acceptEdits</code></td><td>Like <code>ask</code>, but file edits are pre-approved.</td></tr><tr><td><code>auto</code></td><td>Approves ordinary writes. Explicit <code>ask</code> and <code>deny</code> rules, plan confirmation, and questions still apply.</td></tr><tr><td><code>dontAsk</code></td><td>Denies anything that would need approval, without asking.</td></tr><tr><td><code>plan</code></td><td>Plan first, act after you approve the plan (interactive only).</td></tr><tr><td><code>bypassPermissions</code> (<code>--yolo</code>)</td><td>Skips ordinary approval prompts. Deny rules, the sandbox, network policy, and tools that always need a fresh human approval still apply. A project file cannot select it.</td></tr></tbody></table></div>
-<p>With no flag, sift-code starts in <code>auto</code> only if the OS sandbox confines shell writes on this machine and the folder is trusted; otherwise it starts in <code>ask</code>. Windows always starts in <code>ask</code>. Plain reads such as <code>git status</code>, <code>ls</code>, or <code>grep</code> never prompt. Recursive deletes of your home, the filesystem root, or the workspace root are refused in every mode.</p>
+<div class="table-wrap"><table><thead><tr><th>Mode</th><th>Behaviour</th></tr></thead><tbody><tr><td><code>read-only</code></td><td>Refuses every call that is not a read. Nothing is asked.</td></tr><tr><td><code>ask</code></td><td>Asks before writes &amp; anything an <code>ask</code> rule matches. Headless runs refuse instead of asking.</td></tr><tr><td><code>acceptEdits</code></td><td>Like <code>ask</code>, but file edits are pre-approved.</td></tr><tr><td><code>auto</code></td><td>Approves ordinary writes. Explicit <code>ask</code> &amp; <code>deny</code> rules, plan confirmation, &amp; questions still apply.</td></tr><tr><td><code>dontAsk</code></td><td>Denies anything that would need approval, without asking.</td></tr><tr><td><code>plan</code></td><td>Plan first, act after you approve the plan (interactive only).</td></tr><tr><td><code>bypassPermissions</code> (<code>--yolo</code>)</td><td>Skips ordinary approval prompts. Deny rules, the sandbox, network policy, &amp; tools that always need a fresh human approval still apply. A project file cannot select it.</td></tr></tbody></table></div>
+<p>With no flag, sift-code starts in <code>auto</code> only if the OS sandbox confines shell writes on this machine &amp; the folder is trusted; otherwise it starts in <code>ask</code>. Windows always starts in <code>ask</code>. Plain reads such as <code>git status</code>, <code>ls</code>, or <code>grep</code> never prompt. Recursive deletes of your home, the filesystem root, or the workspace root are refused in every mode.</p>
 <h3 id="permission-rules">Permission rules<a class="anchor" href="#permission-rules" aria-hidden="true" tabindex="-1">#</a></h3>
 <div class="code-block"><span class="code-label">config.toml</span><button class="code-copy" type="button">COPY</button><pre><code>[permissions]
 mode  = &quot;ask&quot;                         # fallback: ask | allow | deny
 allow = [&quot;Bash(go test:*)&quot;, &quot;Bash(npm run build)&quot;]
 deny  = [&quot;Bash(curl:*)&quot;, &quot;Edit(secrets/**)&quot;]</code></pre></div>
-<p>Deny wins over ask, ask over allow, and allow over the fallback.</p>
+<p>Deny wins over ask, ask over allow, &amp; allow over the fallback.</p>
 
 <h2 id="sandbox">Sandbox<a class="anchor" href="#sandbox" aria-hidden="true" tabindex="-1">#</a></h2>
 <ul>
-  <li><strong>File tools</strong> write only inside <code>[sandbox] workspace_root</code> (default: the current folder) and any <code>allow_write</code> folders. Symlinks and <code>..</code> are resolved first.</li>
-  <li><strong>Shell commands and scanners</strong> run under bubblewrap on Linux and Seatbelt on macOS. <code>[sandbox] bash = "enforce"</code> refuses to run the shell at all when no OS sandbox is available.</li>
-  <li><strong>Git metadata</strong> such as <code>.git/config</code> and hooks is read-only inside the sandbox.</li>
+  <li><strong>File tools</strong> write only inside <code>[sandbox] workspace_root</code> (default: the current folder) &amp; any <code>allow_write</code> folders. Symlinks &amp; <code>..</code> are resolved first.</li>
+  <li><strong>Shell commands &amp; scanners</strong> run under bubblewrap on Linux &amp; Seatbelt on macOS. <code>[sandbox] bash = "enforce"</code> refuses to run the shell at all when no OS sandbox is available.</li>
+  <li><strong>Git metadata</strong> such as <code>.git/config</code> &amp; hooks is read-only inside the sandbox.</li>
   <li><strong>Unreadable paths:</strong> list folders the agent must never read in <code>forbid_read</code>, using absolute paths or <code>${HOME}</code>.</li>
 </ul>
 <div class="code-block"><span class="code-label">config.toml</span><button class="code-copy" type="button">COPY</button><pre><code>[sandbox]
 allow_write = [&quot;/tmp/scratch&quot;]
 forbid_read = [&quot;${HOME}/.ssh&quot;, &quot;${HOME}/.aws&quot;]
 bash        = &quot;enforce&quot;</code></pre></div>
-<div class="callout callout-warn"><span class="callout-title">Windows</span><p>Windows has no default shell sandbox. The opt-in <code>[sandbox] windows_integrity = true</code> (user config only) runs the shell with a write-restricted token. That limits creating and overwriting files, but not deleting or renaming them, reading, network access, or named pipes. The active tools (<code>nuclei_scan</code>, <code>nornir_get</code>, <code>nornir_change</code>) refuse to run on Windows.</p></div>
+<div class="callout callout-warn"><span class="callout-title">Windows</span><p>Windows has no default shell sandbox. The opt-in <code>[sandbox] windows_integrity = true</code> (user config only) runs the shell with a write-restricted token. That limits creating &amp; overwriting files, but not deleting or renaming them, reading, network access, or named pipes. The active tools (<code>nuclei_scan</code>, <code>nornir_get</code>, <code>nornir_change</code>) refuse to run on Windows.</p></div>
 
 <h2 id="egress-redaction">Egress redaction<a class="anchor" href="#egress-redaction" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>When redaction is on, tool output is scrubbed before it is added to the conversation sent to the model. Each secret becomes a placeholder like <code>[REDACTED:API_KEY:1]</code>. The same value always gets the same placeholder within a session, so the model can still reason about it ("the key in <code>.env</code> matches the one in the CI log").</p>
-<div class="table-wrap"><table><thead><tr><th>Kind</th><th>Matches</th></tr></thead><tbody><tr><td><code>PRIVKEY</code></td><td>PEM private key blocks</td></tr><tr><td><code>JWT</code></td><td>JSON Web Tokens</td></tr><tr><td><code>AWS_KEY</code></td><td>AWS access key IDs (AKIA..., ASIA...)</td></tr><tr><td><code>GH_TOKEN</code></td><td>GitHub tokens (ghp_, gho_, ghu_, ghs_, ghr_, github_pat_)</td></tr><tr><td><code>API_KEY</code></td><td>sk-, rk-, and sk-proj- style API keys</td></tr><tr><td><code>SLACK_TOKEN</code></td><td>Slack tokens (xoxb-, xoxp-, ...)</td></tr><tr><td><code>BEARER</code></td><td>Bearer tokens of 16 characters or more</td></tr><tr><td><code>URL_CRED</code></td><td>user:password@ credentials in URLs</td></tr><tr><td><code>SECRET</code></td><td>Assignments such as password=..., api_key: ..., client_secret=... with values of 8 characters or more</td></tr><tr><td><code>EMAIL</code></td><td>Email addresses (optional)</td></tr><tr><td><code>PRIV_IP</code></td><td>Private IPv4 addresses in 10/8, 172.16/12, 192.168/16 (optional)</td></tr></tbody></table></div>
-<h3 id="redaction-settings">Turning it on and off<a class="anchor" href="#redaction-settings" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>Kind</th><th>Matches</th></tr></thead><tbody><tr><td><code>PRIVKEY</code></td><td>PEM private key blocks</td></tr><tr><td><code>JWT</code></td><td>JSON Web Tokens</td></tr><tr><td><code>AWS_KEY</code></td><td>AWS access key IDs (AKIA..., ASIA...)</td></tr><tr><td><code>GH_TOKEN</code></td><td>GitHub tokens (ghp_, gho_, ghu_, ghs_, ghr_, github_pat_)</td></tr><tr><td><code>API_KEY</code></td><td>sk-, rk-, &amp; sk-proj- style API keys</td></tr><tr><td><code>SLACK_TOKEN</code></td><td>Slack tokens (xoxb-, xoxp-, ...)</td></tr><tr><td><code>BEARER</code></td><td>Bearer tokens of 16 characters or more</td></tr><tr><td><code>URL_CRED</code></td><td>user:password@ credentials in URLs</td></tr><tr><td><code>SECRET</code></td><td>Assignments such as password=..., api_key: ..., client_secret=... with values of 8 characters or more</td></tr><tr><td><code>EMAIL</code></td><td>Email addresses (optional)</td></tr><tr><td><code>PRIV_IP</code></td><td>Private IPv4 addresses in 10/8, 172.16/12, 192.168/16 (optional)</td></tr></tbody></table></div>
+<h3 id="redaction-settings">Turning it on &amp; off<a class="anchor" href="#redaction-settings" aria-hidden="true" tabindex="-1">#</a></h3>
 <div class="code-block"><span class="code-label">config.toml</span><button class="code-copy" type="button">COPY</button><pre><code>[secrets]
 egress_redaction   = &quot;auto&quot;   # auto | always | off
 redact_private_ips = true
 redact_emails      = true</code></pre></div>
 <ul>
-  <li><code>auto</code> (the default) turns redaction on in the four hardened modes and off in <code>general</code> and <code>minimal</code>.</li>
+  <li><code>auto</code> (the default) turns redaction on in the four hardened modes &amp; off in <code>general</code> &amp; <code>minimal</code>.</li>
   <li><code>--redact</code> or <code>--redact=false</code> overrides the setting for one session.</li>
-  <li>In the TUI, <code>/redact</code> shows the state and how many items were redacted; <code>/redact on</code> and <code>/redact off</code> change it for the following tool results.</li>
-  <li><code>--events-jsonl</code> output and <code>doctor</code> output are always credential-redacted, separately from this setting.</li>
+  <li>In the TUI, <code>/redact</code> shows the state &amp; how many items were redacted; <code>/redact on</code> &amp; <code>/redact off</code> change it for the following tool results.</li>
+  <li><code>--events-jsonl</code> output &amp; <code>doctor</code> output are always credential-redacted, separately from this setting.</li>
 </ul>
 <div class="callout callout-warn"><span class="callout-title">What redaction does not cover</span><p>Text you type into the prompt is sent as written. Redaction recognises the patterns above; a secret in an unusual format can still get through, so keep real credentials out of artefacts where you can.</p></div>
 
 <h2 id="scope-gates">Scope gates for active tools<a class="anchor" href="#scope-gates" aria-hidden="true" tabindex="-1">#</a></h2>
 <ul>
-  <li><strong>Nuclei:</strong> <code>nuclei_scan</code> checks each target against <code>sift.nuclei.scope</code> (host, <code>*.domain</code>, IP, or CIDR entries). Anything else needs your approval. Only HTTP templates run, and the denial-of-service, fuzzing, brute-force, and intrusive template tags are always excluded.</li>
-  <li><strong>Nornir:</strong> an empty <code>sift.nornir.scope</code> means no device is reachable. <code>nornir_change</code> shows each device's computed diff and commits nothing you have not approved, with an automatic rollback timer.</li>
-  <li><strong>Containers:</strong> Batfish starts only after you approve it and listens on loopback. Volatility runs without network access.</li>
-  <li>Scopes and all <code>[sift.*]</code> settings live only in your user configuration. A project's <code>reasonix.toml</code> cannot widen them, and the model cannot write them.</li>
+  <li><strong>Nuclei:</strong> <code>nuclei_scan</code> checks each target against <code>sift.nuclei.scope</code> (host, <code>*.domain</code>, IP, or CIDR entries). Anything else needs your approval. Only HTTP templates run, &amp; the denial-of-service, fuzzing, brute-force, &amp; intrusive template tags are always excluded.</li>
+  <li><strong>nmap:</strong> <code>nmap_scan</code> checks each target against <code>sift.nmap.scope</code> in the same way &amp; needs a separate approval, so allowing a host for Nuclei does not allow it for nmap. It runs on the host network, which is off until you run <code>sift-code nmap network on</code>, so the operating system no longer stops a script reaching other hosts. Only the <code>safe</code>, <code>default</code>, <code>discovery</code>, &amp; <code>version</code> script categories run, with no script arguments. See <a href="./tools-active.html#nmap-host-network">the opt-in</a>.</li>
+  <li><strong>Engagement:</strong> an optional testing window refuses active scans outside it. The host keeps a hash-chained ledger of every sift tool call &amp; authorisation decision, &amp; refuses an action it cannot record. See <a href="./engagement.html">Engagement &amp; reporting</a>.</li>
+  <li><strong>Nornir:</strong> an empty <code>sift.nornir.scope</code> means no device is reachable. <code>nornir_change</code> shows each device's computed diff &amp; commits nothing you have not approved, with an automatic rollback timer.</li>
+  <li><strong>Containers:</strong> Batfish starts only after you approve it &amp; listens on loopback. Volatility runs without network access.</li>
+  <li>Scopes &amp; all <code>[sift.*]</code> settings live only in your user configuration. A project's <code>reasonix.toml</code> cannot widen them, &amp; the model cannot write them.</li>
 </ul>
 
 <h2 id="trust">Folder trust<a class="anchor" href="#trust" aria-hidden="true" tabindex="-1">#</a></h2>
-<p>The first time you open a folder, sift-code asks whether to trust it (it never asks for your home folder or the filesystem root). Project hooks in <code>.reasonix/settings.json</code> stay held back until you approve them with <code>sift-code trust</code>, and editing them withdraws that approval. Revoke trust with <code>sift-code trust --revoke</code>.</p>
+<p>The first time you open a folder, sift-code asks whether to trust it (it never asks for your home folder or the filesystem root). Project hooks in <code>.reasonix/settings.json</code> stay held back until you approve them with <code>sift-code trust</code>, &amp; editing them withdraws that approval. Revoke trust with <code>sift-code trust --revoke</code>.</p>
 
       </article>
       <nav class="guide-pager" aria-label="Previous / Next">
@@ -163,7 +166,7 @@ redact_emails      = true</code></pre></div>
           <li><a class="toc-h3" href="#permission-rules">Permission rules</a></li>
           <li><a class="toc-h2" href="#sandbox">Sandbox</a></li>
           <li><a class="toc-h2" href="#egress-redaction">Egress redaction</a></li>
-          <li><a class="toc-h3" href="#redaction-settings">Turning it on and off</a></li>
+          <li><a class="toc-h3" href="#redaction-settings">Turning it on &amp; off</a></li>
           <li><a class="toc-h2" href="#scope-gates">Scope gates for active tools</a></li>
           <li><a class="toc-h2" href="#trust">Folder trust</a></li>
         </ul>

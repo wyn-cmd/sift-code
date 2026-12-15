@@ -188,18 +188,6 @@ var StateRootEntriesEarlyMovesLeft = slices.DeleteFunc(slices.Clone(StateRootEnt
 	return slices.Contains(stateRootEntriesFirstMove, name)
 })
 
-// RootOwns names the entries a root may claim inside its directory, empty when
-// it has the directory to itself. A move and a size report read this rather
-// than assuming a root owns everything beneath it, because state shares a
-// folder with home on a default Windows install.
-func RootOwns(id RootID) []string {
-	root, ok := lookupRoot(id)
-	if !ok || len(root.owns) == 0 {
-		return nil
-	}
-	return append([]string(nil), root.owns...)
-}
-
 // RootRelocatable reports whether a user may move this root. Callers that offer
 // relocation read it rather than listing the immovable roots themselves.
 func RootRelocatable(id RootID) bool {
@@ -220,11 +208,6 @@ func RootPinnedBy(id RootID) string {
 	}
 	return root.env
 }
-
-// RootDir resolves one root's absolute directory, "" when it cannot be resolved
-// (a machine with no usable home or cache location) — callers degrade rather
-// than write to a relative path.
-func RootDir(id RootID) string { return storageRootDir(id) }
 
 // RootConfiguredDir reports the location the configuration chose for a root, ""
 // when it chose none. A caller that has to tell a deliberate relocation from a

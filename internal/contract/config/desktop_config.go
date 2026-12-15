@@ -140,31 +140,12 @@ const (
 	ZoomStep = 0.05
 )
 
-// ClampZoom holds a scale to ZoomMin..ZoomMax. Zero stays zero because it means
-// "unset"; a stored value outside the range is not rewritten, only read through
-// here.
-func ClampZoom(v float64) float64 {
-	if !(v > 0) {
-		return 0
-	}
-	return min(max(v, ZoomMin), ZoomMax)
-}
-
 // The interface text size moves type alone, where Zoom moves everything, so its
 // range is narrower: past these ends spacing written in pixels stops keeping up.
 const (
 	TextSizeMin = 0.85
 	TextSizeMax = 1.6
 )
-
-// ClampTextSize holds a scale to TextSizeMin..TextSizeMax; zero stays zero
-// because it means "unset".
-func ClampTextSize(v float64) float64 {
-	if !(v > 0) {
-		return 0
-	}
-	return min(max(v, TextSizeMin), TextSizeMax)
-}
 
 // Conversation viewport percentages share these bounds across config and UI.
 const (

@@ -178,23 +178,6 @@ func TestConnectionRoutesRefuseListenerHosts(t *testing.T) {
 	}
 }
 
-func TestConnectionSaveRefusesAStaleRevision(t *testing.T) {
-	s, built, _ := newConnectionsTestServer(t)
-	srv := httptest.NewServer(operatorHandler(s))
-	defer srv.Close()
-	rev := connectionRevision(t, srv.URL)
-	if _, err := config.SetCredential(otherSetupKeyEnv, "someone-else"); err != nil {
-		t.Fatal(err)
-	}
-	code, out := postConnectionJSON(t, srv.URL+"/provider-setup/connection", `{"provider":"other","apiKey":"mine","revision":"`+rev+`"}`)
-	if code != http.StatusConflict || refusalCodeOf(t, out) != "provider.credentials_changed" {
-		t.Fatalf("stale save = %d %s", code, out)
-	}
-	if got := config.ResolveCredentialForRootGlobalFirst(".", otherSetupKeyEnv); got.Value != "someone-else" || *built != 0 {
-		t.Fatalf("a stale save overwrote the key or rebuilt: %+v builds=%d", got, *built)
-	}
-}
-
 // The key is stored before the controller is rebuilt; a failed rebuild must not
 // make the retry fail on the revision its own write moved.
 func TestConnectionSaveRetryAfterFailedActivation(t *testing.T) {

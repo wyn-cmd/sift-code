@@ -37,6 +37,27 @@ func TestFrontmatterInvocationFlagsParse(t *testing.T) {
 	}
 }
 
+func TestUserOnlyBuiltinsStayOutOfTheModelsReach(t *testing.T) {
+	store := New(Options{HomeDir: testenv.TempDir(t)})
+	for _, name := range []string{"pentest-report", "nmap-scan"} {
+		sk, ok := store.Read(name)
+		if !ok || !sk.DisableModelInvocation || sk.Scope != ScopeBuiltin {
+			t.Fatalf("%s = %+v, found %v", name, sk, ok)
+		}
+		if _, ok := store.ReadSlash(name); !ok {
+			t.Errorf("the user cannot reach /%s", name)
+		}
+		for _, m := range ModelInvocable(store.List()) {
+			if m.Name == name {
+				t.Errorf("the model is offered %s", name)
+			}
+		}
+		if strings.Contains(IndexBlock(store.List()), name) {
+			t.Errorf("the skills listing names %s", name)
+		}
+	}
+}
+
 func TestDisableModelInvocationLeavesModelListing(t *testing.T) {
 	store := flagStore(t)
 	index := IndexBlock(store.List())

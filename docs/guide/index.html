@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>sift-code user guide | sift-code Guide</title>
-  <meta name="description" content="Everything you need to install sift-code, pick the right mode, and drive its security, forensics, and network engineering tools and skills from the terminal.">
+  <meta name="description" content="Everything you need to install sift-code, pick the right mode, &amp; drive its security, forensics, &amp; network engineering tools &amp; skills from the terminal.">
   <meta property="og:title" content="sift-code user guide | sift-code Guide">
   <meta property="og:type" content="article">
   <link rel="alternate" hreflang="zh-CN" href="../zh-CN/guide/index.html">
@@ -70,6 +70,7 @@
             <li><a href="./tools-scanners.html">Scanner tools</a></li>
             <li><a href="./tools-live.html">Live-system tools</a></li>
             <li><a href="./tools-active.html">Active tools</a></li>
+            <li><a href="./engagement.html">Engagement &amp; reporting</a></li>
             <li><a href="./skills.html">Skills</a></li>
             <li><a href="./cli.html">CLI & commands</a></li>
           </ul>
@@ -92,38 +93,39 @@
         <header>
           <p class="section-kicker">Guide</p>
           <h1>sift-code user guide</h1>
-          <p class="guide-lead">Everything you need to install sift-code, pick the right mode, and drive its security, forensics, and network engineering tools and skills from the terminal.</p>
+          <p class="guide-lead">Everything you need to install sift-code, pick the right mode, &amp; drive its security, forensics, &amp; network engineering tools &amp; skills from the terminal.</p>
         </header>
 
 <h2 id="what-is-sift-code">What sift-code is<a class="anchor" href="#what-is-sift-code" aria-hidden="true" tabindex="-1">#</a></h2>
-<p>sift-code is a terminal-first AI agent for code, cybersecurity, and network engineering. It ships as one static Go binary with a full-screen terminal interface (TUI), a headless mode for scripts, and an Agent Client Protocol (ACP) server for editors. It is a fork of DeepSeek-Reasonix, so it keeps Reasonix's configuration home (<code>~/.reasonix</code>) and its <code>REASONIX.md</code>, <code>AGENTS.md</code>, and <code>CLAUDE.md</code> instruction files.</p>
-<p>On top of the coding agent, sift-code adds four hardened <a href="./modes.html">modes</a> with 26 security and network tools, and 20 built-in <a href="./skills.html">skills</a> (step-by-step playbooks) that drive those tools for you.</p>
+<p>sift-code is a terminal-first AI agent for code, cybersecurity, &amp; network engineering. It ships as one static Go binary with a full-screen terminal interface (TUI), a headless mode for scripts, &amp; an Agent Client Protocol (ACP) server for editors. It is a fork of DeepSeek-Reasonix, so it keeps Reasonix's configuration home (<code>~/.reasonix</code>) &amp; its <code>REASONIX.md</code>, <code>AGENTS.md</code>, &amp; <code>CLAUDE.md</code> instruction files.</p>
+<p>On top of the coding agent, sift-code adds four hardened <a href="./modes.html">modes</a> with 30 security &amp; network tools, &amp; 22 built-in <a href="./skills.html">skills</a> (step-by-step playbooks) that drive those tools for you.</p>
 
 <h2 id="start-here">Start here<a class="anchor" href="#start-here" aria-hidden="true" tabindex="-1">#</a></h2>
 <div class="guide-cards">
-  <a class="guide-card" href="./getting-started.html"><strong>Getting started</strong><span>Install, connect a model provider, and run your first session.</span></a>
-  <a class="guide-card" href="./modes.html"><strong>Modes</strong><span>Choose between everyday coding and the four hardened security and network modes.</span></a>
-  <a class="guide-card" href="./workflows.html"><strong>Workflows</strong><span>End-to-end walkthroughs: code audits, incident triage, packet hunts, memory forensics, scans, and device changes.</span></a>
-  <a class="guide-card" href="./safety.html"><strong>Safety model</strong><span>What the sandbox, redaction, scope gates, and approval cards protect, and what they do not.</span></a>
+  <a class="guide-card" href="./getting-started.html"><strong>Getting started</strong><span>Install, connect a model provider, &amp; run your first session.</span></a>
+  <a class="guide-card" href="./modes.html"><strong>Modes</strong><span>Choose between everyday coding &amp; the four hardened security &amp; network modes.</span></a>
+  <a class="guide-card" href="./workflows.html"><strong>Workflows</strong><span>End-to-end walkthroughs: code audits, incident triage, packet hunts, memory forensics, scans, &amp; device changes.</span></a>
+  <a class="guide-card" href="./safety.html"><strong>Safety model</strong><span>What the sandbox, redaction, scope gates, &amp; approval cards protect, &amp; what they do not.</span></a>
 </div>
 
 <h2 id="reference">Reference<a class="anchor" href="#reference" aria-hidden="true" tabindex="-1">#</a></h2>
 <div class="guide-cards">
   <a class="guide-card" href="./tools-native.html"><strong>Built-in tools</strong><span>11 native Go tools that need nothing installed: secrets, logs, configs, packets, binaries, Sigma, IOCs.</span></a>
-  <a class="guide-card" href="./tools-scanners.html"><strong>Scanner tools</strong><span>Typed, sandboxed adapters for Semgrep, Trivy, YARA, tshark, osquery, Gitleaks, kube-bench, and companion CLIs.</span></a>
-  <a class="guide-card" href="./tools-live.html"><strong>Live-system tools</strong><span>Read-only SuzieQ, Batfish, Volatility 3, and NetBox for real network and memory state.</span></a>
-  <a class="guide-card" href="./tools-active.html"><strong>Active tools</strong><span>Approval-gated Nuclei scanning and Nornir device reads and changes.</span></a>
-  <a class="guide-card" href="./skills.html"><strong>Skills</strong><span>All 20 built-in playbooks, from <code>/sec-audit</code> to <code>/ctf</code> and <code>/network-change-review</code>.</span></a>
-  <a class="guide-card" href="./cli.html"><strong>CLI &amp; commands</strong><span>Command-line flags, sift subcommands, slash commands, and keyboard shortcuts.</span></a>
+  <a class="guide-card" href="./tools-scanners.html"><strong>Scanner tools</strong><span>Typed, sandboxed adapters for Semgrep, Trivy, YARA, tshark, osquery, Gitleaks, kube-bench, &amp; companion CLIs.</span></a>
+  <a class="guide-card" href="./tools-live.html"><strong>Live-system tools</strong><span>Read-only SuzieQ, Batfish, Volatility 3, &amp; NetBox for real network &amp; memory state.</span></a>
+  <a class="guide-card" href="./tools-active.html"><strong>Active tools</strong><span>Approval-gated Nuclei &amp; nmap scanning, &amp; Nornir device reads &amp; changes.</span></a>
+  <a class="guide-card" href="./engagement.html"><strong>Engagement &amp; reporting</strong><span>The authorisation ledger &amp; pentest reports in DOCX, PDF, ODT, or Markdown.</span></a>
+  <a class="guide-card" href="./skills.html"><strong>Skills</strong><span>All 22 built-in playbooks, from <code>/sec-audit</code> to <code>/ctf</code> &amp; <code>/network-change-review</code>.</span></a>
+  <a class="guide-card" href="./cli.html"><strong>CLI &amp; commands</strong><span>Command-line flags, sift subcommands, slash commands, &amp; keyboard shortcuts.</span></a>
 </div>
 
 <h2 id="how-the-pieces-fit">How the pieces fit<a class="anchor" href="#how-the-pieces-fit" aria-hidden="true" tabindex="-1">#</a></h2>
-<div class="table-wrap"><table><thead><tr><th>Piece</th><th>What it is</th><th>How you use it</th></tr></thead><tbody><tr><td>Mode</td><td>An agent composition: which tools the model can see, plus its persona and redaction default.</td><td>Pick at launch with <code>--agent-composition</code> or with <code>/agent</code> before the first message.</td></tr><tr><td>Tool</td><td>A typed function the model calls, such as <code>secret_scan</code> or <code>nuclei_scan</code>.</td><td>Ask in plain language; the model chooses tools. Each tool exists only in the modes that list it.</td></tr><tr><td>Skill</td><td>A written playbook that tells the model which tools to run, in what order, and how to report.</td><td>Type <code>/&lt;skill-name&gt; &lt;target&gt;</code>, for example <code>/pcap-hunt captures/edge.pcapng</code>.</td></tr><tr><td>Approval card</td><td>A prompt in the TUI before anything that writes, reaches a live system, or leaves scope.</td><td>Answer with <code>y</code>, <code>a</code>, <code>p</code>, or <code>n</code>.</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Piece</th><th>What it is</th><th>How you use it</th></tr></thead><tbody><tr><td>Mode</td><td>An agent composition: which tools the model can see, plus its persona &amp; redaction default.</td><td>Pick at launch with <code>--agent-composition</code> or with <code>/agent</code> before the first message.</td></tr><tr><td>Tool</td><td>A typed function the model calls, such as <code>secret_scan</code> or <code>nuclei_scan</code>.</td><td>Ask in plain language; the model chooses tools. Each tool exists only in the modes that list it.</td></tr><tr><td>Skill</td><td>A written playbook that tells the model which tools to run, in what order, &amp; how to report.</td><td>Type <code>/&lt;skill-name&gt; &lt;target&gt;</code>, for example <code>/pcap-hunt captures/edge.pcapng</code>.</td></tr><tr><td>Approval card</td><td>A prompt in the TUI before anything that writes, reaches a live system, or leaves scope.</td><td>Answer with <code>y</code>, <code>a</code>, <code>p</code>, or <code>n</code>.</td></tr></tbody></table></div>
 
 <h2 id="conventions">Conventions in this guide<a class="anchor" href="#conventions" aria-hidden="true" tabindex="-1">#</a></h2>
 <ul>
   <li>Commands you type in a shell start with the binary name, for example <code>sift-code doctor sift</code>. Commands you type inside the TUI start with a slash, for example <code>/redact on</code>.</li>
-  <li><code>&lt;Reasonix home&gt;</code> means <code>~/.reasonix</code> on macOS and Linux, or <code>%APPDATA%\reasonix</code> on Windows, unless <code>REASONIX_HOME</code> is set.</li>
+  <li><code>&lt;Reasonix home&gt;</code> means <code>~/.reasonix</code> on macOS &amp; Linux, or <code>%APPDATA%\reasonix</code> on Windows, unless <code>REASONIX_HOME</code> is set.</li>
   <li>Some built-in help text still prints <code>reasonix</code> as the program name. Type <code>sift-code</code> instead.</li>
 </ul>
 <div class="callout callout-tip"><span class="callout-title">Every page has a search box</span><p>Press <kbd>/</kbd> anywhere in the guide to search all pages. The language switch at the top keeps you on the same page in the other language.</p></div>

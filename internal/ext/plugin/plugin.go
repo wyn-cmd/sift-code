@@ -718,10 +718,6 @@ func (h *Host) clearFailure(name string) {
 // command), which keeps the controller's host pointer stable for the session.
 func NewHost() *Host { return &Host{} }
 
-// ErrSpawningInFlight is returned by Host.Add when another caller is already
-// spawning the same server on this host. The caller should retry later.
-var ErrSpawningInFlight = errors.New("server spawn already in progress")
-
 type spawnAttempt struct {
 	server string
 	done   chan struct{}

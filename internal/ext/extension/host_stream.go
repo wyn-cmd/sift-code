@@ -19,9 +19,6 @@ type HostStreamRegistry struct {
 	drainHooked map[uint64]struct{}
 }
 
-// DefaultHostStreams belongs to the compatibility runtime owner.
-var DefaultHostStreams = DefaultRuntimeOwner.HostStreams
-
 // NewHostStreamRegistry returns an empty registry.
 func NewHostStreamRegistry(gates ...*PublishGate) *HostStreamRegistry {
 	var gate *PublishGate

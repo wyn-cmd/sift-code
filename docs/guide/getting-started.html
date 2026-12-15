@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Getting started | sift-code Guide</title>
-  <meta name="description" content="Install the binary, connect a model provider, check which scanners you have, and run your first triage session.">
+  <meta name="description" content="Install the binary, connect a model provider, check which scanners you have, &amp; run your first triage session.">
   <meta property="og:title" content="Getting started | sift-code Guide">
   <meta property="og:type" content="article">
   <link rel="alternate" hreflang="zh-CN" href="../zh-CN/guide/getting-started.html">
@@ -70,6 +70,7 @@
             <li><a href="./tools-scanners.html">Scanner tools</a></li>
             <li><a href="./tools-live.html">Live-system tools</a></li>
             <li><a href="./tools-active.html">Active tools</a></li>
+            <li><a href="./engagement.html">Engagement &amp; reporting</a></li>
             <li><a href="./skills.html">Skills</a></li>
             <li><a href="./cli.html">CLI & commands</a></li>
           </ul>
@@ -92,21 +93,21 @@
         <header>
           <p class="section-kicker">Start</p>
           <h1>Getting started</h1>
-          <p class="guide-lead">Install the binary, connect a model provider, check which scanners you have, and run your first triage session.</p>
+          <p class="guide-lead">Install the binary, connect a model provider, check which scanners you have, &amp; run your first triage session.</p>
         </header>
 
 <h2 id="requirements">Requirements<a class="anchor" href="#requirements" aria-hidden="true" tabindex="-1">#</a></h2>
 <ul>
   <li>macOS (Intel or Apple silicon), Linux (amd64 or arm64), or Windows (amd64 or arm64). Windows builds are unsigned.</li>
   <li>An API key for DeepSeek or any OpenAI-compatible or Anthropic-compatible provider.</li>
-  <li>Optional: the external scanners you want to drive (Semgrep, Trivy, YARA, tshark, and so on), and podman or Docker for Batfish and Volatility 3.</li>
+  <li>Optional: the external scanners you want to drive (Semgrep, Trivy, YARA, tshark, &amp; so on), &amp; podman or Docker for Batfish &amp; Volatility 3.</li>
 </ul>
 
 <h2 id="install">Install<a class="anchor" href="#install" aria-hidden="true" tabindex="-1">#</a></h2>
-<h3 id="install-macos-linux">macOS and Linux<a class="anchor" href="#install-macos-linux" aria-hidden="true" tabindex="-1">#</a></h3>
-<p>The installer detects your OS and architecture, downloads the release archive and <code>SHA256SUMS</code>, verifies the checksum, and installs to <code>~/.local/bin</code>.</p>
+<h3 id="install-macos-linux">macOS &amp; Linux<a class="anchor" href="#install-macos-linux" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>The installer detects your OS &amp; architecture, downloads the release archive &amp; <code>SHA256SUMS</code>, verifies the checksum, &amp; installs to <code>~/.local/bin</code>.</p>
 <div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>curl -fsSL https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.sh | bash</code></pre></div>
-<p>Pin a version or choose another directory with <code>VERSION</code> and <code>INSTALL_DIR</code>:</p>
+<p>Pin a version or choose another directory with <code>VERSION</code> &amp; <code>INSTALL_DIR</code>:</p>
 <div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>VERSION=v0.8.0 INSTALL_DIR=/usr/local/bin \
   curl -fsSL https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.sh | bash</code></pre></div>
 <p>On macOS the script clears the quarantine attribute. If the install directory is not on your <code>PATH</code>, it prints the <code>export PATH=...</code> line to add.</p>
@@ -132,11 +133,11 @@ make build      # writes bin/sift-code</code></pre></div>
 <div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code upgrade            # install the latest release
 sift-code upgrade --check    # show what would be installed
 sift-code upgrade --force    # reinstall even if already current</code></pre></div>
-<p><code>sift-code update</code> is an alias. Upgrades come from the GitHub Releases of <code>wyn-cmd/sift-code</code> and only consider stable <code>vX.Y.Z</code> tags.</p>
+<p><code>sift-code update</code> is an alias. Upgrades come from the GitHub Releases of <code>wyn-cmd/sift-code</code> &amp; only consider stable <code>vX.Y.Z</code> tags.</p>
 
 <h2 id="connect-a-provider">Connect a model provider<a class="anchor" href="#connect-a-provider" aria-hidden="true" tabindex="-1">#</a></h2>
 <div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code setup</code></pre></div>
-<p>The setup manager lets you add an OpenAI-compatible or Anthropic-compatible provider, discover or enter its models, test the connection, and choose a default model. Choose <strong>Save &amp; exit</strong> to write the changes. Inside the TUI, <code>/setup</code> opens the same manager.</p>
+<p>The setup manager lets you add an OpenAI-compatible or Anthropic-compatible provider, discover or enter its models, test the connection, &amp; choose a default model. Choose <strong>Save &amp; exit</strong> to write the changes. Inside the TUI, <code>/setup</code> opens the same manager.</p>
 <ul>
   <li>The API key is written to <code>&lt;Reasonix home&gt;/.env</code>. The configuration file only stores the variable name in <code>api_key_env</code>.</li>
   <li>sift-code reads provider keys only from that file: not from project <code>.env</code> files, your shell environment, or a keyring.</li>
@@ -155,12 +156,12 @@ api_key_env = &quot;DEEPSEEK_API_KEY&quot;</code></pre></div>
 
 <h2 id="check-your-tools">Check which tools are ready<a class="anchor" href="#check-your-tools" aria-hidden="true" tabindex="-1">#</a></h2>
 <div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code doctor sift</code></pre></div>
-<p>This reports whether egress redaction is on, how SuzieQ, Batfish, Nuclei, Nornir, the exploit-intelligence cache, and Volatility are configured, which read-only MCP servers are connected, and which companion and system CLIs are installed. It only checks whether each binary is on <code>PATH</code>; it does not report versions. Add <code>--json</code> for machine-readable output.</p>
+<p>This reports whether egress redaction is on, how SuzieQ, Batfish, Nuclei, Nornir, the exploit-intelligence cache, &amp; Volatility are configured, which read-only MCP servers are connected, &amp; which companion &amp; system CLIs are installed. It only checks whether each binary is on <code>PATH</code>; it does not report versions. Add <code>--json</code> for machine-readable output.</p>
 <p>The built-in tools need nothing installed. Everything else is optional: install only the scanners you plan to use.</p>
 
 <h2 id="first-session">Your first session<a class="anchor" href="#first-session" aria-hidden="true" tabindex="-1">#</a></h2>
 <ol class="steps">
-  <li><p>Open a terminal in the folder you want to analyse and start the security triage mode:</p><div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code --agent-composition builtin:sec-triage</code></pre></div><p>The first time you start in a folder, sift-code asks once whether to trust it. Trust decides whether the folder's own configuration, such as project hooks, is allowed to run.</p></li>
+  <li><p>Open a terminal in the folder you want to analyse &amp; start the security triage mode:</p><div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code --agent-composition builtin:sec-triage</code></pre></div><p>The first time you start in a folder, sift-code asks once whether to trust it. Trust decides whether the folder's own configuration, such as project hooks, is allowed to run.</p></li>
   <li><p>Ask in plain language, or run a skill:</p><div class="code-block"><span class="code-label">TUI</span><button class="code-copy" type="button">COPY</button><pre><code>/sec-audit focus on auth/ and deploy/</code></pre></div></li>
   <li><p>Read the findings. Secrets in tool output reach the model as placeholders such as <code>[REDACTED:API_KEY:1]</code>, so your keys never leave the machine. Check what was hidden with <code>/redact</code>.</p></li>
   <li><p>Leave with <code>/quit</code>, or press <kbd>Ctrl</kbd>+<kbd>D</kbd> on an empty prompt. Resume later with <code>sift-code -c</code>.</p></li>
@@ -175,7 +176,7 @@ echo &quot;explain this code&quot; | sift-code run</code></pre></div>
 <h2 id="next-steps">Next steps<a class="anchor" href="#next-steps" aria-hidden="true" tabindex="-1">#</a></h2>
 <ul>
   <li><a href="./modes.html">Choose a mode</a> for the work you are doing.</li>
-  <li>Browse the <a href="./skills.html">skills</a> and try one on your own artefacts.</li>
+  <li>Browse the <a href="./skills.html">skills</a> &amp; try one on your own artefacts.</li>
   <li>Read the <a href="./safety.html">safety model</a> before using the active tools.</li>
 </ul>
 
@@ -191,7 +192,7 @@ echo &quot;explain this code&quot; | sift-code run</code></pre></div>
         <ul>
           <li><a class="toc-h2" href="#requirements">Requirements</a></li>
           <li><a class="toc-h2" href="#install">Install</a></li>
-          <li><a class="toc-h3" href="#install-macos-linux">macOS and Linux</a></li>
+          <li><a class="toc-h3" href="#install-macos-linux">macOS &amp; Linux</a></li>
           <li><a class="toc-h3" href="#install-windows">Windows</a></li>
           <li><a class="toc-h3" href="#install-manual">Manual install from a release archive</a></li>
           <li><a class="toc-h3" href="#build-from-source">Build from source</a></li>

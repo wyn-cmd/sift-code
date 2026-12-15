@@ -139,13 +139,21 @@ sift-code --agent-composition builtin:sec-triage        # 以安全模式启动�
   - tshark（`tshark_inspect`），不会加载你个人的 Wireshark Lua 插件或配置文件。
   - `sift_tool`，连接 `wyn-cmd` 配套 CLI 的桥接工具。
 - **检测与情报：** `sigma_check` 校验 Sigma 规则并用样本日志测试；`ioc_extract` 从报告与日志中提取已去武装化（defanged）的指标。运行一次 `sift-code intel update` 缓存 CISA KEV 目录与 EPSS 评分后，`trivy_scan` 会优先列出已被利用的漏洞。
-- **静态二进制分析：** `binary_triage` 以原生方式解析工作区中的二进制文件且从不执行它，报告其架构、缓解措施、内存不安全的导入、节区、字符串，以及其结构所提示的漏洞类别。适用于 CTF rev/pwn、固件与恶意软件的只读逆向分诊。
+- **静态二进制分析：** `binary_triage` 以原生方式解析工作区中的 ELF、Windows PE 或 Mach-O 二进制文件且从不执行它，报告其架构、缓解措施、内存不安全的导入、节区、字符串，以及其结构所提示的漏洞类别。适用于 CTF rev/pwn、固件与恶意软件的只读逆向分诊。
 - **密码学与取证辅助：** `crypto_decode` 解码常见编码，暴力破解凯撒密码与单字节 XOR，并报告熵值与可能的哈希类型。`file_carve` 列出嵌入文件、找出容器结束后附加的数据，并以十六进制转储指定区域。两者均离线且只读。
 - **内存取证：** `volatility_inspect` 在隔离、无网络的容器中运行一组白名单内的只读 Volatility 3 插件，镜像以只读方式挂载，并限制 CPU 与内存。
   - 先运行一次 `sift-code volatility pull`：它会构建一个固定版本的本地镜像（Volatility 3 2.28.2，基础镜像与 wheel 包均按哈希固定），因此分析过程本身从不访问网络。
   - 可用 `sift-code volatility status` 检查状态。
 - **在线网络状态：** SuzieQ（`suzieq_query`）、只读的 NetBox MCP 预设（`sift-code mcp add --preset netbox`，或在 TUI 的 `/mcp` 面板中按 `p`），以及 Batfish（`batfish_query`），其本地容器只有在你批准后才会启动。
+- **证书检查：** `cert_inspect` 离线读取 PEM 证书包或 DER 文件中的 X.509 证书，报告有效期、密钥与签名强度、SAN 以及证书链关系，且从不解码私钥。
 - **主动扫描：** `nuclei_scan` 只访问扫描范围内或经你批准的目标，只运行 HTTP 模板，从不运行 DoS、模糊测试、暴力破解或侵入性模板。可通过 `sift-code nuclei status`、`sift-code nuclei scope add|list|remove` 与 `sift-code nuclei update-templates` 管理。
+  - `nmap_scan` 是针对单个获批主机的 TCP 连接扫描，只运行经审核的 NSE 脚本（`safe`、`default`、`discovery`、`version`）。它需要使用主机网络，因此在你执行 `sift-code nmap network on` 之前拒绝运行。
+  - 可通过 `sift-code nmap status` 与 `sift-code nmap scope add|list|remove` 管理。
+- **委托记录与报告：**
+  - 主机会在 `.sift/engagement/` 中保存一份哈希链式账本，记录每次 sift 工具调用、每次扫描授权决定以及保存的文件。
+  - `sift-code engagement set|status|note|log|verify` 用于管理委托信息：客户、编号、授权人和测试时间窗。设定时间窗后，窗口外的主动扫描会被拒绝。
+  - `pentest_report` 可生成渗透测试格式的报告，支持 DOCX、PDF（默认这两种）、ODT 或 Markdown。叙述与发现由模型撰写，范围、授权记录、操作活动与证据哈希由主机根据账本写入。内置四种版式：`classic`、`modern`、`midnight` 与灰度的 `mono`，`sift-code engagement templates` 可列出。
+  - `report_export` 输出 SARIF。
 - **设备自动化：** `nornir_get` 读取设备状态；`nornir_change` 会展示每台设备计算出的差异，未经你批准不会提交任何更改，并带有自动回滚计时器。
   - 每台设备都必须在你的设备范围内。
   - 用 `sift-code nornir setup`（需要 [uv](https://docs.astral.sh/uv/)）与 `sift-code nornir scope add` 进行设置。

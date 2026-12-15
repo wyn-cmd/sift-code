@@ -18,14 +18,6 @@ import (
 
 const deepSeekOfficialBalanceURL = "https://api.deepseek.com/user/balance"
 
-// MigrateLegacyDeepSeekProtocolUserConfig upgrades only unmodified legacy
-// DeepSeek provider aliases in the user-global config. It deliberately edits
-// the original TOML in place instead of rendering Config, so comments, future
-// fields, and unrelated provider blocks survive byte-for-byte.
-func MigrateLegacyDeepSeekProtocolUserConfig() (bool, error) {
-	return processRoots().MigrateLegacyDeepSeekProtocolUserConfig()
-}
-
 // MigrateLegacyDeepSeekProtocolUserConfig upgrades the aliases in this
 // binding's user-global config.
 func (r Roots) MigrateLegacyDeepSeekProtocolUserConfig() (bool, error) {
@@ -782,4 +774,12 @@ func tomlInlineCommentIndex(value string) int {
 		}
 	}
 	return -1
+}
+
+// MigrateLegacyDeepSeekProtocolUserConfig upgrades only unmodified legacy
+// DeepSeek provider aliases in the user-global config. It deliberately edits
+// the original TOML in place instead of rendering Config, so comments, future
+// fields, and unrelated provider blocks survive byte-for-byte.
+func MigrateLegacyDeepSeekProtocolUserConfig() (bool, error) {
+	return processRoots().MigrateLegacyDeepSeekProtocolUserConfig()
 }

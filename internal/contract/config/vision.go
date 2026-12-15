@@ -12,54 +12,6 @@ var mimoVisionModels = map[string]bool{
 	"mimo-v2-omni": true,
 }
 
-// InferVisionModels returns model IDs that look like chat models with image
-// input. It is the last resort: an explicit vision_models list answers first, a
-// curated preset covering the address answers next, and reading a name is what
-// is left when nothing has been declared — so it stays conservative, and stays
-// a suggestion its user can correct rather than a claim about a vendor.
-func InferVisionModels(models []string) []string {
-	out := make([]string, 0, len(models))
-	seen := map[string]bool{}
-	for _, model := range models {
-		model = strings.TrimSpace(model)
-		if model == "" || seen[model] || !IsLikelyChatModel(model) || !IsLikelyVisionModel(model) {
-			continue
-		}
-		seen[model] = true
-		out = append(out, model)
-	}
-	return out
-}
-
-func IsLikelyVisionModel(model string) bool {
-	model = strings.TrimSpace(model)
-	if model == "" {
-		return false
-	}
-	lower := strings.ToLower(model)
-	if mimoVisionModels[lower] {
-		return true
-	}
-	tokens := strings.FieldsFunc(lower, modelTokenSeparator)
-	if slices.Contains(tokens, "audio") {
-		return false
-	}
-	if strings.HasPrefix(lower, "gpt-4o") {
-		return true
-	}
-	for _, token := range tokens {
-		switch token {
-		case "vl", "vision", "visual", "multimodal", "omni":
-			return true
-		}
-	}
-	return false
-}
-
-func modelTokenSeparator(r rune) bool {
-	return r == '-' || r == '_' || r == '.' || r == '/' || r == ':'
-}
-
 // CanConfigureVision reports whether user-supplied vision metadata may enable
 // image input for this endpoint. DeepSeek's official APIs stay authoritative
 // over persisted provider-wide flags, vision_models, and model overrides — but
@@ -109,18 +61,6 @@ func VisionDeclared(e *ProviderEntry) bool {
 	return e.Vision || isOfficialMimoVisionEntry(e)
 }
 
-// ExplicitModelVision reports whether the selected model has an explicit,
-// positive image capability declaration that the endpoint is allowed to use.
-// Keep this query separate from EffectiveVision so callers can distinguish a
-// model-scoped capability from provider-wide or endpoint-inferred support.
-func ExplicitModelVision(e *ProviderEntry) bool {
-	if !CanConfigureVision(e) {
-		return false
-	}
-	enabled, explicit := explicitModelVision(e)
-	return explicit && enabled
-}
-
 func explicitModelVision(e *ProviderEntry) (enabled, explicit bool) {
 	if e == nil {
 		return false, false
@@ -165,4 +105,33 @@ func officialMimoHost(baseURL string) string {
 		return ""
 	}
 	return strings.ToLower(u.Hostname())
+}
+
+func IsLikelyVisionModel(model string) bool {
+	model = strings.TrimSpace(model)
+	if model == "" {
+		return false
+	}
+	lower := strings.ToLower(model)
+	if mimoVisionModels[lower] {
+		return true
+	}
+	tokens := strings.FieldsFunc(lower, modelTokenSeparator)
+	if slices.Contains(tokens, "audio") {
+		return false
+	}
+	if strings.HasPrefix(lower, "gpt-4o") {
+		return true
+	}
+	for _, token := range tokens {
+		switch token {
+		case "vl", "vision", "visual", "multimodal", "omni":
+			return true
+		}
+	}
+	return false
+}
+
+func modelTokenSeparator(r rune) bool {
+	return r == '-' || r == '_' || r == '.' || r == '/' || r == ':'
 }

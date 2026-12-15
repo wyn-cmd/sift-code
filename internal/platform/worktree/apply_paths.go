@@ -32,16 +32,6 @@ func (e *ConflictError) Error() string {
 
 func (e *ConflictError) Unwrap() error { return ErrApplyConflict }
 
-// FileStat is one changed path's line counts; Binary marks a path git could not
-// count lines in.
-type FileStat struct {
-	Status  string
-	Path    string
-	Added   int
-	Removed int
-	Binary  bool
-}
-
 // writeChanges writes tree's version of each change into repo's files.
 func writeChanges(ctx context.Context, repo gitcmd.Repo, tree string, changes []Change) error {
 	root, err := os.OpenRoot(repo.WorkTree)

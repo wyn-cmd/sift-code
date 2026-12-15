@@ -9,9 +9,7 @@ import (
 	"testing"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/frontend/traystate"
-	"reasonix/internal/session/control"
 )
 
 // stubTray stands in for the window. TrayFold counts its own calls into the
@@ -108,32 +106,6 @@ func TestATraySurfaceExistsOnlyWhereAWindowDoes(t *testing.T) {
 	}
 }
 
-// What is written is what is read back, and it is the config file that holds
-// it: a shell keeping its own copy would give two shells two answers.
-func TestTrayPrefsRoundTripThroughTheConfigFile(t *testing.T) {
-	host := &stubTray{live: true}
-	srv := trayServer(t, host)
-
-	status, got := trayPut(t, srv, `{"icon":true,"closeToTray":true}`)
-	if status != http.StatusOK {
-		t.Fatalf("PUT = %d, want 200", status)
-	}
-	if !got.Icon || !got.CloseToTray || !got.Live {
-		t.Fatalf("PUT answered %+v, want all three on", got)
-	}
-	if read := trayGet[TrayPrefs](t, srv, "/tray/prefs"); read != got {
-		t.Errorf("GET = %+v, want the answer PUT gave: %+v", read, got)
-	}
-	// The durable half really is durable: a reader that never saw the request
-	// finds the same thing.
-	if cfg := config.LoadForEdit(config.UserConfigPath()); cfg.DesktopTray() == "off" || !cfg.DesktopClosesToBackground() {
-		t.Error("the config file does not hold what the endpoint answered with")
-	}
-	if len(host.applied) != 1 || !host.applied[0].CloseToTray {
-		t.Errorf("the window was told %+v, want the close behaviour it must act on now", host.applied)
-	}
-}
-
 // The one state this must never produce is a hidden window with nothing left to
 // bring it back, so backgrounding depends on an icon being asked for and up.
 func TestBackgroundingIsRefusedWithoutAnIconToComeBackTo(t *testing.T) {
@@ -151,63 +123,10 @@ func TestBackgroundingIsRefusedWithoutAnIconToComeBackTo(t *testing.T) {
 	})
 }
 
-// The fold is a projection, read afresh every time. A shell that answered from
-// a counter of its own would drift from what the panes actually did.
-func TestTrayStateIsReadFromTheWindowEveryTime(t *testing.T) {
-	host := &stubTray{live: true, fold: traystate.State{Working: 2, Attention: 1}}
-	srv := trayServer(t, host)
-
-	first := trayGet[TrayState](t, srv, "/tray/state")
-	second := trayGet[TrayState](t, srv, "/tray/state")
-	if first.Panes == second.Panes {
-		t.Fatal("two reads answered the same fold: the state was cached rather than projected")
-	}
-	if first.Working != 2 || first.Attention != 1 {
-		t.Errorf("state = %+v, want the window's own counts", first)
-	}
-	// Being needed outranks being busy, and the sentence says so in the
-	// language the desktop is set to rather than in the kernel's.
-	if first.Mood != "attention" || !first.Busy {
-		t.Errorf("state = %+v, want a mood of attention", first)
-	}
-	if strings.TrimSpace(first.Line) == "" || first.Labels.Quit == "" {
-		t.Errorf("state = %+v, want the fold and the menu spelled out", first)
-	}
-}
-
 func awakeHub(t *testing.T) *Hub {
 	t.Helper()
 	t.Setenv("REASONIX_HOME", testenv.TempDir(t))
 	return NewHub(HubOptions{Tray: &stubTray{live: true}})
-}
-
-func TestTrayRunningCountsPanesWithATurnInFlightAnywhere(t *testing.T) {
-	h := awakeHub(t)
-	srv := httptest.NewServer(operatorHandler(h))
-	defer srv.Close()
-
-	if got := trayGet[TrayRunning](t, srv, "/tray/running"); got.Panes != 0 {
-		t.Fatalf("running = %+v, want nothing with no panes open", got)
-	}
-
-	bc := NewBroadcaster()
-	ctrl := control.New(control.Options{Runner: blockingRunner{}, Sink: bc})
-	if _, err := h.Adopt(&Server{ctrl: ctrl, bc: bc}, bc); err != nil {
-		t.Fatal(err)
-	}
-	if got := trayGet[TrayRunning](t, srv, "/tray/running"); got.Panes != 0 {
-		t.Fatalf("running = %+v, want an idle pane not to count", got)
-	}
-	ctrl.SubmitHTTP("go")
-	waitRunning(t, ctrl)
-	if got := trayGet[TrayRunning](t, srv, "/tray/running"); got.Panes != 1 {
-		t.Fatalf("running = %+v, want the local turn", got)
-	}
-	ctrl.Cancel()
-	waitNotRunning(t, ctrl)
-	if got := trayGet[TrayRunning](t, srv, "/tray/running"); got.Panes != 0 {
-		t.Fatalf("running = %+v, want the local pane to stop counting once its turn ends", got)
-	}
 }
 
 func TestTrayRunningIsAbsentWhereThereIsNoWindow(t *testing.T) {

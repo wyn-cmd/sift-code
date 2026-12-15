@@ -18,8 +18,6 @@ type ProfileDefinition struct {
 	NamedBuiltin           bool
 }
 
-type ProfileLookup func(name string) (ProfileDefinition, bool)
-
 func ProfileFromSkill(sk skill.Skill) ProfileDefinition {
 	return ProfileDefinition{
 		Name:                   sk.Name,

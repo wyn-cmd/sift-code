@@ -136,13 +136,22 @@ Pick a mode with `--agent-composition <id>` at launch, or from the `/agent` menu
   - tshark (`tshark_inspect`), which never loads your personal Wireshark Lua plugins or profiles.
   - `sift_tool`, the bridge to companion `wyn-cmd` CLIs.
 - **Detection & intelligence:** `sigma_check` validates Sigma rules & tests them against sample logs; `ioc_extract` pulls defanged indicators out of reports & logs. Run `sift-code intel update` once to cache the CISA KEV catalogue & EPSS scores, & `trivy_scan` will list known-exploited vulnerabilities first.
-- **Static binary analysis:** `binary_triage` parses a workspace binary natively, never running it, & reports its architecture, mitigations, memory-unsafe imports, sections, strings, & the vulnerability classes its structure suggests. Read-only RE triage for CTF rev/pwn, firmware, & malware.
+- **Static binary analysis:** `binary_triage` parses an ELF, Windows PE, or Mach-O binary natively, never running it, & reports its architecture, mitigations, memory-unsafe imports, sections, strings, & the vulnerability classes its structure suggests. Read-only RE triage for CTF rev/pwn, firmware, & malware.
 - **Crypto & forensics helpers:** `crypto_decode` decodes common encodings, brute-forces Caesar & single-byte XOR, & reports entropy & likely hash types. `file_carve` maps embedded files, finds data appended after a container ends, & hexdumps a region. Both are offline & read-only.
 - **Memory forensics:** `volatility_inspect` runs an allow-list of read-only Volatility 3 plugins inside an isolated, networkless container with a read-only image mount & CPU/memory limits.
   - Run `sift-code volatility pull` once: it builds a pinned local image (Volatility 3 2.28.2, base image & wheels pinned by hash), so analysis itself never touches the network.
   - Check it with `sift-code volatility status`.
 - **Live network state:** SuzieQ (`suzieq_query`), a read-only NetBox MCP preset (`sift-code mcp add --preset netbox`, or press `p` in the TUI's `/mcp` panel), & Batfish (`batfish_query`), whose local container starts only after you approve it.
+- **Certificates:** `cert_inspect` reads X.509 certificates from a PEM bundle or DER file offline & reports expiry, key & signature strength, SANs, & how the bundle chains. It never decodes a private key.
 - **Active scanning:** `nuclei_scan` reaches only targets in your scan scope or ones you approve, runs HTTP templates only, & never runs DoS, fuzz, brute-force, or intrusive templates. Manage it with `sift-code nuclei status`, `sift-code nuclei scope add|list|remove`, & `sift-code nuclei update-templates`.
+  - `nmap_scan` is a TCP connect scan with vetted NSE scripts (`safe`, `default`, `discovery`, `version`) against one approved host. It needs the host network, so it refuses to run until you allow it with `sift-code nmap network on`.
+  - Manage it with `sift-code nmap status` & `sift-code nmap scope add|list|remove`.
+- **Engagement record & reports:**
+  - The host keeps a hash-chained ledger in `.sift/engagement/` of every sift tool call, scan approval, & saved file.
+  - `sift-code engagement set|status|note|log|verify` manages the engagement: client, reference, who authorised it, & a testing window. With a window set, active scans outside it are refused.
+  - `pentest_report` writes a pentest-format report as DOCX, PDF (the default pair), ODT, or Markdown. The model writes the narrative & findings; the host adds scope, authorisation, activity, & evidence hashes from the ledger.
+    - Four templates set the look: `classic`, `modern`, `midnight`, & greyscale `mono`; `sift-code engagement templates` lists them.
+  - `report_export` writes SARIF.
 - **Device automation:** `nornir_get` reads device state; `nornir_change` shows you the diff each device computed & commits nothing you have not approved, with an automatic rollback timer.
   - Every device must be inside your device scope.
   - Set it up with `sift-code nornir setup` (needs [uv](https://docs.astral.sh/uv/)) & `sift-code nornir scope add`.

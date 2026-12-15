@@ -16,7 +16,7 @@ import (
 
 // binaryTriageTool is static, read-only reverse-engineering triage: it parses a
 // workspace binary natively (no subprocess, never runs it) & explains its
-// attack surface. ELF is parsed in full; other files get magic & strings.
+// attack surface. ELF, PE & Mach-O are parsed in full; other files get magic & strings.
 type binaryTriageTool struct{ root string }
 
 func newBinaryTriageTool(root string) *binaryTriageTool { return &binaryTriageTool{root: root} }
@@ -24,7 +24,7 @@ func newBinaryTriageTool(root string) *binaryTriageTool { return &binaryTriageTo
 func (t *binaryTriageTool) Name() string   { return "binary_triage" }
 func (t *binaryTriageTool) ReadOnly() bool { return true }
 func (t *binaryTriageTool) Description() string {
-	return "Static reverse-engineering triage of a workspace binary, parsed natively & never executed. For an ELF: class/arch/type, security mitigations (NX, PIE, RELRO, stack canary, FORTIFY, RPATH, stripped), imported & defined symbols with memory-unsafe libc calls flagged, sections (W+X noted), printable strings bucketed (flag-like, format, paths, commands), & a factual attack-surface summary naming the vulnerability classes the evidence suggests. Other files get magic detection & strings. Use for CTF rev/pwn triage, firmware & malware static analysis; it explains the surface, it does not exploit it."
+	return "Static reverse-engineering triage of a workspace binary, parsed natively & never executed. For an ELF: class/arch/type, security mitigations (NX, PIE, RELRO, stack canary, FORTIFY, RPATH, stripped); for a Windows PE: ASLR, DEP, CFG, /GS cookie, signing, imports of injection & execution APIs, packed sections, overlay; for a Mach-O (thin or universal): PIE, canary, code signature, encryption, W+X segments. For all, memory-unsafe imports are flagged; for an ELF also defined symbols, sections (W+X noted), printable strings bucketed (flag-like, format, paths, commands), & a factual attack-surface summary naming the vulnerability classes the evidence suggests. Other files get magic detection & strings. Use for CTF rev/pwn triage, firmware & malware static analysis; it explains the surface, it does not exploit it."
 }
 
 func (t *binaryTriageTool) Schema() json.RawMessage {
@@ -89,8 +89,8 @@ func (t *binaryTriageTool) Execute(_ context.Context, raw json.RawMessage) (stri
 	if ef, elfErr := elf.NewFile(bytes.NewReader(data)); elfErr == nil {
 		renderELF(&b, ef, maxSymbols)
 		ef.Close()
-	} else {
-		fmt.Fprintf(&b, "format: %s (not an ELF: %v)\n", sniffMagic(data), elfErr)
+	} else if !renderPE(&b, data, maxSymbols) && !renderMachO(&b, data, maxSymbols) {
+		fmt.Fprintf(&b, "format: %s (not an ELF, PE or Mach-O: %v)\n", sniffMagic(data), elfErr)
 	}
 	renderStrings(&b, data, minStr, maxStrings)
 	return capRender(b.String()), nil

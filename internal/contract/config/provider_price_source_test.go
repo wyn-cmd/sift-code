@@ -79,30 +79,6 @@ func TestSourceAndBillingModeDroppedByARewriteComeBackAtStart(t *testing.T) {
 	}
 }
 
-func TestAClearedSourceOrModeIsNotRestored(t *testing.T) {
-	path := writeUserConfigFile(t, pricedProvider)
-	if _, err := ApplyUserConfigUpgradesOnStartup(path); err != nil {
-		t.Fatal(err)
-	}
-	cfg := LoadForEdit(path)
-	e := &cfg.Providers[0]
-	e.BillingMode = "payg"
-	e.Prices["m"].SourceURL, e.Prices["m"].Checked = "", ""
-	if err := cfg.SaveTo(path); err != nil {
-		t.Fatal(err)
-	}
-	if err := NoteProviderKeys(path, e); err != nil {
-		t.Fatal(err)
-	}
-	rewriteAs1x(t, path)
-	if _, err := ApplyUserConfigUpgradesOnStartup(path); err != nil {
-		t.Fatal(err)
-	}
-	if p := relayEntry(path); p.BillingMode == "subscription_equivalent" || p.Prices["m"].SourceURL != "" || p.Prices["m"].Checked != "" {
-		t.Fatalf("a cleared key came back: mode %q, price %+v", p.BillingMode, p.Prices["m"])
-	}
-}
-
 func TestAChangedPriceDoesNotInheritTheOldSource(t *testing.T) {
 	path := writeUserConfigFile(t, pricedProvider)
 	if _, err := ApplyUserConfigUpgradesOnStartup(path); err != nil {

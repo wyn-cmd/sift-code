@@ -16,34 +16,6 @@ var (
 	metricTxFail        atomic.Int64
 )
 
-// MetricsSnapshot is a body-free counters view for diagnostics.
-type MetricsSnapshot struct {
-	Enqueue        int64 `json:"enqueue"`
-	EnqueueBytes   int64 `json:"enqueueBytes"`
-	Recovered      int64 `json:"recovered"`
-	Paused         int64 `json:"paused"`
-	SteerAccepted  int64 `json:"steerAccepted"`
-	SteerRejected  int64 `json:"steerRejected"`
-	CapacityReject int64 `json:"capacityReject"`
-	Uncertain      int64 `json:"uncertain"`
-	TxFail         int64 `json:"txFail"`
-}
-
-// Metrics returns current process-local inbox counters.
-func Metrics() MetricsSnapshot {
-	return MetricsSnapshot{
-		Enqueue:        metricEnqueue.Load(),
-		EnqueueBytes:   metricEnqueueBytes.Load(),
-		Recovered:      metricRecovered.Load(),
-		Paused:         metricPaused.Load(),
-		SteerAccepted:  metricSteerAccepted.Load(),
-		SteerRejected:  metricSteerRejected.Load(),
-		CapacityReject: metricCapacityRej.Load(),
-		Uncertain:      metricUncertain.Load(),
-		TxFail:         metricTxFail.Load(),
-	}
-}
-
 // NoteEnqueue increments durable-enqueue counters (body length only, no text).
 func NoteEnqueue(bytes int64) {
 	metricEnqueue.Add(1)

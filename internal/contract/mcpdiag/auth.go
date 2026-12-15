@@ -12,11 +12,6 @@ const (
 	AuthRequired = "required"
 )
 
-type AuthDiagnosis struct {
-	Status string
-	URL    string
-}
-
 // CanUseHTTPMCPOAuth reports whether Reasonix's native authorization-code flow
 // can own authentication for this server. Legacy SSE, stdio, malformed URLs,
 // and configurations with explicit credentials must keep their normal retry

@@ -22,7 +22,7 @@ const (
 
 func (t *sigmaCheckTool) Name() string { return "sigma_check" }
 func (t *sigmaCheckTool) Description() string {
-	return "Validate Sigma detection rules (.yml) against the Sigma specification: required fields, status and level values, ATT&CK tag format, field modifiers, and that the condition only names search identifiers the rule defines. With events, also run each rule over a workspace log (JSON lines, a JSON array, or plain text lines matched as message) and list the matching lines, so a rule can be tested before it is deployed. Local and offline; aggregations after | are reported as unsupported."
+	return "Validate Sigma detection rules (.yml) against the Sigma specification: required fields, status and level values, ATT&CK tag format, field modifiers, and that the condition only names search identifiers the rule defines. With events, also run each rule over a workspace log (JSON lines, a JSON array, or plain text lines matched as message) and list the matching lines, so a rule can be tested before it is deployed. Local and offline. Legacy aggregations after | (count, min, max, avg, sum, with by and a timeframe) are tested too; near and Sigma correlation rules are not."
 }
 func (t *sigmaCheckTool) ReadOnly() bool { return true }
 func (t *sigmaCheckTool) Schema() json.RawMessage {
@@ -180,13 +180,24 @@ func renderSigmaRule(b *strings.Builder, rel string, r sigmaRule, events []sigma
 			return
 		}
 	}
-	var hits []int
+	var hits, matched []int
 	for i, e := range events {
 		if r.condition.eval(r.searches, e) {
 			hits = append(hits, lines[i])
+			matched = append(matched, i)
 		}
 	}
-	fmt.Fprintf(b, "    matched %d of %d events", len(hits), len(events))
+	detail := ""
+	if r.agg != nil {
+		var groups int
+		var note string
+		if hits, groups, note = r.agg.aggregateHits(matched, events, lines); note != "" {
+			fmt.Fprintf(b, "    not tested: %s\n", note)
+			return
+		}
+		detail = fmt.Sprintf(" (%s: %d groups triggered)", r.agg, groups)
+	}
+	fmt.Fprintf(b, "    matched %d of %d events%s", len(hits), len(events), detail)
 	if len(hits) > 0 {
 		shown := hits[:min(len(hits), maxHits)]
 		parts := make([]string, len(shown))

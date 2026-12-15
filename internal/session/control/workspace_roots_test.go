@@ -103,7 +103,7 @@ func TestTrustableFolderRefusesReasonixStorageOnEveryPlatform(t *testing.T) {
 	t.Setenv("HOME", userHome)
 	t.Setenv("USERPROFILE", userHome)
 	for _, id := range config.RootIDs() {
-		dir := config.RootDir(id)
+		dir := config.Roots{}.Dir(id)
 		if dir == "" {
 			continue
 		}
