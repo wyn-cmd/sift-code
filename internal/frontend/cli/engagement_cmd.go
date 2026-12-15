@@ -11,7 +11,7 @@ import (
 	"reasonix/internal/tools/sift"
 )
 
-const engagementUsage = "usage: sift-code engagement <status|set KEY VALUE|clear KEY|note TEXT|log [N]|verify [CHAIN-HEAD]>\nkeys: name, client, reference, authorised_by, tester, window_start, window_end, report_template\n       templates   list the report templates"
+const engagementUsage = "usage: sift-code engagement <status|set KEY VALUE|clear KEY|scope list|add ENTRY...|remove ENTRY...|note TEXT|log [N]|verify [CHAIN-HEAD]>\nkeys: name, client, reference, authorised_by, tester, window_start, window_end, report_template, self_owned (true|false)\n       scope       targets every active scanner may reach without asking\n       templates   list the report templates"
 
 // engagementCommand manages the authorised test an active scan is checked
 // against, & reads the ledger the host keeps of it. Settings live in the user's
@@ -36,6 +36,11 @@ func engagementCommand(args []string, stdout, stderr io.Writer) int {
 			return 2
 		}
 		return engagementSet(args[1], "", stdout, stderr)
+	case "scope":
+		return editScope(args[1:], stdout, stderr, scopeList{
+			usage: engagementUsage, empty: "shared scope is empty: a target is asked about unless a scanner's own scope lists it",
+			get: func(c *config.Config) *[]string { return &c.Sift.Engagement.Scope },
+		})
 	case "templates":
 		for _, t := range sift.ReportTemplateInfo() {
 			fmt.Fprintf(stdout, "%-9s %s\n", t[0], t[1])
@@ -78,6 +83,9 @@ func engagementSet(key, value string, stdout, stderr io.Writer) int {
 	defer unlock()
 	path := config.UserConfigPath()
 	cfg := config.LoadForEdit(path)
+	if key == "self_owned" {
+		return setSelfOwned(cfg, path, value, stdout, stderr)
+	}
 	field := cfg.Sift.Engagement.Field(key)
 	if field == nil {
 		fmt.Fprintf(stderr, "engagement: unknown key %q\n%s\n", key, engagementUsage)
@@ -112,9 +120,28 @@ func engagementSet(key, value string, stdout, stderr io.Writer) int {
 	return 0
 }
 
+func setSelfOwned(cfg *config.Config, path, value string, stdout, stderr io.Writer) int {
+	switch strings.ToLower(strings.TrimSpace(value)) {
+	case "true", "on", "yes":
+		cfg.Sift.Engagement.SelfOwned = true
+	case "false", "off", "no", "":
+		cfg.Sift.Engagement.SelfOwned = false
+	default:
+		fmt.Fprintf(stderr, "engagement: self_owned is true or false, got %q\n", value)
+		return 2
+	}
+	if err := cfg.SaveTo(path); err != nil {
+		fmt.Fprintln(stderr, "engagement:", err)
+		return 1
+	}
+	fmt.Fprintf(stdout, "self_owned = %t (%s)\n", cfg.Sift.Engagement.SelfOwned, path)
+	return 0
+}
+
 func engagementSettings(e config.EngagementConfig) sift.EngagementSettings {
 	return sift.EngagementSettings{Name: e.Name, Client: e.Client, Reference: e.Reference, AuthorisedBy: e.AuthorisedBy,
-		Tester: e.Tester, WindowStart: e.WindowStart, WindowEnd: e.WindowEnd, ReportTemplate: e.ReportTemplate}
+		Tester: e.Tester, WindowStart: e.WindowStart, WindowEnd: e.WindowEnd, ReportTemplate: e.ReportTemplate,
+		SelfOwned: e.SelfOwned, Scope: e.Scope}
 }
 
 func engagementStatus(stdout io.Writer) int {
@@ -134,6 +161,12 @@ func renderEngagementStatus(s config.SiftConfig, root string, now time.Time) str
 		}
 		fmt.Fprintf(&b, "%-14s %s\n", k+":", v)
 	}
+	fmt.Fprintf(&b, "%-14s %t\n", "self_owned:", e.SelfOwned)
+	if err := engagementSettings(e).CheckAuthorised(); err != nil {
+		fmt.Fprintf(&b, "authorisation: MISSING, active scans are refused (%v)\n", err)
+	} else {
+		fmt.Fprintf(&b, "authorisation: %s\n", engagementSettings(e).Authority())
+	}
 	switch err := engagementSettings(e).CheckWindow(now); {
 	case err != nil:
 		fmt.Fprintf(&b, "window: CLOSED, active scans are refused (%v)\n", err)
@@ -142,7 +175,7 @@ func renderEngagementStatus(s config.SiftConfig, root string, now time.Time) str
 	default:
 		b.WriteString("window: open now\n")
 	}
-	fmt.Fprintf(&b, "scope: nuclei %d entries, nmap %d entries (anything else asks a person each time)\n", len(s.Nuclei.Scope), len(s.Nmap.Scope))
+	fmt.Fprintf(&b, "scope: shared %d entries, nuclei %d, nmap %d (anything else asks a person each time)\n", len(e.Scope), len(s.Nuclei.Scope), len(s.Nmap.Scope))
 	if entries, check, err := sift.ReadLedger(root); err == nil {
 		state := "intact"
 		if !check.Intact() {

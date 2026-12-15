@@ -257,6 +257,8 @@ var table = []Entry{
 	{ID: "sift.engagement.window_start", Class: Guarded, Effect: OnOpen},
 	{ID: "sift.engagement.window_end", Class: Guarded, Effect: OnOpen},
 	{ID: "sift.engagement.report_template", Class: Guarded, Effect: OnOpen},
+	{ID: "sift.engagement.self_owned", Class: Guarded, Effect: OnOpen},
+	{ID: "sift.engagement.scope", Class: Guarded, Effect: OnOpen},
 	{ID: "sift.nornir.python", Class: Guarded, Effect: OnOpen},
 	{ID: "sift.nornir.scope", Class: Guarded, Effect: OnOpen},
 	{ID: "sift.nornir.username_env", Class: Guarded, Effect: OnOpen},

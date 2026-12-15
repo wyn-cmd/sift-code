@@ -3,6 +3,7 @@
   "builtin:minimal": "b25962a98543abdb021332dcb2216d66a59ad90a3395c3d2f7d9cc30186a7a5b",
   "builtin:sec-triage": "713dce99be9a785f73007ddf322d4921d8fd3abb50af6ef481125a8ac3ec3c75",
   "builtin:net-diag": "d2d97b2209804ffeb43563a71538a05ae89bdc876a04bd5d172300f4b9b55060",
-  "builtin:sec-active": "a2dfae1bd733b8c093e7d80840031ac83106ea5f01ac1b398d003967592e777e",
-  "builtin:net-change": "6c7c426c7680fda57cfa3e742903c3589869a13eb85621fe5d3dce6448b6087f"
+  "builtin:sec-active": "874b5f851f5a497c52f2a7d30a27b42e97ed8a6e54688fc2b13f9687fe7a609b",
+  "builtin:net-change": "6c7c426c7680fda57cfa3e742903c3589869a13eb85621fe5d3dce6448b6087f",
+  "builtin:operator": "429f47318caf23a69c593787365940cab8d5131fd6fe2d195dc73f436ccccfbb"
 }

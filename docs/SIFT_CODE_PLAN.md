@@ -1,7 +1,7 @@
 ---
 owner: "@wyn-cmd"
 status: active
-reviewed: 2026-12-14
+reviewed: 2026-12-15
 ---
 
 # `sift-code` Architecture & Development Plan
@@ -240,7 +240,7 @@ Closes the gaps Phase 5 carried forward & runs every adapter against the real to
 
 ---
 
-### Phase 7: `v0.9.0` Native analysis depth (branch `feat/v0.9.0-nmap-native-tools`)
+### Phase 7: `v0.9.0` Native analysis depth (Done, [PR #17](https://github.com/wyn-cmd/sift-code/pull/17))
 Pure-Go additions, no subprocess & no network. Verified by unit tests; `binary_triage` against Go-built Windows & macOS binaries (thin & universal).
 
 - [x] **`binary_triage` reads Windows PE & Mach-O** (`binary_triage_pe.go`, `binary_triage_macho.go`).
@@ -273,17 +273,37 @@ Pure-Go additions, no subprocess & no network. Verified by unit tests; `binary_t
   - Verified: unit tests, a `boot.Build` effect test, XML well-formedness & package structure of DOCX & ODT, & PDF structure plus text extraction & page images with poppler. **Opened in WordCraft**: its validator passes every DOCX, & the DOCX & ODT of each template render as intended.
 - [x] **`nmap_scan`** (`sec-active`): TCP connect scan with vetted NSE scripts, on the host network once the user opts in. See Future: Active testing for the trade-off.
 
-### Authorisation & scope model for active testing (Written for v0.9.0, awaiting the owner's review)
+### Authorisation & scope model for active testing (Approved by the owner 2026-12-15; built in `v0.9.1`)
 
-This is what an active scanner (`nuclei_scan` today, any later adapter) must satisfy before it sends a packet.
-- **Who authorises:** only the user. Scope, rate limits, & the testing window live in the user's own config; a project file, a model, & a sub-agent cannot set them. YOLO & other approval modes cannot answer an active-scan approval.
+This is what an active scanner (`nuclei_scan` & `nmap_scan` today, any later adapter) must satisfy before it sends a packet. All of it is built in `v0.9.1` unless marked **(open)**.
+
+- **Who authorises:** only the user. Scope, rate limits, the testing window, & the engagement record live in the user's own config; a project file, a model, & a sub-agent cannot set them. YOLO & other approval modes cannot answer an active-scan approval.
+- **Recorded authorisation is a precondition:** an active adapter refuses to run, with a typed sentinel & before any scope or approval check, unless the engagement record holds `reference` & `authorised_by`, or the user has recorded `--self-owned`.
+  - The refusal names what is missing & how to supply it, & is written to the ledger as `no-engagement`.
+  - `--self-owned` is the user's attestation that the systems are theirs. It records "authorised by: the operator, own systems" on the ledger & the report. It does **not** widen scope: scope lists, the window, & per-target approval still apply.
+  - The record is host-wide user config, so a sub-agent inherits it. It adds no authority: a sub-agent still has no active-scan approver, so any out-of-scope target is refused, & it cannot edit the record.
+  - A foreground sub-agent inherits its parent's prompt path, so it can show the user the form, which the user fills in. A sub-agent with no prompt path is refused.
+- **How the record is collected:** by a host-owned form, never by the model.
+  - A tool the model can call takes no values from it; the host shows the user the fields (reference, authorised by, optionally client, name, window, or the self-owned choice).
+  - No approval mode can answer it, & a session with no approver is refused. A blank required field or a cancelled form writes nothing & returns a typed refusal.
+  - The host writes the record & appends it to the ledger as entered by the user at the prompt.
+  - The form is `engagement_request` (`sec-active` & `operator`). It uses the controller's `Elicitor`, the same host-side prompt MCP forms use, with typed fields. The model's arguments are ignored, so it cannot supply values.
+  - A model that types the values itself, in chat or through a shell, could invent them, so the shell must not be able to write the user config.
+  - Verified on Linux (bubblewrap): a sandboxed shell gets "Read-only file system" writing under `$HOME`. Not verified on macOS Seatbelt.
+  - On Windows it holds only with the write-restricted token on, so there the form & the command line are the only trusted routes.
+  - `sift-code engagement set reference|authorised_by|self_owned` is the command-line route.
 - **What is authorised:** a target the user listed in the scanner's scope, or one the user approves when asked (once, for the session, or added to that scanner's scope). A grant for one scanner never covers another. Resolved addresses are pinned, & the OS sandbox lets the scan reach only those.
 - **When:** if a window is set, only inside it. Outside it, or with a window that cannot be read, the scan is refused with no prompt.
-- **What is recorded:** each decision (in scope, approved, declined, no one to ask, outside the window) with the target, its addresses, & the scope at that moment; each tool call; each saved file with its hash. A decision that cannot be recorded is a refusal.
+- **What is recorded:** each decision (in scope, approved, declined, no one to ask, outside the window, no authorisation recorded) with the target, its addresses, & the scope at that moment; each tool call; each saved file with its hash. A decision that cannot be recorded is a refusal.
+  - **(open)** A ledger entry does not say whether the root agent or a sub-agent made the call: the tool context carries no agent identity, so recording it needs plumbing in `runtime/agent`.
 - **What it does not give you:**
   - The ledger shows an entry edited, removed, or reordered. It is not keyed, so someone with write access to the workspace who recomputes every hash can rewrite it. A report prints the chain head so it can be kept elsewhere & checked with `sift-code engagement verify CHAIN-HEAD`.
   - A model with workspace write access can still write other files in the workspace. The ledger records what the host observed, not what a shell command did to the filesystem.
-  - It does not decide whether the user is entitled to test a target. That is the engagement's written authorisation, whose reference & signatory the user records with `sift-code engagement set`.
+  - It does not decide whether the user is entitled to test a target. `reference` & `authorised_by` make the user name that authority; they cannot prove it exists.
+- **Shared scope:** `[sift.engagement] scope`, edited with `sift-code engagement scope list|add|remove`, is read by every active scanner (`nuclei_scan`, `nmap_scan`) beside its own list.
+  - An "always allow" approval still adds to that scanner's own list only.
+  - Nornir keeps its separate list, because its scope guards where credentials may go.
+- **Upgrade note:** an install that runs Nuclei or nmap with an empty record is refused after this lands. The release notes say so.
 
 ---
 
@@ -307,7 +327,7 @@ Three candidates for authorised testing. Each follows the Nuclei precedent in Ph
 - OS-sandbox egress confinement, typed arguments, & redaction before LLM egress.
 - No place in the default tool schema budget: each registers only for an opt-in composition.
 
-- **Nmap scripts** (`nmap_scan`, `sec-active`, built on branch `feat/v0.9.0-nmap-native-tools`)
+- **Nmap scripts** (`nmap_scan`, `sec-active`, shipped in `v0.9.0`)
   - A TCP connect scan with typed ports, an allow-list of NSE scripts, & XML parsing; the full XML is saved under `.sift/scans/`. Verified against the real binary with `make realbin`: open port, service version, `http-title` output, & a closed port.
   - It allows the `safe`, `default`, `discovery`, & `version` categories & refuses `dos`, `brute`, `exploit`, `intrusive`, `fuzzer`, `malware`, `external`, & `broadcast`. Script names are checked against `script.db`; script arguments are never accepted.
   - It reuses the Nuclei scope pattern (`[sift.nmap] scope`), per-scanner approval, the testing window, the ledger, rate limits, & a bounded timeout. Targets are single hosts resolved by the host; loopback & link-local addresses are refused.
@@ -326,8 +346,19 @@ Three candidates for authorised testing. Each follows the Nuclei precedent in Ph
   - Walks the OWASP Top 10 & ASVS checks against an in-scope target, records what was tested & what was not, & maps findings to CWE & ATT&CK.
   - Exploit generation stays out of scope, as in Phase 5 Group 6: the skill names & locates a weakness & explains why it is reachable, & stops short of a working payload.
   - Open question: authenticated testing, because it means handing session credentials to a tool, which needs the same environment-only, scrubbed-output treatment as Nornir.
+- **Operator mode** (`builtin:operator`, launched as `sift-code --self-owned`; built in `v0.9.1`)
+  - One composition holding the `sec-triage`, `net-diag`, `sec-active`, & `net-change` tools together with the general tools (shell & file edits), for an owner who needs everything in one session.
+  - `--self-owned` asks the user once at the terminal, before the session opens, for a name & a typed `yes`; the model never sees it.
+  - A blank name or any other answer exits & records nothing. A record already on file is shown, not asked again. The `engagement_request` form is also available in the session.
+  - Every risky action asks the user each time, & no approval mode answers.
+  - An out-of-scope target needs a fresh acknowledgement the user can decline. Scope & the window still apply.
+  - It is an explicit exception to the read-only & redaction posture of `sec-triage`: the model can write files & run commands. The ledger records what the host observed, not what a shell command did, & the docs say so.
+  - Tools are listed statically in the cache-stable prefix. The composition's tool schemas measure 14,694 tokens against 4,765 for the default session, under a 20,000 ceiling in `internal/assembly/boot/sift_operator_effect_test.go`; the default session's budget & wire bytes are untouched.
+  - Active defence (blocking addresses, killing processes, changing firewall rules) is not built here; the shell with per-command approval covers it.
+
 - **Done when (each tool):** scope, approval, & sandbox-confinement tests pass; a `boot.Build` effect test shows the tool reaches the provider only for its composition; `make realbin` runs it against a canary target container; & the user guide gains a page for it.
-- **Prerequisite:** the authorisation & scope model written under Phase 7, reviewed by the owner before the first new adapter lands.
+- **Prerequisite:** the authorisation & scope model above, approved 2026-12-15 & built in `v0.9.1`, before the first new adapter.
+- **Decided:** the shared engagement scope shipped in `v0.9.1` (Nornir excepted, as above).
 
 ### Future: Potential updates (Ideas, not committed)
 

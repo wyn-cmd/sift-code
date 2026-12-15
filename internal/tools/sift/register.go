@@ -64,6 +64,7 @@ func Register(reg *tool.Registry, workspaceRoot string, sb sandbox.Spec, ep Endp
 	add(newNornirChangeTool(nornir))
 	add(newVolatilityInspectTool(root, ep.Volatility))
 	reg.Add(newEngagementLogTool(root))
+	reg.Add(newEngagementRequestTool(root, ep.Engagement))
 }
 
 // resolveConfinedPath resolves rel (or abs) inside workspaceRoot and rejects traversal outside it.

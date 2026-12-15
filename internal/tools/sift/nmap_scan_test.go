@@ -156,7 +156,7 @@ func confinedNmap(t *testing.T, scope ...string) (*nmapScanTool, string) {
 	if !sandbox.AvailableFor(spec) {
 		t.Skip("OS sandbox unavailable on this host")
 	}
-	nt := newNmapScanTool(scannerHost{root: root, sb: spec}, NmapEndpoint{RateLimit: 40, DataDir: nmapDataDirWith(t, nmapTestDB), Scope: func() []string { return scope },
+	nt := newNmapScanTool(scannerHost{root: root, sb: spec, eng: testAuthority}, NmapEndpoint{RateLimit: 40, DataDir: nmapDataDirWith(t, nmapTestDB), Scope: func() []string { return scope },
 		HostNetwork: func() bool { return true }})
 	nt.now = func() time.Time { return time.Date(2026, 12, 15, 8, 0, 0, 0, time.UTC) }
 	return nt, root
@@ -217,7 +217,7 @@ func TestNmapRefusesBadInputBeforeAnythingRuns(t *testing.T) {
 }
 
 func TestNmapRefusesToRunUnconfined(t *testing.T) {
-	nt := newNmapScanTool(scannerHost{root: workspace(t), sb: sandbox.Spec{Mode: "off"}}, NmapEndpoint{Scope: func() []string { return []string{"10.20.0.0/24"} }, HostNetwork: func() bool { return true }})
+	nt := newNmapScanTool(scannerHost{root: workspace(t), sb: sandbox.Spec{Mode: "off"}, eng: testAuthority}, NmapEndpoint{Scope: func() []string { return []string{"10.20.0.0/24"} }, HostNetwork: func() bool { return true }})
 	if _, err := nt.Execute(context.Background(), json.RawMessage(`{"target":"10.20.0.5"}`)); !errors.Is(err, ErrNmapUnconfined) {
 		t.Fatalf("err = %v, want ErrNmapUnconfined", err)
 	}

@@ -72,6 +72,9 @@ type EngagementStatus struct {
 	WindowEnd   string `json:"window_end,omitempty"`
 	WindowOpen  bool   `json:"window_open"`
 	WindowNote  string `json:"window_note,omitempty"`
+	Authorised  bool   `json:"authorised"`
+	Authority   string `json:"authority,omitempty"`
+	SharedScope int    `json:"shared_scope"`
 }
 
 // NmapSettings is what bounds nmap_scan: the user's scope, its rate limit,
@@ -251,7 +254,11 @@ func nucleiSettings(n config.NucleiConfig) NucleiSettings {
 
 func engagementStatus(e config.EngagementConfig, now time.Time) EngagementStatus {
 	st := EngagementStatus{Name: e.Name, Client: e.Client, Reference: e.Reference, WindowStart: e.WindowStart, WindowEnd: e.WindowEnd, WindowOpen: true}
-	s := sift.EngagementSettings{WindowStart: e.WindowStart, WindowEnd: e.WindowEnd}
+	s := sift.EngagementSettings{Reference: e.Reference, AuthorisedBy: e.AuthorisedBy, SelfOwned: e.SelfOwned, WindowStart: e.WindowStart, WindowEnd: e.WindowEnd}
+	st.SharedScope = len(e.Scope)
+	if s.CheckAuthorised() == nil {
+		st.Authorised, st.Authority = true, s.Authority()
+	}
 	if err := s.CheckWindow(now); err != nil {
 		st.WindowOpen, st.WindowNote = false, err.Error()
 	}
@@ -264,6 +271,8 @@ func engagementLine(e EngagementStatus) string {
 		name += " for " + e.Client
 	}
 	switch {
+	case !e.Authorised:
+		return name + "; NO AUTHORISATION RECORDED, active scans are refused (sift-code engagement set self_owned true, or set reference & authorised_by)"
 	case !e.WindowOpen:
 		return name + "; testing window CLOSED, active scans are refused (" + e.WindowNote + ")"
 	case e.WindowStart == "" && e.WindowEnd == "":

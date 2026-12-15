@@ -124,10 +124,27 @@ type EngagementConfig struct {
 	WindowEnd    string `toml:"window_end"`
 	// ReportTemplate is the visual template of a pentest report: classic, modern, midnight or mono.
 	ReportTemplate string `toml:"report_template"`
+	// SelfOwned is the user's attestation that the targets are their own, in place of a reference & signatory.
+	SelfOwned bool `toml:"self_owned"`
+	// Scope lists targets every active scanner may reach without asking.
+	Scope []string `toml:"scope"`
 }
 
 // EngagementFields lists the keys of [sift.engagement] in display order.
 var EngagementFields = []string{"name", "client", "reference", "authorised_by", "tester", "window_start", "window_end", "report_template"}
+
+// Record merges what the user entered into the engagement; a blank value keeps what is recorded.
+func (e *EngagementConfig) Record(selfOwned bool, reference, authorisedBy, client, name string) {
+	e.SelfOwned = selfOwned
+	for _, f := range []struct {
+		dst *string
+		val string
+	}{{&e.Reference, reference}, {&e.AuthorisedBy, authorisedBy}, {&e.Client, client}, {&e.Name, name}} {
+		if f.val != "" {
+			*f.dst = f.val
+		}
+	}
+}
 
 // Field returns a pointer to the named key, or nil for an unknown one.
 func (e *EngagementConfig) Field(key string) *string {
@@ -209,6 +226,7 @@ func cloneSift(s SiftConfig) SiftConfig {
 	s.Nuclei.Scope = slices.Clone(s.Nuclei.Scope)
 	s.Nmap.Scope = slices.Clone(s.Nmap.Scope)
 	s.Nornir.Scope = slices.Clone(s.Nornir.Scope)
+	s.Engagement.Scope = slices.Clone(s.Engagement.Scope)
 	if s.SuzieQ.VerifyTLS != nil {
 		v := *s.SuzieQ.VerifyTLS
 		s.SuzieQ.VerifyTLS = &v
@@ -251,13 +269,17 @@ func renderSift(b *strings.Builder, s SiftConfig) {
 		}
 		b.WriteString("\n")
 	}
-	if e := s.Engagement; e != (EngagementConfig{}) {
+	if e := s.Engagement; !reflect.DeepEqual(e, EngagementConfig{}) {
 		b.WriteString("[sift.engagement]   # the authorised test: window is enforced, the rest is recorded in reports, user/global only\n")
 		for _, k := range EngagementFields {
 			if v := *e.Field(k); v != "" {
 				fmt.Fprintf(b, "%s = %q\n", k, v)
 			}
 		}
+		if e.SelfOwned {
+			b.WriteString("self_owned = true\n")
+		}
+		writeStringList(b, "scope", e.Scope)
 		b.WriteString("\n")
 	}
 	renderNornir(b, s.Nornir)
@@ -331,7 +353,7 @@ func (h heldScope) narrowSift(c *Config) {
 	if !reflect.DeepEqual(c.Sift.Nmap, h.sift.Nmap) {
 		c.ignoreProject("sift.nmap", fmt.Sprintf("scope=%q host_network=%v", c.Sift.Nmap.Scope, c.Sift.Nmap.HostNetwork), ProjectUserOnly)
 	}
-	if c.Sift.Engagement != h.sift.Engagement {
+	if !reflect.DeepEqual(c.Sift.Engagement, h.sift.Engagement) {
 		c.ignoreProject("sift.engagement", fmt.Sprintf("name=%q", c.Sift.Engagement.Name), ProjectUserOnly)
 	}
 	if !reflect.DeepEqual(c.Sift.Nornir, h.sift.Nornir) {

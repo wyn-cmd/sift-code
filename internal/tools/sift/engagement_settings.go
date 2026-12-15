@@ -7,6 +7,9 @@ import (
 	"time"
 )
 
+// ErrNoEngagementAuthorisation means no reference & signatory, or self-owned attestation, is recorded, so no active scan may start.
+var ErrNoEngagementAuthorisation = errors.New("no engagement authorisation is recorded")
+
 // ErrScanOutsideWindow means the engagement's testing window is closed or unreadable, so no active scan may start.
 var ErrScanOutsideWindow = errors.New("the engagement testing window is closed")
 
@@ -17,11 +20,16 @@ type EngagementSettings struct {
 	WindowStart, WindowEnd                        string
 	// ReportTemplate is the visual template pentest_report uses when the call names none.
 	ReportTemplate string
+	// SelfOwned attests the targets belong to the user; Scope is the target list every active scanner shares.
+	SelfOwned bool
+	Scope     []string
 }
 
 // EngagementEndpoint reads the settings on every call so an edit applies at once.
+// Record saves what the user typed into the engagement form; only that form calls it.
 type EngagementEndpoint struct {
 	Settings func() EngagementSettings
+	Record   func(EngagementRecord) error
 }
 
 func (e EngagementEndpoint) get() EngagementSettings {
@@ -29,6 +37,33 @@ func (e EngagementEndpoint) get() EngagementSettings {
 		return EngagementSettings{}
 	}
 	return e.Settings()
+}
+
+// CheckAuthorised refuses unless the user recorded who authorised the test, or attested the targets are their own.
+func (s EngagementSettings) CheckAuthorised() error {
+	if s.SelfOwned {
+		return nil
+	}
+	var missing []string
+	if strings.TrimSpace(s.Reference) == "" {
+		missing = append(missing, "reference")
+	}
+	if strings.TrimSpace(s.AuthorisedBy) == "" {
+		missing = append(missing, "authorised_by")
+	}
+	if len(missing) == 0 {
+		return nil
+	}
+	return fmt.Errorf("%w: %s not set. Call engagement_request so the user can supply them, or the user can run: sift-code engagement set reference <ticket>, sift-code engagement set authorised_by <name>, or sift-code engagement set self_owned true for systems they own",
+		ErrNoEngagementAuthorisation, strings.Join(missing, " & "))
+}
+
+// Authority names who stands behind the test, for the ledger & reports.
+func (s EngagementSettings) Authority() string {
+	if s.SelfOwned && (strings.TrimSpace(s.Reference) == "" || strings.TrimSpace(s.AuthorisedBy) == "") {
+		return "self-owned: the operator attests the targets are their own"
+	}
+	return "authorised by " + strings.TrimSpace(s.AuthorisedBy) + " (" + strings.TrimSpace(s.Reference) + ")"
 }
 
 // ParseWindowTime reads RFC 3339, or a date (YYYY-MM-DD) in the host's local zone.
