@@ -60,6 +60,9 @@ func runTUI(args []string, version string) int {
 		fmt.Fprintln(os.Stderr, i18n.M.ErrorPrefix, err)
 		return 1
 	}
+	if rc := startOperator(f, workspaceRoot); rc != 0 {
+		return rc
+	}
 	resumePath, ambiguous, err := tuiResolveResume(workspaceRoot, *f.resume, *f.cont, *f.copy)
 	if err != nil {
 		reportResumeQueryError(os.Stderr, err)

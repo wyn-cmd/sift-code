@@ -54,6 +54,12 @@ func runNucleiTurn(t *testing.T, scope, args string) ([][]byte, string) {
 // runNucleiTurnIn is runNucleiTurn that also returns the workspace root.
 func runNucleiTurnIn(t *testing.T, scope, args string) ([][]byte, string, string) {
 	t.Helper()
+	return runNucleiTurnWith(t, scope, args, true)
+}
+
+// runNucleiTurnWith is runNucleiTurnIn with the recorded engagement authorisation optional.
+func runNucleiTurnWith(t *testing.T, scope, args string, authorised bool) ([][]byte, string, string) {
+	t.Helper()
 	if runtime.GOOS == "windows" {
 		t.Skip("fake nuclei is a POSIX shell script")
 	}
@@ -72,6 +78,9 @@ func runNucleiTurnIn(t *testing.T, scope, args string) ([][]byte, string, string
 	t.Setenv("NUCLEI_TEMPLATES_DIR", templates)
 	provider, bodies := nucleiProvider(t, args)
 	writeFile(t, root, "reasonix.toml", fmt.Sprintf("default_model = \"test-model\"\n[[providers]]\nname=\"test-model\"\nkind=\"openai\"\nbase_url=%q\nmodel=\"x\"\n", provider.URL+"/v1"))
+	if authorised {
+		scope = withTestAuthority(scope)
+	}
 	writeFile(t, home, "config.toml", scope)
 	approveWorkspaceAt(t, home, root)
 	ctrl, err := Build(t.Context(), Options{Home: home, WorkspaceRoot: root, AgentComposition: "builtin:sec-active", resolvedShell: pinnedEffectShell()})
@@ -89,6 +98,22 @@ func runNucleiTurnIn(t *testing.T, scope, args string) ([][]byte, string, string
 		t.Fatalf("provider saw %d requests", len(got))
 	}
 	return got, argsFile, root
+}
+
+// With no authorisation recorded, an in-scope target is refused before nuclei starts,
+// the provider is told why, & the ledger holds the refusal.
+func TestNucleiScanWithoutRecordedAuthorisationNeverRuns(t *testing.T) {
+	got, argsFile, root := runNucleiTurnWith(t, "[sift.nuclei]\nscope = [\"10.20.0.0/24\"]\n", `{"target":"http://10.20.0.5"}`, false)
+	if !bytes.Contains(got[1], []byte("no engagement authorisation is recorded")) {
+		t.Errorf("the provider was not told why the scan was refused:\n%s", got[1])
+	}
+	if _, err := os.Stat(argsFile); err == nil {
+		t.Error("nuclei ran with no authorisation recorded")
+	}
+	ledger, err := os.ReadFile(filepath.Join(root, ".sift", "engagement", "ledger.jsonl"))
+	if err != nil || !bytes.Contains(ledger, []byte(`"authorisation":"no-engagement"`)) {
+		t.Errorf("the refusal is not on the ledger: %v\n%s", err, ledger)
+	}
 }
 
 // An in-scope target is scanned under the real assembly, and what nuclei

@@ -42,7 +42,7 @@ func confinedNuclei(t *testing.T, scope ...string) (*nucleiScanTool, string) {
 		t.Skip("OS sandbox with egress confinement unavailable on this host")
 	}
 	sockets := testenv.TempDir(t)
-	nt := newNucleiScanTool(scannerHost{root: root, sb: spec}, NucleiEndpoint{RateLimit: 20, TemplatesDir: testenv.TempDir(t), Scope: func() []string { return scope },
+	nt := newNucleiScanTool(scannerHost{root: root, sb: spec, eng: testAuthority}, NucleiEndpoint{RateLimit: 20, TemplatesDir: testenv.TempDir(t), Scope: func() []string { return scope },
 		ListenSocket: func(p *egress.Proxy) error { return p.ListenUnix(filepath.Join(sockets, egress.NewToken()+".sock")) }})
 	nt.now = func() time.Time { return time.Date(2026, 12, 12, 8, 0, 0, 0, time.UTC) }
 	return nt, root
@@ -104,7 +104,7 @@ func TestNucleiRefusesBadInputBeforeAnythingRuns(t *testing.T) {
 }
 
 func TestNucleiRefusesToRunUnconfined(t *testing.T) {
-	nt := newNucleiScanTool(scannerHost{root: workspace(t), sb: sandbox.Spec{Mode: "off"}}, NucleiEndpoint{TemplatesDir: testenv.TempDir(t), Scope: func() []string { return []string{"10.20.0.0/24"} }})
+	nt := newNucleiScanTool(scannerHost{root: workspace(t), sb: sandbox.Spec{Mode: "off"}, eng: testAuthority}, NucleiEndpoint{TemplatesDir: testenv.TempDir(t), Scope: func() []string { return []string{"10.20.0.0/24"} }})
 	if _, err := nt.Execute(context.Background(), json.RawMessage(`{"target":"10.20.0.5"}`)); !errors.Is(err, ErrNucleiUnconfined) {
 		t.Fatalf("err = %v, want ErrNucleiUnconfined", err)
 	}

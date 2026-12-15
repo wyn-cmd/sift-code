@@ -23,6 +23,7 @@ type tuiFlags struct {
 	inline, cont     *bool
 	yolo, copy       *bool
 	redact           *bool
+	selfOwned        *bool
 	maxSteps         *int
 	addDirs          []string
 	allowedValues    []string
@@ -46,6 +47,7 @@ func newTUIFlags() *tuiFlags {
 	f.yolo = fs.Bool("yolo", false, "skip approval prompts; the sandbox, network policy and deny rules still apply (alias for --permission-mode bypassPermissions)")
 	fs.BoolVar(f.yolo, "dangerously-skip-permissions", false, "alias for --yolo")
 	f.redact = fs.Bool("redact", false, "enable deterministic secret/PII redaction on tool output before LLM egress")
+	f.selfOwned = fs.Bool("self-owned", false, "start Operator mode (builtin:operator) for systems you own: coding, security & network tools together; asks you to attest ownership once")
 	f.maxSteps = fs.Int("max-steps", 0, "one-off max tool-call rounds (0 = automatic)")
 	fs.StringArrayVar(&f.addDirs, "add-dir", nil, "allow tool access to an additional directory (repeatable)")
 	fs.StringArrayVar(&f.allowedValues, "allowed-tools", nil, "comma or space-separated permission rules to allow")

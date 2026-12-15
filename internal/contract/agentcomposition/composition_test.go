@@ -38,7 +38,7 @@ func TestRevisionCanonicalizesParameterObjects(t *testing.T) {
 
 func TestMinimalTemplateHasNoAutomationOrDelegation(t *testing.T) {
 	definitions := Builtins()
-	if len(definitions) != 6 || definitions[0].ID != BuiltinGeneral || definitions[1].ID != BuiltinMinimal || definitions[2].ID != BuiltinSecTriage || definitions[3].ID != BuiltinNetDiag || definitions[4].ID != BuiltinSecActive || definitions[5].ID != BuiltinNetChange {
+	if len(definitions) != 7 || definitions[6].ID != BuiltinOperator || definitions[0].ID != BuiltinGeneral || definitions[1].ID != BuiltinMinimal || definitions[2].ID != BuiltinSecTriage || definitions[3].ID != BuiltinNetDiag || definitions[4].ID != BuiltinSecActive || definitions[5].ID != BuiltinNetChange {
 		t.Fatalf("built-in modes = %+v", definitions)
 	}
 	minimal := definitions[1]
@@ -80,6 +80,22 @@ func TestHardenedBuiltinsExcludeWriteTools(t *testing.T) {
 
 // Tools that act on live systems belong to exactly one composition each; the
 // read-only ones never gain them.
+func TestOperatorIsTheOnlyCompositionMixingWriteToolsWithActiveScanners(t *testing.T) {
+	if IsHardenedBuiltin(BuiltinOperator) || !IsSiftBuiltin(BuiltinOperator) {
+		t.Fatal("operator keeps file-mutation tools, so it is a sift composition but not a hardened one")
+	}
+	for _, d := range Builtins() {
+		var write, active bool
+		for _, m := range d.Tools.Members {
+			write = write || m.ID == "write_file" || m.ID == "edit_file"
+			active = active || m.ID == "nuclei_scan" || m.ID == "nmap_scan"
+		}
+		if write && active && d.ID != BuiltinOperator {
+			t.Errorf("%s mixes file-mutation tools with active scanners", d.ID)
+		}
+	}
+}
+
 func TestActiveToolsStayInTheirOwnComposition(t *testing.T) {
 	owner := map[string]string{"nuclei_scan": BuiltinSecActive, "nornir_change": BuiltinNetChange}
 	for _, d := range Builtins() {
@@ -88,7 +104,7 @@ func TestActiveToolsStayInTheirOwnComposition(t *testing.T) {
 			for _, m := range d.Tools.Members {
 				has = has || m.ID == name
 			}
-			if has != (d.ID == want) {
+			if has != (d.ID == want || d.ID == BuiltinOperator) {
 				t.Errorf("%s carries %s = %v", d.ID, name, has)
 			}
 		}

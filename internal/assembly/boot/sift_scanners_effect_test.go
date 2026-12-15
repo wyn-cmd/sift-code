@@ -34,7 +34,7 @@ func TestSiftScannerToolsReachProviderOnlyForHardenedCompositions(t *testing.T) 
 	approveWorkspaceAt(t, home, root)
 
 	all := []string{"semgrep_scan", "trivy_scan", "yara_scan", "tshark_inspect", "osquery_query", "gitleaks_scan", "kube_bench", "sigma_check", "ioc_extract", "binary_triage", "crypto_decode", "file_carve", "volatility_inspect",
-		"suzieq_query", "batfish_query", "nuclei_scan", "nornir_get", "nornir_change", "cert_inspect", "report_export"}
+		"suzieq_query", "batfish_query", "nuclei_scan", "nornir_get", "nornir_change", "cert_inspect", "report_export", "nmap_scan", "engagement_request", "pentest_report"}
 	cases := []struct {
 		selection string
 		want      []string
@@ -42,8 +42,9 @@ func TestSiftScannerToolsReachProviderOnlyForHardenedCompositions(t *testing.T) 
 		{"", nil},
 		{"builtin:sec-triage", append(slices.Clone(all[:13]), "cert_inspect", "engagement_log")},
 		{"builtin:net-diag", []string{"trivy_scan", "tshark_inspect", "osquery_query", "ioc_extract", "cert_inspect", "suzieq_query", "batfish_query", "nornir_get"}},
-		{"builtin:sec-active", []string{"semgrep_scan", "trivy_scan", "nuclei_scan", "nmap_scan", "report_export", "engagement_log", "pentest_report"}},
+		{"builtin:sec-active", []string{"semgrep_scan", "trivy_scan", "nuclei_scan", "nmap_scan", "report_export", "engagement_log", "engagement_request", "pentest_report"}},
 		{"builtin:net-change", []string{"suzieq_query", "batfish_query", "nornir_get", "nornir_change"}},
+		{"builtin:operator", all},
 	}
 	for _, c := range cases {
 		ctrl, err := Build(t.Context(), Options{Home: home, WorkspaceRoot: root, AgentComposition: c.selection, resolvedShell: pinnedEffectShell()})

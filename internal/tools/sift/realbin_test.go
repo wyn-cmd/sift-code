@@ -349,7 +349,7 @@ http:
 `})
 	sockets := testenv.TempDir(t)
 	newTool := func(scope []string) *nucleiScanTool {
-		return newNucleiScanTool(scannerHost{root: root, sb: spec}, NucleiEndpoint{RateLimit: 20, TemplatesDir: testenv.TempDir(t),
+		return newNucleiScanTool(scannerHost{root: root, sb: spec, eng: testAuthority}, NucleiEndpoint{RateLimit: 20, TemplatesDir: testenv.TempDir(t),
 			Scope:        func() []string { return scope },
 			ListenSocket: func(p *egress.Proxy) error { return p.ListenUnix(filepath.Join(sockets, egress.NewToken()+".sock")) }})
 	}
@@ -386,7 +386,7 @@ func TestRealBinNmap(t *testing.T) {
 		t.Skip("OS sandbox unavailable")
 	}
 	newTool := func(scope []string) *nmapScanTool {
-		return newNmapScanTool(scannerHost{root: root, sb: spec}, NmapEndpoint{RateLimit: 50, DataDir: ResolveNmapDataDir(os.Getenv),
+		return newNmapScanTool(scannerHost{root: root, sb: spec, eng: testAuthority}, NmapEndpoint{RateLimit: 50, DataDir: ResolveNmapDataDir(os.Getenv),
 			Scope:       func() []string { return scope },
 			HostNetwork: func() bool { return true }})
 	}

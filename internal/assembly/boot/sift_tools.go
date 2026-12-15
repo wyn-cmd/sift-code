@@ -1,6 +1,8 @@
 package boot
 
 import (
+	"slices"
+
 	"reasonix/internal/contract/config"
 	"reasonix/internal/contract/tool"
 	"reasonix/internal/safety/sandbox"
@@ -29,8 +31,9 @@ func registerSift(reg *tool.Registry, cfg *config.Config, root string, bash sand
 		Engagement: sift.EngagementEndpoint{Settings: func() sift.EngagementSettings {
 			e := config.LoadForEdit(roots.UserConfigPath()).Sift.Engagement
 			return sift.EngagementSettings{Name: e.Name, Client: e.Client, Reference: e.Reference, AuthorisedBy: e.AuthorisedBy,
-				Tester: e.Tester, WindowStart: e.WindowStart, WindowEnd: e.WindowEnd, ReportTemplate: e.ReportTemplate}
-		}},
+				Tester: e.Tester, WindowStart: e.WindowStart, WindowEnd: e.WindowEnd, ReportTemplate: e.ReportTemplate,
+				SelfOwned: e.SelfOwned, Scope: slices.Clone(e.Scope)}
+		}, Record: func(r sift.EngagementRecord) error { return recordEngagement(roots.UserConfigPath(), r) }},
 		Nornir: sift.NornirEndpoint{Python: nr.Python, CredentialHint: userEnv + " and " + passEnv + " (and " + secretEnv + " for an enable secret)",
 			Scope: func() []string { return config.LoadForEdit(roots.UserConfigPath()).Sift.Nornir.Scope },
 			Credentials: func() (sift.NornirCredentials, bool) {
@@ -48,4 +51,13 @@ func registerSift(reg *tool.Registry, cfg *config.Config, root string, bash sand
 			SymbolsDir: cfg.Sift.Volatility.SymbolsDir,
 		},
 	})
+}
+
+// recordEngagement saves a form the user filled in. Blank optional fields keep what is already recorded.
+func recordEngagement(path string, r sift.EngagementRecord) error {
+	unlock := config.LockUserConfigEdits()
+	defer unlock()
+	cfg := config.LoadForEdit(path)
+	cfg.Sift.Engagement.Record(r.SelfOwned, r.Reference, r.AuthorisedBy, r.Client, r.Name)
+	return cfg.SaveTo(path)
 }

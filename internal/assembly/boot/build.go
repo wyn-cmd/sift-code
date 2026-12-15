@@ -369,7 +369,7 @@ func (b *builder) wireTools() error {
 	addBuiltins(t.reg, cfg.Tools.Enabled, env.writeRoots, env.bash, env.bashTimeout, env.search, b.stderr, root, b.proxy, env.forbidReadRoots, env.readRoots, env.readPaths, env.sessionGuard, env.managedConfig, opts.FileOverlay, opts.TerminalRunner, env.sessionTemp, b.fileWriteReceipt)
 	addViewImage(t.reg, cfg, b.model.entry, env, root)
 	addPresentFiles(t.reg, cfg, env, root)
-	if b.isHardenedComposition() {
+	if agentcomposition.IsSiftBuiltin(b.activeCompositionID()) {
 		registerSift(t.reg, cfg, root, env.bash, b.roots)
 	}
 	bindFileViews(t.reg, cfg.Tools.ChangedFilesProtected())
@@ -556,10 +556,6 @@ func (b *builder) activeCompositionID() string {
 	return b.opts.AgentComposition
 }
 
-func (b *builder) isHardenedComposition() bool {
-	return agentcomposition.IsHardenedBuiltin(b.activeCompositionID())
-}
-
 func (b *builder) egressRedactor() *secrets.EgressRedactor {
 	enabled := false
 	if b.opts.RedactOverride != nil {
@@ -571,7 +567,7 @@ func (b *builder) egressRedactor() *secrets.EgressRedactor {
 		case "off":
 			enabled = false
 		default: // "auto"
-			enabled = b.isHardenedComposition()
+			enabled = agentcomposition.IsSiftBuiltin(b.activeCompositionID())
 		}
 	}
 	return secrets.NewEgressRedactor(enabled, secrets.EgressRedactionOptions{

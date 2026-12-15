@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"net"
+	"slices"
 
 	"reasonix/internal/contract/tool"
 )
@@ -15,6 +16,7 @@ const (
 	authDenied        = "denied"
 	authNoApprover    = "no-approver"
 	authOutsideWindow = "outside-window"
+	authNoEngagement  = "no-engagement"
 )
 
 const ledgerScopeCap = 25
@@ -35,14 +37,22 @@ func authoriseScan(ctx context.Context, a scanAuth, scope []string, rate int, ho
 		return led.append(LedgerEntry{Kind: LedgerAuth, Tool: a.scanner, Subject: host, Outcome: outcome, Auth: auth, Detail: detail,
 			Scope: capStrings(scope, ledgerScopeCap), Addresses: addressList(ips)})
 	}
-	if err := a.h.eng.get().CheckWindow(a.h.now()); err != nil {
+	eng := a.h.eng.get()
+	scope = append(slices.Clone(scope), eng.Scope...)
+	if err := eng.CheckAuthorised(); err != nil {
+		if rerr := record(authNoEngagement, "refused", err.Error()); rerr != nil {
+			return rerr
+		}
+		return err
+	}
+	if err := eng.CheckWindow(a.h.now()); err != nil {
 		if rerr := record(authOutsideWindow, "refused", err.Error()); rerr != nil {
 			return rerr
 		}
 		return err
 	}
 	if scopeCovers(scope, host, ips) {
-		return record(authInScope, "granted", "")
+		return record(authInScope, "granted", eng.Authority())
 	}
 	approver, ok := tool.ActiveScanApproverFrom(ctx)
 	if !ok {
@@ -65,7 +75,7 @@ func authoriseScan(ctx context.Context, a scanAuth, scope []string, rate int, ho
 		}
 		return fmt.Errorf("%w: %s", a.denied, host)
 	}
-	return record(authApproved, "granted", "approved by the user for "+profile)
+	return record(authApproved, "granted", "approved by the user for "+profile+"; "+eng.Authority())
 }
 
 func capStrings(s []string, n int) []string {

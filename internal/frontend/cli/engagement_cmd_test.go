@@ -20,6 +20,39 @@ func runEngagement(t *testing.T, args ...string) (int, string, string) {
 	return code, out.String(), errb.String()
 }
 
+func TestEngagementSelfOwnedAndSharedScopeAreUserEditable(t *testing.T) {
+	t.Setenv("REASONIX_HOME", testenv.TempDir(t))
+	if code, _, e := runEngagement(t, "set", "self_owned", "maybe"); code != 2 || !strings.Contains(e, "true or false") {
+		t.Fatalf("a bad self_owned value: exit %d: %s", code, e)
+	}
+	if code, _, e := runEngagement(t, "set", "self_owned", "true"); code != 0 {
+		t.Fatalf("exit %d: %s", code, e)
+	}
+	if code, _, e := runEngagement(t, "scope", "add", "10.20.0.0/24", "*.lab.example.com"); code != 0 {
+		t.Fatalf("scope add exit %d: %s", code, e)
+	}
+	e := config.LoadForEdit(config.UserConfigPath()).Sift.Engagement
+	if !e.SelfOwned || len(e.Scope) != 2 {
+		t.Fatalf("saved %+v", e)
+	}
+	_, status, _ := runEngagement(t, "status")
+	for _, want := range []string{"self_owned:", "authorisation: self-owned", "shared 2 entries"} {
+		if !strings.Contains(status, want) {
+			t.Errorf("status lacks %q:\n%s", want, status)
+		}
+	}
+	if code, _, _ := runEngagement(t, "scope", "remove", "10.20.0.0/24"); code != 0 || len(config.LoadForEdit(config.UserConfigPath()).Sift.Engagement.Scope) != 1 {
+		t.Fatal("scope remove did not remove the entry")
+	}
+	if code, _, _ := runEngagement(t, "scope", "add", "0.0.0.0/0"); code == 0 {
+		t.Fatal("a scope entry covering every address was accepted")
+	}
+	runEngagement(t, "set", "self_owned", "false")
+	if _, status, _ := runEngagement(t, "status"); !strings.Contains(status, "authorisation: MISSING") {
+		t.Errorf("status must say scans are refused when nothing is recorded:\n%s", status)
+	}
+}
+
 func TestEngagementSetClearAndStatus(t *testing.T) {
 	t.Setenv("REASONIX_HOME", testenv.TempDir(t))
 	if code, _, e := runEngagement(t, "set", "client", "Acme", "Pte", "Ltd"); code != 0 {

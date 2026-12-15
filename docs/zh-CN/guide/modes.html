@@ -132,6 +132,10 @@ sift-code run --agent-composition builtin:sec-triage &quot;triage logs/&quot;</c
 <dl class="ref-meta"><dt>sift 工具</dt><dd><a href="./tools-native.html#secret_scan"><code>secret_scan</code></a>、<a href="./tools-native.html#config_audit"><code>config_audit</code></a>、<a href="./tools-native.html#net_calc"><code>net_calc</code></a>、<a href="./tools-native.html#net_config_lint"><code>net_config_lint</code></a>、<a href="./tools-scanners.html#sift_tool"><code>sift_tool</code></a>、<a href="./tools-live.html#suzieq_query"><code>suzieq_query</code></a>、<a href="./tools-live.html#batfish_query"><code>batfish_query</code></a>、<a href="./tools-active.html#nornir_get"><code>nornir_get</code></a>、<a href="./tools-active.html#nornir_change"><code>nornir_change</code></a></dd>
 <dt>核心工具</dt><dd><code>read_file</code>、<code>grep</code>、<code>glob</code>、<code>ls</code>、<code>code_index</code>、<code>bash</code>、<code>bash_output</code>、<code>kill_shell</code>、<code>wait</code>、<code>context_budget</code>、<code>recall</code>、<code>todo_write</code>、<code>complete_step</code>、<code>update_goal</code>、<code>web_fetch</code></dd></dl>
 
+<h2 id="operator"><code>builtin:operator</code><a class="anchor" href="#operator" aria-hidden="true" tabindex="-1"></a></h2>
+<p>在同一个会话中使用编码、安全与网络工具，适用于你拥有或获授权测试的系统。用 <code>sift-code --self-owned</code> 或 <code>--agent-composition builtin:operator</code> 启动。</p>
+<ul><li><strong>启动。</strong> 使用 <code>--self-owned</code> 时，sift-code 会在会话打开前于终端向你询问一次：你的姓名，以及请你输入 <code>yes</code> 确认目标属于你自己。姓名留空或给出其他答案都会退出，且不记录任何内容。如果已经记录了编号与授权人，或此前已有声明，则只显示而不再询问。<code>--self-owned</code> 不能与其他 <code>--agent-composition</code> 同时使用。</li><li><strong>能做什么。</strong> 包含 <a href="#sec-triage">sec-triage</a>、<a href="#net-diag">net-diag</a>、<a href="#sec-active">sec-active</a> 与 <a href="#net-change">net-change</a> 的全部工具，外加通用的文件编辑与 shell 工具。工具列表固定，因此保留在缓存的提示前缀中；工具模式约占 14,700 个 token，普通会话约为 4,800，且普通会话不受影响。</li><li><strong>仍会询问你的事。</strong> 与其他模式一样，每个有风险的操作。范围之外的目标需要你重新确认，你可以拒绝。Nornir 变更每次都会向你展示每台设备的差异。任何审批模式（包括 YOLO）都不能代答主动扫描或设备变更的提示。</li><li><strong>它不做什么。</strong> <code>--self-owned</code> 不会把任何目标加入范围，也不会打开测试时间窗口。范围列表、时间窗口以及 <code>nmap_scan</code> 的主机网络选择加入，与 sec-active 中完全一致。它不构造漏洞利用载荷，也不自行采取防御动作：封禁地址或修改防火墙要通过 shell，并像其他命令一样经过审批。</li></ul>
+<div class="callout callout-warn"><span class="callout-title">它不是只读的</span><p>加固模式不向模型提供文件编辑工具，操作员模式则不然：经你批准后，模型可以修改文件并运行命令。机密与个人数据在到达模型之前仍会被脱敏。项目账本记录 sift 工具做了什么，而不记录 shell 命令做了什么，所以请让智能体说明它运行过什么。</p></div>
 <h2 id="custom-modes">自定义模式<a class="anchor" href="#custom-modes" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>组合也可以来自你的用户配置（<code>user:</code> ID）或项目（<code>project:</code> ID），并以同样方式传给 <code>--agent-composition</code>。安全策略（审批模式、沙盒、拒绝规则）独立于组合之外，因此组合无法放宽它。</p>
 
@@ -152,6 +156,7 @@ sift-code run --agent-composition builtin:sec-triage &quot;triage logs/&quot;</c
           <li><a class="toc-h2" href="#net-diag">builtin:net-diag</a></li>
           <li><a class="toc-h2" href="#sec-active">builtin:sec-active</a></li>
           <li><a class="toc-h2" href="#net-change">builtin:net-change</a></li>
+          <li><a class="toc-h2" href="#operator">builtin:operator</a></li>
           <li><a class="toc-h2" href="#custom-modes">自定义模式</a></li>
         </ul>
     </aside>

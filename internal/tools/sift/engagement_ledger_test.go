@@ -184,7 +184,7 @@ func TestAuthorisationDecisionsAreRecordedBeforeTheyAreReturned(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			root := workspace(t)
 			ctx, _ := tc.ctx()
-			err := authoriseScan(ctx, authFor(root, EngagementSettings{Name: "Acme external"}, now), tc.scope, 20, "app.example.com", ip, "web")
+			err := authoriseScan(ctx, authFor(root, EngagementSettings{Name: "Acme external", Reference: "SOW-1", AuthorisedBy: "A. Client"}, now), tc.scope, 20, "app.example.com", ip, "web")
 			if !errors.Is(err, tc.wantErr) && !(tc.wantErr == nil && err == nil) {
 				t.Fatalf("err = %v, want %v", err, tc.wantErr)
 			}
@@ -198,7 +198,7 @@ func TestAuthorisationDecisionsAreRecordedBeforeTheyAreReturned(t *testing.T) {
 
 func TestScanIsRefusedOutsideTheTestingWindowEvenInScope(t *testing.T) {
 	ip := []net.IP{net.ParseIP("10.20.0.5")}
-	eng := EngagementSettings{WindowStart: "2026-12-15", WindowEnd: "2026-12-16"}
+	eng := EngagementSettings{Reference: "SOW-1", AuthorisedBy: "A. Client", WindowStart: "2026-12-15", WindowEnd: "2026-12-16"}
 	for name, tc := range map[string]struct {
 		now  time.Time
 		want bool
