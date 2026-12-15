@@ -10,7 +10,6 @@ import (
 	"testing"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/platform/openwith"
 )
 
 func TestAddWorktreeReturnsTheSelectedCheckoutWhileGroupingItsProject(t *testing.T) {
@@ -68,30 +67,6 @@ func TestSourceAliasKeepsPhysicalSourceAndAliasHistoryInTheGroupedProject(t *tes
 		if resp.StatusCode != http.StatusNoContent && resp.StatusCode != http.StatusOK {
 			t.Fatalf("grouped session cannot be renamed: %d", resp.StatusCode)
 		}
-	}
-}
-
-func TestOpenWithProtectsImplicitSourceCheckoutForBothDiscoveryAndLaunch(t *testing.T) {
-	root, copy := projectWithWorktree(t)
-	rememberWorkspace(copy)
-	calls := stubOpenWith(t, nil)
-	var discoveryRoots []string
-	openWithList = func(roots []string) []openwith.Status {
-		discoveryRoots = slices.Clone(roots)
-		return []openwith.Status{}
-	}
-	h := NewHub(HubOptions{})
-	rec := httptest.NewRecorder()
-	h.openWithTargets(rec, httptest.NewRequest(http.MethodGet, "/host/open-with", nil))
-	if !slices.Contains(discoveryRoots, root) || !slices.Contains(discoveryRoots, copy) {
-		t.Errorf("discovery may trust a program inside an implicit checkout: %v", discoveryRoots)
-	}
-	rec = postOpenWith(h, `{"id":"vscode","root":`+jsonString(root)+`}`, t.Context())
-	if rec.Code != http.StatusOK || len(*calls) != 1 {
-		t.Fatalf("cannot open grouped source: status=%d, calls=%+v", rec.Code, *calls)
-	}
-	if !slices.Contains((*calls)[0].forbidden, root) || !slices.Contains((*calls)[0].forbidden, copy) {
-		t.Fatalf("launch may trust a program inside an implicit checkout: %v", (*calls)[0].forbidden)
 	}
 }
 

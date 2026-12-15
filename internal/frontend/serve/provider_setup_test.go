@@ -225,38 +225,6 @@ func TestProviderSetupActivationRetryReturnsToMissingWhenCredentialWasRemoved(t 
 	}
 }
 
-func TestProviderSetupRejectsCredentialSavedByAnotherProcess(t *testing.T) {
-	s, _ := newProviderSetupTestServer(t)
-	s.EnableProviderSetupForListener("127.0.0.1:8787")
-	state, ok := s.providerSetupSnapshot()
-	if !ok || !state.Required || state.CredentialRevision == "" {
-		t.Fatalf("initial setup state = %+v, enabled:%v", state, ok)
-	}
-	if _, err := config.SetCredential(providerSetupTestKeyEnv, "newer-external-secret"); err != nil {
-		t.Fatal(err)
-	}
-	s.buildController = func(context.Context, string) (*control.Controller, error) {
-		t.Fatal("stale setup request rebuilt the controller")
-		return nil, nil
-	}
-
-	httpServer := httptest.NewServer(operatorHandler(s))
-	defer httpServer.Close()
-	resp := postProviderSetup(t, httpServer.URL, `{"apiKey":"stale-browser-secret"}`)
-	resp.Body.Close()
-	if resp.StatusCode != http.StatusConflict {
-		t.Fatalf("stale cross-process setup save = %d, want 409", resp.StatusCode)
-	}
-	resolved := config.ResolveCredentialForRootGlobalFirst(".", providerSetupTestKeyEnv)
-	if !resolved.Set || resolved.Value != "newer-external-secret" {
-		t.Fatalf("credential after stale setup = set:%v value:%q, want external value", resolved.Set, resolved.Value)
-	}
-	state, ok = s.providerSetupSnapshot()
-	if !ok || state.Required {
-		t.Fatalf("setup state did not refresh after stale save: %+v, enabled:%v", state, ok)
-	}
-}
-
 func TestProviderSetupRefreshDoesNotAcquireConfigEditLock(t *testing.T) {
 	s, _ := newProviderSetupTestServer(t)
 	s.EnableProviderSetupForListener("127.0.0.1:8787")

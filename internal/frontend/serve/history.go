@@ -77,10 +77,6 @@ type historyMessage struct {
 	OutputDiff bool `json:"outputDiff,omitempty"`
 }
 
-func historyMessages(msgs []provider.Message) []historyMessage {
-	return historyMessagesWith(msgs, nil)
-}
-
 // historyMessagesWith also names the stored attachments each user message
 // references, through the host's resolver.
 func historyMessagesWith(msgs []provider.Message, attachments func(string) []event.Attachment) []historyMessage {
@@ -280,4 +276,8 @@ func markHistoryDiffs(msgs []historyMessage, enabled bool) {
 			m.OutputDiff = diff.IsUnifiedDiff(m.Content)
 		}
 	}
+}
+
+func historyMessages(msgs []provider.Message) []historyMessage {
+	return historyMessagesWith(msgs, nil)
 }

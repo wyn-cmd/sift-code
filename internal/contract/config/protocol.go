@@ -2,7 +2,6 @@
 package config
 
 import (
-	"slices"
 	"strings"
 )
 
@@ -78,11 +77,6 @@ func AnswersFor(kind string) Answers {
 	return AnswersChat
 }
 
-// Protocols returns the wire formats a chooser may offer, in display order.
-func Protocols() []Protocol {
-	return slices.Clone(protocols)
-}
-
 // CanListModels reports whether an endpoint of this entry's wire has a model
 // listing to read. An unknown kind keeps the control it always had.
 func CanListModels(e *ProviderEntry) bool {
@@ -107,12 +101,6 @@ func ProtocolFor(kind string) (Protocol, bool) {
 	return Protocol{}, false
 }
 
-// SupportedProviderKind reports whether a kind names a wire Reasonix speaks.
-func SupportedProviderKind(kind string) bool {
-	_, ok := ProtocolFor(kind)
-	return ok
-}
-
 // ProtocolsDiscoveredAs returns the kinds an endpoint answering under this
 // listing shape may be driven with. A listing proves the account and the model
 // ids, never which chat contract lives at the base URL, so the alternatives are
@@ -129,14 +117,4 @@ func ProtocolsDiscoveredAs(kind string) []string {
 		}
 	}
 	return out
-}
-
-// ProtocolAnswerMatches reports whether a probe result is consistent with the
-// kind an entry declares. Sharing a listing shape is the whole test: a
-// Responses entry answers the OpenAI listing, and calling that a mismatch would
-// warn about a gateway that never changed.
-func ProtocolAnswerMatches(declared, probed string) bool {
-	want, ok := ProtocolFor(declared)
-	got, found := ProtocolFor(probed)
-	return ok && found && want.Discovery == got.Discovery
 }

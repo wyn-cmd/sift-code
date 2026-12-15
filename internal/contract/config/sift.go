@@ -13,6 +13,8 @@ type SiftConfig struct {
 	SuzieQ     SuzieQConfig     `toml:"suzieq"`
 	Batfish    BatfishConfig    `toml:"batfish"`
 	Nuclei     NucleiConfig     `toml:"nuclei"`
+	Nmap       NmapConfig       `toml:"nmap"`
+	Engagement EngagementConfig `toml:"engagement"`
 	Nornir     NornirConfig     `toml:"nornir"`
 	Intel      IntelConfig      `toml:"intel"`
 	Volatility VolatilityConfig `toml:"volatility"`
@@ -90,6 +92,77 @@ func (n NucleiConfig) RateLimitOr() int {
 	return n.RateLimit
 }
 
+// NmapConfig bounds nmap_scan. Scope lists the hosts, *.domains, addresses
+// and CIDRs a scan may reach without asking; anything else needs a person.
+type NmapConfig struct {
+	Scope     []string `toml:"scope"`
+	RateLimit int      `toml:"rate_limit"`
+	// HostNetwork lets nmap use the host network, which a connect scan needs; false refuses every scan.
+	HostNetwork bool `toml:"host_network"`
+}
+
+// RateLimitOr is connection attempts per second, 100 by default and never above 1000.
+func (n NmapConfig) RateLimitOr() int {
+	switch {
+	case n.RateLimit <= 0:
+		return 100
+	case n.RateLimit > 1000:
+		return 1000
+	}
+	return n.RateLimit
+}
+
+// EngagementConfig describes the authorised test. The window is enforced: an
+// active scan outside it is refused. The rest is recorded & printed in reports.
+type EngagementConfig struct {
+	Name         string `toml:"name"`
+	Client       string `toml:"client"`
+	Reference    string `toml:"reference"`
+	AuthorisedBy string `toml:"authorised_by"`
+	Tester       string `toml:"tester"`
+	WindowStart  string `toml:"window_start"`
+	WindowEnd    string `toml:"window_end"`
+	// ReportTemplate is the visual template of a pentest report: classic, modern, midnight or mono.
+	ReportTemplate string `toml:"report_template"`
+}
+
+// EngagementFields lists the keys of [sift.engagement] in display order.
+var EngagementFields = []string{"name", "client", "reference", "authorised_by", "tester", "window_start", "window_end", "report_template"}
+
+// Field returns a pointer to the named key, or nil for an unknown one.
+func (e *EngagementConfig) Field(key string) *string {
+	switch key {
+	case "name":
+		return &e.Name
+	case "client":
+		return &e.Client
+	case "reference":
+		return &e.Reference
+	case "authorised_by":
+		return &e.AuthorisedBy
+	case "tester":
+		return &e.Tester
+	case "window_start":
+		return &e.WindowStart
+	case "window_end":
+		return &e.WindowEnd
+	case "report_template":
+		return &e.ReportTemplate
+	}
+	return nil
+}
+
+// ScanScope is the scope list an active scanner reads, or nil for a tool without one.
+func (s *SiftConfig) ScanScope(scanner string) *[]string {
+	switch scanner {
+	case "nuclei_scan":
+		return &s.Nuclei.Scope
+	case "nmap_scan":
+		return &s.Nmap.Scope
+	}
+	return nil
+}
+
 // BatfishConfig shapes the local Batfish container batfish_query starts. The
 // container always publishes on 127.0.0.1; only the port is the user's to move.
 type BatfishConfig struct {
@@ -134,6 +207,7 @@ func (s SuzieQConfig) TLSVerified() bool { return s.VerifyTLS == nil || *s.Verif
 
 func cloneSift(s SiftConfig) SiftConfig {
 	s.Nuclei.Scope = slices.Clone(s.Nuclei.Scope)
+	s.Nmap.Scope = slices.Clone(s.Nmap.Scope)
 	s.Nornir.Scope = slices.Clone(s.Nornir.Scope)
 	if s.SuzieQ.VerifyTLS != nil {
 		v := *s.SuzieQ.VerifyTLS
@@ -163,6 +237,26 @@ func renderSift(b *strings.Builder, s SiftConfig) {
 		writeStringList(b, "scope", n.Scope)
 		if n.RateLimit != 0 {
 			fmt.Fprintf(b, "rate_limit = %d\n", n.RateLimit)
+		}
+		b.WriteString("\n")
+	}
+	if n := s.Nmap; len(n.Scope) > 0 || n.RateLimit != 0 || n.HostNetwork {
+		b.WriteString("[sift.nmap]   # targets nmap_scan may reach without asking, user/global only\n")
+		writeStringList(b, "scope", n.Scope)
+		if n.RateLimit != 0 {
+			fmt.Fprintf(b, "rate_limit = %d\n", n.RateLimit)
+		}
+		if n.HostNetwork {
+			b.WriteString("host_network = true\n")
+		}
+		b.WriteString("\n")
+	}
+	if e := s.Engagement; e != (EngagementConfig{}) {
+		b.WriteString("[sift.engagement]   # the authorised test: window is enforced, the rest is recorded in reports, user/global only\n")
+		for _, k := range EngagementFields {
+			if v := *e.Field(k); v != "" {
+				fmt.Fprintf(b, "%s = %q\n", k, v)
+			}
 		}
 		b.WriteString("\n")
 	}
@@ -233,6 +327,12 @@ func (h heldScope) narrowSift(c *Config) {
 	}
 	if !reflect.DeepEqual(c.Sift.Nuclei, h.sift.Nuclei) {
 		c.ignoreProject("sift.nuclei", fmt.Sprintf("scope=%q", c.Sift.Nuclei.Scope), ProjectUserOnly)
+	}
+	if !reflect.DeepEqual(c.Sift.Nmap, h.sift.Nmap) {
+		c.ignoreProject("sift.nmap", fmt.Sprintf("scope=%q host_network=%v", c.Sift.Nmap.Scope, c.Sift.Nmap.HostNetwork), ProjectUserOnly)
+	}
+	if c.Sift.Engagement != h.sift.Engagement {
+		c.ignoreProject("sift.engagement", fmt.Sprintf("name=%q", c.Sift.Engagement.Name), ProjectUserOnly)
 	}
 	if !reflect.DeepEqual(c.Sift.Nornir, h.sift.Nornir) {
 		c.ignoreProject("sift.nornir", fmt.Sprintf("scope=%q python=%q", c.Sift.Nornir.Scope, c.Sift.Nornir.Python), ProjectUserOnly)

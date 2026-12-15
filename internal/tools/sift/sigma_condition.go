@@ -42,8 +42,6 @@ func (x sigmaExpr) eval(searches map[string]sigmaSearch, e sigmaEvent) bool {
 	return false
 }
 
-var errSigmaAggregation = errors.New("aggregations after | are not supported; express counts as a Sigma correlation rule")
-
 type condParser struct {
 	toks  []string
 	pos   int
@@ -51,11 +49,22 @@ type condParser struct {
 }
 
 // parseCondition parses and/or/not, parentheses, "1 of X*", "all of X*", and
-// "them", checking every reference against the rule's search identifiers.
-func parseCondition(s string, names []string) (sigmaExpr, error) {
-	if strings.Contains(s, "|") {
-		return sigmaExpr{}, errSigmaAggregation
+// "them", checking every reference against the rule's search identifiers. Text
+// after the first | is a legacy aggregation, returned separately.
+func parseCondition(s string, names []string) (sigmaExpr, *sigmaAgg, error) {
+	s, aggText, hasAgg := strings.Cut(s, "|")
+	var agg *sigmaAgg
+	if hasAgg {
+		var err error
+		if agg, err = parseSigmaAggregation(aggText); err != nil {
+			return sigmaExpr{}, nil, err
+		}
 	}
+	x, err := parseBoolCondition(s, names)
+	return x, agg, err
+}
+
+func parseBoolCondition(s string, names []string) (sigmaExpr, error) {
 	s = strings.NewReplacer("(", " ( ", ")", " ) ").Replace(s)
 	p := &condParser{toks: strings.Fields(s), names: names}
 	if len(p.toks) == 0 {

@@ -9,13 +9,15 @@ import (
 )
 
 // Endpoints is what each live-system tool may reach: suzieq_query only the
-// configured server, batfish_query only its loopback container, nuclei_scan only
+// configured server, batfish_query only its loopback container, nuclei_scan and nmap_scan only
 // targets in scope or approved, the Nornir tools only devices in scope, and the
 // intel readers only the local feed cache.
 type Endpoints struct {
 	SuzieQ     SuzieQEndpoint
 	Batfish    BatfishEndpoint
 	Nuclei     NucleiEndpoint
+	Engagement EngagementEndpoint
+	Nmap       NmapEndpoint
 	Nornir     NornirEndpoint
 	Intel      IntelEndpoint
 	Trivy      TrivyEndpoint
@@ -29,33 +31,39 @@ func Register(reg *tool.Registry, workspaceRoot string, sb sandbox.Spec, ep Endp
 		return
 	}
 	root := filepath.Clean(workspaceRoot)
-	reg.Add(newSecretScanTool(root))
-	reg.Add(newLogTriageTool(root))
-	reg.Add(newConfigAuditTool(root))
-	scanners := scannerHost{root: root, sb: sb}
-	reg.Add(newCLIBridgeTool(scanners))
-	reg.Add(newNetCalcTool())
-	reg.Add(newNetConfigLintTool(root))
-	reg.Add(newPcapInspectTool(root))
-	reg.Add(newSemgrepScanTool(scanners))
-	reg.Add(newTrivyScanTool(scanners, ep.Intel, ep.Trivy))
-	reg.Add(newYaraScanTool(scanners))
-	reg.Add(newTsharkInspectTool(scanners))
-	reg.Add(newOsqueryQueryTool(scanners))
-	reg.Add(newGitleaksScanTool(scanners))
-	reg.Add(newKubeBenchTool(scanners))
-	reg.Add(newSigmaCheckTool(root))
-	reg.Add(newIOCExtractTool(root, ep.Intel))
-	reg.Add(newBinaryTriageTool(root))
-	reg.Add(newCryptoDecodeTool(root))
-	reg.Add(newFileCarveTool(root))
-	reg.Add(newSuzieQQueryTool(ep.SuzieQ))
-	reg.Add(newBatfishQueryTool(root, ep.Batfish))
-	reg.Add(newNucleiScanTool(scanners, ep.Nuclei))
+	add := func(t tool.Tool) { reg.Add(ledgered{Tool: t, root: root, eng: ep.Engagement}) }
+	add(newSecretScanTool(root))
+	add(newLogTriageTool(root))
+	add(newConfigAuditTool(root))
+	scanners := scannerHost{root: root, sb: sb, eng: ep.Engagement}
+	add(newCLIBridgeTool(scanners))
+	add(newNetCalcTool())
+	add(newNetConfigLintTool(root))
+	add(newPcapInspectTool(root))
+	add(newSemgrepScanTool(scanners))
+	add(newTrivyScanTool(scanners, ep.Intel, ep.Trivy))
+	add(newYaraScanTool(scanners))
+	add(newTsharkInspectTool(scanners))
+	add(newOsqueryQueryTool(scanners))
+	add(newGitleaksScanTool(scanners))
+	add(newKubeBenchTool(scanners))
+	add(newSigmaCheckTool(root))
+	add(newIOCExtractTool(root, ep.Intel))
+	add(newBinaryTriageTool(root))
+	add(newCryptoDecodeTool(root))
+	add(newFileCarveTool(root))
+	add(newCertInspectTool(root))
+	add(newReportExportTool(root))
+	add(newPentestReportTool(root, ep.Engagement))
+	add(newSuzieQQueryTool(ep.SuzieQ))
+	add(newBatfishQueryTool(root, ep.Batfish))
+	add(newNucleiScanTool(scanners, ep.Nuclei))
+	add(newNmapScanTool(scanners, ep.Nmap))
 	nornir := nornirHost{h: scanners, ep: ep.Nornir}
-	reg.Add(newNornirGetTool(nornir))
-	reg.Add(newNornirChangeTool(nornir))
-	reg.Add(newVolatilityInspectTool(root, ep.Volatility))
+	add(newNornirGetTool(nornir))
+	add(newNornirChangeTool(nornir))
+	add(newVolatilityInspectTool(root, ep.Volatility))
+	reg.Add(newEngagementLogTool(root))
 }
 
 // resolveConfinedPath resolves rel (or abs) inside workspaceRoot and rejects traversal outside it.

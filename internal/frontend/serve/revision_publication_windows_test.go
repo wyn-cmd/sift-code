@@ -1,12 +1,13 @@
 package serve
 
 import (
-	"golang.org/x/sys/windows"
 	"net/http"
 	"path/filepath"
 	"reasonix/internal/base/testenv"
 	"reasonix/internal/ext/pluginpkg"
 	"testing"
+
+	"golang.org/x/sys/windows"
 )
 
 func TestRevisionPublicationCauseReachesHTTP(t *testing.T) {

@@ -8,7 +8,6 @@ import (
 	"testing"
 
 	"reasonix/internal/contract/config"
-	"reasonix/internal/session/control"
 )
 
 // The line a Windows user writes by hand, and the file it leaves unreadable.
@@ -55,67 +54,5 @@ func TestASaveIntoAnUnreadableConfigRefusesWithOneCode(t *testing.T) {
 		if repair, _ := body.Params["repair"].(string); repair == "" {
 			t.Fatalf("params = %v, want the repair to offer", body.Params)
 		}
-	}
-}
-
-// The panel asks before it tries: showing recovered values without saying so is
-// what made the screen a lie until someone touched it.
-func TestTheProblemIsReadableBeforeAnythingIsSaved(t *testing.T) {
-	s := newProviderEditServer(t)
-	s.AllowProviderEdit()
-	breakUserConfig(t)
-	srv := httptest.NewServer(operatorHandler(s))
-	defer srv.Close()
-
-	problem := readJSON[*control.ConfigProblem](t, srv.URL, "/config/problem")
-	if problem == nil || problem.Line != brokenLine {
-		t.Fatalf("problem = %+v, want the offending line", problem)
-	}
-	if problem.Recovered == "" {
-		t.Fatalf("problem = %+v, want it to say which values are on screen", problem)
-	}
-}
-
-func TestRepairingTheFileLetsSettingsSaveAgain(t *testing.T) {
-	s := newProviderEditServer(t)
-	s.AllowProviderEdit()
-	breakUserConfig(t)
-	srv := httptest.NewServer(operatorHandler(s))
-	defer srv.Close()
-
-	resp := postProvider(t, srv.URL, "/config/repair", "")
-	got, _ := readAllString(resp)
-	resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		t.Fatalf("POST /config/repair = %d: %s", resp.StatusCode, got)
-	}
-
-	saved := postProvider(t, srv.URL, "/sandbox", `{"bash":"off","network":true,"allowWrite":[]}`)
-	body, _ := readAllString(saved)
-	saved.Body.Close()
-	if saved.StatusCode != http.StatusOK {
-		t.Fatalf("POST /sandbox after repair = %d: %s", saved.StatusCode, body)
-	}
-	if problem := readJSON[*control.ConfigProblem](t, srv.URL, "/config/problem"); problem != nil {
-		t.Fatalf("problem after repair = %+v, want none", problem)
-	}
-}
-
-// The offending line is the file as written, and the line that stopped the
-// parser may be the one holding a key. A server that does not let its client
-// edit its config does not hand out its contents either.
-func TestTheOffendingLineIsNotHandedToAnUngrantedClient(t *testing.T) {
-	s := newProviderEditServer(t)
-	breakUserConfig(t)
-	srv := httptest.NewServer(operatorHandler(s))
-	defer srv.Close()
-
-	resp, err := http.Get(srv.URL + "/config/problem")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusForbidden {
-		t.Fatalf("GET /config/problem without the grant = %d, want 403", resp.StatusCode)
 	}
 }

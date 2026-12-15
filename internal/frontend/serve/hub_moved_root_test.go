@@ -6,46 +6,9 @@ import (
 	"testing"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/contract/config"
 	"reasonix/internal/contract/provider"
 	"reasonix/internal/state/sessionstore"
-	"reasonix/internal/state/storage"
 )
-
-// A session path the window remembered before the state root moved still names
-// the same conversation: it has to open, not answer session.unknown.
-func TestASessionPathFromBeforeAStateRootMoveStillOpens(t *testing.T) {
-	root := testenv.TempDir(t)
-	writeServeModelConfig(t)
-	closeSharedCatalogsOnCleanup(t)
-	h := NewHub(HubOptions{ProviderResolver: homeResolver()})
-	defer h.Shutdown()
-	oldPath := filepath.Join(SessionDirFor(root), "20261001-120000.jsonl")
-	s := sessionstore.NewSession("system")
-	s.Add(provider.Message{Role: provider.RoleUser, Content: "before the move"})
-	s.Add(provider.Message{Role: provider.RoleAssistant, Content: "an answer"})
-	if err := s.SaveSnapshot(oldPath); err != nil {
-		t.Fatal(err)
-	}
-
-	target := filepath.Join(testenv.TempDir(t), "moved-state")
-	plan := storage.PlanMove(context.Background(), config.RootState, target)
-	if !plan.OK() {
-		t.Fatalf("plan refused: %+v", plan.Refusals)
-	}
-	if err := storage.Move(context.Background(), plan, func(storage.Progress) {}); err != nil {
-		t.Fatalf("move: %v", err)
-	}
-
-	rt, err := h.Open(context.Background(), OpenRequest{Root: root, SessionPath: oldPath})
-	if err != nil {
-		t.Fatalf("opening the pre-move path: %v", err)
-	}
-	defer h.Close(rt.ID)
-	if got, want := filepath.Base(rt.Server.Controller().SessionPath()), filepath.Base(oldPath); got != want {
-		t.Fatalf("opened %s, want the moved copy of %s", got, want)
-	}
-}
 
 func TestAPathThatIsNotTheMovedSessionIsStillRefused(t *testing.T) {
 	root := testenv.TempDir(t)

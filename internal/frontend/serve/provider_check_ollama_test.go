@@ -42,48 +42,6 @@ func ollamaLike(t *testing.T) *httptest.Server {
 	}))
 }
 
-func TestCheckProviderModelAgainstAnOllamaShapedEndpoint(t *testing.T) {
-	upstream := ollamaLike(t)
-	defer upstream.Close()
-	tests := []struct {
-		name, base, model, kind string
-		status, reason          string
-		httpStatus              int
-	}{
-		{"correct", upstream.URL + "/v1", "nimble:9b", "openai", "available", "", 0},
-		{"base without /v1", upstream.URL, "nimble:9b", "openai", "unknown", "rejected", http.StatusNotFound},
-		{"model id without tag", upstream.URL + "/v1", "nimble", "openai", "unknown", "rejected", http.StatusNotFound},
-		{"still System One", upstream.URL + "/v1", "nimble:9b", "typesafe", "unknown", "rejected", 0},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			s := newProviderEditServer(t)
-			s.AllowProviderEdit()
-			srv := httptest.NewServer(operatorHandler(s))
-			defer srv.Close()
-			body := fmt.Sprintf(`{"name":"ollama","model":%q,"baseUrl":%q,"kind":%q}`, tt.model, tt.base, tt.kind)
-			resp := postProvider(t, srv.URL, "/providers/check/model", body)
-			defer resp.Body.Close()
-			var got providerModelCheck
-			if err := json.NewDecoder(resp.Body).Decode(&got); err != nil {
-				t.Fatal(err)
-			}
-			if got.Status != tt.status || got.Reason != tt.reason || got.HTTPStatus != tt.httpStatus {
-				t.Fatalf("check = %+v, want %s/%s/%d", got, tt.status, tt.reason, tt.httpStatus)
-			}
-		})
-	}
-}
-
-func TestClassifyProviderModelCheckForLocalEndpointRefusals(t *testing.T) {
-	for _, status := range []int{http.StatusBadRequest, http.StatusNotFound, http.StatusMethodNotAllowed, http.StatusUnprocessableEntity} {
-		got, reason, code := classifyProviderModelCheck(&provider.APIError{Status: status, Body: strings.Repeat("x", 3)})
-		if got != "unknown" || reason != "rejected" || code != status {
-			t.Fatalf("status %d = %s/%s/%d", status, got, reason, code)
-		}
-	}
-}
-
 func TestModelCheckDetailIsPrintableRedactedAndBounded(t *testing.T) {
 	const key = "sk-live-AbCd1234EfGh5678"
 	withKey := func() string { return key }

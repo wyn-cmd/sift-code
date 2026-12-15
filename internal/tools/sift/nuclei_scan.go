@@ -19,7 +19,6 @@ import (
 
 	"golang.org/x/net/http/httpproxy"
 
-	"reasonix/internal/contract/tool"
 	"reasonix/internal/safety/egress"
 	"reasonix/internal/safety/sandbox"
 )
@@ -122,7 +121,7 @@ func (t *nucleiScanTool) Execute(ctx context.Context, raw json.RawMessage) (stri
 		return "", fmt.Errorf("nuclei_scan: %w", err)
 	}
 	findings := parseNucleiFindings(res.stdout)
-	saved := t.save(res.stdout)
+	saved := t.save(res.stdout, target.host)
 	return capRender(renderNucleiFindings(target.arg, label, ips, findings, clampCount(a.MaxFindings, 50, 500), saved, refused)), nil
 }
 
@@ -165,28 +164,13 @@ func ResolveNucleiTemplatesDir(getenv func(string) string) string {
 	return ""
 }
 
-// authorise passes a target the user's scope covers, and puts any other to a person.
 func (t *nucleiScanTool) authorise(ctx context.Context, host string, ips []net.IP, profile string) error {
 	var scope []string
 	if t.ep.Scope != nil {
 		scope = t.ep.Scope()
 	}
-	if scopeCovers(scope, host, ips) {
-		return nil
-	}
-	approver, ok := tool.ActiveScanApproverFrom(ctx)
-	if !ok {
-		return fmt.Errorf("%w: %s; the user can add it with: sift-code nuclei scope add %s", ErrNucleiApprovalRequired, host, host)
-	}
-	allow, err := approver.ApproveActiveScan(ctx, tool.ActiveScanRequest{
-		Scanner: "nuclei_scan", Target: host, Addresses: addressList(ips), Profile: profile, RateLimit: t.rateLimit()})
-	if err != nil {
-		return fmt.Errorf("%w: %w", ErrNucleiDenied, err)
-	}
-	if !allow {
-		return fmt.Errorf("%w: %s", ErrNucleiDenied, host)
-	}
-	return nil
+	return authoriseScan(ctx, scanAuth{scanner: "nuclei_scan", cli: "nuclei", required: ErrNucleiApprovalRequired, denied: ErrNucleiDenied, h: t.h},
+		scope, t.rateLimit(), host, ips, profile)
 }
 
 func (t *nucleiScanTool) rateLimit() int {
@@ -249,7 +233,7 @@ func (t *nucleiScanTool) run(ctx context.Context, target scanTarget, selection [
 
 // save writes the scan's JSONL under .sift/scans in the workspace and returns
 // its workspace-relative path, or "" when there was nothing to keep.
-func (t *nucleiScanTool) save(out []byte) string {
+func (t *nucleiScanTool) save(out []byte, subject string) string {
 	if len(bytes.TrimSpace(out)) == 0 {
 		return ""
 	}
@@ -261,6 +245,7 @@ func (t *nucleiScanTool) save(out []byte) string {
 	if err := os.WriteFile(abs, out, 0o600); err != nil {
 		return ""
 	}
+	t.h.ledger().artifact("nuclei_scan", subject, rel, out)
 	return filepath.ToSlash(rel)
 }
 

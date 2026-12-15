@@ -177,31 +177,6 @@ func (c *Contract) Blocked() bool {
 	return c != nil && c.blocked
 }
 
-// New returns an empty contract for one task; requirements arrive from a plan
-// or a todo list, and Kind fills in from the receipts Observe folds.
-func New(_ string) *Contract {
-	return &Contract{}
-}
-
-// PlanFacts is a completed full plan's contract-relevant output, extracted
-// by the coordinator (plain data; this package never sees the plan text).
-type PlanFacts struct {
-	AcceptanceCriteria []PlanCriterion
-	Regressions        []PlanCriterion // must-keep-passing criteria
-	Optional           []PlanCriterion // nice-to-have; recorded but never blocking
-	Verifications      []string        // command-level checks; "" entries mean any
-	Risky              bool
-	Touchpoints        []string
-}
-
-// PlanCriterion is one criterion with the identity the plan gave it. The id
-// travels rather than being regenerated here: a proof cites the criterion the
-// user approved, and a boundary that re-keys identity breaks that citation.
-type PlanCriterion struct {
-	ID   string
-	Text string
-}
-
 // ExecutionView renders the contract as the executor's todo list — a view,
 // not a parallel task description: requirements become steps, checks become
 // verify steps, and satisfied entries arrive already completed.
@@ -752,4 +727,10 @@ func appendNew(dst, add []string) []string {
 		}
 	}
 	return dst
+}
+
+// New returns an empty contract for one task; requirements arrive from a plan
+// or a todo list, and Kind fills in from the receipts Observe folds.
+func New(_ string) *Contract {
+	return &Contract{}
 }

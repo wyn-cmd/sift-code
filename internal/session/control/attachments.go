@@ -230,10 +230,6 @@ func rejectSymlinkComponents(path, root string) error {
 	return nil
 }
 
-func ensureAttachmentRoot() error {
-	return ensureAttachmentRootIn(".")
-}
-
 func ensureAttachmentRootIn(base string) error {
 	directory, err := openAttachmentRootIn(base)
 	if err != nil {
@@ -259,4 +255,8 @@ func attachmentPath(ext string) string {
 	seq := attachmentPathSeq.Add(1)
 	name := fmt.Sprintf("clipboard-%s-%06d%s", attachmentNow().Format("20060102-150405.000000"), seq, ext)
 	return filepath.Join(".reasonix", "attachments", name)
+}
+
+func ensureAttachmentRoot() error {
+	return ensureAttachmentRootIn(".")
 }

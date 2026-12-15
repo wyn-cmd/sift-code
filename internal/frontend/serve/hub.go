@@ -474,9 +474,6 @@ func (h *Hub) Handler() http.Handler {
 	hostMux.HandleFunc("GET /host/capabilities", h.hostCapabilities)
 	hostMux.HandleFunc("POST /host/pick-folder", h.pickLocalFolderHTTP)
 	hostMux.HandleFunc("GET /host/workspaces/locate", h.locateWorkspace)
-	h.registerTrayRoutes(hostMux)
-	h.registerNotifyRoutes(hostMux)
-	h.registerOpenWithRoutes(hostMux)
 	return logMiddleware(h.auth.hostGuard(csrfGuard(h.auth.mutationGate(h.watchTreeWrites(hostOnly(hostMux, mux))))))
 }
 

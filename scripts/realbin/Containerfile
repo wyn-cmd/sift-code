@@ -41,6 +41,10 @@ RUN set -eu; \
   python3 -m venv /opt/semgrep && /opt/semgrep/bin/pip install -q "semgrep==${SEMGREP_VERSION}" && ln -s /opt/semgrep/bin/semgrep /usr/local/bin/semgrep; \
   cd / && rm -rf /tmp/dl
 
+RUN apt-get update -qq \
+ && apt-get install -y -qq --no-install-recommends nmap \
+ && rm -rf /var/lib/apt/lists/*
+
 RUN useradd -m -u 1000 sift
 USER sift
 WORKDIR /home/sift

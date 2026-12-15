@@ -25,7 +25,6 @@ func (h *Hub) Close(id string) error {
 	defer h.muxes.paneClosed(id)
 
 	rt.Server.preparations.close()
-	rt.Server.terminals.CloseAll()
 	rt.Server.bindMu.Lock()
 	defer rt.Server.bindMu.Unlock()
 	if h.opts.OnClose != nil {

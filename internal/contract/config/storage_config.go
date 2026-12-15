@@ -53,16 +53,6 @@ func (r Roots) configuredRootDir(id RootID) string {
 	return dirs[id]
 }
 
-// InvalidateStorageDirs drops the cached [storage] tables. A process that just
-// wrote one calls this so a later read sees it; the resolved roots a running
-// runtime already handed out do not change, which is why relocation takes
-// effect on the next launch rather than mid-session.
-func InvalidateStorageDirs() {
-	storageDirCache.mu.Lock()
-	defer storageDirCache.mu.Unlock()
-	storageDirCache.byOwn = nil
-}
-
 // readStorageDirs decodes only the [storage] table. A malformed or unreadable
 // config answers an empty set rather than an error: paths must still resolve
 // for a user whose config file is broken, or they could not reach the tooling

@@ -150,9 +150,3 @@ func CompareShape(prev, cur PrefixShape, usage *provider.Usage, contentReasons [
 		BodyHash:            bodyHash,
 	}
 }
-
-// ToolSchemaCost is a per-tool token cost estimate for diagnostic display.
-type ToolSchemaCost struct {
-	Name   string
-	Tokens int
-}

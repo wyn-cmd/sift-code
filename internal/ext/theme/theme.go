@@ -5,27 +5,14 @@
 package theme
 
 import (
-	"embed"
 	"encoding/json"
 	"fmt"
-	"io/fs"
-	"os"
-	"path/filepath"
 	"slices"
-	"sort"
 	"strings"
-
-	"reasonix/internal/contract/config"
 )
-
-// The packs that ship: manifest, background, and preview for each.
-//
-//go:embed builtin
-var builtin embed.FS
 
 const (
 	manifestName = "theme.json"
-	dirName      = "themes"
 	// schemaVersion is the only shape this reader understands. A pack that
 	// declares a newer one is skipped rather than half-read: a theme is
 	// cosmetic, and guessing at unknown fields is worse than staying default.
@@ -153,117 +140,6 @@ type manifestBackground struct {
 	SurfaceOpacity  map[string]map[string]*float64 `json:"surfaceOpacity"`
 }
 
-// Dir is where user-installed packs live: one directory per pack, each with a
-// theme.json. It is under the memory root so a pack an agent writes lands
-// beside the rest of what the user's agent has authored.
-func Dir() string {
-	return filepath.Join(config.MemoryUserDir(), dirName)
-}
-
-// List returns every readable pack, shipped and installed, sorted by id. A
-// missing directory is not an error — it means nothing is installed. An
-// unreadable or malformed pack is skipped so one bad file cannot hide the
-// rest. An installed pack shadows a shipped one of the same id: the user's
-// copy of a palette is the one they meant.
-func List() []Pack {
-	byID := map[string]Pack{}
-	for _, pack := range listBuiltin() {
-		byID[pack.ID] = pack
-	}
-	if entries, err := os.ReadDir(Dir()); err == nil {
-		for _, e := range entries {
-			if !e.IsDir() || strings.HasPrefix(e.Name(), ".") {
-				continue
-			}
-			pack, err := load(filepath.Join(Dir(), e.Name(), manifestName), e.Name())
-			if err != nil {
-				continue
-			}
-			pack.Removable = true
-			byID[pack.ID] = pack
-		}
-	}
-	for _, p := range pluginPacks() {
-		if pack, err := load(filepath.Join(p.dir, manifestName), p.id); err == nil {
-			byID[pack.ID] = pack
-		}
-	}
-	out := make([]Pack, 0, len(byID))
-	for _, pack := range byID {
-		out = append(out, pack)
-	}
-	sort.Slice(out, func(i, j int) bool { return out[i].ID < out[j].ID })
-	return out
-}
-
-func listBuiltin() []Pack {
-	entries, err := fs.ReadDir(builtin, "builtin")
-	if err != nil {
-		return nil
-	}
-	var out []Pack
-	for _, e := range entries {
-		id := strings.TrimSuffix(e.Name(), ".json")
-		raw, err := builtin.ReadFile("builtin/" + e.Name())
-		if err != nil {
-			continue
-		}
-		pack, err := decode(raw, id)
-		if err != nil {
-			continue
-		}
-		out = append(out, pack)
-	}
-	return out
-}
-
-// Load returns one pack by id.
-func Load(id string) (Pack, error) {
-	id = strings.TrimSpace(id)
-	if err := validID(id); err != nil {
-		return Pack{}, err
-	}
-	if isPluginID(id) {
-		dir, ok := pluginDir(id)
-		if !ok {
-			return Pack{}, fmt.Errorf("theme: no enabled plugin contributes %q", id)
-		}
-		return load(filepath.Join(dir, manifestName), id)
-	}
-	if pack, err := load(filepath.Join(Dir(), id, manifestName), id); err == nil {
-		return pack, nil
-	}
-	raw, err := builtin.ReadFile("builtin/" + id + ".json")
-	if err != nil {
-		return Pack{}, fmt.Errorf("theme: no pack %q", id)
-	}
-	return decode(raw, id)
-}
-
-func load(path, dirID string) (Pack, error) {
-	raw, err := os.ReadFile(path)
-	if err != nil {
-		return Pack{}, err
-	}
-	return decode(raw, dirID)
-}
-
-func decode(raw []byte, dirID string) (Pack, error) {
-	pack, m, err := decodeManifest(raw, dirID)
-	if err != nil {
-		return Pack{}, err
-	}
-	if hasAsset(dirID, assetBackground) {
-		if pack.Background == nil {
-			pack.Background = backgroundOf(nil, nil)
-		}
-		pack.Background.Image = true
-	}
-	pack.Sky = skyOf(m.Sky)
-	pack.HasPreview = hasAsset(dirID, assetPreview)
-	return pack, nil
-}
-
 func decodeManifest(raw []byte, dirID string) (Pack, manifest, error) {
 	id := dirID
 	var m manifest
@@ -355,36 +231,6 @@ func recipeTier(field, value string, tiers []string, warnings *[]string) string 
 	}
 	*warnings = append(*warnings, fmt.Sprintf("recipes.%s: %q is not one of %s", field, value, strings.Join(tiers, "|")))
 	return ""
-}
-
-// colourOr passes a value through the same check a token colour gets: every
-// one of these is interpolated into a stylesheet, so none of them may be
-// trusted because it arrived in a different section of the manifest.
-func colourOr(v, fallback string) string {
-	v = strings.TrimSpace(v)
-	if v != "" && isColour(v) {
-		return v
-	}
-	return fallback
-}
-
-// skyOf drops a colour the validator refuses rather than the whole sky: an
-// author who mistyped one tint still gets the layer, in the default tone.
-func skyOf(m *manifestSky) *Sky {
-	if m == nil {
-		return nil
-	}
-	out := &Sky{RayAlpha: 0.85, CloudAlpha: 0.4}
-	out.Ray = colourOr(m.Ray, "")
-	out.Cloud = colourOr(m.Cloud, "")
-	out.CloudLit = colourOr(m.CloudLit, "")
-	if m.RayAlpha != nil {
-		out.RayAlpha = clamp01(*m.RayAlpha)
-	}
-	if m.CloudAlpha != nil {
-		out.CloudAlpha = clamp01(*m.CloudAlpha)
-	}
-	return out
 }
 
 // backgroundOf keeps the placement even when the image is missing: a pack that

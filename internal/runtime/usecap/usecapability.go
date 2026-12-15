@@ -454,12 +454,6 @@ func (t *UseCapabilityTool) CloneForAgent(ledger *capability.Ledger, audit *capa
 
 func (*UseCapabilityTool) Name() string { return "use_capability" }
 
-// CapabilityIDExamples are the concrete ids the proxy description names. Each
-// must be listed, inspectable, and callable in a real assembly; the boot effect
-// test that reads this stops the description from promising an id the catalog
-// refuses.
-var CapabilityIDExamples = []string{"tool:grep", "skill:review", "task:subagent"}
-
 func (*UseCapabilityTool) ReadOnly() bool { return true }
 
 func (*UseCapabilityTool) Schema() json.RawMessage {
@@ -1451,3 +1445,9 @@ func EmitProxyAudit(sink event.Sink, resolved tool.ResolvedCall) {
 		Detail:   resolved.CapabilityID,
 	})
 }
+
+// CapabilityIDExamples are the concrete ids the proxy description names. Each
+// must be listed, inspectable, and callable in a real assembly; the boot effect
+// test that reads this stops the description from promising an id the catalog
+// refuses.
+var CapabilityIDExamples = []string{"tool:grep", "skill:review", "task:subagent"}

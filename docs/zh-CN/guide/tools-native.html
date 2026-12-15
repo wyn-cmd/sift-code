@@ -70,6 +70,7 @@
             <li><a href="./tools-scanners.html">扫描器工具</a></li>
             <li><a href="./tools-live.html">在线系统工具</a></li>
             <li><a href="./tools-active.html">主动工具</a></li>
+            <li><a href="./engagement.html">授权与报告</a></li>
             <li><a href="./skills.html">技能</a></li>
             <li><a href="./cli.html">命令行与命令</a></li>
           </ul>
@@ -97,7 +98,7 @@
 
 <h2 id="overview">概览<a class="anchor" href="#overview" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>这些工具仅在加固模式下加载（参见<a href="./modes.html">模式</a>）。你很少需要按名称调用它们：提出问题或运行一个<a href="./skills.html">技能</a>，模型会自行选择工具。下方的参数表可帮助你提出精确的请求并理解结果。</p>
-<div class="table-wrap"><table><thead><tr><th>工具</th><th>作用</th></tr></thead><tbody><tr><td><a href="#secret_scan"><code>secret_scan</code></a></td><td>扫描工作区中的文件或目录以查找硬编码的密钥，并以 file:line 形式报告掩码预览。</td></tr><tr><td><a href="#log_triage"><code>log_triage</code></a></td><td>将日志文件汇总为严重级别计数、高频 IP、HTTP 错误码以及去重后的异常样例行。</td></tr><tr><td><a href="#config_audit"><code>config_audit</code></a></td><td>审计 CI 工作流、.env 文件以及 MCP/sift 配置文件中常见的安全配置错误。</td></tr><tr><td><a href="#net_calc"><code>net_calc</code></a></td><td>确定性的 IPv4/IPv6 CIDR 计算器，用于前缀详情、包含关系、重叠、子网划分和常用端口查询。</td></tr><tr><td><a href="#net_config_lint"><code>net_config_lint</code></a></td><td>对单个网络配置文件进行 lint，检查 Linux、企业网络、云和代理格式中的安全与影响范围（blast radius）配置错误。</td></tr><tr><td><a href="#pcap_inspect"><code>pcap_inspect</code></a></td><td>纯 Go 实现的 .pcap 或 .pcapng 抓包摘要：数据包计数、协议、主要流量、端口、TCP SYN/RST 和 DNS 查询。</td></tr><tr><td><a href="#sigma_check"><code>sigma_check</code></a></td><td>校验 Sigma 检测规则，并可选择针对工作区日志离线测试这些规则。</td></tr><tr><td><a href="#ioc_extract"><code>ioc_extract</code></a></td><td>从工作区文件中提取失陷指标（IOC）并去重，默认以去武装（defang）形式输出。</td></tr><tr><td><a href="#binary_triage"><code>binary_triage</code></a></td><td>对工作区二进制文件进行静态分诊，从不执行：ELF 缓解措施、高风险导入、节区以及分类的字符串。</td></tr><tr><td><a href="#crypto_decode"><code>crypto_decode</code></a></td><td>离线编码与古典密码辅助工具：自动检测编码、解码、暴力破解 Caesar 和 XOR，并识别哈希形态。</td></tr><tr><td><a href="#file_carve"><code>file_carve</code></a></td><td>只读的文件取证结构图：嵌入签名、容器结尾、附加数据以及十六进制转储。</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>工具</th><th>作用</th></tr></thead><tbody><tr><td><a href="#secret_scan"><code>secret_scan</code></a></td><td>扫描工作区中的文件或目录以查找硬编码的密钥，并以 file:line 形式报告掩码预览。</td></tr><tr><td><a href="#log_triage"><code>log_triage</code></a></td><td>将日志文件汇总为严重级别计数、高频 IP、HTTP 错误码以及去重后的异常样例行。</td></tr><tr><td><a href="#config_audit"><code>config_audit</code></a></td><td>审计 CI 工作流、.env 文件以及 MCP/sift 配置文件中常见的安全配置错误。</td></tr><tr><td><a href="#net_calc"><code>net_calc</code></a></td><td>确定性的 IPv4/IPv6 CIDR 计算器，用于前缀详情、包含关系、重叠、子网划分和常用端口查询。</td></tr><tr><td><a href="#net_config_lint"><code>net_config_lint</code></a></td><td>对单个网络配置文件进行 lint，检查 Linux、企业网络、云和代理格式中的安全与影响范围（blast radius）配置错误。</td></tr><tr><td><a href="#pcap_inspect"><code>pcap_inspect</code></a></td><td>纯 Go 实现的 .pcap 或 .pcapng 抓包摘要：数据包计数、协议、主要流量、端口、TCP SYN/RST 和 DNS 查询。</td></tr><tr><td><a href="#cert_inspect"><code>cert_inspect</code></a></td><td>离线审计 PEM 证书包或 DER 文件中的 X.509 证书：有效期、密钥、签名、SAN 与证书链。</td></tr><tr><td><a href="#sigma_check"><code>sigma_check</code></a></td><td>校验 Sigma 检测规则，并可选择针对工作区日志离线测试这些规则。</td></tr><tr><td><a href="#ioc_extract"><code>ioc_extract</code></a></td><td>从工作区文件中提取失陷指标（IOC）并去重，默认以去武装（defang）形式输出。</td></tr><tr><td><a href="#binary_triage"><code>binary_triage</code></a></td><td>对工作区二进制文件做静态、从不执行的分诊：ELF、Windows PE 与 Mach-O 的缓解措施、风险导入、节区与分桶字符串。</td></tr><tr><td><a href="#crypto_decode"><code>crypto_decode</code></a></td><td>离线编码与古典密码辅助工具：自动检测编码、解码、暴力破解 Caesar 和 XOR，并识别哈希形态。</td></tr><tr><td><a href="#file_carve"><code>file_carve</code></a></td><td>只读的文件取证结构图：嵌入签名、容器结尾、附加数据以及十六进制转储。</td></tr></tbody></table></div>
 <div class="callout"><span class="callout-title">路径相对于工作区</span><p>所有路径参数都在工作区根目录内解析，试图用 <code>..</code> 逃逸的请求会被拒绝。部分工具还会在检查前解析符号链接；具体见各条目的<em>限制</em>一行。</p></div>
 <h2 id="triage">密钥、日志与配置<a class="anchor" href="#triage" aria-hidden="true" tabindex="-1">#</a></h2>
 <section class="ref-entry">
@@ -191,12 +192,27 @@
 }</code></pre></div>
 <h4>提示</h4><ul><li>用于快速初步查看；如需按字段过滤、IPv6 或 TLS/HTTP 细节，请改用 tshark_inspect。</li><li>tcp_syn 计数高且涉及大量不同端口，表明可能存在扫描；请查看 top_dst_ports。</li><li>可将 DNS 查询名保存到文件后交给 ioc_extract。</li></ul>
 </section>
+<section class="ref-entry">
+<h3 id="cert_inspect"><code>cert_inspect</code> <span class="ref-badges"><span class="pill pill-teal">内置</span></span><a class="anchor" href="#cert_inspect" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">离线审计 PEM 证书包或 DER 文件中的 X.509 证书：有效期、密钥、签名、SAN 与证书链。</p>
+<p>读取工作区文件中的证书，并报告审计人员会检查的内容：主体、颁发者、有效期与剩余天数、SAN、密钥类型与长度、签名算法、CA 与密钥用途标志、SHA-256 指纹，以及证书包内各证书如何串成证书链。发现项涵盖证书已过期或即将过期、MD5 或 SHA-1 签名、低于 2048 位的 RSA 密钥、缺少 SAN、有效期过长的 TLS 叶证书，以及自签名或通配符叶证书。</p>
+<dl class="ref-meta"><dt>模式</dt><dd><span class="badge-cat">sec-triage</span> <span class="badge-cat">net-diag</span> <span class="badge-cat">sec-active</span></dd><dt>依赖</dt><dd>无；纯 Go 实现。</dd><dt>限制</dt><dd>只读且离线：不会连接任何服务器，也不会对照信任库校验，因此无法判断证书是否被信任。文件中的私钥会被忽略。路径必须位于工作区内；超过 4 MiB 的文件会被拒绝。</dd></dl>
+
+<h4>参数</h4>
+<div class="table-wrap"><table><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>默认值</th><th>说明</th></tr></thead><tbody><tr><td><code>path</code></td><td>string</td><td>是</td><td>—</td><td>工作区相对路径的 PEM 证书包或 DER 证书。</td></tr><tr><td><code>as_of</code></td><td>string</td><td>否</td><td><code>现在</code></td><td>用于判断有效期的 RFC 3339 时间，例如检查到变更日期时哪些证书已过期。</td></tr><tr><td><code>warn_days</code></td><td>integer</td><td>否</td><td><code>30</code></td><td>标出在此天数内到期的证书。<br><small><code>最大 365</code></small></td></tr></tbody></table></div>
+<h4>输出</h4><p>每张证书一个区块，包含上述字段及其在证书链中的位置，随后是发现项。要检查线上证书，可先用 <code>openssl s_client -connect host:443 -showcerts</code>（通过 shell 工具运行）保存下来，再在这里查看。</p>
+<h4>调用示例</h4><div class="code-block"><span class="code-label">json</span><button class="code-copy" type="button">COPY</button><pre><code>{
+  &quot;path&quot;: &quot;tls/fullchain.pem&quot;,
+  &quot;warn_days&quot;: 60
+}</code></pre></div>
+<h4>提示</h4><ul><li>用 <code>as_of</code> 查询到变更窗口时哪些证书会已过期。</li><li>证书包内的链条断开是客户端报错的常见原因；请先查看证书链关系。</li></ul>
+</section>
 <h2 id="detection-intel">检测与情报<a class="anchor" href="#detection-intel" aria-hidden="true" tabindex="-1">#</a></h2>
 <section class="ref-entry">
 <h3 id="sigma_check"><code>sigma_check</code> <span class="ref-badges"><span class="pill pill-teal">内置</span></span><a class="anchor" href="#sigma_check" aria-hidden="true" tabindex="-1">#</a></h3>
 <p class="ref-summary">校验 Sigma 检测规则，并可选择针对工作区日志离线测试这些规则。</p>
-<p>解析每条 Sigma 规则（.yml/.yaml）并对照规范进行检查：title、UUID 格式的 id、status 和 level 取值、日期格式、ATT&amp;CK 标签格式、logsource 是否包含 product/category/service、已知的字段修饰符、有效的正则（RE2）和 CIDR 值，以及 condition 是否只引用已定义的搜索标识符。问题会将规则标记为 INVALID；警告（缺少 id 或 tags、日期或标签异常）则不会。提供 events 时，每条有效规则都会针对日志进行求值（JSON lines、JSON 数组，或以 message 字段暴露的纯文本行），并列出匹配的行号。</p>
-<dl class="ref-meta"><dt>模式</dt><dd><span class="badge-cat">sec-triage</span></dd><dt>依赖</dt><dd>无；纯 Go 实现。</dd><dt>限制</dt><dd>只读、本地且离线。路径必须存在并解析到工作区内，会同时按词法和解析符号链接后进行检查。最多 200 个规则文件和 200000 个事件；事件文件会整体读入内存，单行最大 4 MiB。condition 中 | 之后的聚合会被视为不支持而拒绝（请使用 Sigma correlation 规则）。输出上限为 24 KB。</dd></dl>
+<p>解析每条 Sigma 规则（.yml/.yaml），并按规范检查：title、UUID 格式的 id、status 与 level 取值、日期格式、ATT&amp;CK 标签格式、logsource 是否含 product/category/service、已知字段修饰符、有效的正则（RE2）与 CIDR 值，以及条件是否只引用已定义的搜索标识符。存在问题的规则会被标为 INVALID；警告（缺少 id 或标签、日期或标签异常）则不会。提供 events 时，每条有效规则都会针对日志（JSON 行、JSON 数组，或作为 message 字段的纯文本行）求值，并列出匹配的行号。<code>|</code> 之后的传统聚合也会被测试：对某字段做 <code>count</code>、<code>min</code>、<code>max</code>、<code>avg</code> 或 <code>sum</code>，可选择 <code>by</code> 某字段，与某个数字比较，并在规则的 <code>timeframe</code> 窗口内计算（例如 <code>selection | count() by src_ip &gt; 5</code>）。</p>
+<dl class="ref-meta"><dt>模式</dt><dd><span class="badge-cat">sec-triage</span></dd><dt>依赖</dt><dd>无；纯 Go 实现。</dd><dt>限制</dt><dd>只读、本地且离线。路径必须存在并解析到工作区内，同时做字面检查与符号链接解析后的检查。最多 200 个规则文件与 200000 条事件；事件文件会整体读入内存，单行最长 4 MiB。每个条件只支持一个聚合。使用 <code>timeframe</code> 时，每条匹配事件都必须带有可解析的时间戳字段（<code>@timestamp</code>、<code>timestamp</code>、<code>time</code> 等），否则该规则会被报告为未测试。<code>near</code> 聚合与 Sigma 关联规则不被测试。输出上限为 24 KB。</dd></dl>
 
 <h4>参数</h4>
 <div class="table-wrap"><table><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>默认值</th><th>说明</th></tr></thead><tbody><tr><td><code>rules</code></td><td>string</td><td>是</td><td>—</td><td>相对于工作区的 Sigma 规则文件，或包含 .yml/.yaml 规则的文件夹（递归遍历）。</td></tr><tr><td><code>events</code></td><td>string</td><td>否</td><td>—</td><td>用于测试规则的、相对于工作区的日志文件。</td></tr><tr><td><code>max_hits</code></td><td>integer</td><td>否</td><td><code>10</code></td><td>每条规则列出的匹配行号数量；上限为 100。</td></tr></tbody></table></div>
@@ -206,7 +222,7 @@
   &quot;events&quot;: &quot;incident/events.jsonl&quot;,
   &quot;max_hits&quot;: 20
 }</code></pre></div>
-<h4>提示</h4><ul><li>先不带 events 运行以修复 INVALID 规则；只有有效规则才会被测试。</li><li>纯文本日志只暴露 message 字段，因此基于字段的规则需要 JSON 事件。</li><li>在 YAML 中为日期值加引号，使其保持为字符串，以避免日期警告。</li></ul>
+<h4>提示</h4><ul><li>没有 <code>timeframe</code> 的聚合会在整个日志上计数，工具会给出警告。请设置一个，让测试与规则实际运行时一致。</li><li>先不带 events 运行以修复 INVALID 规则；只有有效规则才会被测试。</li><li>纯文本日志只暴露 message 字段，因此基于字段的规则需要 JSON 事件。</li><li>在 YAML 中为日期值加引号，使其保持为字符串，以避免日期警告。</li></ul>
 </section>
 <section class="ref-entry">
 <h3 id="ioc_extract"><code>ioc_extract</code> <span class="ref-badges"><span class="pill pill-teal">内置</span></span><a class="anchor" href="#ioc_extract" aria-hidden="true" tabindex="-1">#</a></h3>
@@ -232,18 +248,18 @@
 <h2 id="binary-forensics">二进制、密码与取证<a class="anchor" href="#binary-forensics" aria-hidden="true" tabindex="-1">#</a></h2>
 <section class="ref-entry">
 <h3 id="binary_triage"><code>binary_triage</code> <span class="ref-badges"><span class="pill pill-teal">内置</span></span><a class="anchor" href="#binary_triage" aria-hidden="true" tabindex="-1">#</a></h3>
-<p class="ref-summary">对工作区二进制文件进行静态分诊，从不执行：ELF 缓解措施、高风险导入、节区以及分类的字符串。</p>
-<p>在 Go 中原生解析文件，从不运行它。对于 ELF 文件，报告 class、架构、类型、入口点和解释器，缓解措施 NX、PIE、RELRO、栈金丝雀、FORTIFY、是否 stripped 以及 RUNPATH/RPATH，导入项（标记内存不安全的 libc 调用，如 gets、strcpy、system、printf 等），值得关注的符号名（win、flag、shell、backdoor...），W+X 节区，以及根据证据推断的漏洞类别的攻击面摘要。非 ELF 文件进行 magic 检测（ZIP、PDF、PE、Mach-O、归档等）；每个文件的可打印字符串都会按 flag-like、format、commands 和 paths 分类。</p>
-<dl class="ref-meta"><dt>模式</dt><dd><span class="badge-cat">sec-triage</span></dd><dt>依赖</dt><dd>无；纯 Go 实现。</dd><dt>限制</dt><dd>只读，不启动子进程，从不执行文件。路径必须存在并解析到工作区内，会同时按词法和解析符号链接后进行检查。最多读取前 128 MiB（达到上限时注明）。完整解析仅支持 ELF；PE 和 Mach-O 只做 magic 检测和字符串提取。输出上限为 24 KB。</dd></dl>
+<p class="ref-summary">对工作区二进制文件做静态、从不执行的分诊：ELF、Windows PE 与 Mach-O 的缓解措施、风险导入、节区与分桶字符串。</p>
+<p>用 Go 原生解析文件，绝不运行它。<strong>ELF：</strong>类别、架构、类型、入口点、解释器，缓解措施 NX、PIE、RELRO、栈金丝雀、FORTIFY、是否剥离符号、RUNPATH/RPATH，标出内存不安全 libc 调用（gets、strcpy、system、printf 等）的导入，值得关注的符号名（win、flag、shell、backdoor……）、W+X 节区，以及证据所暗示的漏洞类别的攻击面摘要。<strong>Windows PE：</strong>ASLR、DEP、控制流防护、/GS 栈 cookie、是否已签名、进程注入与执行类 API 的导入、看起来被加壳的节区，以及附加在镜像之后的数据。<strong>Mach-O</strong>（单架构或通用二进制）：PIE、栈金丝雀、代码签名、加密以及 W+X 段。其他文件做魔数识别（ZIP、PDF、归档等）；每个文件还会把可打印字符串分为类 flag、格式串、命令与路径四类。</p>
+<dl class="ref-meta"><dt>模式</dt><dd><span class="badge-cat">sec-triage</span></dd><dt>依赖</dt><dd>无；纯 Go 实现。</dd><dt>限制</dt><dd>只读，不启动子进程，绝不执行该文件。路径必须存在并解析到工作区内，同时做字面检查与符号链接解析后的检查。最多读取前 128 MiB（达到上限时会注明）。输出上限为 24 KB。</dd></dl>
 
 <h4>参数</h4>
 <div class="table-wrap"><table><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>默认值</th><th>说明</th></tr></thead><tbody><tr><td><code>path</code></td><td>string</td><td>是</td><td>—</td><td>要分析的、相对于工作区的二进制文件（文件而非目录）。</td></tr><tr><td><code>min_str</code></td><td>integer</td><td>否</td><td><code>6</code></td><td>字符串的最小可打印连续长度；限制在 4-32 之间。</td></tr><tr><td><code>max_strings</code></td><td>integer</td><td>否</td><td><code>40</code></td><td>每个分类列出的字符串数；上限为 400。</td></tr><tr><td><code>max_symbols</code></td><td>integer</td><td>否</td><td><code>120</code></td><td>每组列出的符号数；上限为 2000。</td></tr></tbody></table></div>
-<h4>输出</h4><p>标题包含路径和大小；ELF 文件包括：格式行、解释器、缓解措施表、内存不安全导入及原因、其他导入、值得关注的符号、W+X 节区，以及 'attack surface (what the evidence suggests, not an exploit)'；其他文件则给出基于 magic 字节的格式行。随后是字符串部分，包含总数/去重数及四个分类。</p>
+<h4>输出</h4><p>先是路径与大小的标题；然后是 ELF、PE 或 Mach-O 的格式行与缓解措施表，格式具备时还有导入、值得关注的符号与 W+X 节区，ELF 另有“攻击面（证据所暗示的内容，并非利用方式）”摘要；其他文件显示由魔数得出的格式行。最后是字符串部分，含总数/去重数和四个分类。</p>
 <h4>调用示例</h4><div class="code-block"><span class="code-label">json</span><button class="code-copy" type="button">COPY</button><pre><code>{
   &quot;path&quot;: &quot;ctf/pwn/vuln&quot;,
   &quot;max_strings&quot;: 80
 }</code></pre></div>
-<h4>提示</h4><ul><li>先阅读缓解措施表，再看攻击面摘要；摘要由该表推导而来。</li><li>对于带有短 flag 或命令的小型 CTF 二进制文件，可将 min_str 降至 4。</li><li>它解释攻击面，但不做利用或反汇编。如需这些操作，请使用 shell（objdump、gdb）。</li></ul>
+<h4>提示</h4><ul><li>先阅读缓解措施表，再看攻击面摘要；摘要由该表推导而来。</li><li>对于带有短 flag 或命令的小型 CTF 二进制文件，可将 min_str 降至 4。</li><li>它只解释攻击面，不做利用或反汇编，这些请用 shell（objdump、gdb）。PE 的缓解措施说明文件自身启用了什么，并不是它是否恶意的结论。</li></ul>
 </section>
 <section class="ref-entry">
 <h3 id="crypto_decode"><code>crypto_decode</code> <span class="ref-badges"><span class="pill pill-teal">内置</span></span><a class="anchor" href="#crypto_decode" aria-hidden="true" tabindex="-1">#</a></h3>
@@ -295,6 +311,7 @@
           <li><a class="toc-h3" href="#net_calc">net_calc</a></li>
           <li><a class="toc-h3" href="#net_config_lint">net_config_lint</a></li>
           <li><a class="toc-h3" href="#pcap_inspect">pcap_inspect</a></li>
+          <li><a class="toc-h3" href="#cert_inspect">cert_inspect</a></li>
           <li><a class="toc-h2" href="#detection-intel">检测与情报</a></li>
           <li><a class="toc-h3" href="#sigma_check">sigma_check</a></li>
           <li><a class="toc-h3" href="#ioc_extract">ioc_extract</a></li>

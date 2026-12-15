@@ -649,8 +649,8 @@ func TestBuildDeepSeekTextParentCanUseImageReturningMCPAndVisionSubagent(t *test
 	registerBootSubagentTestProvider()
 	prov := &bootSubagentTestProvider{combinedVision: true}
 	setBootSubagentTestProvider(t, prov)
-	if _, err := config.SetCredential("BOOT_DEEPSEEK_TEST_KEY", "test-key"); err != nil {
-		t.Fatalf("store test DeepSeek credential: %v", err)
+	if _, _, err := config.SetCredentialIfRevision("BOOT_DEEPSEEK_TEST_KEY", "test-key", config.CredentialStoreRevision()); err != nil {
+		t.Fatalf("seed credential: %v", err)
 	}
 	writeFile(t, dir, "reasonix.toml", `
 default_model = "parent"

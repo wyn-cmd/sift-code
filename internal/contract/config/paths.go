@@ -298,11 +298,6 @@ func appendUniquePath(paths []string, path string) []string {
 // unavailable.
 func ReasonixHomeDir() string { return processRoots().Home() }
 
-// RemoteStateDir is local state for the remote-SSH module (the managed
-// known_hosts file, cached host metadata): <Reasonix home>/remote. Routed
-// through the home resolver so REASONIX_HOME isolation holds.
-func RemoteStateDir() string { return processRoots().RemoteStateDir() }
-
 // ScheduleDir is where the scheduled-runs store lives: machine-wide, under the
 // state root, and never inside a project.
 func (r Roots) ScheduleDir() string {

@@ -18,6 +18,7 @@ type sigmaRule struct {
 	tags      []string
 	searches  map[string]sigmaSearch
 	condition sigmaExpr
+	agg       *sigmaAgg
 	problems  []string
 	warnings  []string
 }
@@ -150,12 +151,31 @@ func (r *sigmaRule) parseDetection(det map[string]any) {
 	}
 	var exprs []sigmaExpr
 	for _, c := range conds {
-		e, err := parseCondition(c, r.searchNames())
+		e, agg, err := parseCondition(c, r.searchNames())
 		if err != nil {
 			r.problems = append(r.problems, "condition: "+err.Error())
 			continue
 		}
+		if agg != nil {
+			if len(conds) > 1 {
+				r.problems = append(r.problems, "condition: an aggregation needs a single condition")
+			}
+			r.agg = agg
+		}
 		exprs = append(exprs, e)
+	}
+	if tf, ok := det["timeframe"]; ok {
+		d, err := parseSigmaTimeframe(tf)
+		switch {
+		case err != nil:
+			r.problems = append(r.problems, "timeframe: "+err.Error())
+		case r.agg == nil:
+			r.warnings = append(r.warnings, "timeframe has no effect without an aggregation after |")
+		default:
+			r.agg.window = d
+		}
+	} else if r.agg != nil {
+		r.warnings = append(r.warnings, "aggregation without a timeframe counts over the whole log")
 	}
 	if len(exprs) > 0 {
 		r.condition = sigmaOr(exprs)

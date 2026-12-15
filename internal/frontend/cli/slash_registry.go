@@ -73,17 +73,6 @@ func builtinSlashSpecs() []builtinSlashSpec {
 	}
 }
 
-func builtinSlashItems() []compItem {
-	specs := builtinSlashSpecs()
-	items := make([]compItem, 0, len(specs))
-	for _, spec := range specs {
-		items = append(items, compItem{
-			label: spec.name, insert: spec.insert, hint: spec.hint, descend: spec.descend,
-		})
-	}
-	return items
-}
-
 func builtinSlashHelpItems() []compItem {
 	var items []compItem
 	for _, spec := range builtinSlashSpecs() {
@@ -114,4 +103,15 @@ func builtinSlashNames(name string) []string {
 		}
 	}
 	return nil
+}
+
+func builtinSlashItems() []compItem {
+	specs := builtinSlashSpecs()
+	items := make([]compItem, 0, len(specs))
+	for _, spec := range specs {
+		items = append(items, compItem{
+			label: spec.name, insert: spec.insert, hint: spec.hint, descend: spec.descend,
+		})
+	}
+	return items
 }

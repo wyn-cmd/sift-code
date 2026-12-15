@@ -70,6 +70,7 @@
             <li><a href="./tools-scanners.html">扫描器工具</a></li>
             <li><a href="./tools-live.html">在线系统工具</a></li>
             <li><a href="./tools-active.html">主动工具</a></li>
+            <li><a href="./engagement.html">授权与报告</a></li>
             <li><a href="./skills.html">技能</a></li>
             <li><a href="./cli.html">命令行与命令</a></li>
           </ul>
@@ -140,6 +141,8 @@ redact_emails      = true</code></pre></div>
 <h2 id="scope-gates">主动工具的范围闸门<a class="anchor" href="#scope-gates" aria-hidden="true" tabindex="-1">#</a></h2>
 <ul>
   <li><strong>Nuclei：</strong><code>nuclei_scan</code> 会根据 <code>sift.nuclei.scope</code>（主机、<code>*.domain</code>、IP 或 CIDR 条目）检查每个目标。其他目标都需要你批准。只运行 HTTP 模板，并且始终排除拒绝服务、模糊测试、暴力破解和侵入性模板标签。</li>
+  <li><strong>nmap：</strong><code>nmap_scan</code> 以同样方式根据 <code>sift.nmap.scope</code> 检查每个目标，并需要单独审批，所以为 Nuclei 放行某主机并不等于对它放行 nmap。它在主机网络上运行，在你执行 <code>sift-code nmap network on</code> 之前该功能是关闭的，操作系统也就不再阻止脚本访问其他主机。只运行 <code>safe</code>、<code>default</code>、<code>discovery</code>、<code>version</code> 类别的脚本，且不带脚本参数。参见<a href="./tools-active.html#nmap-host-network">选择加入说明</a>。</li>
+  <li><strong>项目：</strong>可选的测试时间窗口会拒绝窗口之外的主动扫描。主机会为每一次 sift 工具调用和授权决定保存哈希链账本，无法记录的操作会被拒绝。参见<a href="./engagement.html">授权与报告</a>。</li>
   <li><strong>Nornir：</strong><code>sift.nornir.scope</code> 为空表示无法访问任何设备。<code>nornir_change</code> 会显示每台设备计算出的差异，未经你批准不会提交任何内容，并带有自动回滚计时器。</li>
   <li><strong>容器：</strong>Batfish 只有在你批准后才会启动，并监听回环地址。Volatility 在无网络访问的情况下运行。</li>
   <li>范围和所有 <code>[sift.*]</code> 设置只存在于你的用户配置中。项目的 <code>reasonix.toml</code> 无法扩大它们，模型也无法写入它们。</li>

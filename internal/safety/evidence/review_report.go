@@ -156,12 +156,6 @@ func filepathBase(p string) string {
 	return p
 }
 
-// ReviewReportReceipt is stored on the ledger when a review_report succeeds.
-type ReviewReportReceipt struct {
-	Report ReviewReport
-	After  int // mutation index this report claims to cover; -1 if unknown
-}
-
 // HasStructuredReviewAfter reports whether a successful structured review of
 // the given kind was recorded after the mutation, covering required paths, and
 // without a blocking verdict.

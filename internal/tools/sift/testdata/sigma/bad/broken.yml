@@ -8,4 +8,4 @@ tags:
 detection:
   selection:
     CommandLine|containz: x
-  condition: selection or missing | count() > 5
+  condition: selection or missing | near selection

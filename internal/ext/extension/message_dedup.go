@@ -12,9 +12,6 @@ type MessageSendGuard struct {
 	seen map[string]struct{}
 }
 
-// DefaultMessageSendGuard belongs to the compatibility runtime owner.
-var DefaultMessageSendGuard = DefaultRuntimeOwner.Messages
-
 // NewMessageSendGuard returns an empty guard.
 func NewMessageSendGuard() *MessageSendGuard {
 	return &MessageSendGuard{seen: make(map[string]struct{})}

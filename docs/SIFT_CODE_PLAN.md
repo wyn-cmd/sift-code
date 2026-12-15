@@ -37,7 +37,7 @@ Every change must uphold four non-negotiable invariants:
 | LLM-Egress Redaction | `internal/base/secrets/egress_redactor.go` | Session-scoped deterministic secret/PII redactor (`[REDACTED:KIND:N]`) |
 | Runtime Choke Point | `internal/runtime/agent/run_loop.go` | Applies `EgressRedactor` to tool `Content` & `RawContent` before model history |
 | Boot Wiring | `internal/assembly/boot/build.go` | Activates `sift.Register()` & auto-redaction for hardened compositions |
-| Native Domain Tools | `internal/tools/sift/` | `secret_scan`, `log_triage`, `config_audit`, `sift_tool`, `net_calc`, `net_config_lint`, `pcap_inspect`, `osquery_query`, `suzieq_query`, `batfish_query` |
+| Native Domain Tools | `internal/tools/sift/` | `secret_scan`, `log_triage`, `config_audit`, `sift_tool`, `net_calc`, `net_config_lint`, `pcap_inspect`, `osquery_query`, `suzieq_query`, `batfish_query`, `cert_inspect`, `report_export` |
 | External Scanner Adapters | `internal/tools/sift/scanner_exec.go` + `*_scan.go`, `tshark_inspect.go`, `volatility_inspect.go` | `semgrep_scan`, `trivy_scan`, `yara_scan`, `tshark_inspect`, `gitleaks_scan`, `kube_bench`, `volatility_inspect` (isolated container) with typed arguments, no shell, & workspace-confined paths |
 | Embedded Skills | `internal/ext/skill/builtincontent/` | Manual-invocation read-only playbooks (`/sec-audit`, `/incident-triage`, `/mem-forensics`, `/net-review`, `/pcap-hunt`, `/linux-net-diag`, `/ctf*`, & more) |
 | CLI & TUI Controls | `internal/frontend/cli/`, `internal/session/control/slash_settings.go` | `--agent-composition`, `--redact`, & live `/redact [on\|off]` |
@@ -240,6 +240,53 @@ Closes the gaps Phase 5 carried forward & runs every adapter against the real to
 
 ---
 
+### Phase 7: `v0.9.0` Native analysis depth (branch `feat/v0.9.0-nmap-native-tools`)
+Pure-Go additions, no subprocess & no network. Verified by unit tests; `binary_triage` against Go-built Windows & macOS binaries (thin & universal).
+
+- [x] **`binary_triage` reads Windows PE & Mach-O** (`binary_triage_pe.go`, `binary_triage_macho.go`).
+  - PE: ASLR (including stripped relocations), DEP, CFG, the `/GS` cookie read from the load config, force-integrity, AppContainer, Authenticode presence, & .NET.
+  - PE: injection, execution, & persistence imports, section entropy, packer section names, W+X sections, & overlay size.
+  - Mach-O (thin or universal): PIE, stack canary, executable-stack & heap flags, code signature, FairPlay encryption, RPATH, W+X segments, & memory-unsafe imports.
+- [x] **`sigma_check` tests legacy aggregations:** `count`, `min`, `max`, `avg`, & `sum`, with `by` & a `timeframe` sliding window. A rule whose events lack a parseable timestamp is reported as not tested instead of guessed. `near` is still refused.
+- [x] **`cert_inspect`** (`sec-triage`, `net-diag`) reads X.509 certificates from a PEM bundle or DER file, offline, & reports validity, SANs, key & signature strength, role, fingerprint, how the bundle chains, & findings. Private keys in the file are never decoded.
+- [x] **`report_export`** (`sec-active` only) writes SARIF 2.1.0 & Markdown under `.sift/reports/` from findings the model passes.
+  - It validates CWE & ATT&CK ids, orders by severity, & SHA-256 hashes the cited evidence files.
+  - It writes only under `.sift/reports/`, so it is kept out of the read-only `sec-triage`; widening that is a decision for the owner.
+- [x] **Approval grants are per scanner:** the active-scan subject is `<scanner>:<target>`, so allowing a target for one scanner never covers another, & "always allow" adds it to that scanner's own scope list.
+- [x] **Engagement ledger** (`engagement_ledger.go`, `engagement_log.go`): the host appends one hash-chained line per sift tool call, per active-scan authorisation decision, & per file it saves, to `.sift/engagement/ledger.jsonl`.
+  - Every sift tool is wrapped when it registers, so no tool has to remember to log. Arguments are hashed, never stored; credentials embedded in a URL target are masked.
+  - Appends are locked across threads & processes, & read only the file's tail, so cost does not grow with the engagement.
+  - `engagement_log` (`sec-triage`, `sec-active`) lets the model read it & says whether the chain holds; `sift-code engagement log|verify [CHAIN-HEAD]` does the same for a person.
+  - An authorisation that cannot be recorded is refused, so no scan runs unrecorded.
+- [x] **Testing window** (`[sift.engagement] window_start|window_end`, user-only): an active scan outside it is refused even when the target is in scope. A window that cannot be read closes instead of opening.
+  - `name`, `client`, `reference`, `authorised_by`, & `tester` are recorded & printed in reports.
+  - Managed with `sift-code engagement status|set|clear|note`; `sift-code doctor` shows the window state. `note` puts a person's own words (a scope change agreed by phone) on the ledger.
+- [x] **`pentest_report`** (`sec-active`) writes a pentest-format report as **DOCX, PDF, ODT, or Markdown**; with no format named it writes DOCX & PDF.
+  - A `template` argument, or the user-only `[sift.engagement] report_template`, picks the look: `classic` (navy), `modern` (teal band), `midnight` (dark cover), or `mono` (greyscale for printing).
+  - Opened in WordCraft, the DOCX & ODT of every template laid out as intended.
+  - The model supplies the executive summary, methodology, findings, recommendations, & limitations. The host adds the cover, document control, scope & authorisation record, tools used, evidence register with SHA-256 hashes, & an integrity statement, all from the ledger.
+  - A CVSS 3.1 vector is scored by the host (`report_cvss.go`) & sets the severity, so a stated severity cannot drift from its metrics. A finding with no vector is marked not scored.
+  - Each finding is checked against the ledger: a target no tool call mentions, evidence changed since the host saved it, & a broken chain all raise warnings the model must pass on. The report states it is a draft for human review.
+  - Writers are pure Go: OOXML & ODF packages (`report_office.go`) & a PDF writer that embeds the Go fonts (`report_pdf.go`), so the single static binary holds. Characters the font lacks (for example emoji) print as `?`.
+  - The gather-then-write workflow lives in the tool description & the `sec-active` persona.
+  - The `/pentest-report` playbook (`builtincontent/pentest-report/SKILL.md`) is embedded but reserved for the user (`disable-model-invocation`). The model never sees it in its listing; only a typed `/pentest-report` starts it, so it does not count toward the 4,000-character skills listing.
+  - Verified: unit tests, a `boot.Build` effect test, XML well-formedness & package structure of DOCX & ODT, & PDF structure plus text extraction & page images with poppler. **Opened in WordCraft**: its validator passes every DOCX, & the DOCX & ODT of each template render as intended.
+- [x] **`nmap_scan`** (`sec-active`): TCP connect scan with vetted NSE scripts, on the host network once the user opts in. See Future: Active testing for the trade-off.
+
+### Authorisation & scope model for active testing (Written for v0.9.0, awaiting the owner's review)
+
+This is what an active scanner (`nuclei_scan` today, any later adapter) must satisfy before it sends a packet.
+- **Who authorises:** only the user. Scope, rate limits, & the testing window live in the user's own config; a project file, a model, & a sub-agent cannot set them. YOLO & other approval modes cannot answer an active-scan approval.
+- **What is authorised:** a target the user listed in the scanner's scope, or one the user approves when asked (once, for the session, or added to that scanner's scope). A grant for one scanner never covers another. Resolved addresses are pinned, & the OS sandbox lets the scan reach only those.
+- **When:** if a window is set, only inside it. Outside it, or with a window that cannot be read, the scan is refused with no prompt.
+- **What is recorded:** each decision (in scope, approved, declined, no one to ask, outside the window) with the target, its addresses, & the scope at that moment; each tool call; each saved file with its hash. A decision that cannot be recorded is a refusal.
+- **What it does not give you:**
+  - The ledger shows an entry edited, removed, or reordered. It is not keyed, so someone with write access to the workspace who recomputes every hash can rewrite it. A report prints the chain head so it can be kept elsewhere & checked with `sift-code engagement verify CHAIN-HEAD`.
+  - A model with workspace write access can still write other files in the workspace. The ledger records what the host observed, not what a shell command did to the filesystem.
+  - It does not decide whether the user is entitled to test a target. That is the engagement's written authorisation, whose reference & signatory the user records with `sift-code engagement set`.
+
+---
+
 ### Future: Plugin packages & extensions (Planned)
 
 - **Goal:** install & run plugin packages under sift-code's own branding, trust, & sandbox rules.
@@ -250,6 +297,54 @@ Closes the gaps Phase 5 carried forward & runs every adapter against the real to
 - The user guide does not present plugins or extensions as supported until this lands.
 - **Done when:** a package from a source sift-code controls installs, loads, & shows in `doctor capabilities`.
 - Also: an SDK extension from `sdk/go/examples` runs inside it, both have tests, & a new guide documents them.
+
+---
+
+### Future: Active testing & offensive-security tools (Planned, not started)
+
+Three candidates for authorised testing. Each follows the Nuclei precedent in Phase 5 Group 4.
+- A user-only scope list, & a fresh approval for any target outside it.
+- OS-sandbox egress confinement, typed arguments, & redaction before LLM egress.
+- No place in the default tool schema budget: each registers only for an opt-in composition.
+
+- **Nmap scripts** (`nmap_scan`, `sec-active`, built on branch `feat/v0.9.0-nmap-native-tools`)
+  - A TCP connect scan with typed ports, an allow-list of NSE scripts, & XML parsing; the full XML is saved under `.sift/scans/`. Verified against the real binary with `make realbin`: open port, service version, `http-title` output, & a closed port.
+  - It allows the `safe`, `default`, `discovery`, & `version` categories & refuses `dos`, `brute`, `exploit`, `intrusive`, `fuzzer`, `malware`, `external`, & `broadcast`. Script names are checked against `script.db`; script arguments are never accepted.
+  - It reuses the Nuclei scope pattern (`[sift.nmap] scope`), per-scanner approval, the testing window, the ledger, rate limits, & a bounded timeout. Targets are single hosts resolved by the host; loopback & link-local addresses are refused.
+  - **It runs on the host network.** `nmap --proxies` relays only version detection & NSE traffic, never the `-sT` port probes, so under the egress proxy every port read `filtered`. The filesystem stays confined, but the OS no longer stops a script reaching other hosts.
+  - Because of that, host-network use is a separate user-only opt-in: `sift-code nmap network on` (`[sift.nmap] host_network`). Without it the tool refuses to run & asks nobody.
+  - What still limits off-target traffic: the script categories above, no script arguments, `-n` (no name lookups), & nmap's default HTTP redirect rule, which follows only the same host or domain, port, & scheme.
+  - Not done: a sandbox primitive that forwards TCP to the approved addresses would restore kernel-level confinement (it touches `internal/safety/sandbox`, a sensitive path). A native Go connect scanner would also confine it but drops NSE.
+  - The `/nmap-scan` playbook is embedded & reserved for the user (`disable-model-invocation`).
+- **SQL injection testing** (`sqli_check`, planned)
+  - Wraps an established scanner such as `sqlmap` rather than implementing payloads natively, & only against targets inside a user-only scope.
+  - Restricts runs to detection & read-only fingerprinting: the DBMS, injectable parameters, & injection class. Refuses data extraction, OS shells, file read & write, & any stacked-query or out-of-band technique that changes state.
+  - Needs a conservative default (low risk & level), request-rate limits, & a hard stop on the first confirmed finding unless the user widens it.
+  - Open question: how to keep captured request data (cookies, tokens, & bodies) out of model history, since the redactor works on tool output, not on the request a scanner replays.
+- **Web application penetration testing** (`builtin:web-pentest` composition, planned)
+  - Groups the web-facing tools (Nuclei, the nmap & SQL injection tools above, & an HTTP-proxy or spider adapter such as ZAP) into one opt-in composition with its own approval wording & report skill (`/web-pentest`).
+  - Walks the OWASP Top 10 & ASVS checks against an in-scope target, records what was tested & what was not, & maps findings to CWE & ATT&CK.
+  - Exploit generation stays out of scope, as in Phase 5 Group 6: the skill names & locates a weakness & explains why it is reachable, & stops short of a working payload.
+  - Open question: authenticated testing, because it means handing session credentials to a tool, which needs the same environment-only, scrubbed-output treatment as Nornir.
+- **Done when (each tool):** scope, approval, & sandbox-confinement tests pass; a `boot.Build` effect test shows the tool reaches the provider only for its composition; `make realbin` runs it against a canary target container; & the user guide gains a page for it.
+- **Prerequisite:** the authorisation & scope model written under Phase 7, reviewed by the owner before the first new adapter lands.
+
+### Future: Potential updates (Ideas, not committed)
+
+Candidates only: none has a design review, an owner, or a release.
+- Each must keep the default tool schema budget at zero, & register only for an opt-in composition or an on-demand skill.
+- Each must keep the single static binary. Adapters follow the Phase 5 rules (typed arguments, workspace-confined paths, sandbox, sentinel errors).
+- Nothing here sends data off the machine: the project carries no telemetry.
+
+- **Windows event-log forensics:** EVTX parsing, with a Hayabusa or Chainsaw adapter run against Sigma rules. Pairs with `sigma_check` & `volatility_inspect`.
+- **Offline network IDS:** Suricata or Zeek run over a pcap in the sandbox, then alert & log triage. Extends `pcap_inspect` & `tshark_inspect`.
+- **Supply chain & IaC:** `osv-scanner`, `grype` or `syft`, & Terraform plan analysis (`checkov`) as a pre-change model for cloud, as Batfish is for networks.
+- **Cloud posture, read-only:** Prowler or ScoutSuite adapters & IAM policy analysis over exported documents.
+- **Live network diagnostics:** a TLS handshake checker, a DNS & DNSSEC checker, bounded ping, traceroute & mtr, & RPKI or BGP lookups, in pure Go. These send traffic, so each needs the active-scan scope & approval of Phase 5 Group 4. Offline certificate inspection already shipped as `cert_inspect`.
+- **Disk forensics:** Sleuth Kit or plaso in a networkless container, following the Volatility pattern.
+- **Keyed engagement ledger:** an HMAC key held outside the workspace so a rewritten ledger is detectable by more than a printed chain head. Needs a decision on where the key lives & how it is backed up.
+- **Custom report templates & signing:** a user-supplied cover logo, brand colours & fonts, a custom section order, & a signed PDF. The four built-in templates (`classic`, `modern`, `midnight`, `mono`) already ship.
+- **Sigma correlation rules & `near`:** `sigma_check` tests legacy `count`, `min`, `max`, `avg`, & `sum` aggregations but not `near` or the newer correlation rule format.
 
 ---
 

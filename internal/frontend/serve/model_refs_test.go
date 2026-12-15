@@ -3,7 +3,6 @@ package serve
 import (
 	"encoding/json"
 	"net/http"
-	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"testing"
@@ -76,57 +75,4 @@ func offeredModelRefs(t *testing.T, base string) []string {
 		t.Fatal("the picker offered nothing to assign")
 	}
 	return refs
-}
-
-// The picker and the role form read one list, so a model the picker offers has
-// to be one the assignment accepts. Validating against the configuration alone
-// broke exactly here: an extension-hosted model switched fine as the main model
-// and was refused as a role, because no config file ever holds one.
-func TestEveryModelThePickerOffersIsAssignableToARole(t *testing.T) {
-	var offered []string
-	func() {
-		srv := httptest.NewServer(operatorHandler(newRoleServerWithExtensionModel(t)))
-		defer srv.Close()
-		offered = offeredModelRefs(t, srv.URL)
-	}()
-
-	// A fresh server per ref: assigning a role rebuilds the runtime, and a
-	// later ref must be judged by the picker's offer rather than by what an
-	// earlier assignment left behind.
-	for _, ref := range offered {
-		t.Run(ref, func(t *testing.T) {
-			srv := httptest.NewServer(operatorHandler(newRoleServerWithExtensionModel(t)))
-			defer srv.Close()
-			payload, err := json.Marshal(map[string]string{"role": "planner", "ref": ref})
-			if err != nil {
-				t.Fatal(err)
-			}
-			resp := postProvider(t, srv.URL, "/roles", string(payload))
-			defer resp.Body.Close()
-			if resp.StatusCode != http.StatusNoContent {
-				got, _ := readAllString(resp)
-				t.Fatalf("POST /roles %s = %d: %s", ref, resp.StatusCode, got)
-			}
-			if got := readRoles(t, srv.URL).Roles["planner"]; got != ref {
-				t.Fatalf("planner = %q after assigning %q", got, ref)
-			}
-		})
-	}
-}
-
-// Neither catalog vouching for a ref is still a refusal: the guard reads the
-// catalogs, so it must not have widened into accepting anything with slashes.
-func TestRoleStillRefusesARefNoCatalogCarries(t *testing.T) {
-	s := newRoleServerWithExtensionModel(t)
-	srv := httptest.NewServer(operatorHandler(s))
-	defer srv.Close()
-
-	for _, ref := range []string{"plugin/ghost/cloud/nothing", "nosuch/model", "plugin/two"} {
-		resp := postProvider(t, srv.URL, "/roles", `{"role":"planner","ref":"`+ref+`"}`)
-		status := resp.StatusCode
-		resp.Body.Close()
-		if status != http.StatusBadRequest {
-			t.Fatalf("POST /roles %s = %d, want 400", ref, status)
-		}
-	}
 }

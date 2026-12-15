@@ -88,24 +88,6 @@ func TestIsLikelyVisionModel(t *testing.T) {
 	}
 }
 
-func TestInferVisionModels(t *testing.T) {
-	got := InferVisionModels([]string{
-		"mimo-v2.5-pro",
-		"mimo-v2.5",
-		"mimo-v2.5",
-		"mimo-v2-omni",
-		"qwen-vl-plus",
-		"mimo-v2.5-asr",
-		"audio-omni-tts",
-		"gpt-4o-audio-preview",
-		"gpt-4o-mini-audio-preview",
-	})
-	want := []string{"mimo-v2.5", "mimo-v2-omni", "qwen-vl-plus"}
-	if !reflect.DeepEqual(got, want) {
-		t.Errorf("InferVisionModels() = %v, want %v", got, want)
-	}
-}
-
 // ── ModelList / ChatModelList ──────────────────────────────────────────────────
 
 func TestModelList_ReturnsRawList(t *testing.T) {

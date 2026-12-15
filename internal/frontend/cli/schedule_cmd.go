@@ -30,6 +30,12 @@ func unknownCommand(cmd string, rest []string) int {
 	if cmd == "nuclei" {
 		return nucleiCommand(rest, os.Stdout, os.Stderr)
 	}
+	if cmd == "engagement" {
+		return engagementCommand(rest, os.Stdout, os.Stderr)
+	}
+	if cmd == "nmap" {
+		return nmapCommand(rest, os.Stdout, os.Stderr)
+	}
 	if cmd == "nornir" {
 		return nornirCommand(rest, os.Stdout, os.Stderr)
 	}

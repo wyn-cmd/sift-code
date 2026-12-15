@@ -15,7 +15,8 @@ import (
 )
 
 // ActiveScanApprovalTool is the internal Tool name used to ask whether a scanner
-// may reach a target outside [sift.nuclei] scope; the subject is the target.
+// may reach a target outside its own [sift.<scanner>] scope; the subject is
+// "<scanner>:<target>", so a grant for one scanner never covers another.
 const ActiveScanApprovalTool = permission.ActiveScan
 
 // activeScanApprover asks before a scanner sends traffic to a target the user has
@@ -25,27 +26,28 @@ type activeScanApprover struct{ c *Controller }
 
 func (p activeScanApprover) ApproveActiveScan(ctx context.Context, req tool.ActiveScanRequest) (bool, error) {
 	target := strings.ToLower(strings.TrimSpace(req.Target))
-	if p.c.approval.preApprovedForDecision(ActiveScanApprovalTool, target, nil, true) {
+	subject := req.Scanner + ":" + target
+	if p.c.approval.preApprovedForDecision(ActiveScanApprovalTool, subject, nil, true) {
 		return true, nil
 	}
 	args, _ := json.Marshal(req)
-	reply, err := p.c.requestApprovalDecision(ctx, approvalRequest{tool: ActiveScanApprovalTool, subject: target, args: args,
+	reply, err := p.c.requestApprovalDecision(ctx, approvalRequest{tool: ActiveScanApprovalTool, subject: subject, args: args,
 		reason: fmt.Sprintf(i18n.M.ActiveScanReasonFmt, req.Scanner, target, strings.Join(req.Addresses, ", "), req.Profile, req.RateLimit), fresh: true})
 	if err != nil || !reply.allow {
 		return false, err
 	}
 	if reply.session || reply.persist {
-		p.c.approval.grantSession(ActiveScanApprovalTool, target)
+		p.c.approval.grantSession(ActiveScanApprovalTool, subject)
 	}
 	if reply.persist {
-		p.c.emitRememberResult(rememberScanTarget(target))
+		p.c.emitRememberResult(rememberScanTarget(req.Scanner, target))
 	}
 	return true, nil
 }
 
-// rememberScanTarget adds target to the user's [sift.nuclei] scope.
-func rememberScanTarget(target string) RememberResult {
-	rule := "sift.nuclei.scope += " + target
+// rememberScanTarget adds target to the scanner's user-only scope list.
+func rememberScanTarget(scanner, target string) RememberResult {
+	rule := "sift." + strings.TrimSuffix(scanner, "_scan") + ".scope += " + target
 	if target == "" {
 		return RememberResult{Rule: rule, Err: errors.New("no target to add")}
 	}
@@ -53,10 +55,14 @@ func rememberScanTarget(target string) RememberResult {
 	defer unlock()
 	path := config.UserConfigPath()
 	cfg := config.LoadForEdit(path)
-	if slices.Contains(cfg.Sift.Nuclei.Scope, target) {
+	scope := cfg.Sift.ScanScope(scanner)
+	if scope == nil {
+		return RememberResult{Rule: rule, Path: path, Err: fmt.Errorf("%s has no scan scope", scanner)}
+	}
+	if slices.Contains(*scope, target) {
 		return RememberResult{Rule: rule, Path: path, CoveredBy: target}
 	}
-	cfg.Sift.Nuclei.Scope = append(slices.Clone(cfg.Sift.Nuclei.Scope), target)
+	*scope = append(slices.Clone(*scope), target)
 	if err := cfg.SaveTo(path); err != nil {
 		return RememberResult{Rule: rule, Path: path, Err: err}
 	}

@@ -285,22 +285,6 @@ func storeCredentialAssignmentsLocked(assignments map[string]string) (string, er
 	return UserCredentialsPath(), nil
 }
 
-func SetCredential(key, value string) (string, error) {
-	key = strings.TrimSpace(key)
-	if !isCredentialKey(key) {
-		return "", fmt.Errorf("%w: %q", ErrInvalidCredentialKey, key)
-	}
-	if strings.ContainsAny(value, "\r\n") {
-		return "", fmt.Errorf("credential value for %s contains a newline", key)
-	}
-	unlock, err := LockUserCredentialEdits()
-	if err != nil {
-		return "", err
-	}
-	defer unlock()
-	return storeCredentialAssignmentsLocked(map[string]string{key: value})
-}
-
 // SetCredentialIfRevision stores one credential only when the global
 // credential file still has expectedRevision. The comparison and write share
 // the same process and advisory file lock, preventing a stale setup page in one
@@ -503,10 +487,6 @@ func credentialSourceLabel(source CredentialSource) string {
 	}
 }
 
-func ResolveCredential(key string) CredentialResolution {
-	return ResolveCredentialForRoot(".", key)
-}
-
 func ResolveCredentialForRoot(root, key string) CredentialResolution {
 	key = strings.TrimSpace(key)
 	res := CredentialResolution{Name: key}
@@ -696,25 +676,6 @@ func isBareDotEnvValue(value string) bool {
 	return !strings.ContainsAny(value, " \t\r\n#'\"\\$")
 }
 
-func removeCredentialFromFile(path, key string) error {
-	lines, err := readCredentialFileLines(path)
-	if err != nil {
-		return err
-	}
-	out := make([]string, 0, len(lines))
-	for _, line := range lines {
-		if k, ok := credentialLineKey(line); ok && k == key {
-			continue
-		}
-		if k, ok := credentialClearedLineKey(line); ok && k == key {
-			continue
-		}
-		out = append(out, line)
-	}
-	out = append(out, credentialClearedPrefix+key)
-	return writeCredentialFileLines(path, out)
-}
-
 func readCredentialFileLines(path string) ([]string, error) {
 	data, err := fileencoding.ReadFileUTF8(path)
 	if err != nil {
@@ -823,4 +784,23 @@ func envFileHasClearedKey(path, key string) bool {
 		}
 	}
 	return false
+}
+
+func removeCredentialFromFile(path, key string) error {
+	lines, err := readCredentialFileLines(path)
+	if err != nil {
+		return err
+	}
+	out := make([]string, 0, len(lines))
+	for _, line := range lines {
+		if k, ok := credentialLineKey(line); ok && k == key {
+			continue
+		}
+		if k, ok := credentialClearedLineKey(line); ok && k == key {
+			continue
+		}
+		out = append(out, line)
+	}
+	out = append(out, credentialClearedPrefix+key)
+	return writeCredentialFileLines(path, out)
 }

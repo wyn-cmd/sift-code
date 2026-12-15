@@ -27,11 +27,6 @@ type PublishGate struct {
 
 const defaultExpiredGenerationLimit = 256
 
-// NewPublishGate returns a gate with a default drain timeout of 30s.
-func NewPublishGate() *PublishGate {
-	return newPublishGate(NewReceiptStore())
-}
-
 func newPublishGate(receipts *ReceiptStore) *PublishGate {
 	if receipts == nil {
 		receipts = NewReceiptStore()
@@ -414,4 +409,9 @@ func AwaitReady(ctx context.Context, ready <-chan struct{}) error {
 	case <-ready:
 		return nil
 	}
+}
+
+// NewPublishGate returns a gate with a default drain timeout of 30s.
+func NewPublishGate() *PublishGate {
+	return newPublishGate(NewReceiptStore())
 }

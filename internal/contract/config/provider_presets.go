@@ -2,7 +2,6 @@ package config
 
 import (
 	"slices"
-	"sort"
 	"strings"
 )
 
@@ -32,26 +31,6 @@ const (
 	deepSeekAnthropicBaseURL     = "https://api.deepseek.com/anthropic"
 )
 
-// CuratedProviderPresets returns one-click provider templates for common
-// OpenAI-compatible and Anthropic-compatible coding-plan services. These are
-// intentionally editable after installation; they reduce setup friction without
-// turning fast-moving third-party catalogs into hard runtime dependencies.
-func CuratedProviderPresets() []ProviderPreset {
-	presets := make([]ProviderPreset, 0, len(curatedProviderPresets))
-	for _, preset := range curatedProviderPresets {
-		// Keep the old direct lookup available for installed configurations, but
-		// do not offer the redundant Anthropic preset in new-provider surfaces.
-		if preset.ID == "deepseek-anthropic" {
-			continue
-		}
-		presets = append(presets, cloneProviderPreset(preset))
-	}
-	sort.SliceStable(presets, func(i, j int) bool {
-		return providerPresetDisplayRank(presets[i].ID) < providerPresetDisplayRank(presets[j].ID)
-	})
-	return presets
-}
-
 // CuratedProviderPreset returns a single provider preset by id.
 func CuratedProviderPreset(id string) (ProviderPreset, bool) {
 	id = strings.ToLower(strings.TrimSpace(id))
@@ -61,25 +40,6 @@ func CuratedProviderPreset(id string) (ProviderPreset, bool) {
 		}
 	}
 	return ProviderPreset{}, false
-}
-
-func providerPresetDisplayRank(id string) int {
-	switch {
-	case id == "deepseek-responses":
-		return -2
-	case id == "glm-cn" || id == "zai-global" || strings.HasPrefix(id, "glm-coding-plan-") || strings.HasPrefix(id, "zai-coding-plan-"):
-		return 0
-	case strings.HasPrefix(id, "longcat-"):
-		return 1
-	case id == "token-rhythm":
-		return 1
-	case strings.HasPrefix(id, "kimi-"):
-		return 2
-	case strings.HasPrefix(id, "minimax-"):
-		return 3
-	default:
-		return 4
-	}
 }
 
 var (
@@ -826,3 +786,22 @@ var curatedProviderPresets = slices.Concat([]ProviderPreset{
 		}},
 	},
 }, globalProviderPresets)
+
+func providerPresetDisplayRank(id string) int {
+	switch {
+	case id == "deepseek-responses":
+		return -2
+	case id == "glm-cn" || id == "zai-global" || strings.HasPrefix(id, "glm-coding-plan-") || strings.HasPrefix(id, "zai-coding-plan-"):
+		return 0
+	case strings.HasPrefix(id, "longcat-"):
+		return 1
+	case id == "token-rhythm":
+		return 1
+	case strings.HasPrefix(id, "kimi-"):
+		return 2
+	case strings.HasPrefix(id, "minimax-"):
+		return 3
+	default:
+		return 4
+	}
+}

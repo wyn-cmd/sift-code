@@ -18,20 +18,6 @@ func geminiNativeEntry(t *testing.T, model string) *ProviderEntry {
 	return &e
 }
 
-func TestTheNativeGeminiPresetSpeaksTheGeminiWireAndSaysItIsExperimental(t *testing.T) {
-	p, _ := CuratedProviderPreset("gemini-native")
-	e := p.Entries[0]
-	if e.Kind != "gemini" || !SupportedProviderKind(e.Kind) || e.APIKeyEnv != "GEMINI_API_KEY" {
-		t.Fatalf("entry = %+v", e)
-	}
-	if want := "experimental"; !containsFold(p.Label, want) || !containsFold(p.Description, want) {
-		t.Fatalf("label %q / description %q must say the preset is experimental", p.Label, p.Description)
-	}
-	if other, _ := CuratedProviderPreset("gemini"); other.Entries[0].Kind != "openai" {
-		t.Fatal("the OpenAI-compatible Gemini preset must stay as it was")
-	}
-}
-
 func containsFold(s, sub string) bool {
 	for i := 0; i+len(sub) <= len(s); i++ {
 		if equalFoldASCII(s[i:i+len(sub)], sub) {

@@ -1,9 +1,5 @@
 package config
 
-// LoadUserConfigReadOnly loads only the user-global config of the process
-// binding. See Roots.LoadUserConfigReadOnly.
-func LoadUserConfigReadOnly() (*Config, error) { return processRoots().LoadUserConfigReadOnly() }
-
 // LoadUserConfigReadOnly loads only the user-global config: no project
 // reasonix.toml, .mcp.json, project .env expansion or installed packages, and
 // no on-disk migration. A host feature that must not run anything a checkout
@@ -25,3 +21,7 @@ func (r Roots) LoadUserConfigReadOnly() (*Config, error) {
 	normalizeConfigForEdit(cfg)
 	return cfg, nil
 }
+
+// LoadUserConfigReadOnly loads only the user-global config of the process
+// binding. See Roots.LoadUserConfigReadOnly.
+func LoadUserConfigReadOnly() (*Config, error) { return processRoots().LoadUserConfigReadOnly() }

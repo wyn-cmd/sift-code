@@ -3,8 +3,6 @@ package theme
 
 import (
 	"fmt"
-	"maps"
-	"slices"
 	"strconv"
 	"strings"
 	"unicode"
@@ -66,12 +64,6 @@ var Tokens = map[string]TokenKind{
 	"radiusMd":       TokenLength,
 	"fontUi":         TokenFont,
 	"fontMono":       TokenFont,
-}
-
-// TokenNames returns the vocabulary sorted, for callers that report it.
-func TokenNames() []string {
-	out := slices.Sorted(maps.Keys(Tokens))
-	return out
 }
 
 // validToken reports whether name is in the vocabulary and value fits its kind.

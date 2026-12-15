@@ -3,29 +3,12 @@ package config
 import (
 	"maps"
 	"path/filepath"
-	"strings"
 	"testing"
 
 	"github.com/BurntSushi/toml"
 
 	"reasonix/internal/base/testenv"
 )
-
-func TestGlobalProviderPresetsAreOffered(t *testing.T) {
-	offered := map[string]ProviderPreset{}
-	for _, preset := range CuratedProviderPresets() {
-		offered[preset.ID] = preset
-	}
-	for _, id := range []string{"openrouter", "openai", "gemini", "volcengine-coding-plan"} {
-		preset, ok := offered[id]
-		if !ok {
-			t.Fatalf("preset %q is not offered", id)
-		}
-		if preset.KeyEnv == "" || len(preset.Entries) != 1 || preset.Entries[0].APIKeyEnv != preset.KeyEnv {
-			t.Fatalf("preset %q key wiring = %q / %+v", id, preset.KeyEnv, preset.Entries)
-		}
-	}
-}
 
 func TestOpenRouterPresetAttributesTrafficToReasonix(t *testing.T) {
 	preset, ok := CuratedProviderPreset("openrouter")
@@ -70,40 +53,6 @@ func TestOpenAIPresetDeclaresTheGPT6EffortLadder(t *testing.T) {
 	}
 	if !EffectiveVision(resolved) {
 		t.Fatal("gpt-6-sol should read images")
-	}
-}
-
-// A curated entry serving a model whose table row names its wires serves it on
-// one of them, with efforts inside that model's ladder. A row without Kinds
-// states a ladder for Chat Completions only, not where the model is usable.
-func TestCuratedPresetsAgreeWithTheModelCapabilityTable(t *testing.T) {
-	for _, preset := range CuratedProviderPresets() {
-		for _, entry := range preset.Entries {
-			for _, model := range entry.Models {
-				capability, known := modelReasoningCapabilities[strings.ToLower(model)]
-				if !known {
-					continue
-				}
-				if capability.Kinds != nil && !containsString(capability.Kinds, entry.Kind) {
-					t.Errorf("preset %q serves %s on kind %q; the model table declares it only on %v", preset.ID, model, entry.Kind, capability.Kinds)
-					continue
-				}
-				resolved := entry
-				resolved.Model = model
-				ladder, ok := resolvedModelEffortLadder(&resolved)
-				if !ok {
-					continue
-				}
-				for _, level := range normalizedSupportedEfforts(&resolved) {
-					if !containsString(ladder.Levels, level) {
-						t.Errorf("preset %q declares %q for %s, outside its ladder %v", preset.ID, level, model, ladder.Levels)
-					}
-				}
-				if def := normalizeEffortLevel(entry.DefaultEffort); def != "" && !containsString(ladder.Levels, def) {
-					t.Errorf("preset %q defaults %s to %q, outside its ladder %v", preset.ID, model, def, ladder.Levels)
-				}
-			}
-		}
 	}
 }
 

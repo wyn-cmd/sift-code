@@ -10,8 +10,14 @@ import (
 	"time"
 )
 
-// ErrNucleiRejected means the host refused the target, profile or templates before anything was sent.
-var ErrNucleiRejected = errors.New("scan refused")
+// ErrScanRejected means the host refused the target, profile or arguments before anything was sent.
+var ErrScanRejected = errors.New("scan refused")
+
+// ErrNucleiRejected & ErrNmapRejected are ErrScanRejected under each scanner's name.
+var (
+	ErrNucleiRejected = ErrScanRejected
+	ErrNmapRejected   = ErrScanRejected
+)
 
 // scanTarget is one target as nuclei receives it, and the host a grant names.
 type scanTarget struct {

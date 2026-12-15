@@ -111,25 +111,3 @@ const (
 	CriterionFail        CriterionResult = "fail"
 	CriterionUnavailable CriterionResult = "unavailable"
 )
-
-// BaselineTestFact is what the host knows about one captured criterion.
-// Provenance and evaluation stay orthogonal: "rewritten and passing" and
-// "removed and unavailable" carry different information, and folding them into
-// one state early throws it away before policy can read it.
-type BaselineTestFact struct {
-	Criterion  TestCriterion       `json:"criterion"`
-	Provenance CriterionProvenance `json:"provenance"`
-	Evaluation *BaselineEvidence   `json:"evaluation,omitempty"`
-}
-
-// BaselineEvidence is what an evaluation must produce for its result to count.
-// It names the digest it ran and the epoch it ran against, because neither the
-// criterion's name nor a green suite in the workspace answers for bytes the
-// host holds. Backend records which capability produced it, so a claim never
-// outlives the thing that could make it.
-type BaselineEvidence struct {
-	Criterion  TestCriterion   `json:"criterion"`
-	StateEpoch uint64          `json:"stateEpoch"`
-	Result     CriterionResult `json:"result"`
-	Backend    string          `json:"backend"`
-}

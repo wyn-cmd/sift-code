@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Configuration | sift-code Guide</title>
-  <meta name="description" content="Where configuration lives, and how to set up editors, MCP servers, custom skills, hooks, standing instructions, checkpoints, and memory.">
+  <meta name="description" content="Where configuration lives, &amp; how to set up editors, MCP servers, custom skills, hooks, standing instructions, checkpoints, &amp; memory.">
   <meta property="og:title" content="Configuration | sift-code Guide">
   <meta property="og:type" content="article">
   <link rel="alternate" hreflang="zh-CN" href="../zh-CN/guide/configuration.html">
@@ -70,6 +70,7 @@
             <li><a href="./tools-scanners.html">Scanner tools</a></li>
             <li><a href="./tools-live.html">Live-system tools</a></li>
             <li><a href="./tools-active.html">Active tools</a></li>
+            <li><a href="./engagement.html">Engagement &amp; reporting</a></li>
             <li><a href="./skills.html">Skills</a></li>
             <li><a href="./cli.html">CLI & commands</a></li>
           </ul>
@@ -92,17 +93,17 @@
         <header>
           <p class="section-kicker">Guides</p>
           <h1>Configuration</h1>
-          <p class="guide-lead">Where configuration lives, and how to set up editors, MCP servers, custom skills, hooks, standing instructions, checkpoints, and memory.</p>
+          <p class="guide-lead">Where configuration lives, &amp; how to set up editors, MCP servers, custom skills, hooks, standing instructions, checkpoints, &amp; memory.</p>
         </header>
 
 <h2 id="files">Configuration files<a class="anchor" href="#files" aria-hidden="true" tabindex="-1">#</a></h2>
-<div class="table-wrap"><table><thead><tr><th>File</th><th>Holds</th></tr></thead><tbody><tr><td><code>&lt;Reasonix home&gt;/config.toml</code></td><td>Your global settings: providers, sandbox, permissions, secrets, MCP servers, and all <code>[sift.*]</code> settings.</td></tr><tr><td><code>&lt;Reasonix home&gt;/.env</code></td><td>Provider API keys and other credentials. Never put keys in <code>config.toml</code>.</td></tr><tr><td><code>./reasonix.toml</code></td><td>Project settings (or <code>.reasonix/reasonix.toml</code>). Some keys are user-only and ignored here.</td></tr><tr><td><code>.mcp.json</code></td><td>Project MCP servers, in the common JSON format.</td></tr><tr><td><code>&lt;Reasonix home&gt;/settings.json</code></td><td>Global hooks. Project hooks go in <code>.reasonix/settings.json</code>.</td></tr></tbody></table></div>
-<p>Settings resolve in this order: command-line flags, then the project file, then the global file, then built-in defaults. <code>&lt;Reasonix home&gt;</code> is <code>~/.reasonix</code> on macOS and Linux and <code>%APPDATA%\reasonix</code> on Windows; set <code>REASONIX_HOME</code> to move it. See <a href="https://github.com/wyn-cmd/sift-code/blob/main/docs/CONFIG_PATHS.md" target="_blank" rel="noopener">CONFIG_PATHS.md</a> for every path.</p>
+<div class="table-wrap"><table><thead><tr><th>File</th><th>Holds</th></tr></thead><tbody><tr><td><code>&lt;Reasonix home&gt;/config.toml</code></td><td>Your global settings: providers, sandbox, permissions, secrets, MCP servers, &amp; all <code>[sift.*]</code> settings.</td></tr><tr><td><code>&lt;Reasonix home&gt;/.env</code></td><td>Provider API keys &amp; other credentials. Never put keys in <code>config.toml</code>.</td></tr><tr><td><code>./reasonix.toml</code></td><td>Project settings (or <code>.reasonix/reasonix.toml</code>). Some keys are user-only &amp; ignored here.</td></tr><tr><td><code>.mcp.json</code></td><td>Project MCP servers, in the common JSON format.</td></tr><tr><td><code>&lt;Reasonix home&gt;/settings.json</code></td><td>Global hooks. Project hooks go in <code>.reasonix/settings.json</code>.</td></tr></tbody></table></div>
+<p>Settings resolve in this order: command-line flags, then the project file, then the global file, then built-in defaults. <code>&lt;Reasonix home&gt;</code> is <code>~/.reasonix</code> on macOS &amp; Linux &amp; <code>%APPDATA%\reasonix</code> on Windows; set <code>REASONIX_HOME</code> to move it. See <a href="https://github.com/wyn-cmd/sift-code/blob/main/docs/CONFIG_PATHS.md" target="_blank" rel="noopener">CONFIG_PATHS.md</a> for every path.</p>
 
 <h2 id="editors">Editors over ACP<a class="anchor" href="#editors" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Editors that support the Agent Client Protocol can run sift-code as their agent. Point the editor's agent command at:</p>
 <div class="code-block"><span class="code-label">command</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code acp</code></pre></div>
-<p>ACP speaks JSON-RPC over stdin and stdout; diagnostics go to stderr. Useful flags:</p>
+<p>ACP speaks JSON-RPC over stdin &amp; stdout; diagnostics go to stderr. Useful flags:</p>
 <div class="table-wrap"><table><thead><tr><th>Flag</th><th>Meaning</th></tr></thead><tbody><tr><td><code>--model NAME</code></td><td>Model to use.</td></tr><tr><td><code>--profile economy|balanced|delivery</code></td><td>Execution setting (default <code>balanced</code>).</td></tr><tr><td><code>--permission-mode MODE</code></td><td>A ceiling the editor cannot raise: <code>read-only</code>, <code>dontAsk</code>, <code>ask</code>, <code>auto</code>, <code>acceptEdits</code>, or <code>bypassPermissions</code>.</td></tr><tr><td><code>--sandbox-bash auto|enforce</code></td><td>Require the OS sandbox for shell commands.</td></tr><tr><td><code>--sandbox-network auto|on|off</code></td><td>Network access for sandboxed commands.</td></tr><tr><td><code>--workspace-only</code></td><td>Keep tools inside the workspace.</td></tr></tbody></table></div>
 <p>Run <code>sift-code setup</code> first: the editor cannot pass an API key, because keys are read only from <code>&lt;Reasonix home&gt;/.env</code>. Each editor configures ACP agents differently, so follow your editor's own ACP documentation for where the command goes. For the Reasonix VS Code extension, set its binary path to <code>sift-code</code>.</p>
 
@@ -111,7 +112,7 @@
 sift-code mcp add docs --http https://example.com/mcp
 sift-code mcp add --preset netbox
 sift-code mcp list</code></pre></div>
-<p>Global servers are saved in <code>config.toml</code>; project servers go in <code>./reasonix.toml</code> or <code>.mcp.json</code>. Changes from the command line apply to the next session; inside the TUI, <code>/mcp</code> opens a panel to enable, disable, add, sign in to, and reconnect servers.</p>
+<p>Global servers are saved in <code>config.toml</code>; project servers go in <code>./reasonix.toml</code> or <code>.mcp.json</code>. Changes from the command line apply to the next session; inside the TUI, <code>/mcp</code> opens a panel to enable, disable, add, sign in to, &amp; reconnect servers.</p>
 <div class="code-block"><span class="code-label">config.toml</span><button class="code-copy" type="button">COPY</button><pre><code>[[plugins]]
 name    = &quot;example&quot;
 command = &quot;example-mcp-server&quot;
@@ -127,12 +128,12 @@ call_timeout_seconds = 600</code></pre></div>
   <li>Global: <code>&lt;Reasonix home&gt;/skills</code>, <code>~/.agents/skills</code>, <code>~/.agent/skills</code>, <code>~/.claude/skills</code></li>
   <li>Built-in skills</li>
 </ol>
-<div class="table-wrap"><table><thead><tr><th>Front matter key</th><th>Meaning</th></tr></thead><tbody><tr><td><code>name</code>, <code>description</code></td><td>Identity, and what the model reads to decide when the skill fits.</td></tr><tr><td><code>runAs</code></td><td><code>inline</code> (default) joins your turn; <code>subagent</code> runs in isolation and returns only its answer.</td></tr><tr><td><code>read-only</code></td><td>Run a subagent skill with read-only tools.</td></tr><tr><td><code>invocation</code></td><td><code>manual</code> hides it from the model's list (still callable by name); anything else is automatic.</td></tr><tr><td><code>allowed-tools</code></td><td>Limit the tools a subagent skill can use.</td></tr><tr><td><code>model</code>, <code>effort</code></td><td>Model and reasoning effort for a subagent skill.</td></tr><tr><td><code>disable-model-invocation</code></td><td>Only you can start it.</td></tr><tr><td><code>user-invocable: false</code></td><td>Hide it from slash commands.</td></tr><tr><td><code>requires</code></td><td>MCP servers or tools it needs, such as <code>mcp-server:github</code>.</td></tr><tr><td><code>paths</code></td><td>Globs that limit where the skill is offered.</td></tr></tbody></table></div>
-<p>Manage skills with <code>/skills</code>, <code>/skills disable &lt;name&gt;</code>, and <code>/skills enable &lt;name&gt;</code>. Files in a skill's <code>references/</code> folder are appended to its body.</p>
+<div class="table-wrap"><table><thead><tr><th>Front matter key</th><th>Meaning</th></tr></thead><tbody><tr><td><code>name</code>, <code>description</code></td><td>Identity, &amp; what the model reads to decide when the skill fits.</td></tr><tr><td><code>runAs</code></td><td><code>inline</code> (default) joins your turn; <code>subagent</code> runs in isolation &amp; returns only its answer.</td></tr><tr><td><code>read-only</code></td><td>Run a subagent skill with read-only tools.</td></tr><tr><td><code>invocation</code></td><td><code>manual</code> hides it from the model's list (still callable by name); anything else is automatic.</td></tr><tr><td><code>allowed-tools</code></td><td>Limit the tools a subagent skill can use.</td></tr><tr><td><code>model</code>, <code>effort</code></td><td>Model &amp; reasoning effort for a subagent skill.</td></tr><tr><td><code>disable-model-invocation</code></td><td>Only you can start it.</td></tr><tr><td><code>user-invocable: false</code></td><td>Hide it from slash commands.</td></tr><tr><td><code>requires</code></td><td>MCP servers or tools it needs, such as <code>mcp-server:github</code>.</td></tr><tr><td><code>paths</code></td><td>Globs that limit where the skill is offered.</td></tr></tbody></table></div>
+<p>Manage skills with <code>/skills</code>, <code>/skills disable &lt;name&gt;</code>, &amp; <code>/skills enable &lt;name&gt;</code>. Files in a skill's <code>references/</code> folder are appended to its body.</p>
 
-<h2 id="instructions-memory">Standing instructions and memory<a class="anchor" href="#instructions-memory" aria-hidden="true" tabindex="-1">#</a></h2>
+<h2 id="instructions-memory">Standing instructions &amp; memory<a class="anchor" href="#instructions-memory" aria-hidden="true" tabindex="-1">#</a></h2>
 <ul>
-  <li><code>REASONIX.md</code>, <code>AGENTS.md</code>, and <code>CLAUDE.md</code> in the project (and their <code>*.local.md</code> personal variants) load into every session, along with matching files in parent folders and your global ones.</li>
+  <li><code>REASONIX.md</code>, <code>AGENTS.md</code>, &amp; <code>CLAUDE.md</code> in the project (and their <code>*.local.md</code> personal variants) load into every session, along with matching files in parent folders &amp; your global ones.</li>
   <li>A line holding only <code>@path</code> imports another file.</li>
   <li>Typing <code># &lt;note&gt;</code> in the TUI adds that line to the project's standing instructions.</li>
   <li><code>/remember &lt;note&gt;</code> saves a background fact; <code>/forget &lt;name&gt;</code> archives one; <code>/memory</code> shows what is loaded.</li>
@@ -140,17 +141,18 @@ call_timeout_seconds = 600</code></pre></div>
 
 <h2 id="hooks">Hooks<a class="anchor" href="#hooks" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Hooks run your own commands at points in a session. Events: <code>PreToolUse</code>, <code>PostToolUse</code>, <code>PostToolUseFailure</code>, <code>PermissionRequest</code>, <code>UserPromptSubmit</code>, <code>Stop</code>, <code>StopFailure</code>, <code>SessionStart</code>, <code>SessionEnd</code>, <code>SubagentStart</code>, <code>SubagentStop</code>, <code>Notification</code>, <code>PreCompact</code>, <code>PostLLMCall</code>.</p>
-<p>Each hook receives a JSON payload on stdin. Exit code 0 passes; exit code 2 blocks the action (only for <code>PreToolUse</code> and <code>UserPromptSubmit</code>); other codes warn. Optional fields: <code>match</code> (a regular expression over the tool name), <code>timeout</code> (milliseconds), <code>cwd</code>, and <code>env</code>. Inspect them with <code>/hooks</code> or <code>sift-code hook list</code>.</p>
+<p>Each hook receives a JSON payload on stdin. Exit code 0 passes; exit code 2 blocks the action (only for <code>PreToolUse</code> &amp; <code>UserPromptSubmit</code>); other codes warn. Optional fields: <code>match</code> (a regular expression over the tool name), <code>timeout</code> (milliseconds), <code>cwd</code>, &amp; <code>env</code>. Inspect them with <code>/hooks</code> or <code>sift-code hook list</code>.</p>
 
-<h2 id="checkpoints">Checkpoints and rewind<a class="anchor" href="#checkpoints" aria-hidden="true" tabindex="-1">#</a></h2>
+<h2 id="checkpoints">Checkpoints &amp; rewind<a class="anchor" href="#checkpoints" aria-hidden="true" tabindex="-1">#</a></h2>
 <ul>
   <li>Every turn saves a snapshot of the files the file tools are about to change. Changes made by shell commands are not tracked.</li>
-  <li>Open the rewind picker with <code>/rewind</code> or <kbd>Esc</kbd> <kbd>Esc</kbd> on an empty prompt. Choose a turn, then <kbd>b</kbd> to restore code and conversation, <kbd>c</kbd> conversation only, <kbd>d</kbd> code only, or <kbd>s</kbd> / <kbd>u</kbd> to summarise.</li>
-  <li>Checkpoints are stored with the session and survive restarts and resumes.</li>
+  <li>Open the rewind picker with <code>/rewind</code> or <kbd>Esc</kbd> <kbd>Esc</kbd> on an empty prompt. Choose a turn, then <kbd>b</kbd> to restore code &amp; conversation, <kbd>c</kbd> conversation only, <kbd>d</kbd> code only, or <kbd>s</kbd> / <kbd>u</kbd> to summarise.</li>
+  <li>Checkpoints are stored with the session &amp; survive restarts &amp; resumes.</li>
 </ul>
 
 <h2 id="sift-settings">sift settings<a class="anchor" href="#sift-settings" aria-hidden="true" tabindex="-1">#</a></h2>
-<p>All <code>[sift.*]</code> keys are read only from your user <code>config.toml</code>. They are listed with their defaults on the <a href="./tools-live.html#settings">live-system</a> and <a href="./tools-active.html#settings">active tools</a> pages. Most are written for you by <code>sift-code intel update</code>, <code>nornir setup</code>, and the <code>scope</code> subcommands.</p>
+<p>All <code>[sift.*]</code> keys are read only from your user <code>config.toml</code>. They are listed with their defaults on the <a href="./tools-live.html#settings">live-system</a> &amp; <a href="./tools-active.html#settings">active tools</a> pages. Most are written for you by <code>sift-code intel update</code>, <code>nornir setup</code>, &amp; the <code>scope</code> subcommands.</p>
+<p>The active tools add two more groups of user-only settings: <code>[sift.nmap]</code> (<code>scope</code>, <code>rate_limit</code>, <code>host_network</code>), covered on the <a href="./tools-active.html#port-scanning">Active tools</a> page, &amp; <code>[sift.engagement]</code> (engagement details, testing window, & <code>report_template</code>), covered on <a href="./engagement.html#engagement-settings">Engagement &amp; reporting</a>. Both can be set only in your user configuration.</p>
 
       </article>
       <nav class="guide-pager" aria-label="Previous / Next">
@@ -166,9 +168,9 @@ call_timeout_seconds = 600</code></pre></div>
           <li><a class="toc-h2" href="#editors">Editors over ACP</a></li>
           <li><a class="toc-h2" href="#mcp-servers">MCP servers</a></li>
           <li><a class="toc-h2" href="#custom-skills">Custom skills</a></li>
-          <li><a class="toc-h2" href="#instructions-memory">Standing instructions and memory</a></li>
+          <li><a class="toc-h2" href="#instructions-memory">Standing instructions &amp; memory</a></li>
           <li><a class="toc-h2" href="#hooks">Hooks</a></li>
-          <li><a class="toc-h2" href="#checkpoints">Checkpoints and rewind</a></li>
+          <li><a class="toc-h2" href="#checkpoints">Checkpoints &amp; rewind</a></li>
           <li><a class="toc-h2" href="#sift-settings">sift settings</a></li>
         </ul>
     </aside>

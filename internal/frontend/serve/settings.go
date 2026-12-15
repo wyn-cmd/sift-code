@@ -421,8 +421,3 @@ func presetVendor(p *config.ProviderEntry) (vendor string, relay bool) {
 	}
 	return "", false
 }
-
-func providerMark(p *config.ProviderEntry) string {
-	vendor, _ := presetVendor(p)
-	return vendor
-}

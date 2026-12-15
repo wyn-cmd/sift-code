@@ -123,38 +123,3 @@ func TestEffectDecisionSourceIsNotOfferedAsAConversationModel(t *testing.T) {
 		t.Fatalf("answers=all = %v, want %v", got, want)
 	}
 }
-
-func TestEffectDecisionSourceRefusesTheConversationJobs(t *testing.T) {
-	srv := newDecisionPickServer(t)
-	const laya = "laya/typed-decisions"
-
-	status, code := statusAndCode(t, postProvider(t, srv.URL, "/model", `{"ref":"`+laya+`"}`))
-	if status != http.StatusConflict || code != "model.decision_only" {
-		t.Fatalf("POST /model = %d %q, want 409 model.decision_only", status, code)
-	}
-	status, code = statusAndCode(t, postProvider(t, srv.URL, "/default-model", `{"ref":"`+laya+`"}`))
-	if status != http.StatusConflict || code != "model.decision_only" {
-		t.Fatalf("POST /default-model = %d %q, want 409 model.decision_only", status, code)
-	}
-	for _, role := range []string{"planner", "subagent", "guardian", "vision"} {
-		status, code = statusAndCode(t, postProvider(t, srv.URL, "/roles", `{"role":"`+role+`","ref":"`+laya+`"}`))
-		if status != http.StatusConflict || code != "model.decision_only" {
-			t.Fatalf("POST /roles %s = %d %q, want 409 model.decision_only", role, status, code)
-		}
-	}
-	status, code = statusAndCode(t, postProvider(t, srv.URL, "/roles", `{"role":"decision","ref":"chat/m2"}`))
-	if status != http.StatusConflict || code != "model.not_decision_source" {
-		t.Fatalf("decision role on a chat model = %d %q, want 409 model.not_decision_source", status, code)
-	}
-
-	resp := postProvider(t, srv.URL, "/roles", `{"role":"decision","ref":"`+laya+`"}`)
-	resp.Body.Close()
-	if resp.StatusCode != http.StatusNoContent {
-		t.Fatalf("decision role on the decision source = %d, want 204", resp.StatusCode)
-	}
-	resp = postProvider(t, srv.URL, "/model", `{"ref":"chat/m2"}`)
-	resp.Body.Close()
-	if resp.StatusCode != http.StatusNoContent {
-		t.Fatalf("switching to a chat model = %d, want 204", resp.StatusCode)
-	}
-}

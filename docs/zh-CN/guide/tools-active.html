@@ -70,6 +70,7 @@
             <li><a href="./tools-scanners.html">扫描器工具</a></li>
             <li><a href="./tools-live.html">在线系统工具</a></li>
             <li><a href="./tools-active.html" aria-current="page">主动工具</a></li>
+            <li><a href="./engagement.html">授权与报告</a></li>
             <li><a href="./skills.html">技能</a></li>
             <li><a href="./cli.html">命令行与命令</a></li>
           </ul>
@@ -97,7 +98,7 @@
 
 <div class="callout callout-danger"><span class="callout-title">只测试你获得授权的目标</span><p>主动扫描和设备变更会影响真实系统。只添加你拥有或已获得书面测试许可的目标和设备，并尽量收窄范围列表。</p></div>
 <h2 id="overview">概览<a class="anchor" href="#overview" aria-hidden="true" tabindex="-1">#</a></h2>
-<div class="table-wrap"><table><thead><tr><th>工具</th><th>功能</th></tr></thead><tbody><tr><td><a href="#nuclei_scan"><code>nuclei_scan</code></a></td><td>使用 Nuclei 扫描一个实时 Web 目标；按严重程度返回去重后的发现。</td></tr><tr><td><a href="#nornir_get"><code>nornir_get</code></a></td><td>通过 NAPALM getter 或 show 命令，从工作区 Nornir 清单中的网络设备读取实时状态。</td></tr><tr><td><a href="#nornir_change"><code>nornir_change</code></a></td><td>在人工批准设备计算出的 diff 后，通过 NAPALM 变更设备配置。</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>工具</th><th>功能</th></tr></thead><tbody><tr><td><a href="#nuclei_scan"><code>nuclei_scan</code></a></td><td>使用 Nuclei 扫描一个实时 Web 目标；按严重程度返回去重后的发现。</td></tr><tr><td><a href="#nmap_scan"><code>nmap_scan</code></a></td><td>找出一台实时主机暴露了哪些端口与服务，并给出服务版本与安全的 NSE 脚本输出。</td></tr><tr><td><a href="#nornir_get"><code>nornir_get</code></a></td><td>通过 NAPALM getter 或 show 命令，从工作区 Nornir 清单中的网络设备读取实时状态。</td></tr><tr><td><a href="#nornir_change"><code>nornir_change</code></a></td><td>在人工批准设备计算出的 diff 后，通过 NAPALM 变更设备配置。</td></tr></tbody></table></div>
 <h2 id="web-scanning">使用 Nuclei 进行 Web 扫描<a class="anchor" href="#web-scanning" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>可在 <a href="./modes.html#sec-active"><code>builtin:sec-active</code></a> 中使用。一次性准备：</p>
 <div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code nuclei update-templates          # download the template set
@@ -119,6 +120,34 @@ sift-code nuclei status                    # check binary, templates, scope, con
 }</code></pre></div>
 <h4>提示</h4><ul><li>提前将已授权的范围加入 scope，以避免审批提示。</li><li>先用 quick；full 会运行所有模板。</li><li>超出 max_findings 的发现请查看保存的 JSONL。</li></ul>
 </section>
+<h2 id="port-scanning">使用 nmap 做端口与服务发现<a class="anchor" href="#port-scanning" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>可在 <a href="./modes.html#sec-active"><code>builtin:sec-active</code></a> 中使用。一次性准备：</p>
+<div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code nmap network on                  # 一次性选择加入
+sift-code nmap scope add staging.example.internal
+sift-code nmap status                      # 检查 nmap、脚本库、范围与限制状态</code></pre></div>
+<section class="ref-entry">
+<h3 id="nmap_scan"><code>nmap_scan</code> <span class="ref-badges"><span class="pill pill-amber">需审批</span></span><a class="anchor" href="#nmap_scan" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">找出一台实时主机暴露了哪些端口与服务，并给出服务版本与安全的 NSE 脚本输出。</p>
+<p>仅针对已批准的地址，用 nmap 做 TCP 连接扫描。它会发送真实流量，文件系统受到限制，返回开放端口、服务版本与脚本输出。建议在 <code>nuclei_scan</code> 之前运行，以了解该测什么。非只读。</p>
+<dl class="ref-meta"><dt>模式</dt><dd><span class="badge-cat">sec-active</span></dd><dt>配置</dt><dd>在 PATH 中安装 nmap，并带上用于 NSE 脚本的脚本库。一次性允许使用主机网络：<code>sift-code nmap network on</code>（见下文）。可选：用 <code>sift-code nmap scope add &lt;host|*.domain|IP|CIDR&gt;</code> 预先授权目标；可选的 <code>[sift.nmap] rate_limit</code>（默认每秒 100 次连接尝试，最大 1000）。<code>sift-code nmap status</code> 会显示可执行文件、脚本库、范围、速率、主机网络设置与文件系统限制状态。切换到 <code>builtin:sec-active</code>。</dd><dt>审批</dt><dd>被 <code>[sift.nmap]</code> 范围覆盖的目标无需询问即可运行。其他目标每次都会询问真人（任何审批模式都不能代答）；你可以选择允许一次、本会话允许或始终允许，“始终允许”会把目标追加到用户配置的 <code>[sift.nmap]</code> 范围中。对 Nuclei 的许可不会覆盖 nmap。没有审批人时调用会失败，并提示 <code>sift-code nmap scope add &lt;host&gt;</code>。如果项目设置了测试时间窗口，窗口之外的扫描会被拒绝。</dd><dt>范围</dt><dd>一个主机名或地址：不支持 URL、端口、列表或范围，且解析出的地址最多 8 个。解析到回环、未指定、组播或链路本地地址的目标始终被拒绝。名称解析、主机发现与 ping 均已关闭，所以丢弃一切数据包的主机会显示为全部 filtered，而不是“宕机”。</dd><dt>限制</dt><dd>仅 TCP 连接扫描：不支持原始数据包、UDP 或操作系统识别。脚本仅限 <code>safe</code>、<code>default</code>、<code>discovery</code>、<code>version</code> 类别，或 nmap 在这些类别中自带的单个脚本；<code>dos</code>、<code>brute</code>、<code>exploit</code>、<code>intrusive</code>、<code>fuzzer</code>、<code>malware</code>、<code>external</code>、<code>broadcast</code> 类脚本永远不会运行，也不接受脚本参数。10 个并行探测，重试 1 次，每个脚本 60 秒。每次扫描最多 1024 个端口；扫描时间限制默认 10 分钟，最长 30 分钟。</dd></dl>
+
+<h4>参数</h4>
+<div class="table-wrap"><table><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>默认值</th><th>说明</th></tr></thead><tbody><tr><td><code>target</code></td><td>string</td><td>是</td><td>—</td><td>一个主机名或地址。不支持 URL、端口、列表或范围。</td></tr><tr><td><code>ports</code></td><td>string</td><td>否</td><td><code>top100</code></td><td><code>top100</code>、<code>top1000</code>，或形如 <code>22,80,8000-8100</code> 的列表。<br><small><code>最多 1024 个端口</code></small></td></tr><tr><td><code>scripts</code></td><td>array&lt;string&gt;</td><td>否</td><td>—</td><td>NSE 类别，或 nmap 在这些类别中自带的脚本名，例如 <code>http-title</code>、<code>ssl-cert</code>。<br><small><code>safe</code> <code>default</code> <code>discovery</code> <code>version</code></small></td></tr><tr><td><code>service_version</code></td><td>boolean</td><td>否</td><td><code>false</code></td><td>探测开放端口的服务与版本（nmap -sV，轻量级强度）。</td></tr><tr><td><code>timeout_min</code></td><td>integer</td><td>否</td><td><code>10</code></td><td>扫描时间限制（分钟）。<br><small><code>最大 30</code></small></td></tr></tbody></table></div>
+<h4>输出</h4><p>标题行写明标签、地址与目标，接着提示横幅与脚本输出来自目标、不可信；然后按主机列出按端口号排序的开放端口，例如 <code>22/tcp open ssh OpenSSH 9.6</code>，脚本输出缩进在其下，最后给出未开放端口的统计。完整 XML 保存到工作区的 <code>.sift/scans/nmap-&lt;UTC timestamp&gt;.xml</code>。</p>
+<h4>调用示例</h4><div class="code-block"><span class="code-label">json</span><button class="code-copy" type="button">COPY</button><pre><code>{
+  &quot;target&quot;: &quot;staging.example.com&quot;,
+  &quot;ports&quot;: &quot;top100&quot;,
+  &quot;service_version&quot;: true
+}</code></pre></div>
+<h4>提示</h4><ul><li>先做总览，再只对重要端口运行指定脚本，例如 <code>ports: &quot;443&quot;</code> 配合 <code>scripts: [&quot;ssl-cert&quot;, &quot;http-title&quot;]</code>。</li><li>closed 表示连接被拒绝；filtered 表示连接超时。</li><li>不要把横幅直接当成漏洞，要说明什么能证实它。</li><li>如果是 Web 服务，接着运行 <code>nuclei_scan</code>。<a href="./skills.html#skill-nmap-scan"><code>/nmap-scan</code></a> 命令会带你走完整个流程。</li></ul>
+</section>
+<h3 id="nmap-host-network">nmap 的主机网络选择加入<a class="anchor" href="#nmap-host-network" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>nmap 自带的代理选项只能转发版本探测与脚本流量，不能转发端口探测，所以连接扫描无法被强制走 Nuclei 使用的出站代理。因此 <code>nmap_scan</code> 在主机网络上运行（文件系统仍受限制），并且在你允许之前拒绝运行。</p>
+<div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code nmap network on     # 允许 nmap_scan 使用主机网络（仅用户配置）
+sift-code nmap network off    # 撤销
+sift-code nmap status         # 显示当前设置</code></pre></div>
+<p>在你执行 <code>on</code> 之前，工具会直接拒绝，也不会向任何人请求审批。该设置是 <code>[sift.nmap] host_network</code>；项目文件无法设置它，模型也无法写入。</p>
+<div class="callout callout-warn"><span class="callout-title">这会带来什么变化</span><p>在主机网络上，操作系统不再阻止 nmap 脚本访问目标以外的主机。仍然起限制作用的有：只运行 <code>safe</code>、<code>default</code>、<code>discovery</code>、<code>version</code> 类别，不接受脚本参数，名称解析已关闭，nmap 的默认规则只会跟随指向同一主机、端口与协议的 HTTP 重定向，并且范围、审批、测试时间窗口与账本照常生效。请只在这种情况可以接受的机器和网络上启用。</p></div>
 <h2 id="device-automation">使用 Nornir 进行设备自动化<a class="anchor" href="#device-automation" aria-hidden="true" tabindex="-1">#</a></h2>
 <p><code>nornir_get</code> 可在 <a href="./modes.html#net-diag"><code>builtin:net-diag</code></a> 和 <a href="./modes.html#net-change"><code>builtin:net-change</code></a> 中使用；<code>nornir_change</code> 仅在 <code>builtin:net-change</code> 中可用。一次性准备（需要 <a href="https://docs.astral.sh/uv/" target="_blank" rel="noopener">uv</a>）：</p>
 <div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code nornir setup                     # build the private Nornir/NAPALM environment
@@ -169,12 +198,12 @@ sift-code nornir status</code></pre></div>
 <h4>提示</h4><ul><li>先使用带 before_dir 的 batfish_query 进行验证。</li><li>保持 revert_in 开启，这样被锁在设备外时会自动回滚。</li><li>在 .sift/changes/ 中查看审计记录。</li></ul>
 </section>
 <h2 id="settings">这些工具读取的设置<a class="anchor" href="#settings" aria-hidden="true" tabindex="-1">#</a></h2>
-<div class="table-wrap"><table><thead><tr><th>键</th><th>类型</th><th>默认值</th><th>使用方</th></tr></thead><tbody><tr><td><code>sift.nuclei.scope</code></td><td>string[]</td><td>[]（每个目标都需询问）</td><td>nuclei_scan</td></tr><tr><td><code>sift.nuclei.rate_limit</code></td><td>int</td><td>50</td><td>nuclei_scan</td></tr><tr><td><code>sift.nornir.python</code></td><td>string</td><td>未设置（由 nornir setup 设置）</td><td>nornir_get、nornir_change</td></tr><tr><td><code>sift.nornir.scope</code></td><td>string[]</td><td>[]（无可访问设备）</td><td>nornir_get、nornir_change</td></tr><tr><td><code>sift.nornir.username_env</code></td><td>string</td><td>SIFT_NORNIR_USERNAME</td><td>nornir_get、nornir_change</td></tr><tr><td><code>sift.nornir.password_env</code></td><td>string</td><td>SIFT_NORNIR_PASSWORD</td><td>nornir_get、nornir_change</td></tr><tr><td><code>sift.nornir.secret_env</code></td><td>string</td><td>SIFT_NORNIR_SECRET</td><td>nornir_get、nornir_change</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>键</th><th>类型</th><th>默认值</th><th>使用方</th></tr></thead><tbody><tr><td><code>sift.nuclei.scope</code></td><td>string[]</td><td>[]（每个目标都需询问）</td><td>nuclei_scan</td></tr><tr><td><code>sift.nuclei.rate_limit</code></td><td>int</td><td>50</td><td>nuclei_scan</td></tr><tr><td><code>sift.nmap.scope</code></td><td>string[]</td><td>[]（每个目标都询问）</td><td>nmap_scan</td></tr><tr><td><code>sift.nmap.rate_limit</code></td><td>int</td><td>100</td><td>nmap_scan</td></tr><tr><td><code>sift.nmap.host_network</code></td><td>bool</td><td>false（nmap_scan 拒绝运行）</td><td>nmap_scan</td></tr><tr><td><code>sift.nornir.python</code></td><td>string</td><td>未设置（由 nornir setup 设置）</td><td>nornir_get、nornir_change</td></tr><tr><td><code>sift.nornir.scope</code></td><td>string[]</td><td>[]（无可访问设备）</td><td>nornir_get、nornir_change</td></tr><tr><td><code>sift.nornir.username_env</code></td><td>string</td><td>SIFT_NORNIR_USERNAME</td><td>nornir_get、nornir_change</td></tr><tr><td><code>sift.nornir.password_env</code></td><td>string</td><td>SIFT_NORNIR_PASSWORD</td><td>nornir_get、nornir_change</td></tr><tr><td><code>sift.nornir.secret_env</code></td><td>string</td><td>SIFT_NORNIR_SECRET</td><td>nornir_get、nornir_change</td></tr></tbody></table></div>
 
       </article>
       <nav class="guide-pager" aria-label="上一页 / 下一页">
         <a class="pager-prev" href="./tools-live.html"><small>← 上一页</small><strong>在线系统工具</strong></a>
-        <a class="pager-next" href="./skills.html"><small>下一页 →</small><strong>技能</strong></a>
+        <a class="pager-next" href="./engagement.html"><small>下一页 →</small><strong>授权与报告</strong></a>
       </nav>
     </main>
 
@@ -184,6 +213,9 @@ sift-code nornir status</code></pre></div>
           <li><a class="toc-h2" href="#overview">概览</a></li>
           <li><a class="toc-h2" href="#web-scanning">使用 Nuclei 进行 Web 扫描</a></li>
           <li><a class="toc-h3" href="#nuclei_scan">nuclei_scan</a></li>
+          <li><a class="toc-h2" href="#port-scanning">使用 nmap 做端口与服务发现</a></li>
+          <li><a class="toc-h3" href="#nmap_scan">nmap_scan</a></li>
+          <li><a class="toc-h3" href="#nmap-host-network">主机网络选择加入</a></li>
           <li><a class="toc-h2" href="#device-automation">使用 Nornir 进行设备自动化</a></li>
           <li><a class="toc-h3" href="#nornir_get">nornir_get</a></li>
           <li><a class="toc-h3" href="#nornir_change">nornir_change</a></li>

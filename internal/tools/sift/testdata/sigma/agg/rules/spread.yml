@@ -1,0 +1,11 @@
+title: One user failing from many sources
+id: 6a0d3c55-1e2b-4f7a-93c4-8b1d5e2f4a21
+status: test
+level: medium
+logsource:
+  product: linux
+  service: auth
+detection:
+  selection:
+    message|contains: Failed password
+  condition: selection | count(src_ip) by user > 2

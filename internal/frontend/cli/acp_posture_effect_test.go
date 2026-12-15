@@ -199,8 +199,8 @@ func acpPostureWorld(t *testing.T, extraToml string) (project, outside string) {
 	}
 	t.Cleanup(func() { _ = os.RemoveAll(outside) })
 	isolateCLIConfigHome(t)
-	if _, err := config.SetCredential("REASONIX_TEST_KEY", "test-key"); err != nil {
-		t.Fatal(err)
+	if _, _, err := config.SetCredentialIfRevision("REASONIX_TEST_KEY", "test-key", config.CredentialStoreRevision()); err != nil {
+		t.Fatalf("seed credential: %v", err)
 	}
 	project = testenv.TempDir(t)
 	toml := `

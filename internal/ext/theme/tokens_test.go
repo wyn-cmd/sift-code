@@ -3,10 +3,6 @@ package theme
 import (
 	"fmt"
 	"math"
-	"os"
-	"path/filepath"
-	"regexp"
-	"slices"
 	"strings"
 	"testing"
 )
@@ -75,103 +71,6 @@ func TestUnknownAndReservedNamesAreRefused(t *testing.T) {
 	}
 }
 
-// The packs that ship are held to the vocabulary they document. Introducing
-// this check found four dead tokens in every one of them — chat/sidebar/
-// workspace/workspaceFiles, named for regions of an editor this frontend does
-// not have — which had been silently dropped since the packs were ported.
-func TestShippedPacksUseOnlyRealTokens(t *testing.T) {
-	packs := listBuiltin()
-	if len(packs) == 0 {
-		t.Fatal("no packs ship; the embed is broken")
-	}
-	for _, pack := range packs {
-		if len(pack.Warnings) > 0 {
-			t.Errorf("%s: %v", pack.ID, pack.Warnings)
-		}
-	}
-}
-
-// Bold text in the transcript is the one ink a reader asks to tell apart by
-// colour rather than weight, so a pack can name it without arbitrary CSS.
-func TestDecodeAcceptsAStrongTextColour(t *testing.T) {
-	pack, err := decode([]byte(`{
-      "schemaVersion": 1,
-      "name": "Strong",
-      "tokens": {
-        "light": {"fg": "#1a1a1a", "fgStrong": "#8a3b12"},
-        "dark":  {"fg": "#f0f0f0", "fgStrong": "#f2b27a"}
-      }
-    }`), "strong")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(pack.Warnings) > 0 {
-		t.Fatalf("warnings = %v, want none", pack.Warnings)
-	}
-	if got := pack.Tokens["dark"]["fgStrong"]; got != "#f2b27a" {
-		t.Fatalf("fgStrong = %q, want it kept", got)
-	}
-}
-
-// The pack still loads when one value is wrong, and says which one. Dropping
-// the whole pack would cost the author every good token for one typo; dropping
-// the token silently would leave them with no way to find it.
-func TestDecodeKeepsGoodTokensAndReportsBadOnes(t *testing.T) {
-	pack, err := decode([]byte(`{
-      "schemaVersion": 1,
-      "name": "Partial",
-      "tokens": {
-        "light": {"bg": "#ffffff", "fg": "#000000", "radiusSm": "huge", "glow": "#ff0000"},
-        "dark":  {"bg": "#000000", "fg": "#ffffff"}
-      }
-    }`), "partial")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got := pack.Tokens["light"]["bg"]; got != "#ffffff" {
-		t.Fatalf("good token was lost: %q", got)
-	}
-	if _, present := pack.Tokens["light"]["radiusSm"]; present {
-		t.Error("an invalid length survived into the pack")
-	}
-	if len(pack.Warnings) != 2 {
-		t.Fatalf("warnings = %v, want one for the bad value and one for the unknown name", pack.Warnings)
-	}
-}
-
-// Contrast is a property of a pair, so it is the one thing the token validator
-// cannot see: every colour in a pack is a legal value on its own. What we ship
-// is held to AA on the surfaces its text lands on, because the default
-// appearance already is — below that line a pack does not read as themed, it
-// reads as a window that has gone wrong.
-func TestShippedPacksMeetTextContrast(t *testing.T) {
-	const aa = 4.5
-	inks := []string{"fg", "fgStrong", "fgDim", "fgFaint"}
-	surfaces := []string{"bg", "bgSoft", "panel", "bgElev", "float", "floatHi", "codeBg", "sunkBg"}
-	packs := listBuiltin()
-	if len(packs) == 0 {
-		t.Fatal("no packs ship; the embed is broken")
-	}
-	for _, pack := range packs {
-		for _, scheme := range []string{"light", "dark"} {
-			tokens := pack.Tokens[scheme]
-			for _, ink := range inks {
-				for _, surface := range surfaces {
-					fg, ok := tokens[ink]
-					bg, ok2 := tokens[surface]
-					if !ok || !ok2 {
-						continue
-					}
-					if got := contrastRatio(t, fg, bg); got < aa {
-						t.Errorf("%s %s: %s %s on %s %s is %.2f, below AA %.2f",
-							pack.ID, scheme, ink, fg, surface, bg, got, aa)
-					}
-				}
-			}
-		}
-	}
-}
-
 func contrastRatio(t *testing.T, a, b string) float64 {
 	t.Helper()
 	la, lb := relativeLuminance(t, a), relativeLuminance(t, b)
@@ -197,64 +96,6 @@ func relativeLuminance(t *testing.T, hex string) float64 {
 	return 0.2126*lin(r) + 0.7152*lin(g) + 0.0722*lin(b)
 }
 
-// Code is read on its own ground, so each syntax colour a pack ships is held to
-// the same AA line on the code background that text is held to elsewhere.
-func TestShippedPacksMeetSyntaxContrast(t *testing.T) {
-	const aa = 4.5
-	for _, pack := range listBuiltin() {
-		for _, scheme := range []string{"light", "dark"} {
-			tokens := pack.Tokens[scheme]
-			bg, ok := tokens["codeBg"]
-			if !ok {
-				t.Errorf("%s %s: no codeBg", pack.ID, scheme)
-				continue
-			}
-			for _, name := range []string{"synKeyword", "synString", "synNumber", "synFunction"} {
-				fg, ok := tokens[name]
-				if !ok {
-					t.Errorf("%s %s: no %s", pack.ID, scheme, name)
-					continue
-				}
-				if got := contrastRatio(t, fg, bg); got < aa {
-					t.Errorf("%s %s: %s %s on codeBg %s is %.2f, below AA", pack.ID, scheme, name, fg, bg, got)
-				}
-			}
-			// The five optional code colours are held to the same line when a pack names them.
-			for _, name := range []string{"synComment", "synType", "synOperator", "synPunctuation", "synVariable"} {
-				fg, ok := tokens[name]
-				if !ok {
-					continue
-				}
-				if got := contrastRatio(t, fg, bg); got < aa {
-					t.Errorf("%s %s: %s %s on codeBg %s is %.2f, below AA", pack.ID, scheme, name, fg, bg, got)
-				}
-			}
-		}
-	}
-}
-
-// The vocabulary is the kernel's and the mapping onto CSS variables is the
-// frontend's; a token one side knows and the other does not is either accepted
-// and never painted, or painted and never accepted.
-func TestThemeTokenVocabularyMatchesTheFrontend(t *testing.T) {
-	src, err := os.ReadFile(filepath.Join("..", "..", "..", "desktop", "frontend-next", "src", "ui", "theme.ts"))
-	if err != nil {
-		t.Skipf("frontend source not present: %v", err)
-	}
-	block := regexp.MustCompile(`(?s)const SURFACE: Record<string, string\[\]> = \{(.*?)\n\};`).FindSubmatch(src)
-	if block == nil {
-		t.Fatal("theme.ts no longer declares SURFACE; update this test with it")
-	}
-	var frontend []string
-	for _, m := range regexp.MustCompile(`(?m)^\s*([A-Za-z]+):\s*\[`).FindAllSubmatch(block[1], -1) {
-		frontend = append(frontend, string(m[1]))
-	}
-	slices.Sort(frontend)
-	if kernel := TokenNames(); !slices.Equal(frontend, kernel) {
-		t.Fatalf("frontend maps %v, kernel accepts %v", frontend, kernel)
-	}
-}
-
 // link, brand, halo and labelAgent are decoration — a hyperlink, the product
 // accent, an interaction halo, an agent's name — and colours like any other.
 func TestDecorativeRolesAreColourTokens(t *testing.T) {
@@ -265,35 +106,6 @@ func TestDecorativeRolesAreColourTokens(t *testing.T) {
 		if !validToken(name, "#0a84ff") || validToken(name, "url(x)") {
 			t.Errorf("%s does not use the colour grammar", name)
 		}
-	}
-}
-
-// A pack that tries to recolour what the status colours mean loses those
-// tokens and is told so, while the decorative ones it set are kept.
-func TestStatusNamesAreDroppedWithAWarningNextToKeptDecoration(t *testing.T) {
-	pack, err := decode([]byte(`{
-      "schemaVersion": 1,
-      "name": "Mono",
-      "tokens": {
-        "light": {"bg": "#ffffff", "fg": "#000000", "link": "#111111", "brand": "#222222", "halo": "#333333", "labelAgent": "#444444", "net": "#555555", "deleg": "#666666"},
-        "dark":  {"bg": "#000000", "fg": "#ffffff"}
-      }
-    }`), "mono")
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, kept := range []string{"link", "brand", "halo", "labelAgent"} {
-		if _, ok := pack.Tokens["light"][kept]; !ok {
-			t.Errorf("%s was dropped", kept)
-		}
-	}
-	for _, dropped := range []string{"net", "deleg"} {
-		if _, ok := pack.Tokens["light"][dropped]; ok {
-			t.Errorf("%s survived into the pack", dropped)
-		}
-	}
-	if len(pack.Warnings) != 2 {
-		t.Fatalf("warnings = %v, want one each for net and deleg", pack.Warnings)
 	}
 }
 

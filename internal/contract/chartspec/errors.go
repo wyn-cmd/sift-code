@@ -28,14 +28,6 @@ const (
 	CapLabel   Cap = "label"
 )
 
-var (
-	ErrSpecVersionUnsupported = &Error{Code: CodeSpecVersionUnsupported}
-	ErrSchemaInvalid          = &Error{Code: CodeSchemaInvalid}
-	ErrLimitExceeded          = &Error{Code: CodeLimitExceeded}
-	ErrColumnUnknown          = &Error{Code: CodeColumnUnknown}
-	ErrTypeMismatch           = &Error{Code: CodeTypeMismatch}
-)
-
 // Error is a refusal with an identity. Path is a JSON pointer into the spec and
 // Cap is set only for CodeLimitExceeded; neither is meant to be parsed from Error.
 type Error struct {
@@ -77,3 +69,13 @@ func fail(code Code, path string) *Error { return &Error{Code: code, Path: path}
 func exceeded(c Cap, path string) *Error {
 	return &Error{Code: CodeLimitExceeded, Path: path, Cap: c}
 }
+
+var ErrSpecVersionUnsupported = &Error{Code: CodeSpecVersionUnsupported}
+
+var ErrSchemaInvalid = &Error{Code: CodeSchemaInvalid}
+
+var ErrLimitExceeded = &Error{Code: CodeLimitExceeded}
+
+var ErrColumnUnknown = &Error{Code: CodeColumnUnknown}
+
+var ErrTypeMismatch = &Error{Code: CodeTypeMismatch}

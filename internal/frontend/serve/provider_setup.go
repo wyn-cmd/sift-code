@@ -266,22 +266,3 @@ func ensureProviderSetupJSONEOF(dec *json.Decoder) error {
 	}
 	return errors.New("multiple JSON values")
 }
-
-// leaveNoProvider moves a runtime that started on the placeholder to the first
-// of the providers just saved. Anywhere else a saved provider is picked up from
-// disk at the next switch, so nothing is done.
-func (s *Server) leaveNoProvider(ctx context.Context, saved ...config.ProviderEntry) error {
-	if currentModelRef(s.ctl()) != config.UnconfiguredRef {
-		return nil
-	}
-	for _, entry := range saved {
-		if target := firstModelRef(entry); target != "" {
-			if err := s.switchModel(ctx, target); err != nil {
-				return err
-			}
-			s.refreshProviderSetup(currentModelRef(s.ctl()))
-			return nil
-		}
-	}
-	return nil
-}

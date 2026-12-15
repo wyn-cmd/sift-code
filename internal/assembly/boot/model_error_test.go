@@ -214,8 +214,8 @@ func TestBuildKeylessDefaultFallsBackToConfiguredProvider(t *testing.T) {
 	home := robustTempDir(t)
 	t.Setenv("REASONIX_HOME", home)
 	t.Setenv("REASONIX_CREDENTIALS_STORE", "file")
-	if _, err := config.SetCredential(configuredEnv, "sk-test"); err != nil {
-		t.Fatalf("seed configured key: %v", err)
+	if _, _, err := config.SetCredentialIfRevision(configuredEnv, "sk-test", config.CredentialStoreRevision()); err != nil {
+		t.Fatalf("seed credential: %v", err)
 	}
 
 	dir := robustTempDir(t)
@@ -268,8 +268,8 @@ func TestBuildExplicitKeylessModelStillFails(t *testing.T) {
 	home := robustTempDir(t)
 	t.Setenv("REASONIX_HOME", home)
 	t.Setenv("REASONIX_CREDENTIALS_STORE", "file")
-	if _, err := config.SetCredential(configuredEnv, "sk-test"); err != nil {
-		t.Fatalf("seed configured key: %v", err)
+	if _, _, err := config.SetCredentialIfRevision(configuredEnv, "sk-test", config.CredentialStoreRevision()); err != nil {
+		t.Fatalf("seed credential: %v", err)
 	}
 
 	dir := robustTempDir(t)

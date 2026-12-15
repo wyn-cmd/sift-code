@@ -167,8 +167,8 @@ func TestEffectiveACPPlannerModeMatchesSelectedRuntime(t *testing.T) {
 
 func TestACPFactoryLoadsSessionCwdProjectConfig(t *testing.T) {
 	home := isolateCLIConfigHome(t)
-	if _, err := config.SetCredential("REASONIX_TEST_KEY", "test-key"); err != nil {
-		t.Fatalf("SetCredential: %v", err)
+	if _, _, err := config.SetCredentialIfRevision("REASONIX_TEST_KEY", "test-key", config.CredentialStoreRevision()); err != nil {
+		t.Fatalf("seed credential: %v", err)
 	}
 	project := testenv.TempDir(t)
 	if err := os.WriteFile(filepath.Join(project, "reasonix.toml"), []byte(`
@@ -211,8 +211,8 @@ api_key_env = "REASONIX_TEST_KEY"
 
 func TestACPFactoryClearsEffortOverrideForUnsupportedModel(t *testing.T) {
 	isolateCLIConfigHome(t)
-	if _, err := config.SetCredential("REASONIX_TEST_KEY", "test-key"); err != nil {
-		t.Fatalf("SetCredential: %v", err)
+	if _, _, err := config.SetCredentialIfRevision("REASONIX_TEST_KEY", "test-key", config.CredentialStoreRevision()); err != nil {
+		t.Fatalf("seed credential: %v", err)
 	}
 	project := testenv.TempDir(t)
 	if err := os.WriteFile(filepath.Join(project, "reasonix.toml"), []byte(`
@@ -269,8 +269,8 @@ effort = "high"
 
 func TestACPFactoryAdvertisesAndNormalizesRuntimeProfiles(t *testing.T) {
 	isolateCLIConfigHome(t)
-	if _, err := config.SetCredential("REASONIX_TEST_KEY", "test-key"); err != nil {
-		t.Fatalf("SetCredential: %v", err)
+	if _, _, err := config.SetCredentialIfRevision("REASONIX_TEST_KEY", "test-key", config.CredentialStoreRevision()); err != nil {
+		t.Fatalf("seed credential: %v", err)
 	}
 	project := testenv.TempDir(t)
 	if err := os.WriteFile(filepath.Join(project, "reasonix.toml"), []byte(`

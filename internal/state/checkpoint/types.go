@@ -77,19 +77,6 @@ type FileRevision struct {
 	Content *string `json:"content,omitempty"`
 }
 
-// MutationRecord tracks one observed mutation for ownership and conflict detection.
-type MutationRecord struct {
-	Seq       int64         `json:"seq"`
-	Path      string        `json:"path"`
-	Tool      string        `json:"tool,omitempty"`
-	Source    CaptureSource `json:"source,omitempty"`
-	WriterID  string        `json:"writerId,omitempty"`
-	Turn      int           `json:"turn"`
-	BeforeSHA string        `json:"beforeSha,omitempty"`
-	AfterSHA  string        `json:"afterSha,omitempty"`
-	Time      time.Time     `json:"time,omitempty"`
-}
-
 // ActiveWriter describes a background writer that still owns open mutations.
 type ActiveWriter struct {
 	ID        string    `json:"id"`

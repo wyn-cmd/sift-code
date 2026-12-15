@@ -1,8 +1,6 @@
 package event
 
-import (
-	"reflect"
-)
+import "reflect"
 
 // capabilityContracts is the single authority on the optional capabilities a
 // wrapper must forward. Delivery is by type assertion, so a wrapper missing one

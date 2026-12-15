@@ -12,12 +12,9 @@ const (
 )
 
 var (
-	ErrSpecVersionUnsupported = &Error{Code: CodeSpecVersionUnsupported}
-	ErrSchemaInvalid          = &Error{Code: CodeSchemaInvalid}
-	ErrLimitExceeded          = &Error{Code: CodeLimitExceeded}
-	ErrComponentUnknown       = &Error{Code: CodeComponentUnknown}
-	ErrValueInvalid           = &Error{Code: CodeValueInvalid}
-	ErrExpired                = &Error{Code: CodeExpired}
+	ErrLimitExceeded = &Error{Code: CodeLimitExceeded}
+	ErrValueInvalid  = &Error{Code: CodeValueInvalid}
+	ErrExpired       = &Error{Code: CodeExpired}
 )
 
 type Error struct {
@@ -40,3 +37,5 @@ func (e *Error) Is(target error) bool {
 }
 
 func fail(code Code, path string) *Error { return &Error{Code: code, Path: path} }
+
+var ErrSpecVersionUnsupported = &Error{Code: CodeSpecVersionUnsupported}
