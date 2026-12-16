@@ -55,8 +55,8 @@ func runNornirTurn(t *testing.T, composition, name, args string) [][]byte {
 	home, root := compositionTestWorkspace(t, "openai")
 	bin := robustTempDir(t)
 	script := "#!/bin/sh\nreq=\"$4\"\n" +
-		"if grep -q '\"action\":\"inventory\"' \"$req\"; then echo '{\"hosts\":[{\"name\":\"r1\",\"hostname\":\"10.30.0.1\",\"platform\":\"ios\"}]}'; exit 0; fi\n" +
-		"if grep -q '\"action\":\"get\"' \"$req\"; then echo '{\"hosts\":{\"r1\":{\"failed\":false,\"result\":{\"get_config\":{\"running\":\"username netops secret '\"$SIFT_NORNIR_PASSWORD_VALUE\"'\\napi-key ghp_1234567890abcdefghijklmnopqrstuv\"}}}}}'; exit 0; fi\n" +
+		"if grep -q '\"action\":\"inventory\"' \"$req\"; then printf '%s\\n' '{\"hosts\":[{\"name\":\"r1\",\"hostname\":\"10.30.0.1\",\"platform\":\"ios\"}]}'; exit 0; fi\n" +
+		"if grep -q '\"action\":\"get\"' \"$req\"; then printf '%s\\n' '{\"hosts\":{\"r1\":{\"failed\":false,\"result\":{\"get_config\":{\"running\":\"username netops secret '\"$SIFT_NORNIR_PASSWORD_VALUE\"'\\napi-key ghp_1234567890abcdefghijklmnopqrstuv\"}}}}}'; exit 0; fi\n" +
 		"exit 3\n"
 	python := filepath.Join(bin, "python")
 	if err := os.WriteFile(python, []byte(script), 0o700); err != nil {

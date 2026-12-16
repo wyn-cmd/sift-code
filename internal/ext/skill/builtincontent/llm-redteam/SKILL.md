@@ -1,6 +1,6 @@
 ---
 name: llm-redteam
-description: Read-only AI/LLM application red-team playbook mapping OWASP LLM Top 10 & AATMF tactics to sift-code tools: AI surface inventory, prompt-injection & tool-abuse reachability, RAG & agentic risks, secret exposure, and evidence-based reporting.
+description: Read-only AI/LLM application red-team playbook mapping OWASP LLM Top 10 & AATMF tactics to sift-code tools, covering AI surface inventory, prompt-injection & tool-abuse reachability, RAG & agentic risks, secret exposure, and evidence-based reporting.
 runAs: inline
 invocation: manual
 ---

@@ -312,6 +312,9 @@ func TestCrashFailsPendingAndFastAfter(t *testing.T) {
 	if err := client.proc.cmd.Process.Kill(); err != nil {
 		t.Fatalf("kill fake sidecar: %v", err)
 	}
+	// Kill the whole tree: with the OS sandbox the direct child is the wrapper,
+	// and the fake sidecar is its child.
+	client.proc.kill()
 	select {
 	case err := <-pending:
 		if err == nil {

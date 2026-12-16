@@ -1,6 +1,6 @@
 ---
 name: finding-methodology
-description: Evidence-discipline methodology for pentest findings: counterevidence, confidence calibration, severity anchors, attack chaining, and fix verification. Use before filing, scoring, chaining, or re-testing a finding.
+description: Evidence-discipline methodology for pentest findings, covering counterevidence, confidence calibration, severity anchors, attack chaining, and fix verification. Use before filing, scoring, chaining, or re-testing a finding.
 runAs: inline
 invocation: manual
 ---
