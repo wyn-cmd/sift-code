@@ -14,6 +14,7 @@ func TestParseCopiedMCPAddUsesCLISyntax(t *testing.T) {
 		want  config.PluginEntry
 	}{
 		{`reasonix mcp add -- npx -y chrome-devtools-mcp@latest`, config.PluginEntry{Name: "chrome-devtools-mcp", Command: "npx", Args: []string{"-y", "chrome-devtools-mcp@latest"}}},
+		{`sift-code mcp add -- npx -y chrome-devtools-mcp@latest`, config.PluginEntry{Name: "chrome-devtools-mcp", Command: "npx", Args: []string{"-y", "chrome-devtools-mcp@latest"}}},
 		{`$ reasonix mcp add docs -- npx -y docs-mcp`, config.PluginEntry{Name: "docs", Command: "npx", Args: []string{"-y", "docs-mcp"}}},
 		{`> reasonix mcp add docs npx -y docs-mcp`, config.PluginEntry{Name: "docs", Command: "npx", Args: []string{"-y", "docs-mcp"}}},
 		{`% reasonix mcp add docs --env "DOCS_TOKEN=${DOCS_TOKEN}" npx -y docs-mcp`, config.PluginEntry{Name: "docs", Command: "npx", Args: []string{"-y", "docs-mcp"}, Env: map[string]string{"DOCS_TOKEN": "${DOCS_TOKEN}"}}},

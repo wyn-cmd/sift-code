@@ -116,7 +116,7 @@ func cliCompletionRootSpec() cliCompletionSpec {
 		completionFlag("--ablate", cliCompletionStaticValue, "none", "all", "evidence", "planner", "subagent", "retrieval", "compaction", "upstream", "recall-search"),
 		help,
 	}
-	root := cliCompletionSpec{name: "reasonix", flags: append([]cliCompletionFlag{
+	root := cliCompletionSpec{name: "sift-code", flags: append([]cliCompletionFlag{
 		model, compositionCompletionFlag(),
 		completionFlag("--max-steps", cliCompletionStaticValue),
 		completionFlag("--print -p", cliCompletionNoValue),
@@ -374,9 +374,9 @@ func completionCommand(args []string) int {
 
 func completionUsage(w *os.File) {
 	fmt.Fprintln(w, `Usage:
-  reasonix completion bash
-  reasonix completion zsh
-  reasonix completion fish
+  sift-code completion bash
+  sift-code completion zsh
+  sift-code completion fish
 
 The command prints a completion script to stdout. Source it directly or save it
 in your shell's completion directory.`)
@@ -583,37 +583,37 @@ func stableUniqueCompletionValues(values []string) []string {
 	return out
 }
 
-const bashCompletionScript = `# bash completion for reasonix
-_reasonix_completion() {
+const bashCompletionScript = `# bash completion for sift-code
+_sift_code_completion() {
   local line
   COMPREPLY=()
   while IFS= read -r line; do
     COMPREPLY+=("$line")
-  done < <(command reasonix completion __complete "$COMP_CWORD" "${COMP_WORDS[@]}" 2>/dev/null)
+  done < <(command sift-code completion __complete "$COMP_CWORD" "${COMP_WORDS[@]}" 2>/dev/null)
 }
-complete -o default -F _reasonix_completion reasonix
+complete -o default -F _sift_code_completion sift-code
 `
 
-const zshCompletionScript = `#compdef reasonix
-_reasonix_completion() {
+const zshCompletionScript = `#compdef sift-code
+_sift_code_completion() {
   local -a candidates
-  candidates=("${(@f)$(command reasonix completion __complete "$((CURRENT - 1))" "${words[@]}" 2>/dev/null)}")
+  candidates=("${(@f)$(command sift-code completion __complete "$((CURRENT - 1))" "${words[@]}" 2>/dev/null)}")
   if (( ${#candidates[@]} )); then
     compadd -- "${candidates[@]}"
   else
     _default
   fi
 }
-compdef _reasonix_completion reasonix
+compdef _sift_code_completion sift-code
 `
 
-const fishCompletionScript = `function __reasonix_completion
+const fishCompletionScript = `function __sift_code_completion
     set -l tokens (commandline -opc)
     set -a tokens (commandline -ct)
     set -l current_index (math (count $tokens) - 1)
-    command reasonix completion __complete $current_index $tokens 2>/dev/null
+    command sift-code completion __complete $current_index $tokens 2>/dev/null
 end
-complete -c reasonix -a '(__reasonix_completion)'
+complete -c sift-code -a '(__sift_code_completion)'
 `
 
 func cliTUICompletionFlags(model, preset, permissionMode, effort, help cliCompletionFlag) []cliCompletionFlag {

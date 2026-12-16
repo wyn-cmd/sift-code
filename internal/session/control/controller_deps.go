@@ -93,7 +93,8 @@ type controllerDeps struct {
 	// save never stalls an approval or status poll. See memory.go.
 	memory  memoryManager
 	cleanup func()
-	display displayPrefs // what this session shows; see display_prefs.go
+	display displayPrefs   // what this session shows; see display_prefs.go
+	timings *timingTracker // local wall-clock stats; never model-visible
 
 	shell               sandbox.Shell                    // interpreter for user-invoked "!" commands; zero = auto
 	onRemember          func(rule string) RememberResult // set via Options; invoked when user picks "always allow"

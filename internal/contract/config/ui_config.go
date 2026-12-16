@@ -4,7 +4,7 @@ package config
 // DesktopConfig so desktop preferences cannot alter terminal output or prompts.
 type UIConfig struct {
 	Theme                string `toml:"theme"`                  // auto|dark|light; empty resolves to auto
-	ThemeStyle           string `toml:"theme_style"`            // graphite|aurora|slate|carbon|nocturne|amber and legacy aliases
+	ThemeStyle           string `toml:"theme_style"`            // ssepiol|graphite|aurora|slate|carbon|nocturne|amber and legacy aliases
 	ShortcutLayout       string `toml:"shortcut_layout"`        // classic|desktop; accepted for compatibility
 	CloseBehavior        string `toml:"close_behavior"`         // legacy desktop close behavior; prefer desktop.close_behavior
 	ShowReasoning        bool   `toml:"show_reasoning"`         // Ctrl+O / /verbose: show thinking text in CLI; false = collapsed

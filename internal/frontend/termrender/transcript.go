@@ -25,7 +25,7 @@ func AssistantBlock(raw string, contentWidth int, hideRail bool) string {
 		rendered = raw
 	}
 	body := strings.TrimRight(rendered, "\n")
-	header := indent + Accent("◆") + " " + Bold("Reasonix")
+	header := indent + Accent("◆") + " " + Bold("Sift Code")
 	if body == "" {
 		return header
 	}

@@ -353,7 +353,7 @@ func (m *model) send(steer bool) tea.Cmd {
 		if version == "" {
 			version = "dev"
 		}
-		m.tr.AddNotice("info", "reasonix "+version)
+		m.tr.AddNotice("info", "sift-code "+version)
 		return m.commit()
 	}
 	if name == "/paste-image" {

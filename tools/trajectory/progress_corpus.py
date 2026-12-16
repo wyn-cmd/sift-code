@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """Extract execution-progress metrics from a Reasonix trajectory export.
 
-Total task tokens measure resource consumption; the gaps between host-observed
-progress measure liveness. They are not interchangeable, and this tool reports
-both without judging either: it answers what happened, never what should stop.
+Total task tokens measure resource consumption, while the gaps between
+host-observed progress measure liveness. They are not interchangeable, and this
+tool reports both without judging either. It answers what happened, never what
+should stop.
 
 Two sources of progress exist, and which one a sample used is part of the
 sample. The semantic source is the todo_progress frame, whose progress
 revision advances only when the canonical task list moved. The proxy source
 counts successful complete_step calls, which is what an export predating that
-frame can offer; it overcounts, because a sign-off landing on an already
+frame can offer, but it overcounts, because a sign-off landing on an already
 complete step advances nothing. Proxy samples belong to incident analysis and
 must not be mixed with semantic ones when calibrating a stopping policy.
 """
@@ -46,8 +47,8 @@ def _rows(path: str):
 def _parse_todo(text: str):
     """Return (kind, content, plan, progress) for a todo_progress line.
 
-    A line that starts like one and does not parse is an error, not a miss: the
-    renderer changed shape and every later sample would silently read as having
+    A line that starts like one and does not parse is an error, not a miss, as
+    the renderer changed shape and every later sample would silently read as having
     no semantic progress at all.
     """
     match = _TODO.match(text)
@@ -184,10 +185,10 @@ def replan_episodes(transitions, total_tokens, span):
     """Segment the transition stream at every replan.
 
     An episode runs from a replan to the first transition that resolves it, and
-    the resolution is read from the transition's own kind; terminal is not
+    the resolution is read from the transition's own kind, and terminal is not
     folded into advance, because "the plan finished" and "the plan moved one
     step" are different answers to what a strategy change bought. An episode
-    still open when the sample ends is censored, not dropped: a replan nothing
+    still open when the sample ends is censored, not dropped, as a replan nothing
     ever followed is the case a survivor-only view would lose.
     """
     episodes = []

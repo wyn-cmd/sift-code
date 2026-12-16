@@ -20,7 +20,7 @@ import (
 // branches a lease conflict leaves behind.
 var sessionsMaintenanceVerbs = map[string]bool{"reindex": true, "diagnose": true, "cleanup": true}
 
-const sessionsMaintenanceUsage = "usage: reasonix sessions <reindex|diagnose|cleanup> [--dir PATH] [--json]"
+const sessionsMaintenanceUsage = "usage: sift-code sessions <reindex|diagnose|cleanup> [--dir PATH] [--json]"
 
 type sessionsIndexStatus struct {
 	State    string `json:"state"`

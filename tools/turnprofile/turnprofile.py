@@ -56,7 +56,7 @@ def split_turns(records):
 
 
 def intervals(turn_events, t_end):
-    """Returns ({bucket: [(a, b)]}, rounds, tools, approvals)."""
+    """Returns a dict mapping each bucket to (a, b) intervals, plus rounds, tools, and approvals."""
     out = {b: [] for b in PRIORITY}
     rounds, tools = [], []
     begins, comp_open, waits = {}, None, []

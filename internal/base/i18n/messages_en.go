@@ -7,19 +7,19 @@ var English = Messages{
 	NoConfigYet:     "No configuration found yet — let's set it up.",
 
 	PickWorkspaceTitle: "Choose a working folder — or make a new one here",
-	TrayOpen:           "Open Reasonix Studio",
+	TrayOpen:           "Open Sift Code",
 	TrayCloseToTray:    "Keep running when the window is closed",
-	TrayQuit:           "Quit Reasonix",
+	TrayQuit:           "Quit Sift Code",
 	TrayIdle:           "Nothing running",
 	TrayWorking:        "%d running",
 	TrayAttention:      "%d waiting for you",
 	TrayJobs:           "%d background jobs",
-	InitHint:           "Project memory (AGENTS.md) is generated in-session: run `reasonix`, then `/init` — the model analyzes the codebase and writes it. For configuration, use `reasonix setup`.",
+	InitHint:           "Project memory (AGENTS.md) is generated in-session: run `sift-code`, then `/init`, and the model analyzes the codebase and writes it. For configuration, use `sift-code setup`.",
 
 	ChatTip:                 "Context is kept across turns. Type 'exit' or Ctrl-D to quit.",
 	TurnCancelled:           "cancelled — back to prompt",
 	InterruptedRecovery:     "This turn was interrupted. Partial output is kept for reference; only completed tool pairs and a bounded recovery summary enter the next model turn. Inspect the workspace before continuing or reverting changes.",
-	RecoveryPaused:          "Automatic retries paused. Reasonix stopped repeated attempts and kept completed work. Send “Continue” to start a fresh attempt, or add instructions to change direction.",
+	RecoveryPaused:          "Automatic retries paused. Sift Code stopped repeated attempts and kept completed work. Send “Continue” to start a fresh attempt, or add instructions to change direction.",
 	ReceiptVerified:         "nothing left unverified",
 	ReceiptGapsHeader:       "not verified:",
 	ReceiptRisksHeader:      "declared risks:",
@@ -72,7 +72,7 @@ var English = Messages{
 		"mod_effects_unobserved":    "a Claude Code mod was active; what it wrote is outside what the host observes",
 		"outside_observed_root":     "written outside the folder this host watches; nothing here can say what it left",
 	},
-	NoSessionToResume:             "no saved session to resume — start a new one with `reasonix`",
+	NoSessionToResume:             "no saved session to resume, start a new one with `sift-code`",
 	NoSessionToResumeStartingNew:  "no saved session to resume — starting a new session",
 	ResumeRequiresTTY:             "--resume needs an interactive terminal; pass --continue for the most recent session",
 	PickSessionLabel:              "Resume which session?",
@@ -229,10 +229,10 @@ var English = Messages{
 	SandboxEscapeRuntimeReason:      "The OS sandbox could not start this command. Run it unconfined one time? This bypasses OS isolation for this command only.",
 	SandboxEscapeDeclined:           "the user declined to run this command without the OS sandbox - do not retry it unconfined; ask how they would like to proceed.",
 	EgressApprovalReasonFmt:         "A bash command wants to reach %s, which is not in [sandbox] allowed_domains. Allow it?",
-	ApprovalToolLabelConfigWrite:    "Reasonix config write",
-	ConfigWriteSubjectPrefix:        "write Reasonix config: ",
-	ConfigWriteReason:               "This write targets a Reasonix-managed configuration file outside the workspace. It can change providers, sandbox rules, permissions, and MCP servers for future sessions, so it needs your explicit approval.",
-	ConfigWriteDeclined:             "the user declined this Reasonix config write - do not retry it; ask how they would like to proceed.",
+	ApprovalToolLabelConfigWrite:    "Sift Code config write",
+	ConfigWriteSubjectPrefix:        "write Sift Code config: ",
+	ConfigWriteReason:               "This write targets a Sift Code-managed configuration file outside the workspace. It can change providers, sandbox rules, permissions, and MCP servers for future sessions, so it needs your explicit approval.",
+	ConfigWriteDeclined:             "the user declined this Sift Code config write - do not retry it; ask how they would like to proceed.",
 	ConfigWriteApprovalChoices:      "1. Allow once\n2. Allow for this session\n3. Deny\nChoose [1/2/3] (y/a/n also work)",
 	PermissionSavedFmt:              "permission saved to %s: %s",
 	PermissionAlreadyAllowedFmt:     "permission already covered in %s: %s",
@@ -389,6 +389,7 @@ var English = Messages{
 	CmdRename:            "rename a session",
 	CmdModel:             "switch model",
 	CmdStatus:            "show session status",
+	CmdStats:             "show local timing statistics",
 	CmdVersion:           "show installed version",
 	CmdSetup:             "configure model connections",
 	SetupTitle:           "Configure connection",
@@ -444,7 +445,7 @@ var English = Messages{
 	CmdQueue:             "inspect and manage the follow-up queue",
 	CmdSteer:             "send guidance into the running turn",
 	CmdTakeover:          "resume a session by index or path",
-	TakeoverNoSteal:      "session resumed; a session another Reasonix process holds is not taken over — close that process first",
+	TakeoverNoSteal:      "session resumed; a session another Sift Code process holds is not taken over. Close that process first",
 	SlashCopyDone:        "copied response to clipboard",
 	SlashCopyEmpty:       "no assistant response to copy",
 	SlashCopyListHeader:  "pick a response to copy:",
@@ -551,7 +552,7 @@ var English = Messages{
 	SetupComplete:            "Setup complete.",
 	SetupCancelled:           "setup cancelled.",
 	TryHintFmt:               "Try: %s",
-	NextHint:                 "Next: set your API key (run `reasonix setup` or export DEEPSEEK_API_KEY=...), then run `reasonix run \"your task\"`.",
+	NextHint:                 "Next: set your API key (run `sift-code setup` or export DEEPSEEK_API_KEY=...), then run `sift-code run \"your task\"`.",
 	ConfirmReconfigureFmt:    "%s already exists. Reconfigure and overwrite?",
 	NotOverwritingFmt:        "%s already exists; not overwriting",
 	SetupManagerTitle:        "Provider configuration",
@@ -637,15 +638,15 @@ var English = Messages{
 	AnthropicSelectModelsLabel:     "Select models to enable for %s",
 
 	UnknownCommandFmt:         "unknown command %q",
-	UsageRunHint:              "usage: reasonix -p [--model NAME] <task>",
+	UsageRunHint:              "usage: sift-code -p [--model NAME] <task>",
 	ErrorPrefix:               "error:",
 	ReconfigureOnUnknownModel: "Configured model is no longer available — re-running setup.",
 	WriteConfigErr:            "write config:",
 	WriteEnvErr:               "write .env:",
 
 	ProviderErrBadRequest:          "The model service rejected this request (HTTP 400). The reason it gave follows when it sent one. You can try a new session or another model. If it keeps happening, report it together with that reason.",
-	ProviderErrAuth:                "Authentication failed (HTTP 401): your API key is missing or unset. Add it to .env or run `reasonix setup`.",
-	ProviderErrAuthRejected:        "Authentication failed (HTTP 401): the server rejected your API key. It may be wrong or expired, or the provider hit a transient auth/quota issue — retried with backoff and still failed. Try again shortly, or check the key in .env / run `reasonix setup`.",
+	ProviderErrAuth:                "Authentication failed (HTTP 401): your API key is missing or unset. Add it to .env or run `sift-code setup`.",
+	ProviderErrAuthRejected:        "Authentication failed (HTTP 401): the server rejected your API key. It may be wrong or expired, or the provider hit a transient auth/quota issue. Retried with backoff and still failed, so try again shortly or check the key in .env / run `sift-code setup`.",
 	ProviderErrDNSNotFound:         "Cannot resolve the model service domain name %s: the DNS lookup found no such host, so no connection was made and nothing was retried. Check the network, DNS and proxy settings, and the provider base URL.",
 	ProviderErrDNSTemporary:        "Cannot resolve the model service domain name %s: the DNS lookup failed temporarily (resolver unreachable or timed out), so no connection was made. Check the network, DNS and proxy settings, then retry.",
 	ProviderErrInsufficientBalance: "Insufficient balance (HTTP 402): your account is out of credit. Top up your account, then retry.",
@@ -704,51 +705,51 @@ var English = Messages{
 	UpgradeSuccessFmt:          "Updated %s → %s",
 	UpgradeManagedFmt:          "installed through a package manager, which must do the upgrade to keep its records correct: %s",
 
-	MinttyConsoleHint:            "The Reasonix terminal UI needs a Windows console, and this terminal (Git Bash / mintty) is not one.\nRun it from cmd, PowerShell or Windows Terminal. `reasonix run \"task\"` still works from here.\n",
+	MinttyConsoleHint:            "The Sift Code terminal UI needs a Windows console, and this terminal (Git Bash / mintty) is not one.\nRun it from cmd, PowerShell or Windows Terminal. `sift-code run \"task\"` still works from here.\n",
 	OpenedNestedWithoutAskingFmt: "Opened %d folder(s) inside this project without asking, as the setting allows (Settings > Agent behavior > Messages between sessions): %s",
-	StandaloneConsoleHint:        "This is the Reasonix command-line tool; run it from a terminal such as PowerShell.\nFor the desktop app, install Reasonix Studio (ReasonixStudio-windows-amd64-installer.exe):\n  https://github.com/esengine/DeepSeek-Reasonix/releases?q=studio-v&expanded=true\n\nPress Enter to close this window.\n",
-	UsageBody: `reasonix — a config- and plugin-driven coding agent (multi-model)
+	StandaloneConsoleHint:        "This is the Sift Code command-line tool; run it from a terminal such as PowerShell.\n\nPress Enter to close this window.\n",
+	UsageBody: `sift-code is a config- and plugin-driven coding agent (multi-model)
 
 Usage:
-  reasonix [--model NAME] [-c|--continue] [-r|--resume [QUERY]] [--permission-mode MODE] [--effort LEVEL] [--add-dir PATH]   interactive session (the terminal UI, same as reasonix tui)
-  reasonix -p|--print [--model NAME] [--output-format text|json|stream-json] [--allowed-tools RULES] [--add-dir PATH] <task>
-  reasonix run [--model NAME] [--max-steps N] [-c|--continue] [--resume PATH] [--copy] [--output-format FORMAT] <task>
-  reasonix run --events-jsonl [--model NAME] <task>      emit redacted structured events as JSONL
-  reasonix review [--base BRANCH] [--commit SHA] [--model NAME]  AI-powered code review on local diffs
-  reasonix acp [--model NAME]                           serve Agent Client Protocol over stdio (also: reasonix --acp)
-  reasonix setup [path]                                 interactive config wizard; writes reasonix.toml (+ .env)
-  reasonix config reasoning-language [auto|zh|en]        configure visible reasoning language
-  reasonix config compact-ratio [--local] [PERCENT]       configure automatic compaction threshold
-  reasonix mcp <add|remove|list|import>                 manage MCP servers in reasonix.toml
-  reasonix subagent <list|create|edit|delete|try|run>   manage and run isolated subagent profiles
-  reasonix init                                         show how to generate project memory (AGENTS.md)
-  reasonix doctor [--json]                              print redacted local diagnostics
-  reasonix doctor session <branch-id> [--zip] [--out PATH]  export a session conflict diagnostic zip
-  reasonix session list --json [--dir PATH]             list redacted sessions for machine clients
-  reasonix session show|status <machine-session-id> --json [--dir PATH]  query one redacted session
-  reasonix session recovery [<machine-session-id>] --json [--dir PATH]  query redacted recovery state
-  reasonix hook list|status --json [--dir PATH]         inspect redacted hook state
-  reasonix trust [--dir PATH] [--yes|--revoke]          review and approve programs this project runs
-  reasonix task list|show|status|events|stop|cancel|monitor|tmux --json [--dir PATH]
+  sift-code [--model NAME] [-c|--continue] [-r|--resume [QUERY]] [--permission-mode MODE] [--effort LEVEL] [--add-dir PATH]   interactive session (the terminal UI, same as sift-code tui)
+  sift-code -p|--print [--model NAME] [--output-format text|json|stream-json] [--allowed-tools RULES] [--add-dir PATH] <task>
+  sift-code run [--model NAME] [--max-steps N] [-c|--continue] [--resume PATH] [--copy] [--output-format FORMAT] <task>
+  sift-code run --events-jsonl [--model NAME] <task>      emit redacted structured events as JSONL
+  sift-code review [--base BRANCH] [--commit SHA] [--model NAME]  AI-powered code review on local diffs
+  sift-code acp [--model NAME]                           serve Agent Client Protocol over stdio (also: sift-code --acp)
+  sift-code setup [path]                                 interactive config wizard; writes reasonix.toml (+ .env)
+  sift-code config reasoning-language [auto|zh|en]        configure visible reasoning language
+  sift-code config compact-ratio [--local] [PERCENT]       configure automatic compaction threshold
+  sift-code mcp <add|remove|list|import>                 manage MCP servers in reasonix.toml
+  sift-code subagent <list|create|edit|delete|try|run>   manage and run isolated subagent profiles
+  sift-code init                                         show how to generate project memory (AGENTS.md)
+  sift-code doctor [--json]                              print redacted local diagnostics
+  sift-code doctor session <branch-id> [--zip] [--out PATH]  export a session conflict diagnostic zip
+  sift-code session list --json [--dir PATH]             list redacted sessions for machine clients
+  sift-code session show|status <machine-session-id> --json [--dir PATH]  query one redacted session
+  sift-code session recovery [<machine-session-id>] --json [--dir PATH]  query redacted recovery state
+  sift-code hook list|status --json [--dir PATH]         inspect redacted hook state
+  sift-code trust [--dir PATH] [--yes|--revoke]          review and approve programs this project runs
+  sift-code task list|show|status|events|stop|cancel|monitor|tmux --json [--dir PATH]
                                                          inspect or control redacted tasks
-  reasonix upgrade [--check] [--force]                   update to the latest official release (also: reasonix update)
-  reasonix completion bash|zsh|fish                     print a shell completion script to stdout
-  reasonix version [--verbose|--json]                   print version (single line) or build metadata
-  reasonix --version | -v                               single-line version (script-safe)
-  reasonix help
+  sift-code upgrade [--check] [--force]                   update to the latest official release (also: sift-code update)
+  sift-code completion bash|zsh|fish                     print a shell completion script to stdout
+  sift-code version [--verbose|--json]                   print version (single line) or build metadata
+  sift-code --version | -v                               single-line version (script-safe)
+  sift-code help
 
 Examples:
-  reasonix
-  reasonix run "implement the TODOs in main.go"
-  reasonix run --model mimo-pro "add unit tests for this function"
-  reasonix -p "summarize this repository" --output-format json
-  reasonix subagent run review "review the current changes"
-  echo "explain this code" | reasonix run
+  sift-code
+  sift-code run "implement the TODOs in main.go"
+  sift-code run --model mimo-pro "add unit tests for this function"
+  sift-code -p "summarize this repository" --output-format json
+  sift-code subagent run review "review the current changes"
+  echo "explain this code" | sift-code run
 
 Configuration:
   Resolution: flag > ./reasonix.toml > <Reasonix home>/config.toml > built-in defaults
   Secrets come from the environment via api_key_env (e.g. DEEPSEEK_API_KEY).
-  Run 'reasonix setup' to scaffold a config; see docs/SPEC.md.
+  Run 'sift-code setup' to scaffold a config; see docs/SPEC.md.
 `,
 
 	Feedback: feedbackEnglish,

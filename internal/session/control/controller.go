@@ -498,6 +498,8 @@ func New(opts Options) *Controller {
 	// Must wrap both the controller sink and the executor sink: agent.Steer
 	// emits on the executor path, TurnDone on the controller path.
 	c.sink = &inboxEventSink{AuditForwarder: event.AuditForwarder{Inner: c.sink}, c: c}
+	c.timings = newTimingTracker()
+	c.sink = &timingEventSink{AuditForwarder: event.AuditForwarder{Inner: c.sink}, tracker: c.timings}
 	if c.executor != nil {
 		c.executor.SetSink(c.sink)
 		c.executor.SetHostContext(c)

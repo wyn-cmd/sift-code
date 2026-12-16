@@ -56,7 +56,8 @@ func Parse(input string) (Draft, error) {
 }
 
 // parseCommandLine handles both the bare `npx -y foo` a README prints and the
-// full `reasonix mcp add` argv, so a user pasting either gets the same answer.
+// full `sift-code mcp add` argv (or the legacy `reasonix` spelling), so a user
+// pasting either gets the same answer.
 func parseCommandLine(line string) ([]config.PluginEntry, error) {
 	args := Tokenize(line)
 	if len(args) == 0 {
@@ -65,7 +66,7 @@ func parseCommandLine(line string) ([]config.PluginEntry, error) {
 	// A README's command is an argv, not a name followed by an argv. Prefixing
 	// "--" is what tells ParseArgs so, and it derives the name from the package.
 	launcher := strings.TrimSuffix(strings.ToLower(filepath.Base(args[0])), ".exe")
-	if len(args) >= 3 && launcher == "reasonix" && args[1] == "mcp" && args[2] == "add" {
+	if len(args) >= 3 && (launcher == "sift-code" || launcher == "reasonix") && args[1] == "mcp" && args[2] == "add" {
 		args = args[3:]
 	} else if args[0] != "--" && !looksLikeRemoteURL(args[0]) {
 		args = append([]string{"--"}, args...)

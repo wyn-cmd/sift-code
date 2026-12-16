@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Measure repetition in Reasonix runs from the --trajectory JSONL stream.
 
-Thresholds are fixed in README.md before any real trajectory was analysed;
-judgement reads structure (equality, set overlap), never wording.
+Thresholds are fixed in README.md before any real trajectory was analysed,
+and judgement reads structure (equality, set overlap), never wording.
 """
 
 import argparse
@@ -144,7 +144,7 @@ def reasoning(turn):
 
 
 def replies(events):
-    """Longest run of identical short replies; None when the stream has no text events."""
+    """Longest run of identical short replies, or None when the stream has no text events."""
     best = run = 0
     prev = None
     seen = False
@@ -304,7 +304,7 @@ def load_run(spec):
 def wire_truncated(spec):
     """True when a session wire log's sidecar says the size cap dropped frames.
 
-    None when the file has no sidecar: nothing is known, which is not "complete".
+    None when the file has no sidecar. Nothing is known, which is not "complete".
     """
     for path in spec.split(","):
         if not path.endswith(".wire.jsonl"):

@@ -12,6 +12,7 @@ import (
 func TestPluginInstallReturnsFailureExitForFailedJSON(t *testing.T) {
 	home := testenv.TempDir(t)
 	t.Setenv("REASONIX_HOME", home)
+	t.Chdir(testenv.TempDir(t))
 
 	source := filepath.Join(testenv.TempDir(t), "superpowers")
 	writePluginTestFile(t, filepath.Join(source, pluginpkg.CodexManifest), `{

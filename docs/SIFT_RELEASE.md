@@ -126,6 +126,29 @@ gh release create v0.8.0 --title "sift-code v0.8.0" --notes-file <file holding t
 | Neighbouring behaviours tested | Sift adapter & composition tests, boot effect tests (including the full `internal/assembly/boot` suite), skill listing/gating tests, engagement ledger/key tests, report signing tests, guide search-index validation, `make check`, `go vet ./...`. |
 | Why this layer | Tool adapters live in `internal/tools/sift`, shared scope/ledger/report behaviour is in the controller & boot assembly, & embedded skill metadata is parsed once in `skillFromEmbedded`, so every frontend & composition inherits one path. |
 
+## v1.0.1 release notes
+
+`v1.0.1` is a polish release on top of `v1.0.0`.
+
+**Changes**
+
+- Added `/stats`, a local timing breakdown for turns, model wait, model reply, tool run, other time, requests, and retries. It stays on the host and never enters a prompt.
+- Added the `ssepiol` dark theme style and made it the default `ui.theme_style`. Named palette styles can now set a full palette instead of only an accent.
+- Headless sessions now read the provider wallet before the first turn so automatic display currency resolves without an interactive frontend.
+- Replaced the remaining `reasonix` CLI strings with `sift-code`, including doctor, plugin, MCP, subagent, task, notification, and setup output.
+- Cloud and Nornir tool schemas now build through `encoding/json` instead of string concatenation.
+- Removed the root `AGENTS.md` and `CLAUDE.md` stubs. The binary still reads project memory files named `AGENTS.md` or `CLAUDE.md` when present in a workspace.
+- Cleaned punctuation in project Python tool docstrings and added regression tests for the new timing, theme, currency, and schema behavior.
+
+### v1.0.1 pull request body
+
+| Section | Content |
+| --- | --- |
+| Cause | Finishes the rebrand text cleanup and adds local timing statistics, a new default theme, wallet currency adoption before the first turn, and safer tool schema generation. |
+| Blast radius | CLI and TUI copy, terminal themes, `/stats` handling, controller timing stats, display currency startup, and the Prowler, Checkov, and Nornir tool schemas. Default coding sessions keep their schema budget. |
+| Neighbouring behaviours tested | Config defaults, theme selection, TUI slash commands, serve stats route, controller timing and currency tests, cloud tool schema tests, i18n catalog tests, and the standard PR checklist. |
+| Why this layer | Timing lives in the controller sink, currency adoption sits in the turn orchestrator, and schema changes stay inside each adapter so every frontend inherits the same behavior. |
+
 ## Verification
 
 1. `gh release view v0.8.0` MUST list the seven assets: four `.tar.gz`, two `.zip`, & `SHA256SUMS`.

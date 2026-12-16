@@ -33,7 +33,7 @@ func TestSetupHelpAndUnknownFlagsMatch1x(t *testing.T) {
 				t.Fatalf("reasonix setup %s exited %d, want %d\nstdout:\n%s\nstderr:\n%s", tc.arg, code, tc.wantCode, stdout, stderr)
 			}
 			out := map[string]string{"stdout": stdout, "stderr": stderr}[tc.stream]
-			if !strings.Contains(out, "usage: reasonix setup [--local|-l] [path]") {
+			if !strings.Contains(out, "usage: sift-code setup [--local|-l] [path]") {
 				t.Fatalf("usage missing from %s:\n%s", tc.stream, out)
 			}
 			if strings.Contains(stdout+stderr, "Wrote") {
