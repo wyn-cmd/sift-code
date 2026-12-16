@@ -327,6 +327,26 @@ func (c *Client) Status(ctx context.Context) (Status, error) {
 	return out, err
 }
 
+// TimingStats is the session's host-local timing breakdown. It never enters a
+// prompt or model context.
+type TimingStats struct {
+	Turns        int   `json:"turns"`
+	Requests     int   `json:"requests"`
+	Retries      int   `json:"retries"`
+	ToolCalls    int   `json:"toolCalls"`
+	ModelWaitMs  int64 `json:"modelWaitMs"`
+	ModelReplyMs int64 `json:"modelReplyMs"`
+	ToolRunMs    int64 `json:"toolRunMs"`
+	OtherMs      int64 `json:"otherMs"`
+	TotalMs      int64 `json:"totalMs"`
+}
+
+func (c *Client) TimingStats(ctx context.Context) (TimingStats, error) {
+	var out TimingStats
+	err := c.do(ctx, http.MethodGet, "/stats", nil, &out)
+	return out, err
+}
+
 // Completion is what /complete offers for the token under the cursor. From
 // and To are UTF-16 offsets into the line, as the kernel counts them.
 type Completion struct {

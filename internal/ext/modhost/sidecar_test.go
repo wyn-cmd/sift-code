@@ -32,7 +32,9 @@ func startMod(t *testing.T, hooksModule string, budgetMS int) (*sidecar.Client, 
 	must(os.WriteFile(filepath.Join(root, "hooks", "register.mjs"), []byte(hooksModule), 0o600))
 	pkg := pluginpkg.InstalledPackage{Installed: pluginpkg.InstalledPlugin{Name: "demo", Enabled: true, ManifestKind: "claude"}, Package: pluginpkg.Package{Root: root, ManifestKind: "claude"}}
 	reg := NewRegistry()
-	deps := Deps{Settings: Settings{Enabled: true, HookBudgetMS: budgetMS}, Resolver: Resolver{LookPath: func(string) (string, error) { return node, nil }}, StateRoot: testenv.TempDir(t), Registry: reg}
+	stateRoot := testenv.TempDir(t)
+	t.Setenv("REASONIX_HOME", stateRoot)
+	deps := Deps{Settings: Settings{Enabled: true, HookBudgetMS: budgetMS}, Resolver: Resolver{LookPath: func(string) (string, error) { return node, nil }}, StateRoot: stateRoot, Registry: reg}
 	packages, warnings := Packages(context.Background(), deps, []pluginpkg.InstalledPackage{pkg})
 	if len(packages) != 1 {
 		t.Fatalf("packages = %d, warnings = %v, status = %+v", len(packages), warnings, reg.Snapshot())

@@ -258,7 +258,7 @@ func (k *SessionLeaseKeeper) releaseLocked() {
 
 // SessionLeaseCloseHint is the universal way out of a lease refusal, appended
 // by surfaces that have no copy escape hatch (in-TUI switches, serve, ACP).
-const SessionLeaseCloseHint = "close the other Reasonix window or process first"
+const SessionLeaseCloseHint = "close the other Sift Code window or process first"
 
 // SessionInUseMessage renders a lease-acquisition failure as the shared
 // operator-facing "who is holding this" line used by the CLI, serve, and ACP.
@@ -266,7 +266,7 @@ const SessionLeaseCloseHint = "close the other Reasonix window or process first"
 // generic line otherwise. The session file path is deliberately omitted — the
 // caller already knows which session it asked for.
 func SessionInUseMessage(err error) string {
-	const fallback = "this session is in use by another Reasonix window or process"
+	const fallback = "this session is in use by another Sift Code window or process"
 	var leaseErr *sessionstore.SessionLeaseError
 	if !errors.As(err, &leaseErr) || leaseErr == nil || leaseErr.Info == nil || leaseErr.Info.PID <= 0 {
 		return fallback
@@ -283,7 +283,7 @@ func SessionInUseMessage(err error) string {
 		}
 		return b.String()
 	}
-	fmt.Fprintf(&b, "this session is in use by another Reasonix process (pid %d", info.PID)
+	fmt.Fprintf(&b, "this session is in use by another Sift Code process (pid %d", info.PID)
 	if host := strings.TrimSpace(info.Hostname); host != "" {
 		b.WriteString(" on " + host)
 	}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for progress_corpus. Run: python3 -m unittest discover tools/trajectory"""
+"""Tests for progress_corpus. Run `python3 -m unittest discover tools/trajectory`."""
 
 import json
 import os
@@ -147,7 +147,7 @@ def _transition(at, tokens, kind, progress=0):
 
 class ReplanEpisodes(unittest.TestCase):
     """An episode asks what a strategy change bought, so it ends only on a
-    transition that answers: the plan moved, finished, or was changed again."""
+    transition that answers. The plan moved, finished, or was changed again."""
 
     def test_rewrites_do_not_end_an_episode(self):
         episodes = pc.replan_episodes([
@@ -175,7 +175,7 @@ class ReplanEpisodes(unittest.TestCase):
         self.assertEqual(episodes[1]["outcome"], "end")
 
     def test_terminal_is_not_folded_into_advance(self):
-        """Advances() covers both for a progress revision; an episode must not,
+        """Advances() covers both for a progress revision, and an episode must not,
         because "the plan finished" and "it moved one step" are different
         answers to what the replan bought."""
         episodes = pc.replan_episodes([

@@ -113,7 +113,7 @@ func TestSessionInUseMessageDoesNotCallThisProcessAnother(t *testing.T) {
 		Info: &sessionstore.SessionLeaseInfo{PID: os.Getpid(), WriterID: sessionstore.SessionWriterID()},
 	}
 	msg := SessionInUseMessage(held)
-	if strings.Contains(msg, "another Reasonix process") {
+	if strings.Contains(msg, "another Sift Code process") {
 		t.Fatalf("SessionInUseMessage = %q, want it not to blame a separate process", msg)
 	}
 	if !strings.Contains(msg, "this Reasonix") {
@@ -127,7 +127,7 @@ func TestSessionInUseMessageStillNamesAForeignHolder(t *testing.T) {
 		Info: &sessionstore.SessionLeaseInfo{PID: os.Getpid() + 1, Hostname: "DESKTOP-X"},
 	}
 	msg := SessionInUseMessage(held)
-	if !strings.Contains(msg, "another Reasonix process") || !strings.Contains(msg, "DESKTOP-X") {
+	if !strings.Contains(msg, "another Sift Code process") || !strings.Contains(msg, "DESKTOP-X") {
 		t.Fatalf("SessionInUseMessage = %q, want the foreign holder named", msg)
 	}
 }

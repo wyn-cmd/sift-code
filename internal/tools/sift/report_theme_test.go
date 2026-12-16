@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"os/exec"
 	"strings"
 	"testing"
 )
@@ -73,7 +74,7 @@ func TestReportTemplatesRenderInEveryFormat(t *testing.T) {
 					t.Errorf("%s: ODT styles keep an unexpanded placeholder", th.Name)
 				}
 			case "pdf":
-				if !strings.Contains(pdfText(t, raw), "Executive summary") {
+				if _, err := exec.LookPath("pdftotext"); err == nil && !strings.Contains(pdfText(t, raw), "Executive summary") {
 					t.Errorf("%s: PDF lost its text", th.Name)
 				}
 			}

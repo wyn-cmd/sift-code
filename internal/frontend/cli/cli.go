@@ -622,7 +622,7 @@ func setupConfig(args []string) int {
 	if isInteractive() {
 		rc := interactiveSetup(t.config, t.env)
 		if rc == 0 {
-			fmt.Printf(i18n.M.TryHintFmt+"\n", termrender.Bold("reasonix"))
+			fmt.Printf(i18n.M.TryHintFmt+"\n", termrender.Bold("sift-code"))
 		}
 		return rc
 	}
@@ -694,7 +694,7 @@ func interactiveSetup(configPath, envPath string) int {
 	// in their language before any substantive prompt.
 	fmt.Println()
 	fmt.Print(termrender.Boxed([]string{
-		termrender.Accent("◆") + " " + fmt.Sprintf(i18n.M.WelcomeTitleFmt, termrender.Bold("reasonix")),
+		termrender.Accent("◆") + " " + fmt.Sprintf(i18n.M.WelcomeTitleFmt, termrender.Bold("Sift Code")),
 		"",
 		termrender.Dim(i18n.M.NoConfigYet),
 	}))
@@ -1488,30 +1488,30 @@ func configReasoningLanguageCommand(args []string) int {
 
 func configUsage() {
 	fmt.Printf(`Usage:
-  reasonix config reasoning-language [--local] [auto|zh|en]
-  reasonix config compact-ratio [--local] [PERCENT|auto] (%s)
-  reasonix config currency [auto|CNY|USD]
+  sift-code config reasoning-language [--local] [auto|zh|en]
+  sift-code config compact-ratio [--local] [PERCENT|auto] (%s)
+  sift-code config currency [auto|CNY|USD]
 `, compactRatioPercentageRequirement())
 }
 
 func configCompactRatioUsage() {
-	fmt.Printf("Usage:\n  reasonix config compact-ratio [--local] [PERCENT|auto] (%s)\n", compactRatioPercentageRequirement())
+	fmt.Printf("Usage:\n  sift-code config compact-ratio [--local] [PERCENT|auto] (%s)\n", compactRatioPercentageRequirement())
 }
 
 func configAutoPlanCompatibilityUsage() {
 	fmt.Print(`Usage:
-  reasonix config auto-plan [off]
+  sift-code config auto-plan [off]
 `)
 }
 
 func configReasoningLanguageUsage() {
 	fmt.Print(`Usage:
-  reasonix config reasoning-language [--local] [auto|zh|en]
+  sift-code config reasoning-language [--local] [auto|zh|en]
 `)
 }
 
 func configCurrencyUsage() {
 	fmt.Print(`Usage:
-  reasonix config currency [auto|CNY|USD]
+  sift-code config currency [auto|CNY|USD]
 `)
 }

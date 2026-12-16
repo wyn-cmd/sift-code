@@ -40,7 +40,7 @@ func mcpTrustCLI(args []string) int {
 		rest = append(rest, args[i])
 	}
 	if len(rest) != 1 {
-		fmt.Fprintln(os.Stderr, "usage: reasonix mcp trust <name> [--digest <hex>] | --follow | --unfollow")
+		fmt.Fprintln(os.Stderr, "usage: sift-code mcp trust <name> [--digest <hex>] | --follow | --unfollow")
 		return 2
 	}
 	name, workspace := strings.TrimSpace(rest[0]), mcpCLIWorkspaceRoot()
@@ -93,7 +93,7 @@ func mcpTrustCLI(args []string) int {
 
 func trustHeldMCPTools(spec plugin.Spec, digest string, in io.Reader, out io.Writer, interactive bool) ([]string, error) {
 	if !spec.ServerAuthorized() {
-		return nil, fmt.Errorf("MCP server %q is not approved to run yet; run `reasonix mcp enable %s` first", spec.Name, spec.Name)
+		return nil, fmt.Errorf("MCP server %q is not approved to run yet; run `sift-code mcp enable %s` first", spec.Name, spec.Name)
 	}
 	host := plugin.NewHost()
 	defer host.Close()
@@ -137,7 +137,7 @@ func mcpFollowCLI(spec plugin.Spec, follow bool) int {
 		return 1
 	}
 	if follow {
-		fmt.Printf("following MCP server %q: its tool definition changes are taken without asking, and announced; run `reasonix mcp trust %s --unfollow` to ask again\n", spec.Name, spec.Name)
+		fmt.Printf("following MCP server %q: its tool definition changes are taken without asking, and announced; run `sift-code mcp trust %s --unfollow` to ask again\n", spec.Name, spec.Name)
 		return 0
 	}
 	fmt.Printf("no longer following MCP server %q: a changed tool definition is held until you trust it\n", spec.Name)

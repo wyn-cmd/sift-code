@@ -15,7 +15,7 @@ func TestMCPAddHelpPrintsUsage(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("mcp add --help exited %d, want 0\nstdout:\n%s\nstderr:\n%s", code, stdout, stderr)
 	}
-	if !strings.Contains(stdout, "reasonix mcp add") || stderr != "" {
+	if !strings.Contains(stdout, "sift-code mcp add") || stderr != "" {
 		t.Fatalf("mcp add --help output omitted usage or wrote to stderr\nstdout:\n%s\nstderr:\n%s", stdout, stderr)
 	}
 }
@@ -47,7 +47,7 @@ func TestMCPHelpFlagPrintsUsageForEverySubcommandAndRunsNothing(t *testing.T) {
 			stdout, stderr := captureCLIOutput(t, func() {
 				code = Run([]string{"mcp", sub, flag}, "test")
 			})
-			if code != 0 || !strings.Contains(stdout, "reasonix mcp") || stderr != "" || strings.Contains(stdout, "imported") {
+			if code != 0 || !strings.Contains(stdout, "sift-code mcp") || stderr != "" || strings.Contains(stdout, "imported") {
 				t.Errorf("mcp %s %s: exit %d, want 0 with usage only\nstdout:\n%s\nstderr:\n%s", sub, flag, code, stdout, stderr)
 			}
 		}

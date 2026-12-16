@@ -33,7 +33,7 @@ def truncated(log_path):
     A refused frame leaves the log a valid prefix, and a lease account is
     written when a turn ends, so the sessions most likely to lose one are the
     long, noisy sessions, which are also the ones whose numbers matter most.
-    An unreadable witness counts as truncated: it may not be reported as intact.
+    An unreadable witness counts as truncated, as it may not be reported as intact.
     """
     meta = log_path[: -len(LOG_SUFFIX)] + META_SUFFIX
     try:
@@ -46,8 +46,8 @@ def truncated(log_path):
 
 
 def holds(log_path):
-    """The lease accounts in one log. A line that does not parse is skipped:
-    a wire log is append-only and its last line may be a partial write."""
+    """The lease accounts in one log. A line that does not parse is skipped,
+    since a wire log is append-only and its last line may be a partial write."""
     out = []
     try:
         with open(log_path, encoding="utf-8") as fh:

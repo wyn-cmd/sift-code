@@ -10,7 +10,7 @@ default_model = "deepseek"   # a provider name (→ its default model) or "provi
 
 [ui]
 theme = "auto"   # auto|dark|light; controls CLI colors only; REASONIX_THEME can override per run
-# theme_style = "graphite"   # graphite|aurora|slate|carbon|nocturne|amber and legacy aliases
+# theme_style = "ssepiol"   # ssepiol|graphite|aurora|slate|carbon|nocturne|amber and legacy aliases
 # shortcut_layout = "desktop"   # classic|desktop; compatibility setting; Shift+Tab toggles Plan, Ctrl+Y toggles YOLO
 # cursor_shape = "bar"   # block|underline|bar; text input cursor shape; slim default avoids covering CJK characters
 # commandmode = "vi"   # ""|vi; "vi" gives the CLI prompt a vi command mode (Esc enters command mode, ^C interrupts a stream, ^D exits)
@@ -25,7 +25,7 @@ show_turn_usage = true   # CLI/TUI: show per-request token and cost receipts in 
 # currency = "auto"   # legacy display currency; prefer [billing].display_currency
 # theme = "auto"   # desktop only: auto|dark|light
 # terminal_theme = "auto"   # integrated terminal: auto|dark|light; auto follows the desktop app
-# theme_style = "graphite"   # graphite|aurora|slate|carbon|nocturne|amber and legacy aliases
+# theme_style = "ssepiol"   # ssepiol|graphite|aurora|slate|carbon|nocturne|amber and legacy aliases
 
 [billing]
 # display_currency = "auto"   # auto|CNY|USD: display only; never rewrites provider list prices

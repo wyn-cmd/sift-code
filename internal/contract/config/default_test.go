@@ -14,6 +14,12 @@ func TestDefaultReasoningLanguageAuto(t *testing.T) {
 	}
 }
 
+func TestDefaultUIThemeStyleIsSSepiol(t *testing.T) {
+	if got := Default().UIThemeStyle(); got != "ssepiol" {
+		t.Fatalf("default ui.theme_style = %q, want ssepiol", got)
+	}
+}
+
 func TestDefaultDeepSeekUsesAnthropicWebSearch(t *testing.T) {
 	cfg := Default()
 	for _, name := range []string{"deepseek-flash", "deepseek-pro"} {

@@ -27,11 +27,11 @@ func TestConfigureCLIThemeSwitchesModeAndDefaultStyle(t *testing.T) {
 	}
 
 	ConfigureTheme("dark")
-	if activeTheme.Name != "dark" || activeTheme.Style != "graphite" {
-		t.Fatalf("dark theme = %s/%s, want dark/graphite", activeTheme.Name, activeTheme.Style)
+	if activeTheme.Name != "dark" || activeTheme.Style != "ssepiol" {
+		t.Fatalf("dark theme = %s/%s, want dark/ssepiol", activeTheme.Name, activeTheme.Style)
 	}
-	if got := Accent("x"); !strings.HasPrefix(got, ansiAccent) {
-		t.Fatalf("dark accent = %q, want %q", got, ansiAccent)
+	if got := Accent("x"); !strings.HasPrefix(got, "\033[38;5;43m") {
+		t.Fatalf("dark accent = %q, want ssepiol xterm 43", got)
 	}
 }
 

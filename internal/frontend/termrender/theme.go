@@ -47,6 +47,9 @@ type cliThemeStyle struct {
 	mode        string
 	accent      Color
 	description string
+	// palette replaces the mode base when set; otherwise the style only
+	// changes the base palette's accent and selection color.
+	palette *Palette
 }
 
 var (
@@ -92,7 +95,29 @@ var (
 		ToolRead:     Color{"#6f91d9", 68},
 		ToolProc:     Color{"#8a6bb8", 97},
 	}
+	ssepiolDarkTheme = Palette{
+		Name:         "dark",
+		Style:        "ssepiol",
+		Accent:       Color{"#2dd4bf", 43},
+		Muted:        Color{"#dbe6f3", 254},
+		Faint:        Color{"#66758a", 66},
+		Subtle:       Color{"#93a1b5", 109},
+		Success:      Color{"#2dd4bf", 43},
+		Warn:         Color{"#fde68a", 222},
+		Err:          Color{"#fb7185", 204},
+		Danger:       Color{"#fb7185", 204},
+		Info:         Color{"#38bdf8", 75},
+		Secondary:    Color{"#fecdd3", 224},
+		Border:       Color{"#232833", 235},
+		Selection:    Color{"#2dd4bf", 43},
+		UserBubbleBG: Color{"#101622", 234},
+		DiffAddBG:    Color{"#0f2e31", 22},
+		DiffDelBG:    Color{"#39232c", 52},
+		ToolRead:     Color{"#38bdf8", 75},
+		ToolProc:     Color{"#fb7185", 204},
+	}
 	cliThemeStyles = []cliThemeStyle{
+		{name: "ssepiol", mode: "dark", accent: Color{"#2dd4bf", 43}, description: "deep slate & teal accent", palette: &ssepiolDarkTheme},
 		{name: "graphite", mode: "dark", accent: Color{"#d97757", 173}, description: "warm clay accent"},
 		{name: "ember", mode: "dark", accent: Color{"#f06d38", 209}, description: "hot orange accent"},
 		{name: "aurora", mode: "dark", accent: Color{"#34c3a6", 79}, description: "cool teal accent"},
@@ -102,7 +127,7 @@ var (
 		{name: "linen", mode: "light", accent: Color{"#bd5d4d", 167}, description: "muted coral light accent"},
 		{name: "glacier", mode: "light", accent: Color{"#357fa8", 74}, description: "cool blue light accent"},
 	}
-	activeTheme = applyCLIThemeStyle(cliDarkTheme, cliThemeStyles[0])
+	activeTheme = buildCLITheme("dark", "ssepiol")
 	// activeBackgroundProbe stays inert unless a caller that owns stdin opts in
 	// through withTerminalProbe; terminalProbe is what opting in installs.
 	activeBackgroundProbe = noTerminalBackground
@@ -186,6 +211,12 @@ func buildCLITheme(mode, style string) Palette {
 	if !ok || st.mode != base.Name {
 		st = defaultCLIThemeStyle(base.Name)
 	}
+	if st.palette != nil && st.mode == base.Name {
+		p := *st.palette
+		p.Name = base.Name
+		p.Style = st.name
+		return p
+	}
 	return applyCLIThemeStyle(base, st)
 }
 
@@ -207,11 +238,13 @@ func cliThemeStyleByName(name string) (cliThemeStyle, bool) {
 }
 
 func defaultCLIThemeStyle(mode string) cliThemeStyle {
+	want := "ssepiol"
 	if mode == "light" {
-		for _, st := range cliThemeStyles {
-			if st.name == "sandstone" {
-				return st
-			}
+		want = "sandstone"
+	}
+	for _, st := range cliThemeStyles {
+		if st.name == want {
+			return st
 		}
 	}
 	return cliThemeStyles[0]

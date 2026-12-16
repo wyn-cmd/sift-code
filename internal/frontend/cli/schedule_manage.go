@@ -32,7 +32,7 @@ const (
 	scheduleExitNotHuman = 77
 )
 
-const scheduleUsage = `usage: reasonix schedule <command>
+const scheduleUsage = `usage: sift-code schedule <command>
   add --every 2h|--at <time> --prompt <text> [--workspace dir] [--label name] [--model provider/model]
   list
   pause <id> | resume <id> | renew <id> | rm <id>

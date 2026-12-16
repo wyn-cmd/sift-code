@@ -8,19 +8,19 @@ var Chinese = Messages{
 	NoConfigYet:     "还没有配置 — 现在来设置一下吧。",
 
 	PickWorkspaceTitle: "选择工作目录 · 也可以在这里新建一个",
-	TrayOpen:           "打开 Reasonix Studio",
+	TrayOpen:           "打开 Sift Code",
 	TrayCloseToTray:    "关掉窗口也继续跑",
-	TrayQuit:           "退出 Reasonix",
+	TrayQuit:           "退出 Sift Code",
 	TrayIdle:           "没有在跑的",
 	TrayWorking:        "%d 个在跑",
 	TrayAttention:      "%d 个在等你",
 	TrayJobs:           "%d 个后台任务在跑",
-	InitHint:           "项目记忆（AGENTS.md）在会话内由模型生成：运行 `reasonix`，然后 `/init` —— 模型会分析代码库并写入。配置请用 `reasonix setup`。",
+	InitHint:           "项目记忆（AGENTS.md）在会话内由模型生成：运行 `sift-code`，然后 `/init`，模型会分析代码库并写入。配置请用 `sift-code setup`。",
 
 	ChatTip:                 "对话上下文将跨轮保留。输入 'exit' 或按 Ctrl-D 退出。",
 	TurnCancelled:           "已取消 — 回到提示符",
 	InterruptedRecovery:     "本轮已中断。部分输出会永久保留供查看；只有完整工具调用及结果和有界恢复摘要会进入模型下一轮。继续或回滚前请先检查当前工作区。",
-	RecoveryPaused:          "已暂停自动重试。Reasonix 已停止重复尝试，并保留已完成的工作。发送“继续”即可开始新一轮，也可以补充要求来调整方向。",
+	RecoveryPaused:          "已暂停自动重试。Sift Code 已停止重复尝试，并保留已完成的工作。发送“继续”即可开始新一轮，也可以补充要求来调整方向。",
 	ReceiptVerified:         "没有未经验证的部分",
 	ReceiptGapsHeader:       "未验证:",
 	ReceiptRisksHeader:      "已申报的风险:",
@@ -73,7 +73,7 @@ var Chinese = Messages{
 		"outside_observed_root":     "写在了主机观测范围之外；这里没有任何证据能说明它留下了什么",
 		"declared_unverified":       "自己申报未验证",
 	},
-	NoSessionToResume:               "没有可恢复的会话 — 用 `reasonix` 开一个新的",
+	NoSessionToResume:               "没有可恢复的会话，请用 `sift-code` 开一个新的",
 	NoSessionToResumeStartingNew:    "没有可恢复的会话 — 开一个新的会话",
 	ResumeRequiresTTY:               "--resume 需要交互式终端；用 --continue 直接恢复最近一次",
 	PickSessionLabel:                "恢复哪个会话？",
@@ -229,10 +229,10 @@ var Chinese = Messages{
 	SandboxEscapeRuntimeReason:      "OS 沙箱无法启动这条命令。是否仅本次不受限运行？这只会对此命令绕过 OS 隔离。",
 	SandboxEscapeDeclined:           "用户拒绝在没有 OS 沙箱的情况下运行这条命令；不要不进沙箱重试，请询问用户希望如何继续。",
 	EgressApprovalReasonFmt:         "一条 bash 命令要访问 %s，它不在 [sandbox] allowed_domains 中。是否允许？",
-	ApprovalToolLabelConfigWrite:    "Reasonix 配置写入审批",
-	ConfigWriteSubjectPrefix:        "写入 Reasonix 配置：",
-	ConfigWriteReason:               "这次写入的目标是工作区之外的 Reasonix 托管配置文件。它可以改变后续会话的模型服务商、沙箱规则、权限和 MCP 服务器，因此需要你的明确批准。",
-	ConfigWriteDeclined:             "用户拒绝了这次 Reasonix 配置写入；不要重试，请询问用户希望如何继续。",
+	ApprovalToolLabelConfigWrite:    "Sift Code 配置写入审批",
+	ConfigWriteSubjectPrefix:        "写入 Sift Code 配置：",
+	ConfigWriteReason:               "这次写入的目标是工作区之外的 Sift Code 托管配置文件。它可以改变后续会话的模型服务商、沙箱规则、权限和 MCP 服务器，因此需要你的明确批准。",
+	ConfigWriteDeclined:             "用户拒绝了这次 Sift Code 配置写入；不要重试，请询问用户希望如何继续。",
 	ConfigWriteApprovalChoices:      "1. 允许一次\n2. 本会话允许\n3. 拒绝\n选择 [1/2/3]（兼容 y/a/n）",
 	PermissionSavedFmt:              "授权已保存到 %s：%s",
 	PermissionAlreadyAllowedFmt:     "授权已由 %s 中的规则覆盖：%s",
@@ -389,6 +389,7 @@ var Chinese = Messages{
 	CmdRename:            "重命名会话",
 	CmdModel:             "切换模型",
 	CmdStatus:            "显示会话状态",
+	CmdStats:             "显示本地耗时统计",
 	CmdVersion:           "显示已安装版本",
 	CmdSetup:             "配置模型连接",
 	SetupTitle:           "配置连接",
@@ -444,7 +445,7 @@ var Chinese = Messages{
 	CmdQueue:             "查看和管理待发队列",
 	CmdSteer:             "向正在运行的这一轮发送引导",
 	CmdTakeover:          "按序号或路径恢复会话",
-	TakeoverNoSteal:      "会话已恢复；被其他 Reasonix 进程占用的会话不会被抢占，请先关闭那个进程",
+	TakeoverNoSteal:      "会话已恢复；被其他 Sift Code 进程占用的会话不会被抢占，请先关闭那个进程",
 	SlashCopyDone:        "已复制到剪贴板",
 	SlashCopyEmpty:       "没有可复制的助手回复",
 	SlashCopyListHeader:  "选择要复制的回复：",
@@ -551,7 +552,7 @@ var Chinese = Messages{
 	SetupComplete:            "设置完成。",
 	SetupCancelled:           "设置已取消。",
 	TryHintFmt:               "试试: %s",
-	NextHint:                 "下一步：设置 API key（运行 `reasonix setup` 或 export DEEPSEEK_API_KEY=...），然后运行 `reasonix run \"你的任务\"`。",
+	NextHint:                 "下一步：设置 API key（运行 `sift-code setup` 或 export DEEPSEEK_API_KEY=...），然后运行 `sift-code run \"你的任务\"`。",
 	ConfirmReconfigureFmt:    "%s 已存在。重新配置并覆盖？",
 	NotOverwritingFmt:        "%s 已存在，不覆盖",
 	SetupManagerTitle:        "供应商配置",
@@ -637,15 +638,15 @@ var Chinese = Messages{
 	AnthropicSelectModelsLabel:     "选择要启用的 %s 模型",
 
 	UnknownCommandFmt:         "未知命令 %q",
-	UsageRunHint:              "用法：reasonix -p [--model NAME] <task>",
+	UsageRunHint:              "用法：sift-code -p [--model NAME] <task>",
 	ErrorPrefix:               "错误：",
 	ReconfigureOnUnknownModel: "配置的模型已不可用 —— 重新运行引导配置。",
 	WriteConfigErr:            "写入配置失败：",
 	WriteEnvErr:               "写入 .env 失败：",
 
 	ProviderErrBadRequest:          "模型服务拒绝了这次请求 (HTTP 400)。它给出的原因附在后面。可以尝试新建会话或换一个模型；若持续出现，请连同这条原因一起反馈。",
-	ProviderErrAuth:                "认证失败 (HTTP 401)：未读到 API key（缺失或未设置）。请在 .env 中配置密钥，或运行 `reasonix setup`。",
-	ProviderErrAuthRejected:        "认证失败 (HTTP 401)：服务端拒绝了你的 API key。可能是 key 错误或已过期，也可能是服务端出现瞬时鉴权/额度问题——已退避重试仍失败。请稍后再试，或检查 .env 中的密钥 / 运行 `reasonix setup`。",
+	ProviderErrAuth:                "认证失败 (HTTP 401)：未读到 API key（缺失或未设置）。请在 .env 中配置密钥，或运行 `sift-code setup`。",
+	ProviderErrAuthRejected:        "认证失败 (HTTP 401)：服务端拒绝了你的 API key。可能是 key 错误或已过期，也可能是服务端出现瞬时鉴权/额度问题，已退避重试仍失败。请稍后再试，或检查 .env 中的密钥 / 运行 `sift-code setup`。",
 	ProviderErrDNSNotFound:         "无法解析模型服务域名 %s：DNS 查询显示该主机不存在，未建立任何连接，也没有重试。请检查网络、DNS、代理设置以及服务商的接口地址。",
 	ProviderErrDNSTemporary:        "无法解析模型服务域名 %s：DNS 查询暂时失败（解析服务器不可达或超时），未建立任何连接。请检查网络、DNS、代理设置后重试。",
 	ProviderErrInsufficientBalance: "余额不足 (HTTP 402)：账户余额不足，请前往充值后重试。",
@@ -704,51 +705,51 @@ var Chinese = Messages{
 	UpgradeSuccessFmt:          "已更新 %s → %s",
 	UpgradeManagedFmt:          "由包管理器安装，需用它升级才能保持其记录一致：%s",
 
-	MinttyConsoleHint:            "Reasonix 的终端界面需要 Windows 控制台，而当前终端（Git Bash / mintty）不是。\n请在 cmd、PowerShell 或 Windows Terminal 里运行；在这里仍可用 `reasonix run \"任务\"` 执行单个任务。\n",
+	MinttyConsoleHint:            "Sift Code 的终端界面需要 Windows 控制台，而当前终端（Git Bash / mintty）不是。\n请在 cmd、PowerShell 或 Windows Terminal 里运行；在这里仍可用 `sift-code run \"任务\"` 执行单个任务。\n",
 	OpenedNestedWithoutAskingFmt: "按设置（设置 > 智能体行为 > 会话间消息）的允许，已在不询问的情况下打开本项目内的 %d 个文件夹：%s",
-	StandaloneConsoleHint:        "这是 Reasonix 命令行工具，需要在 PowerShell 等终端里运行。\n要用桌面应用，请安装 Reasonix Studio（ReasonixStudio-windows-amd64-installer.exe）：\n  https://github.com/esengine/DeepSeek-Reasonix/releases?q=studio-v&expanded=true\n\n按回车关闭此窗口。\n",
-	UsageBody: `reasonix — 由配置和插件驱动的 coding agent（多模型）
+	StandaloneConsoleHint:        "这是 Sift Code 命令行工具，需要在 PowerShell 等终端里运行。\n\n按回车关闭此窗口。\n",
+	UsageBody: `sift-code，由配置和插件驱动的 coding agent（多模型）
 
 用法：
-  reasonix [--model NAME] [-c|--continue] [-r|--resume [QUERY]] [--permission-mode MODE] [--effort LEVEL] [--add-dir PATH]   交互式会话（终端界面，同 reasonix tui）
-  reasonix -p|--print [--model NAME] [--output-format text|json|stream-json] [--allowed-tools RULES] [--add-dir PATH] <task>
-  reasonix run [--model NAME] [--max-steps N] [-c|--continue] [--resume PATH] [--copy] [--output-format FORMAT] <task>
-  reasonix run --events-jsonl [--model NAME] <task>      输出脱敏结构化事件 JSONL
-  reasonix review [--base BRANCH] [--commit SHA] [--model NAME]  AI 代码审查（基于本地 diff）
-  reasonix acp [--model NAME]                           通过 stdio 提供 Agent Client Protocol（也可用：reasonix --acp）
-  reasonix setup [path]                                 交互式配置向导；生成 reasonix.toml（及 .env）
-  reasonix config reasoning-language [auto|zh|en]        配置可见思考语言
-  reasonix config compact-ratio [--local] [PERCENT]       配置自动压缩阈值
-  reasonix mcp <add|remove|list|import>                 管理 reasonix.toml 里的 MCP 服务器
-  reasonix subagent <list|create|edit|delete|try|run>   管理和运行隔离子智能体 profile
-  reasonix init                                         查看如何生成项目记忆（AGENTS.md）
-  reasonix doctor [--json]                              输出脱敏的本地诊断信息
-  reasonix doctor session <branch-id> [--zip] [--out PATH]  导出会话冲突诊断 zip
-  reasonix session list --json [--dir PATH]             为机器客户端列出脱敏会话
-  reasonix session show|status <machine-session-id> --json [--dir PATH]  查询单个脱敏会话
-  reasonix session recovery [<machine-session-id>] --json [--dir PATH]  查询脱敏恢复状态
-  reasonix hook list|status --json [--dir PATH]         查看脱敏 Hook 状态
-  reasonix trust [--dir PATH] [--yes|--revoke]          审阅并批准本项目要运行的程序
-  reasonix task list|show|status|events|stop|cancel|monitor|tmux --json [--dir PATH]
+  sift-code [--model NAME] [-c|--continue] [-r|--resume [QUERY]] [--permission-mode MODE] [--effort LEVEL] [--add-dir PATH]   交互式会话（终端界面，同 sift-code tui）
+  sift-code -p|--print [--model NAME] [--output-format text|json|stream-json] [--allowed-tools RULES] [--add-dir PATH] <task>
+  sift-code run [--model NAME] [--max-steps N] [-c|--continue] [--resume PATH] [--copy] [--output-format FORMAT] <task>
+  sift-code run --events-jsonl [--model NAME] <task>      输出脱敏结构化事件 JSONL
+  sift-code review [--base BRANCH] [--commit SHA] [--model NAME]  AI 代码审查（基于本地 diff）
+  sift-code acp [--model NAME]                           通过 stdio 提供 Agent Client Protocol（也可用：sift-code --acp）
+  sift-code setup [path]                                 交互式配置向导；生成 reasonix.toml（及 .env）
+  sift-code config reasoning-language [auto|zh|en]        配置可见思考语言
+  sift-code config compact-ratio [--local] [PERCENT]       配置自动压缩阈值
+  sift-code mcp <add|remove|list|import>                 管理 reasonix.toml 里的 MCP 服务器
+  sift-code subagent <list|create|edit|delete|try|run>   管理和运行隔离子智能体 profile
+  sift-code init                                         查看如何生成项目记忆（AGENTS.md）
+  sift-code doctor [--json]                              输出脱敏的本地诊断信息
+  sift-code doctor session <branch-id> [--zip] [--out PATH]  导出会话冲突诊断 zip
+  sift-code session list --json [--dir PATH]             为机器客户端列出脱敏会话
+  sift-code session show|status <machine-session-id> --json [--dir PATH]  查询单个脱敏会话
+  sift-code session recovery [<machine-session-id>] --json [--dir PATH]  查询脱敏恢复状态
+  sift-code hook list|status --json [--dir PATH]         查看脱敏 Hook 状态
+  sift-code trust [--dir PATH] [--yes|--revoke]          审阅并批准本项目要运行的程序
+  sift-code task list|show|status|events|stop|cancel|monitor|tmux --json [--dir PATH]
                                                          查看或控制脱敏 Task
-  reasonix upgrade [--check] [--force]                   更新到最新正式版（别名：reasonix update）
-  reasonix completion bash|zsh|fish                     打印 shell 补全脚本到 stdout
-  reasonix version [--verbose|--json]                   打印版本（单行）或构建元信息
-  reasonix --version | -v                               单行版本（脚本安全）
-  reasonix help
+  sift-code upgrade [--check] [--force]                   更新到最新正式版（别名：sift-code update）
+  sift-code completion bash|zsh|fish                     打印 shell 补全脚本到 stdout
+  sift-code version [--verbose|--json]                   打印版本（单行）或构建元信息
+  sift-code --version | -v                               单行版本（脚本安全）
+  sift-code help
 
 示例：
-  reasonix
-  reasonix run "把 main.go 里的 TODO 实现掉"
-  reasonix run --model mimo-pro "给这个函数补单元测试"
-  reasonix -p "总结这个仓库" --output-format json
-  reasonix subagent run review "审查当前改动"
-  echo "解释这段代码" | reasonix run
+  sift-code
+  sift-code run "把 main.go 里的 TODO 实现掉"
+  sift-code run --model mimo-pro "给这个函数补单元测试"
+  sift-code -p "总结这个仓库" --output-format json
+  sift-code subagent run review "审查当前改动"
+  echo "解释这段代码" | sift-code run
 
 配置：
   优先级：flag > ./reasonix.toml > <Reasonix home>/config.toml > 内置默认值
   密钥通过 api_key_env 从环境变量注入（如 DEEPSEEK_API_KEY）。
-  运行 'reasonix setup' 生成配置；详见 docs/SPEC.md。
+  运行 'sift-code setup' 生成配置；详见 docs/SPEC.md。
 `,
 
 	Feedback: feedbackChinese,

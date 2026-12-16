@@ -24,6 +24,7 @@ func runEngagement(t *testing.T, args ...string) (int, string, string) {
 
 func TestEngagementSelfOwnedAndSharedScopeAreUserEditable(t *testing.T) {
 	t.Setenv("REASONIX_HOME", testenv.TempDir(t))
+	t.Chdir(testenv.TempDir(t))
 	if code, _, e := runEngagement(t, "set", "self_owned", "maybe"); code != 2 || !strings.Contains(e, "true or false") {
 		t.Fatalf("a bad self_owned value: exit %d: %s", code, e)
 	}
@@ -57,6 +58,7 @@ func TestEngagementSelfOwnedAndSharedScopeAreUserEditable(t *testing.T) {
 
 func TestEngagementSetClearAndStatus(t *testing.T) {
 	t.Setenv("REASONIX_HOME", testenv.TempDir(t))
+	t.Chdir(testenv.TempDir(t))
 	if code, _, e := runEngagement(t, "set", "client", "Acme", "Pte", "Ltd"); code != 0 {
 		t.Fatalf("set exit %d: %s", code, e)
 	}
@@ -79,6 +81,7 @@ func TestEngagementSetClearAndStatus(t *testing.T) {
 
 func TestEngagementTargetCapIsSetClearedValidatedAndShown(t *testing.T) {
 	t.Setenv("REASONIX_HOME", testenv.TempDir(t))
+	t.Chdir(testenv.TempDir(t))
 	_, status, _ := runEngagement(t, "status")
 	if !strings.Contains(status, "concurrency: at most 2 active scans against one target at once (the default;") {
 		t.Fatalf("status does not show the default limit:\n%s", status)
@@ -111,6 +114,7 @@ func TestEngagementTargetCapIsSetClearedValidatedAndShown(t *testing.T) {
 
 func TestEngagementReportTemplate(t *testing.T) {
 	t.Setenv("REASONIX_HOME", testenv.TempDir(t))
+	t.Chdir(testenv.TempDir(t))
 	if code, _, e := runEngagement(t, "set", "report_template", "Midnight"); code != 0 {
 		t.Fatalf("set exit %d: %s", code, e)
 	}
@@ -130,6 +134,7 @@ func TestEngagementReportTemplate(t *testing.T) {
 
 func TestEngagementRefusesWindowsItCannotRead(t *testing.T) {
 	t.Setenv("REASONIX_HOME", testenv.TempDir(t))
+	t.Chdir(testenv.TempDir(t))
 	for _, args := range [][]string{{"set", "window_start", "next tuesday"}, {"set", "window_end", "2026-13-40"}, {"set", "nope", "x"}, {"set", "client"}, {"bogus"}, {}} {
 		if code, _, _ := runEngagement(t, args...); code == 0 {
 			t.Errorf("%v was accepted", args)

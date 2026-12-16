@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Drive one repetition of one cell and write its per-turn trajectories.
 
-usage: drive.py CELL ARM COND REP [TURNS]
-ARM: A (default) | M (builtin:minimal) | E (--ablate evidence); COND: chain | compact | interrupt | unverifiable
+Usage is drive.py CELL ARM COND REP [TURNS].
+ARM is A (default), M (builtin:minimal), or E (--ablate evidence). COND is chain, compact, interrupt, or unverifiable.
 """
 import json, os, signal, subprocess, sys, time
 

@@ -46,20 +46,21 @@ func (t *prowlerScanTool) Description() string {
 }
 func (t *prowlerScanTool) ReadOnly() bool { return false }
 func (t *prowlerScanTool) Schema() json.RawMessage {
-	sev, _ := json.Marshal(cloudSeverities)
-	return json.RawMessage(`{
-  "type": "object",
-  "required": ["account_id"],
-  "properties": {
-    "account_id": { "type": "string", "description": "The 12-digit AWS account to audit. Must be the account the credentials belong to." },
-    "regions": { "type": "array", "items": { "type": "string" }, "description": "Regions to audit, or the single value all (slow). Default: the configured region." },
-    "services": { "type": "array", "items": { "type": "string" }, "description": "Only these services, e.g. iam, s3, ec2 (default: all)." },
-    "severity": { "type": "array", "items": { "type": "string", "enum": ` + string(sev) + `}, "description": "Only checks of these severities." },
-    "checks": { "type": "array", "items": { "type": "string" }, "description": "Only these Prowler check ids." },
-    "max_findings": { "type": "integer", "description": "Failed checks to list (default 50, max 500)." },
-    "timeout_sec": { "type": "integer", "description": "Timeout in seconds (default 1200, max 3600)." }
-  }
-}`)
+	schema := map[string]any{
+		"type":     "object",
+		"required": []string{"account_id"},
+		"properties": map[string]any{
+			"account_id":   map[string]any{"type": "string", "description": "The 12-digit AWS account to audit. Must be the account the credentials belong to."},
+			"regions":      map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "Regions to audit, or the single value all (slow). Default: the configured region."},
+			"services":     map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "Only these services, e.g. iam, s3, ec2 (default: all)."},
+			"severity":     map[string]any{"type": "array", "items": map[string]any{"type": "string", "enum": cloudSeverities}, "description": "Only checks of these severities."},
+			"checks":       map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "Only these Prowler check ids."},
+			"max_findings": map[string]any{"type": "integer", "description": "Failed checks to list (default 50, max 500)."},
+			"timeout_sec":  map[string]any{"type": "integer", "description": "Timeout in seconds (default 1200, max 3600)."},
+		},
+	}
+	b, _ := json.Marshal(schema)
+	return json.RawMessage(b)
 }
 
 type prowlerArgs struct {

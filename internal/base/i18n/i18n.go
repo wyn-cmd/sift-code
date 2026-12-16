@@ -351,6 +351,7 @@ type Messages struct {
 	CmdRename            string // /rename
 	CmdModel             string // /model
 	CmdStatus            string // /status
+	CmdStats             string // /stats
 	CmdVersion           string // /version
 	CmdSetup             string
 	SetupTitle           string

@@ -248,6 +248,25 @@ func TestCopyPickerChoosesWithTheArrowKeys(t *testing.T) {
 	}
 }
 
+func TestStatsReportsLocalTimingBreakdown(t *testing.T) {
+	m, k := queueModel(t, map[string]any{
+		"GET /stats": map[string]any{
+			"turns": 2, "requests": 3, "retries": 1, "toolCalls": 4,
+			"modelWaitMs": 1200, "modelReplyMs": 2400, "toolRunMs": 600, "otherMs": 1800, "totalMs": 6000,
+		},
+	})
+	queueSend(m, "/stats")
+	got := queueLastNotice(m)
+	for _, want := range []string{"Timing stats", "never sent to the model", "turns        2", "model wait   1s", "model reply  2s", "tool run     600ms", "other        2s · 30%", "requests     3 (retries 1)"} {
+		if !strings.Contains(got, want) {
+			t.Fatalf("stats lacks %q:\n%s", want, got)
+		}
+	}
+	if strings.Contains(k.seen(), "POST /submit") {
+		t.Fatalf("/stats reached the model:\n%s", k.seen())
+	}
+}
+
 func TestLocalCommandsAreOfferedInTheMenu(t *testing.T) {
 	m, _ := queueModel(t, nil)
 	var labels []string
@@ -255,7 +274,7 @@ func TestLocalCommandsAreOfferedInTheMenu(t *testing.T) {
 		labels = append(labels, c.Label)
 	}
 	got := strings.Join(labels, " ")
-	for _, want := range []string{"/queue", "/steer", "/takeover", "/status", "/export", "/copy"} {
+	for _, want := range []string{"/queue", "/steer", "/takeover", "/status", "/stats", "/export", "/copy"} {
 		if !strings.Contains(got, want) {
 			t.Fatalf("menu lacks %s: %s", want, got)
 		}
