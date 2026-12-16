@@ -2,9 +2,11 @@ package boot
 
 import (
 	"crypto/rand"
+	"reasonix/internal/contract/event"
 	"reasonix/internal/ext/mcplaunch"
 	"reasonix/internal/ext/plugin"
 	"reasonix/internal/ext/pluginspec"
+	"runtime"
 	"time"
 )
 
@@ -37,6 +39,9 @@ func (b *builder) wireMCP() error {
 		t.specOptions.ProcessScope = rand.Text()
 	}
 	t.mcp = resolveMCPSpecs(opts, cfg, root, t.specOptions)
+	if runtime.GOOS == "windows" && len(t.specOptions.PackageOwners) > 0 {
+		report(b.sink, event.Event{Level: event.LevelWarn, Text: "Plugin package MCP servers on Windows run without the OS write-confinement sandbox; each server is a trusted host process there."})
+	}
 	b.cleanup = t.host.Close
 	if opts.SharedHost != nil {
 		b.cleanup = func() {}

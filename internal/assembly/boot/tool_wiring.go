@@ -114,7 +114,7 @@ func loadCommands(opts Options, root string) []command.Command {
 	if opts.Composition.Live() {
 		filtered := []command.Command{}
 		for _, cmd := range cmds {
-			if opts.Composition.Resolved.Commands.Allows(cmd.Name) && (cmd.Plugin == "" || opts.Composition.Resolved.Extensions.Allows(cmd.Plugin)) {
+			if opts.Composition.Resolved.Commands.Allows(cmd.Name) && (cmd.Plugin == "" || compositionAllowsPlugin(opts.Composition, cmd.Plugin)) {
 				filtered = append(filtered, cmd)
 			}
 		}

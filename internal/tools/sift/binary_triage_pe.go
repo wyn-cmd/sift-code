@@ -5,7 +5,6 @@ import (
 	"debug/pe"
 	"encoding/binary"
 	"fmt"
-	"math"
 	"strings"
 	"time"
 )
@@ -296,23 +295,7 @@ func sectionBytes(data []byte, off, size uint32) []byte {
 	return data[off:end]
 }
 
-func shannon(b []byte) float64 {
-	if len(b) == 0 {
-		return 0
-	}
-	var counts [256]int
-	for _, c := range b {
-		counts[c]++
-	}
-	h := 0.0
-	for _, n := range counts {
-		if n > 0 {
-			p := float64(n) / float64(len(b))
-			h -= p * math.Log2(p)
-		}
-	}
-	return h
-}
+func shannon(b []byte) float64 { return byteEntropy(b) }
 
 func containsFold(list []string, s string) bool {
 	s = strings.ToLower(s)

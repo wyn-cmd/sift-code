@@ -42,9 +42,12 @@ type LedgerEntry struct {
 	Artifact   string   `json:"artifact,omitempty"`
 	SHA256     string   `json:"sha256,omitempty"`
 	Engagement string   `json:"engagement,omitempty"`
+	Package    string   `json:"package,omitempty"`
+	Agent      string   `json:"agent,omitempty"`
 	DurationMS int64    `json:"duration_ms,omitempty"`
 	Prev       string   `json:"prev"`
 	Hash       string   `json:"hash"`
+	MAC        string   `json:"mac,omitempty"`
 }
 
 // Ledger entry kinds.
@@ -61,6 +64,9 @@ const ledgerNoteMax = 500
 type LedgerCheck struct {
 	Entries int
 	Head    string
+	// Keyed is set when an entry carries a MAC, KeyChecked when this machine's key verified them,
+	// Witnessed when the host's own record of its last write matches.
+	Keyed, KeyChecked, Witnessed bool
 	// BrokenAt is the sequence number of the first entry that does not follow
 	// from the one before it, or 0 when the chain is intact.
 	BrokenAt int
@@ -85,7 +91,7 @@ func newLedger(root string) *ledger { return &ledger{root: root, now: time.Now} 
 func (l *ledger) path() string { return filepath.Join(l.root, filepath.FromSlash(LedgerRel)) }
 
 func entryHash(e LedgerEntry) string {
-	e.Hash = ""
+	e.Hash, e.MAC = "", ""
 	raw, _ := json.Marshal(e)
 	sum := sha256.Sum256(append([]byte(e.Prev+"\n"), raw...))
 	return hex.EncodeToString(sum[:])
@@ -123,6 +129,14 @@ func (l *ledger) append(e LedgerEntry) error {
 		e.Engagement = l.eng().Name
 	}
 	e.Hash = entryHash(e)
+	dir := keyDirFor(l.root)
+	key, err := ledgerKey(dir, true)
+	if err != nil {
+		return fmt.Errorf("%w: ledger key: %w", ErrLedgerUnavailable, err)
+	}
+	if key != nil {
+		e.MAC = ledgerMAC(key, e.Hash)
+	}
 	line, err := json.Marshal(e)
 	if err != nil {
 		return fmt.Errorf("%w: %w", ErrLedgerUnavailable, err)
@@ -134,6 +148,9 @@ func (l *ledger) append(e LedgerEntry) error {
 	defer f.Close()
 	if _, err := f.Write(append(line, '\n')); err != nil {
 		return fmt.Errorf("%w: %w", ErrLedgerUnavailable, err)
+	}
+	if dir != "" {
+		_ = writeWitness(dir, l.root, e.Seq, e.Hash, e.MAC)
 	}
 	return nil
 }
@@ -189,15 +206,20 @@ func AppendLedgerNote(root, text string) error {
 	return newLedger(root).append(LedgerEntry{Kind: LedgerNote, Tool: "tester", Detail: text})
 }
 
-// artifact records a file the host wrote, with the hash of what it wrote.
-func (l *ledger) artifact(tool, subject, rel string, content []byte) {
+// artifactFor records a file the host wrote, with the hash of what it wrote, & names the agent
+// that made the call under ctx.
+func (l *ledger) artifactFor(ctx context.Context, tool, subject, rel string, content []byte) {
 	sum := sha256.Sum256(content)
-	_ = l.append(LedgerEntry{Kind: LedgerArtifact, Tool: tool, Subject: subject, Artifact: filepath.ToSlash(rel), SHA256: hex.EncodeToString(sum[:])})
+	_ = l.append(LedgerEntry{Kind: LedgerArtifact, Tool: tool, Subject: subject, Artifact: filepath.ToSlash(rel), SHA256: hex.EncodeToString(sum[:]), Agent: callerLabel(ctx)})
 }
 
 // ReadLedger returns every entry in the workspace's ledger & whether the chain holds.
 func ReadLedger(root string) ([]LedgerEntry, LedgerCheck, error) {
-	return readLedgerFile(newLedger(root).path())
+	entries, check, err := readLedgerFile(newLedger(root).path())
+	if err == nil {
+		verifyKeyed(root, entries, &check)
+	}
+	return entries, check, err
 }
 
 func readLedgerFile(path string) ([]LedgerEntry, LedgerCheck, error) {

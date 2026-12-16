@@ -18,6 +18,7 @@ type Approval struct {
 	AllowsSession bool              `json:"allowsSession,omitempty"`
 	AllowsPersist bool              `json:"allowsPersist,omitempty"`
 	Kind          string            `json:"kind,omitempty"` // tool | plan | recovery
+	Preview       json.RawMessage   `json:"preview,omitempty"`
 	Recovery      *RecoveryApproval `json:"recovery,omitempty"`
 	// Scope is what approving authorizes beyond the call; Input, the call's
 	// arguments, rides only with a scope, since they are what it applies to. A
@@ -48,6 +49,9 @@ func toWireApproval(a event.Approval) *Approval {
 		ID: a.ID, Tool: a.Tool, Subject: a.Subject,
 		Reason: a.Reason, ReasonCode: a.ReasonCode, Fresh: a.Fresh, Kind: a.Kind,
 		AllowsSession: a.AllowsSession, AllowsPersist: a.AllowsPersist,
+	}
+	if len(a.Preview) > 0 {
+		out.Preview = append(json.RawMessage(nil), a.Preview...)
 	}
 	if a.Scope != "" || a.Kind == "plan" {
 		out.Scope = a.Scope

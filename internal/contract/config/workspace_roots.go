@@ -63,6 +63,9 @@ func (c *Config) ForbiddenRootsForRoot(root string) []string {
 	if dir := c.Roots().SandboxDir(); dir != "" {
 		base = appendUniqueResolved(base, dir)
 	}
+	if dir := c.Roots().EngagementDir(); dir != "" {
+		base = appendUniqueResolved(base, dir)
+	}
 	credentialPath := strings.TrimSpace(c.Roots().UserCredentialsPath())
 	if credentialPath == "" {
 		return base

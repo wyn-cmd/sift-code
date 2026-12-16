@@ -13,6 +13,13 @@ import (
 
 type sigmaCheckTool struct{ root string }
 
+// sigmaDoc is one YAML document of a rule file, or the file that could not be read.
+type sigmaDoc struct {
+	rel        string
+	rule       sigmaRule
+	unreadable error
+}
+
 func newSigmaCheckTool(root string) *sigmaCheckTool { return &sigmaCheckTool{root: root} }
 
 const (
@@ -22,7 +29,7 @@ const (
 
 func (t *sigmaCheckTool) Name() string { return "sigma_check" }
 func (t *sigmaCheckTool) Description() string {
-	return "Validate Sigma detection rules (.yml) against the Sigma specification: required fields, status and level values, ATT&CK tag format, field modifiers, and that the condition only names search identifiers the rule defines. With events, also run each rule over a workspace log (JSON lines, a JSON array, or plain text lines matched as message) and list the matching lines, so a rule can be tested before it is deployed. Local and offline. Legacy aggregations after | (count, min, max, avg, sum, with by and a timeframe) are tested too; near and Sigma correlation rules are not."
+	return "Validate Sigma detection rules (.yml) against the Sigma specification: required fields, status and level values, ATT&CK tag format, field modifiers, and that the condition only names search identifiers the rule defines. With events, also run each rule over a workspace log (JSON lines, a JSON array, or plain text lines matched as message) and list the matching lines, so a rule can be tested before it is deployed. Local and offline. Legacy aggregations after | (count, min, max, avg, sum, with by and a timeframe), the legacy near condition, and Sigma correlation rules (event_count, value_count, value_sum, value_avg, temporal, temporal_ordered, with group-by, aliases and timespan; rules in one file separated by ---, with action: global and reset collections) are tested too. Timed tests need a parseable timestamp on the events; without one the rule is reported as not tested."
 }
 func (t *sigmaCheckTool) ReadOnly() bool { return true }
 func (t *sigmaCheckTool) Schema() json.RawMessage {
@@ -67,21 +74,35 @@ func (t *sigmaCheckTool) Execute(ctx context.Context, raw json.RawMessage) (stri
 		}
 	}
 	var b strings.Builder
-	valid := 0
+	var docs []sigmaDoc
 	for _, f := range files {
 		rel, _ := filepath.Rel(t.root, f)
 		doc, err := os.ReadFile(f)
 		if err != nil {
-			fmt.Fprintf(&b, "- %s: unreadable: %v\n", rel, err)
+			docs = append(docs, sigmaDoc{rel: filepath.ToSlash(rel), unreadable: err})
 			continue
 		}
-		r := parseSigma(doc)
-		if len(r.problems) == 0 {
+		for _, r := range parseSigmaDocs(doc) {
+			docs = append(docs, sigmaDoc{rel: filepath.ToSlash(rel), rule: r})
+		}
+	}
+	all := make([]*sigmaRule, len(docs))
+	for i := range docs {
+		all[i] = &docs[i].rule
+	}
+	resolveCorrelations(all)
+	valid := 0
+	for _, d := range docs {
+		if d.unreadable != nil {
+			fmt.Fprintf(&b, "- %s: unreadable: %v\n", d.rel, d.unreadable)
+			continue
+		}
+		if len(d.rule.problems) == 0 {
 			valid++
 		}
-		renderSigmaRule(&b, filepath.ToSlash(rel), r, events, lines, clampCount(args.MaxHits, 10, 100))
+		renderSigmaRule(&b, d.rel, d.rule, events, lines, clampCount(args.MaxHits, 10, 100))
 	}
-	head := fmt.Sprintf("sigma_check: %d rules, %d valid", len(files), valid)
+	head := fmt.Sprintf("sigma_check: %d rules, %d valid", len(docs), valid)
 	if events != nil {
 		head += fmt.Sprintf(", tested against %d events", len(events))
 	}
@@ -174,28 +195,10 @@ func renderSigmaRule(b *strings.Builder, rel string, r sigmaRule, events []sigma
 	if events == nil || len(r.problems) > 0 {
 		return
 	}
-	for _, s := range r.searches {
-		if s.untestable != "" {
-			fmt.Fprintf(b, "    not tested: the %s modifier needs a backend conversion\n", s.untestable)
-			return
-		}
-	}
-	var hits, matched []int
-	for i, e := range events {
-		if r.condition.eval(r.searches, e) {
-			hits = append(hits, lines[i])
-			matched = append(matched, i)
-		}
-	}
-	detail := ""
-	if r.agg != nil {
-		var groups int
-		var note string
-		if hits, groups, note = r.agg.aggregateHits(matched, events, lines); note != "" {
-			fmt.Fprintf(b, "    not tested: %s\n", note)
-			return
-		}
-		detail = fmt.Sprintf(" (%s: %d groups triggered)", r.agg, groups)
+	hits, detail, note := testSigmaRule(r, events, lines)
+	if note != "" {
+		fmt.Fprintf(b, "    not tested: %s\n", note)
+		return
 	}
 	fmt.Fprintf(b, "    matched %d of %d events%s", len(hits), len(events), detail)
 	if len(hits) > 0 {
@@ -210,4 +213,35 @@ func renderSigmaRule(b *strings.Builder, rel string, r sigmaRule, events []sigma
 		}
 	}
 	b.WriteString("\n")
+}
+
+// testSigmaRule runs one valid rule over the events. A non-empty note says why it could not be tested.
+func testSigmaRule(r sigmaRule, events []sigmaEvent, lines []int) (hits []int, detail, note string) {
+	if r.corr != nil {
+		hits, groups, note := r.corr.hits(events, lines)
+		return hits, fmt.Sprintf(" (%s: %d groups triggered)", r.corr, groups), note
+	}
+	for _, s := range r.searches {
+		if s.untestable != "" {
+			return nil, "", "the " + s.untestable + " modifier needs a backend conversion"
+		}
+	}
+	var matched []int
+	for i, e := range events {
+		if r.condition.eval(r.searches, e) {
+			hits = append(hits, lines[i])
+			matched = append(matched, i)
+		}
+	}
+	switch {
+	case r.agg != nil:
+		var groups int
+		if hits, groups, note = r.agg.aggregateHits(matched, events, lines); note == "" {
+			detail = fmt.Sprintf(" (%s: %d groups triggered)", r.agg, groups)
+		}
+	case r.near != nil:
+		hits, note = r.near.hits(&r, matched, events, lines)
+		detail = fmt.Sprintf(" (%s)", r.near)
+	}
+	return hits, detail, note
 }

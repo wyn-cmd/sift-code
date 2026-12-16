@@ -1,6 +1,5 @@
 ---
 owner: "@wyn-cmd"
-backup: "@SivanCola"
 status: active
 reviewed: 2026-10-24
 ---

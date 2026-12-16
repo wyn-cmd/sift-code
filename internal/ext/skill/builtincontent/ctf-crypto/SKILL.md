@@ -13,7 +13,7 @@ Read the challenge's own source, work out the scheme, & find the structural weak
 ## Workflow
 
 1. **Triage the data** with `crypto_decode` (default `op: "detect"`) on each ciphertext or output file. It tries base64/base32/hex/url/ascii85/base58, reports entropy & the index of coincidence, & names a likely hash type.
-   - Classical layers: `op: "rot"` brute-forces Caesar shifts; `op: "xor"` brute-forces a single-byte key, or applies a known key (text or `0x` hex).
+   - Classical layers: `op: "rot"` brute-forces Caesar shifts; `op: "xor"` brute-forces a single-byte key, or applies a known key (text or `0x` hex); `morse`, `bacon`, `binary`, `atbash`, `vigenere` (with `key`), & `reverse` decode common CTF encodings.
    - A low index of coincidence with printable output suggests Vigenere or repeating-key XOR; high entropy with no clean decode suggests real encryption, so move to the generator.
 2. **Read the generator.** Crypto challenges ship the code that made the output (`chall.py`, `dist.py`, `cipher.py`). Read it fully before touching the data. Identify: the primitive, the key/seed source, the randomness, & exactly what is leaked in the output file.
 3. **Match a weakness class:**

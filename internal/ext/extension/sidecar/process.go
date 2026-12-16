@@ -7,13 +7,16 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"time"
 
 	"reasonix/internal/base/proc"
 	"reasonix/internal/base/secrets"
+	"reasonix/internal/contract/config"
 	"reasonix/internal/ext/pluginpkg"
+	"reasonix/internal/safety/sandbox"
 )
 
 // Bounded-close budgets, mirrored from internal/ext/plugin's stdio transport: a
@@ -80,6 +83,10 @@ func (e *startupFailure) Unwrap() error {
 // ErrRuntimeNotExecutable marks a runtime command the operating system refused
 // as a program, such as a shell script on Windows.
 var ErrRuntimeNotExecutable = errors.New("runtime command is not an executable program")
+
+// ErrRuntimeUnconfined marks a package runtime refused because its OS sandbox
+// could not be applied on this host.
+var ErrRuntimeUnconfined = errors.New("package runtime refused: the OS sandbox is unavailable on this host")
 
 func newStartupFailure(stage string, started time.Time, stderr string, err error) error {
 	if err == nil {
@@ -187,7 +194,7 @@ func runtimeEnv(rt *pluginpkg.RuntimeSpec, pkg pluginpkg.Package, installed plug
 
 // startProcess spawns the sidecar process. It never goes through a shell:
 // exec.Command takes the resolved executable and the argv vector directly.
-func startProcess(pkg pluginpkg.Package, installed pluginpkg.InstalledPlugin) (*process, error) {
+func startProcess(pkg pluginpkg.Package, installed pluginpkg.InstalledPlugin, workspaceRoot ...string) (*process, error) {
 	started := time.Now()
 	rt := pkg.Manifest.Runtime
 	if rt == nil {
@@ -197,7 +204,20 @@ func startProcess(pkg pluginpkg.Package, installed pluginpkg.InstalledPlugin) (*
 	if err != nil {
 		return nil, newStartupFailure("resolve", started, "", err)
 	}
-	cmd := exec.Command(command, rt.Args...)
+	root := ""
+	if len(workspaceRoot) > 0 {
+		root = strings.TrimSpace(workspaceRoot[0])
+	}
+	argv := append([]string{command}, rt.Args...)
+	if root != "" {
+		spec := packageRuntimeSandbox(root, pkg.Root)
+		if wrapped, ok := sandbox.CommandArgs(spec, argv); ok {
+			argv = wrapped
+		} else if spec.Enforce() && runtime.GOOS != "windows" {
+			return nil, newStartupFailure("sandbox", started, "", fmt.Errorf("%w: %s", ErrRuntimeUnconfined, sandbox.UnavailableMessageFor(spec)))
+		}
+	}
+	cmd := exec.Command(argv[0], argv[1:]...)
 	cmd.Env = runtimeEnv(rt, pkg, installed)
 	proc.HideWindow(cmd)
 
@@ -229,6 +249,25 @@ func startProcess(pkg pluginpkg.Package, installed pluginpkg.InstalledPlugin) (*
 		waitDone: make(chan struct{}),
 	}
 	return p, nil
+}
+
+// packageRuntimeSandbox is the same OS-sandbox spec the sift tool adapters use:
+// writes confined to the workspace, network from [sandbox] network, and the
+// configured forbid-read roots masked.
+func packageRuntimeSandbox(workspaceRoot, packageRoot string) sandbox.Spec {
+	writeRoots := []string{workspaceRoot}
+	network := false
+	var forbid []string
+	if cfg, err := config.LoadForRootReadOnly(workspaceRoot); err == nil && cfg != nil {
+		writeRoots = cfg.WriteRootsForRoot(workspaceRoot)
+		network = cfg.Sandbox.Network
+		forbid = cfg.ForbiddenRootsForRoot(workspaceRoot)
+	}
+	readRoots := []string{workspaceRoot, packageRoot, config.ReasonixHomeDir()}
+	return sandbox.Spec{
+		Mode: "enforce", WriteRoots: writeRoots, Pins: sandbox.PinWriteRoots(writeRoots),
+		ReadRoots: readRoots, ForbidReadRoots: forbid, Network: network, MinimalWrites: true,
+	}
 }
 
 // wait blocks until the process exits, exactly once; later callers observe

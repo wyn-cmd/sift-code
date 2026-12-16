@@ -27,6 +27,8 @@ func (a *Agent) toolCallContext(ctx context.Context, plan *toolCallPlan) context
 	cctx = tool.WithContextBudgetReporter(cctx, a)
 	cctx = tool.WithTranscriptReader(cctx, a)
 	cctx = WithSubagentDepth(cctx, a.subagentDepth)
+	cctx = tool.WithCaller(cctx, tool.Caller{Depth: a.subagentDepth})
+	cctx = tool.WithToolCallObserver(cctx, a.svc.toolObserver)
 	cctx = WithRequestEffort(cctx, a.sess.effort.get())
 	if a.task.ledger != nil {
 		cctx = evidence.WithLedger(cctx, a.task.ledger)

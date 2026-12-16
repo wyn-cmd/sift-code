@@ -24,7 +24,7 @@ func newBinaryTriageTool(root string) *binaryTriageTool { return &binaryTriageTo
 func (t *binaryTriageTool) Name() string   { return "binary_triage" }
 func (t *binaryTriageTool) ReadOnly() bool { return true }
 func (t *binaryTriageTool) Description() string {
-	return "Static reverse-engineering triage of a workspace binary, parsed natively & never executed. For an ELF: class/arch/type, security mitigations (NX, PIE, RELRO, stack canary, FORTIFY, RPATH, stripped); for a Windows PE: ASLR, DEP, CFG, /GS cookie, signing, imports of injection & execution APIs, packed sections, overlay; for a Mach-O (thin or universal): PIE, canary, code signature, encryption, W+X segments. For all, memory-unsafe imports are flagged; for an ELF also defined symbols, sections (W+X noted), printable strings bucketed (flag-like, format, paths, commands), & a factual attack-surface summary naming the vulnerability classes the evidence suggests. Other files get magic detection & strings. Use for CTF rev/pwn triage, firmware & malware static analysis; it explains the surface, it does not exploit it."
+	return "Static reverse-engineering triage of a workspace binary, parsed natively & never executed. For an ELF: class/arch/type, security mitigations (NX, PIE, RELRO, stack canary, FORTIFY, RPATH, stripped); for a Windows PE: ASLR, DEP, CFG, /GS cookie, signing, imports of injection & execution APIs, packed sections, overlay; for a Mach-O (thin or universal): PIE, canary, code signature, encryption, W+X segments. For all, whole-file entropy & known packer signatures (UPX, ASPack, VMProtect, Themida, MPRESS, etc.), memory-unsafe imports are flagged; for an ELF also defined symbols, sections (W+X noted), printable strings bucketed (flag-like, format, paths, commands), & a factual attack-surface summary naming the vulnerability classes the evidence suggests. x86/x86-64 binaries also get raw RET-terminated ROP gadget candidate windows with file offsets (not decoded instructions). Other files get magic detection (including WebAssembly) & strings. Use for CTF rev/pwn triage, firmware & malware static analysis; it explains the surface, it does not exploit it."
 }
 
 func (t *binaryTriageTool) Schema() json.RawMessage {
@@ -91,6 +91,10 @@ func (t *binaryTriageTool) Execute(_ context.Context, raw json.RawMessage) (stri
 		ef.Close()
 	} else if !renderPE(&b, data, maxSymbols) && !renderMachO(&b, data, maxSymbols) {
 		fmt.Fprintf(&b, "format: %s (not an ELF, PE or Mach-O: %v)\n", sniffMagic(data), elfErr)
+	}
+	renderFileHeuristics(&b, data)
+	if isX86Binary(data) {
+		renderROPCandidates(&b, data)
 	}
 	renderStrings(&b, data, minStr, maxStrings)
 	return capRender(b.String()), nil
@@ -507,7 +511,7 @@ func sniffMagic(d []byte) string {
 		{[]byte("\xcf\xfa\xed\xfe"), "Mach-O 64"}, {[]byte("\xfe\xed\xfa\xce"), "Mach-O"},
 		{[]byte("Rar!"), "RAR archive"}, {[]byte("BZh"), "bzip2"},
 		{[]byte("\xfd7zXZ"), "xz"}, {[]byte("OggS"), "Ogg"},
-		{[]byte("SQLite format"), "SQLite DB"},
+		{[]byte("\x00asm"), "WebAssembly"}, {[]byte("SQLite format"), "SQLite DB"},
 	} {
 		if bytes.HasPrefix(d, m.sig) {
 			return m.name

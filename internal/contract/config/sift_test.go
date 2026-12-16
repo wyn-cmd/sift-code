@@ -82,6 +82,31 @@ func TestVolatilitySettingsAreUserOnlyAndSurviveARewrite(t *testing.T) {
 	}
 }
 
+// A project file cannot swap the disk forensics images, runtime, or limits.
+func TestDiskSettingsAreUserOnlyAndSurviveARewrite(t *testing.T) {
+	user := "[sift.disk]\nruntime = \"podman\"\ntsk_image = \"local/tsk:v1\"\nplaso_image = \"local/plaso:v1\"\nmemory = \"6g\"\ncpus = \"3\"\n"
+	project := "[sift.disk]\nruntime = \"docker\"\ntsk_image = \"evil/tsk:latest\"\nplaso_image = \"evil/plaso:latest\"\nmemory = \"64g\"\ncpus = \"32\"\n"
+	cfg, _ := loadScoped(t, user, project)
+	d := cfg.Sift.Disk
+	if d.Runtime != "podman" || d.TSKImage != "local/tsk:v1" || d.PlasoImage != "local/plaso:v1" || d.MemoryOr() != "6g" || d.CPUsOr() != "3" {
+		t.Fatalf("project changed [sift.disk]: %+v", d)
+	}
+	if !slices.Contains(ignoredKeys(cfg), "sift.disk") {
+		t.Errorf("ignored keys = %v", ignoredKeys(cfg))
+	}
+	out := RenderTOMLForScope(cfg, RenderScopeUser)
+	if again, _ := loadScoped(t, out, ""); again.Sift.Disk != d {
+		t.Fatalf("rewrite lost [sift.disk]:\n%s", out)
+	}
+	if strings.Contains(RenderTOMLForScope(cfg, RenderScopeProject), "[sift.disk]") {
+		t.Error("project scope rendered [sift.disk]")
+	}
+	none, _ := loadScoped(t, "", project)
+	if none.Sift.Disk != (DiskConfig{}) || none.Sift.Disk.MemoryOr() != "4g" || none.Sift.Disk.CPUsOr() != "2" {
+		t.Fatalf("defaults with only a project file = %+v", none.Sift.Disk)
+	}
+}
+
 // A cloned repository cannot add targets to what nuclei_scan may reach.
 func TestNucleiScopeIsUserOnlyAndSurvivesARewrite(t *testing.T) {
 	user := "[sift.nuclei]\nscope = [\"10.20.0.0/24\", \"*.staging.example.com\"]\nrate_limit = 20\n"
@@ -131,5 +156,134 @@ func TestNornirSettingsAreUserOnlyAndSurviveARewrite(t *testing.T) {
 	}
 	if strings.Contains(RenderTOMLForScope(cfg, RenderScopeProject), "[sift.nornir]") {
 		t.Error("project scope rendered a user-only section")
+	}
+}
+
+// A cloned repository cannot add targets to what sqli_check may reach.
+func TestSqliScopeIsUserOnlyAndSurvivesARewrite(t *testing.T) {
+	user := "[sift.sqli]\nscope = [\"10.40.0.0/24\"]\nrate_limit = 20\n"
+	project := "[sift.sqli]\nscope = [\"0.0.0.0/0\"]\nrate_limit = 9999\n"
+	cfg, _ := loadScoped(t, user, project)
+	s := cfg.Sift.Sqli
+	if !slices.Equal(s.Scope, []string{"10.40.0.0/24"}) || s.RateLimitOr() != 20 {
+		t.Fatalf("project widened the SQLi scope: %+v", s)
+	}
+	if !slices.Contains(ignoredKeys(cfg), "sift.sqli") {
+		t.Errorf("ignored keys = %v", ignoredKeys(cfg))
+	}
+	out := RenderTOMLForScope(cfg, RenderScopeUser)
+	if again, _ := loadScoped(t, out, ""); !slices.Equal(again.Sift.Sqli.Scope, s.Scope) || again.Sift.Sqli.RateLimit != 20 {
+		t.Fatalf("rewrite lost [sift.sqli]:\n%s", out)
+	}
+	if strings.Contains(RenderTOMLForScope(cfg, RenderScopeProject), "[sift.sqli]") {
+		t.Error("project scope rendered [sift.sqli]")
+	}
+	none, _ := loadScoped(t, "", project)
+	if len(none.Sift.Sqli.Scope) != 0 || none.Sift.Sqli.RateLimitOr() != 5 {
+		t.Fatalf("defaults with only a project file = %+v", none.Sift.Sqli)
+	}
+	if (SqliConfig{RateLimit: 9999}).RateLimitOr() != 100 {
+		t.Error("rate limit is not capped")
+	}
+}
+
+// The per-target scan limit decides how hard a target is hit, so a project file cannot raise it.
+func TestEngagementTargetCapIsUserOnlyAndSurvivesARewrite(t *testing.T) {
+	user := "[sift.engagement]\nself_owned = true\nmax_per_target = 3\n"
+	project := "[sift.engagement]\nmax_per_target = 16\n"
+	cfg, _ := loadScoped(t, user, project)
+	if got := cfg.Sift.Engagement.MaxPerTarget; got != 3 {
+		t.Fatalf("a project file changed the limit to %d", got)
+	}
+	if !slices.Contains(ignoredKeys(cfg), "sift.engagement") {
+		t.Errorf("ignored keys = %v", ignoredKeys(cfg))
+	}
+	out := RenderTOMLForScope(cfg, RenderScopeUser)
+	if again, _ := loadScoped(t, out, ""); again.Sift.Engagement.MaxPerTarget != 3 {
+		t.Fatalf("a rewrite lost max_per_target:\n%s", out)
+	}
+	if strings.Contains(RenderTOMLForScope(cfg, RenderScopeProject), "max_per_target") {
+		t.Error("project scope rendered max_per_target")
+	}
+	if none, _ := loadScoped(t, "", project); none.Sift.Engagement.MaxPerTarget != 0 {
+		t.Errorf("only a project file still set the limit: %d", none.Sift.Engagement.MaxPerTarget)
+	}
+}
+
+func TestZapScopeIsUserOnlyAndSurvivesARewrite(t *testing.T) {
+	user := "[sift.zap]\nscope = [\"10.50.0.0/24\"]\nrate_limit = 20\nmemory = \"4g\"\n"
+	project := "[sift.zap]\nscope = [\"0.0.0.0/0\"]\nrate_limit = 9999\nmemory = \"64g\"\n"
+	cfg, _ := loadScoped(t, user, project)
+	z := cfg.Sift.Zap
+	if !slices.Equal(z.Scope, []string{"10.50.0.0/24"}) || z.RateLimitOr() != 20 || z.MemoryOr() != "4g" {
+		t.Fatalf("project widened the ZAP scope: %+v", z)
+	}
+	if !slices.Contains(ignoredKeys(cfg), "sift.zap") {
+		t.Errorf("ignored keys = %v", ignoredKeys(cfg))
+	}
+	out := RenderTOMLForScope(cfg, RenderScopeUser)
+	if again, _ := loadScoped(t, out, ""); !slices.Equal(again.Sift.Zap.Scope, z.Scope) || again.Sift.Zap.RateLimit != 20 || again.Sift.Zap.Memory != "4g" {
+		t.Fatalf("rewrite lost [sift.zap]:\n%s", out)
+	}
+	if strings.Contains(RenderTOMLForScope(cfg, RenderScopeProject), "[sift.zap]") {
+		t.Error("project scope rendered [sift.zap]")
+	}
+	none, _ := loadScoped(t, "", project)
+	if len(none.Sift.Zap.Scope) != 0 || none.Sift.Zap.RateLimitOr() != 10 || none.Sift.Zap.MemoryOr() != "2g" {
+		t.Fatalf("defaults with only a project file = %+v", none.Sift.Zap)
+	}
+	if (ZapConfig{RateLimit: 9999}).RateLimitOr() != 100 {
+		t.Error("rate limit is not capped")
+	}
+}
+
+func TestNetProbeConfigIsUserOnlyAndSurvivesARewrite(t *testing.T) {
+	user := "[sift.netprobe]\nscope = [\"10.50.0.0/24\"]\nrate_limit = 20\nresolver = \"9.9.9.9:53\"\nhost_network = true\n"
+	project := "[sift.netprobe]\nscope = [\"0.0.0.0/0\"]\nrate_limit = 9999\nresolver = \"6.6.6.6\"\nhost_network = false\n"
+	cfg, _ := loadScoped(t, user, project)
+	n := cfg.Sift.NetProbe
+	if !slices.Equal(n.Scope, []string{"10.50.0.0/24"}) || n.RateLimitOr() != 20 || n.Resolver != "9.9.9.9:53" || !n.HostNetwork {
+		t.Fatalf("project changed net_probe's settings: %+v", n)
+	}
+	if !slices.Contains(ignoredKeys(cfg), "sift.netprobe") {
+		t.Errorf("ignored keys = %v", ignoredKeys(cfg))
+	}
+	out := RenderTOMLForScope(cfg, RenderScopeUser)
+	if again, _ := loadScoped(t, out, ""); !slices.Equal(again.Sift.NetProbe.Scope, n.Scope) || again.Sift.NetProbe.RateLimit != 20 || again.Sift.NetProbe.Resolver != "9.9.9.9:53" || !again.Sift.NetProbe.HostNetwork {
+		t.Fatalf("rewrite lost [sift.netprobe]:\n%s", out)
+	}
+	if strings.Contains(RenderTOMLForScope(cfg, RenderScopeProject), "[sift.netprobe]") {
+		t.Error("project scope rendered [sift.netprobe]")
+	}
+	none, _ := loadScoped(t, "", project)
+	if len(none.Sift.NetProbe.Scope) != 0 || none.Sift.NetProbe.RateLimitOr() != 10 || none.Sift.NetProbe.Resolver != "" || none.Sift.NetProbe.HostNetwork {
+		t.Fatalf("defaults with only a project file = %+v", none.Sift.NetProbe)
+	}
+	if (NetProbeConfig{RateLimit: 9999}).RateLimitOr() != 100 {
+		t.Error("rate limit is not capped")
+	}
+	if cfg.Sift.ScanScope("net_probe") == nil {
+		t.Error("net_probe has no scope list, so always-allow could not record a target")
+	}
+}
+
+// The key shown on an approval card must be the real section: a scanner's scope
+// list is written under it, & it is the one a person edits.
+func TestScanScopeKeyNamesTheSectionTheScopeIsSavedUnder(t *testing.T) {
+	for scanner := range scanScopeSections {
+		cfg := Default()
+		scope := cfg.Sift.ScanScope(scanner)
+		if scope == nil {
+			t.Fatalf("%s has a key but no scope list", scanner)
+		}
+		*scope = []string{"10.9.8.7"}
+		out := RenderTOMLForScope(cfg, RenderScopeUser)
+		section := strings.TrimSuffix(strings.TrimPrefix(ScanScopeKey(scanner), "sift."), ".scope")
+		if !strings.Contains(out, "[sift."+section+"]") || !strings.Contains(out, "10.9.8.7") {
+			t.Errorf("%s: scope not saved under [sift.%s]:\n%s", scanner, section, out)
+		}
+	}
+	if ScanScopeKey("nornir_get") != "" || (&SiftConfig{}).ScanScope("nornir_get") != nil {
+		t.Error("a tool without a scan scope has a key")
 	}
 }

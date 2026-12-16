@@ -72,6 +72,7 @@
             <li><a href="./tools-active.html">Active tools</a></li>
             <li><a href="./engagement.html">Engagement &amp; reporting</a></li>
             <li><a href="./skills.html">Skills</a></li>
+            <li><a href="./plugins.html">Plugins &amp; extensions</a></li>
             <li><a href="./cli.html">CLI & commands</a></li>
           </ul>
         </div>
@@ -79,6 +80,8 @@
           <h4>Guides</h4>
           <ul>
             <li><a href="./workflows.html">Workflows</a></li>
+            <li><a href="./goals.html">Goals &amp; task contracts</a></li>
+            <li><a href="./scheduling.html">Scheduled runs</a></li>
             <li><a href="./safety.html" aria-current="page">Safety model</a></li>
             <li><a href="./configuration.html">Configuration</a></li>
           </ul>
@@ -131,7 +134,7 @@ egress_redaction   = &quot;auto&quot;   # auto | always | off
 redact_private_ips = true
 redact_emails      = true</code></pre></div>
 <ul>
-  <li><code>auto</code> (the default) turns redaction on in the four hardened modes &amp; off in <code>general</code> &amp; <code>minimal</code>.</li>
+  <li><code>auto</code> (the default) turns redaction on in the five hardened modes &amp; in <code>operator</code>, &amp; off in <code>general</code> &amp; <code>minimal</code>.</li>
   <li><code>--redact</code> or <code>--redact=false</code> overrides the setting for one session.</li>
   <li>In the TUI, <code>/redact</code> shows the state &amp; how many items were redacted; <code>/redact on</code> &amp; <code>/redact off</code> change it for the following tool results.</li>
   <li><code>--events-jsonl</code> output &amp; <code>doctor</code> output are always credential-redacted, separately from this setting.</li>
@@ -141,10 +144,14 @@ redact_emails      = true</code></pre></div>
 <h2 id="scope-gates">Scope gates for active tools<a class="anchor" href="#scope-gates" aria-hidden="true" tabindex="-1">#</a></h2>
 <ul>
   <li><strong>Nuclei:</strong> <code>nuclei_scan</code> checks each target against <code>sift.nuclei.scope</code> (host, <code>*.domain</code>, IP, or CIDR entries). Anything else needs your approval. Only HTTP templates run, &amp; the denial-of-service, fuzzing, brute-force, &amp; intrusive template tags are always excluded.</li>
-  <li><strong>nmap:</strong> <code>nmap_scan</code> checks each target against <code>sift.nmap.scope</code> in the same way &amp; needs a separate approval, so allowing a host for Nuclei does not allow it for nmap. It runs on the host network, which is off until you run <code>sift-code nmap network on</code>, so the operating system no longer stops a script reaching other hosts. Only the <code>safe</code>, <code>default</code>, <code>discovery</code>, &amp; <code>version</code> script categories run, with no script arguments. See <a href="./tools-active.html#nmap-host-network">the opt-in</a>.</li>
-  <li><strong>Engagement:</strong> an optional testing window refuses active scans outside it. The host keeps a hash-chained ledger of every sift tool call &amp; authorisation decision, &amp; refuses an action it cannot record. See <a href="./engagement.html">Engagement &amp; reporting</a>.</li>
+  <li><strong>nmap:</strong> <code>nmap_scan</code> checks each target against <code>sift.nmap.scope</code> in the same way &amp; needs a separate approval, so allowing a host for Nuclei does not allow it for nmap. On Linux a plain port scan runs sandboxed &amp; confined to the approved addresses. Service-version detection &amp; scripts need the host network, which is off until you run <code>sift-code nmap network on</code>, so the operating system no longer stops a script reaching other hosts. Only the <code>safe</code>, <code>default</code>, <code>discovery</code>, &amp; <code>version</code> script categories run, with no script arguments. See <a href="./tools-active.html#nmap-host-network">the opt-in</a>.</li>
+  <li><strong>sqlmap:</strong> <code>sqli_check</code> checks each target against <code>sift.sqli.scope</code>; anything else needs your approval. Every attack action (database listing, dump, SQL query, OS command, file read or write) asks a person again even for an in-scope target. Traffic is confined to the approved host, &amp; the tool refuses to run without an OS sandbox that can confine egress.</li>
+  <li><strong>Web crawler:</strong> <code>web_crawl</code> checks each target against <code>sift.zap.scope</code>. Starting the ZAP container is a separate approval, &amp; declining it drops to the built-in crawler. The container backend runs on the container's own network, not behind the scope proxy, which is a known gap.</li>
+  <li><strong>Network probes:</strong> <code>net_probe</code> checks each target against <code>sift.netprobe.scope</code>. It runs in-process, so scope &amp; the resolved-address pin are its only network limits; loopback, link-local &amp; metadata targets are admitted only through explicit user scope or an approval card; <code>icmp</code>, <code>traceroute</code> &amp; <code>mtr</code> run the installed binaries under the OS sandbox on the host network only after <code>sift-code netprobe network on</code>; <code>axfr</code> requires fresh approval; <code>rpki</code>/<code>bgp</code> require fresh acknowledgement and query RIPE Stat. It sends no application data &amp; never picks its own DNS resolver.</li>
+  <li><strong>Cloud posture:</strong> <code>prowler_scan</code> checks each AWS account against <code>sift.cloud.scope</code> (entries are <code>aws:&lt;account id&gt;</code>); anything else needs your approval. The host reads the credentials from the environment, never the model, &amp; refuses root credentials &amp; credentials of any account other than the one approved. The container has no network of its own &amp; reaches only AWS API domains through the host's allow-listed proxy. Prowler's fixer &amp; every upload option are never passed. Linux only.</li>
+  <li><strong>Engagement:</strong> an optional testing window refuses active scans outside it. The host keeps a hash-chained ledger of every sift tool call &amp; authorisation decision, keyed with an HMAC key held outside the workspace, &amp; refuses an action it cannot record. See <a href="./engagement.html">Engagement &amp; reporting</a>.</li>
   <li><strong>Nornir:</strong> an empty <code>sift.nornir.scope</code> means no device is reachable. <code>nornir_change</code> shows each device's computed diff &amp; commits nothing you have not approved, with an automatic rollback timer.</li>
-  <li><strong>Containers:</strong> Batfish starts only after you approve it &amp; listens on loopback. Volatility runs without network access.</li>
+  <li><strong>Containers:</strong> Batfish starts only after you approve it &amp; listens on loopback. Volatility, Sleuth Kit, &amp; plaso run without network access, with the evidence mounted read-only &amp; no capabilities.</li>
   <li>Scopes &amp; all <code>[sift.*]</code> settings live only in your user configuration. A project's <code>reasonix.toml</code> cannot widen them, &amp; the model cannot write them.</li>
 </ul>
 
@@ -153,7 +160,7 @@ redact_emails      = true</code></pre></div>
 
       </article>
       <nav class="guide-pager" aria-label="Previous / Next">
-        <a class="pager-prev" href="./workflows.html"><small>← Previous</small><strong>Workflows</strong></a>
+        <a class="pager-prev" href="./scheduling.html"><small>← Previous</small><strong>Scheduled runs</strong></a>
         <a class="pager-next" href="./configuration.html"><small>Next →</small><strong>Configuration</strong></a>
       </nav>
     </main>

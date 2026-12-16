@@ -9,13 +9,14 @@ import (
 var builtinData []byte
 
 const (
-	BuiltinGeneral   = "builtin:general"
-	BuiltinMinimal   = "builtin:minimal"
-	BuiltinSecTriage = "builtin:sec-triage"
-	BuiltinNetDiag   = "builtin:net-diag"
-	BuiltinSecActive = "builtin:sec-active"
-	BuiltinNetChange = "builtin:net-change"
-	BuiltinOperator  = "builtin:operator"
+	BuiltinGeneral    = "builtin:general"
+	BuiltinMinimal    = "builtin:minimal"
+	BuiltinSecTriage  = "builtin:sec-triage"
+	BuiltinNetDiag    = "builtin:net-diag"
+	BuiltinSecActive  = "builtin:sec-active"
+	BuiltinWebPentest = "builtin:web-pentest"
+	BuiltinNetChange  = "builtin:net-change"
+	BuiltinOperator   = "builtin:operator"
 )
 
 func Builtins() []Definition {
@@ -33,7 +34,7 @@ func IsSiftBuiltin(id string) bool { return IsHardenedBuiltin(id) || id == Built
 // redaction).
 func IsHardenedBuiltin(id string) bool {
 	switch id {
-	case BuiltinSecTriage, BuiltinNetDiag, BuiltinSecActive, BuiltinNetChange:
+	case BuiltinSecTriage, BuiltinNetDiag, BuiltinSecActive, BuiltinNetChange, BuiltinWebPentest:
 		return true
 	}
 	return false

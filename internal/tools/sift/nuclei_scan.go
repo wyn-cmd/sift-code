@@ -113,15 +113,17 @@ func (t *nucleiScanTool) Execute(ctx context.Context, raw json.RawMessage) (stri
 	if !t.h.sb.Enforce() || !sandbox.Available() || !sandbox.EgressSupported() {
 		return "", fmt.Errorf("nuclei_scan: %w", ErrNucleiUnconfined)
 	}
-	if err := t.authorise(ctx, target.host, ips, label); err != nil {
+	release, err := t.authorise(ctx, target.host, ips, label)
+	if err != nil {
 		return "", fmt.Errorf("nuclei_scan: %w", err)
 	}
+	defer release()
 	res, refused, err := t.run(ctx, target, selection, clampTimeout(a.TimeoutMin*60, 15*60, 60*60))
 	if err != nil {
 		return "", fmt.Errorf("nuclei_scan: %w", err)
 	}
 	findings := parseNucleiFindings(res.stdout)
-	saved := t.save(res.stdout, target.host)
+	saved := t.save(ctx, res.stdout, target.host)
 	return capRender(renderNucleiFindings(target.arg, label, ips, findings, clampCount(a.MaxFindings, 50, 500), saved, refused)), nil
 }
 
@@ -164,23 +166,14 @@ func ResolveNucleiTemplatesDir(getenv func(string) string) string {
 	return ""
 }
 
-func (t *nucleiScanTool) authorise(ctx context.Context, host string, ips []net.IP, profile string) error {
-	var scope []string
-	if t.ep.Scope != nil {
-		scope = t.ep.Scope()
-	}
+func (t *nucleiScanTool) authorise(ctx context.Context, host string, ips []net.IP, profile string) (func(), error) {
+	scope := scopeOf(t.ep.Scope)
 	return authoriseScan(ctx, scanAuth{scanner: "nuclei_scan", cli: "nuclei", required: ErrNucleiApprovalRequired, denied: ErrNucleiDenied, h: t.h},
 		scope, t.rateLimit(), host, ips, profile)
 }
 
 func (t *nucleiScanTool) rateLimit() int {
-	switch {
-	case t.ep.RateLimit <= 0:
-		return 50
-	case t.ep.RateLimit > 500:
-		return 500
-	}
-	return t.ep.RateLimit
+	return clampRate(t.ep.RateLimit, 50, 500)
 }
 
 // run starts a proxy that admits only target's host and runs nuclei in the
@@ -188,7 +181,8 @@ func (t *nucleiScanTool) rateLimit() int {
 func (t *nucleiScanTool) run(ctx context.Context, target scanTarget, selection []string, timeout time.Duration) (scannerResult, []string, error) {
 	upstream := httpproxy.FromEnvironment().ProxyFunc()
 	p, err := egress.Start(egress.Policy{Allow: []string{target.host}}, egress.Options{
-		Upstream: func(r *http.Request) (*url.URL, error) { return upstream(r.URL) },
+		AllowLocalDestinations: true,
+		Upstream:               func(r *http.Request) (*url.URL, error) { return upstream(r.URL) },
 	})
 	if err != nil {
 		return scannerResult{}, nil, fmt.Errorf("%w: scope proxy: %w", ErrNucleiUnconfined, err)
@@ -233,7 +227,7 @@ func (t *nucleiScanTool) run(ctx context.Context, target scanTarget, selection [
 
 // save writes the scan's JSONL under .sift/scans in the workspace and returns
 // its workspace-relative path, or "" when there was nothing to keep.
-func (t *nucleiScanTool) save(out []byte, subject string) string {
+func (t *nucleiScanTool) save(ctx context.Context, out []byte, subject string) string {
 	if len(bytes.TrimSpace(out)) == 0 {
 		return ""
 	}
@@ -245,7 +239,7 @@ func (t *nucleiScanTool) save(out []byte, subject string) string {
 	if err := os.WriteFile(abs, out, 0o600); err != nil {
 		return ""
 	}
-	t.h.ledger().artifact("nuclei_scan", subject, rel, out)
+	t.h.ledger().artifactFor(ctx, "nuclei_scan", subject, rel, out)
 	return filepath.ToSlash(rel)
 }
 

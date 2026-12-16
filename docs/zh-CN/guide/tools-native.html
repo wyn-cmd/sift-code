@@ -72,6 +72,7 @@
             <li><a href="./tools-active.html">主动工具</a></li>
             <li><a href="./engagement.html">授权与报告</a></li>
             <li><a href="./skills.html">技能</a></li>
+            <li><a href="./plugins.html">插件包与扩展</a></li>
             <li><a href="./cli.html">命令行与命令</a></li>
           </ul>
         </div>
@@ -79,6 +80,8 @@
           <h4>指南</h4>
           <ul>
             <li><a href="./workflows.html">工作流程</a></li>
+            <li><a href="./goals.html">目标与任务合约</a></li>
+            <li><a href="./scheduling.html">计划运行</a></li>
             <li><a href="./safety.html">安全模型</a></li>
             <li><a href="./configuration.html">配置与集成</a></li>
           </ul>
@@ -98,7 +101,7 @@
 
 <h2 id="overview">概览<a class="anchor" href="#overview" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>这些工具仅在加固模式下加载（参见<a href="./modes.html">模式</a>）。你很少需要按名称调用它们：提出问题或运行一个<a href="./skills.html">技能</a>，模型会自行选择工具。下方的参数表可帮助你提出精确的请求并理解结果。</p>
-<div class="table-wrap"><table><thead><tr><th>工具</th><th>作用</th></tr></thead><tbody><tr><td><a href="#secret_scan"><code>secret_scan</code></a></td><td>扫描工作区中的文件或目录以查找硬编码的密钥，并以 file:line 形式报告掩码预览。</td></tr><tr><td><a href="#log_triage"><code>log_triage</code></a></td><td>将日志文件汇总为严重级别计数、高频 IP、HTTP 错误码以及去重后的异常样例行。</td></tr><tr><td><a href="#config_audit"><code>config_audit</code></a></td><td>审计 CI 工作流、.env 文件以及 MCP/sift 配置文件中常见的安全配置错误。</td></tr><tr><td><a href="#net_calc"><code>net_calc</code></a></td><td>确定性的 IPv4/IPv6 CIDR 计算器，用于前缀详情、包含关系、重叠、子网划分和常用端口查询。</td></tr><tr><td><a href="#net_config_lint"><code>net_config_lint</code></a></td><td>对单个网络配置文件进行 lint，检查 Linux、企业网络、云和代理格式中的安全与影响范围（blast radius）配置错误。</td></tr><tr><td><a href="#pcap_inspect"><code>pcap_inspect</code></a></td><td>纯 Go 实现的 .pcap 或 .pcapng 抓包摘要：数据包计数、协议、主要流量、端口、TCP SYN/RST 和 DNS 查询。</td></tr><tr><td><a href="#cert_inspect"><code>cert_inspect</code></a></td><td>离线审计 PEM 证书包或 DER 文件中的 X.509 证书：有效期、密钥、签名、SAN 与证书链。</td></tr><tr><td><a href="#sigma_check"><code>sigma_check</code></a></td><td>校验 Sigma 检测规则，并可选择针对工作区日志离线测试这些规则。</td></tr><tr><td><a href="#ioc_extract"><code>ioc_extract</code></a></td><td>从工作区文件中提取失陷指标（IOC）并去重，默认以去武装（defang）形式输出。</td></tr><tr><td><a href="#binary_triage"><code>binary_triage</code></a></td><td>对工作区二进制文件做静态、从不执行的分诊：ELF、Windows PE 与 Mach-O 的缓解措施、风险导入、节区与分桶字符串。</td></tr><tr><td><a href="#crypto_decode"><code>crypto_decode</code></a></td><td>离线编码与古典密码辅助工具：自动检测编码、解码、暴力破解 Caesar 和 XOR，并识别哈希形态。</td></tr><tr><td><a href="#file_carve"><code>file_carve</code></a></td><td>只读的文件取证结构图：嵌入签名、容器结尾、附加数据以及十六进制转储。</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>工具</th><th>作用</th></tr></thead><tbody><tr><td><a href="#secret_scan"><code>secret_scan</code></a></td><td>扫描工作区中的文件或目录以查找硬编码的密钥，并以 file:line 形式报告掩码预览。</td></tr><tr><td><a href="#log_triage"><code>log_triage</code></a></td><td>将日志文件汇总为严重级别计数、高频 IP、HTTP 错误码以及去重后的异常样例行。</td></tr><tr><td><a href="#config_audit"><code>config_audit</code></a></td><td>审计 CI 工作流、.env 文件以及 MCP/sift 配置文件中常见的安全配置错误。</td></tr><tr><td><a href="#net_calc"><code>net_calc</code></a></td><td>确定性的 IPv4/IPv6 CIDR 计算器，用于前缀详情、包含关系、重叠、子网划分和常用端口查询。</td></tr><tr><td><a href="#net_config_lint"><code>net_config_lint</code></a></td><td>对单个网络配置文件进行 lint，检查 Linux、企业网络、云和代理格式中的安全与影响范围（blast radius）配置错误。</td></tr><tr><td><a href="#pcap_inspect"><code>pcap_inspect</code></a></td><td>纯 Go 实现的 .pcap 或 .pcapng 抓包摘要：数据包计数、协议、主要流量、端口、TCP SYN/RST 和 DNS 查询。</td></tr><tr><td><a href="#cert_inspect"><code>cert_inspect</code></a></td><td>离线审计 PEM 证书包或 DER 文件中的 X.509 证书：有效期、密钥、签名、SAN 与证书链。</td></tr><tr><td><a href="#sigma_check"><code>sigma_check</code></a></td><td>校验 Sigma 检测规则，并可选择针对工作区日志离线测试这些规则。</td></tr><tr><td><a href="#iam_policy_check"><code>iam_policy_check</code></a></td><td>标记工作区 JSON 文件中过宽的 AWS IAM 策略授权：管理员权限、通配符、权限提升、公开主体。</td></tr><tr><td><a href="#ioc_extract"><code>ioc_extract</code></a></td><td>从工作区文件中提取失陷指标（IOC）并去重，默认以去武装（defang）形式输出。</td></tr><tr><td><a href="#binary_triage"><code>binary_triage</code></a></td><td>对工作区二进制文件做静态、从不执行的分诊：ELF、PE 与 Mach-O 的缓解措施、加壳与熵信号、风险导入、节区、ROP 候选与分桶字符串。</td></tr><tr><td><a href="#crypto_decode"><code>crypto_decode</code></a></td><td>离线编码与古典密码辅助工具：自动检测编码、解码、暴力破解 Caesar 和 XOR，并识别哈希形态。</td></tr><tr><td><a href="#jwt_inspect"><code>jwt_inspect</code></a></td><td>离线 JWT 检查：解码头部与声明，标记 alg=none、密钥头、可疑 kid、过期异常，并可按密钥校验 HMAC。</td></tr><tr><td><a href="#file_carve"><code>file_carve</code></a></td><td>只读的文件取证结构图：嵌入签名、容器结尾、附加数据以及十六进制转储。</td></tr></tbody></table></div>
 <div class="callout"><span class="callout-title">路径相对于工作区</span><p>所有路径参数都在工作区根目录内解析，试图用 <code>..</code> 逃逸的请求会被拒绝。部分工具还会在检查前解析符号链接；具体见各条目的<em>限制</em>一行。</p></div>
 <h2 id="triage">密钥、日志与配置<a class="anchor" href="#triage" aria-hidden="true" tabindex="-1">#</a></h2>
 <section class="ref-entry">
@@ -123,7 +126,7 @@
 <dl class="ref-meta"><dt>模式</dt><dd><span class="badge-cat">sec-triage</span> <span class="badge-cat">net-diag</span> <span class="badge-cat">sec-active</span></dd><dt>依赖</dt><dd>无；纯 Go 实现。</dd><dt>限制</dt><dd>只读。路径在工作区根目录内按词法解析（拒绝 .. 遍历）；检查前不解析符号链接。无文件大小上限：整个文件以流式读取。单行超过 1 MiB 会以读取错误失败。只统计 IPv4 地址（每行最多 4 个）。分类基于关键字，而非按日志格式解析。</dd></dl>
 
 <h4>参数</h4>
-<div class="table-wrap"><table><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>默认值</th><th>说明</th></tr></thead><tbody><tr><td><code>path</code></td><td>string</td><td>是</td><td>—</td><td>日志文件相对于工作区的路径。</td></tr><tr><td><code>max_samples</code></td><td>integer</td><td>否</td><td><code>15</code></td><td>异常样例行的最大数量；上限为 50。</td></tr><tr><td><code>filter</code></td><td>string</td><td>否</td><td>—</td><td>不区分大小写的子串；只统计和采样匹配的行。</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>默认值</th><th>说明</th></tr></thead><tbody><tr><td><code>path</code></td><td>string</td><td>是</td><td>-</td><td>日志文件相对于工作区的路径。</td></tr><tr><td><code>max_samples</code></td><td>integer</td><td>否</td><td><code>15</code></td><td>异常样例行的最大数量；上限为 50。</td></tr><tr><td><code>filter</code></td><td>string</td><td>否</td><td>-</td><td>不区分大小写的子串；只统计和采样匹配的行。</td></tr></tbody></table></div>
 <h4>输出</h4><p>标题包含文件名和总行数（过滤时另附匹配行数）；'severity: errors/fatal=N, warnings=N, auth_failures=N'；'http_4xx_5xx:' 前 8 个状态码及计数；'top_ips:' 前 10 个 IPv4 地址；'anomalous_samples:' 各行格式为 L&lt;number&gt;: text，每行截断至 220 个字符。</p>
 <h4>调用示例</h4><div class="code-block"><span class="code-label">json</span><button class="code-copy" type="button">COPY</button><pre><code>{
   &quot;path&quot;: &quot;incident/auth.log&quot;,
@@ -154,7 +157,7 @@
 <dl class="ref-meta"><dt>模式</dt><dd><span class="badge-cat">net-diag</span> <span class="badge-cat">sec-active</span> <span class="badge-cat">net-change</span></dd><dt>依赖</dt><dd>无。</dd><dt>限制</dt><dd>只读且无状态；不访问任何文件或网络。IPv4 /31 和 /32 将所有地址报告为可用。split 拒绝超过 +16 位的细分，且最多列出前 64 个子网。端口表固定且规模较小。</dd></dl>
 
 <h4>参数</h4>
-<div class="table-wrap"><table><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>默认值</th><th>说明</th></tr></thead><tbody><tr><td><code>action</code></td><td>string</td><td>是</td><td>—</td><td>要执行的计算。<br><small><code>info</code> <code>contains</code> <code>overlap</code> <code>split</code> <code>port</code></small></td></tr><tr><td><code>cidr</code></td><td>string</td><td>否</td><td>—</td><td>主 IPv4 或 IPv6 CIDR；info、contains、overlap 和 split 必填。</td></tr><tr><td><code>cidr_b</code></td><td>string</td><td>否</td><td>—</td><td>第二个 CIDR；overlap 必填。</td></tr><tr><td><code>ip</code></td><td>string</td><td>否</td><td>—</td><td>用 contains 测试的地址或 CIDR。</td></tr><tr><td><code>new_prefix</code></td><td>integer</td><td>否</td><td>—</td><td>split 的目标前缀长度；必须长于 cidr 的前缀。</td></tr><tr><td><code>port</code></td><td>integer</td><td>否</td><td>—</td><td>action=port 时的端口号（0-65535）。</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>默认值</th><th>说明</th></tr></thead><tbody><tr><td><code>action</code></td><td>string</td><td>是</td><td>-</td><td>要执行的计算。<br><small><code>info</code> <code>contains</code> <code>overlap</code> <code>split</code> <code>port</code></small></td></tr><tr><td><code>cidr</code></td><td>string</td><td>否</td><td>-</td><td>主 IPv4 或 IPv6 CIDR；info、contains、overlap 和 split 必填。</td></tr><tr><td><code>cidr_b</code></td><td>string</td><td>否</td><td>-</td><td>第二个 CIDR；overlap 必填。</td></tr><tr><td><code>ip</code></td><td>string</td><td>否</td><td>-</td><td>用 contains 测试的地址或 CIDR。</td></tr><tr><td><code>new_prefix</code></td><td>integer</td><td>否</td><td>-</td><td>split 的目标前缀长度；必须长于 cidr 的前缀。</td></tr><tr><td><code>port</code></td><td>integer</td><td>否</td><td>-</td><td>action=port 时的端口号（0-65535）。</td></tr></tbody></table></div>
 <h4>输出</h4><p>info：cidr、network、broadcast、netmask（wildcard）、usable_range 及可用/总数、scope（IPv4）；network、prefix_len 及主机位数和地址数量、scope（IPv6）。contains/overlap：单行，以 '= true' 或 '= false' 结尾。split：生成的子网数量及列表。port：服务说明或 'no built-in service description'。</p>
 <h4>调用示例</h4><div class="code-block"><span class="code-label">json</span><button class="code-copy" type="button">COPY</button><pre><code>{
   &quot;action&quot;: &quot;split&quot;,
@@ -170,7 +173,7 @@
 <dl class="ref-meta"><dt>模式</dt><dd><span class="badge-cat">net-diag</span> <span class="badge-cat">net-change</span></dd><dt>依赖</dt><dd>无；纯 Go 实现。</dd><dt>限制</dt><dd>只读。路径在工作区根目录内按词法解析（拒绝 .. 遍历）；检查前不解析符号链接。每次调用处理一个文件（不遍历目录）。无文件大小上限；超过 512 KiB 的行会终止扫描。基于行模式的启发式检查，而非厂商配置解析器；无发现数上限。</dd></dl>
 
 <h4>参数</h4>
-<div class="table-wrap"><table><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>默认值</th><th>说明</th></tr></thead><tbody><tr><td><code>path</code></td><td>string</td><td>是</td><td>—</td><td>网络配置文件相对于工作区的路径。</td></tr><tr><td><code>kind</code></td><td>string</td><td>否</td><td><code>auto</code></td><td>领域提示。可接受但代码目前未使用：所有检查都会在每个文件上运行。<br><small><code>auto</code> <code>linux</code> <code>enterprise</code> <code>cloud</code> <code>proxy</code></small></td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>默认值</th><th>说明</th></tr></thead><tbody><tr><td><code>path</code></td><td>string</td><td>是</td><td>-</td><td>网络配置文件相对于工作区的路径。</td></tr><tr><td><code>kind</code></td><td>string</td><td>否</td><td><code>auto</code></td><td>领域提示。可接受但代码目前未使用：所有检查都会在每个文件上运行。<br><small><code>auto</code> <code>linux</code> <code>enterprise</code> <code>cloud</code> <code>proxy</code></small></td></tr></tbody></table></div>
 <h4>输出</h4><p>标题 'path (N lines scanned, M finding(s))'，随后每条发现一行：[SEVERITY] file:line (rule) detail。规则包括 enterprise_weak_password、enterprise_default_snmp、enterprise_plaintext_http_mgmt、enterprise_telnet_enabled、enterprise_permit_any_any、nftables_default_accept、iptables_unrestricted_mgmt_port、wireguard_plaintext_private_key、wireguard_full_tunnel（INFO）、k8s_netpol_allow_all_ingress、cloud_sg_open_sensitive_port、proxy_weak_tls、proxy_ssl_verify_off、proxy_server_tokens_on。</p>
 <h4>调用示例</h4><div class="code-block"><span class="code-label">json</span><button class="code-copy" type="button">COPY</button><pre><code>{
   &quot;path&quot;: &quot;configs/core-sw1.cfg&quot;
@@ -184,7 +187,7 @@
 <dl class="ref-meta"><dt>模式</dt><dd><span class="badge-cat">sec-triage</span> <span class="badge-cat">net-diag</span></dd><dt>依赖</dt><dd>无；无需 libpcap 或 tshark。</dd><dt>限制</dt><dd>只读。路径在工作区根目录内按词法解析（拒绝 .. 遍历）；检查前不解析符号链接。达到 max_packets 后停止。IPv6 数据包计为 'IPv6'，但不再进一步解码（无流量或端口信息）。pcapng 按小端读取，且无论接口链路类型如何，每个数据包块都视为 Ethernet。经典 pcap 中超过 1 MiB 的数据包会报错中止；格式错误的 pcapng 块会静默结束解析。Ethernet（1）和 raw IP（101）以外的链路类型只计为 linktype_N。</dd></dl>
 
 <h4>参数</h4>
-<div class="table-wrap"><table><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>默认值</th><th>说明</th></tr></thead><tbody><tr><td><code>path</code></td><td>string</td><td>是</td><td>—</td><td>.pcap 或 .pcapng 文件相对于工作区的路径。</td></tr><tr><td><code>max_packets</code></td><td>integer</td><td>否</td><td><code>50000</code></td><td>要检查的最大数据包数；上限为 200000。</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>默认值</th><th>说明</th></tr></thead><tbody><tr><td><code>path</code></td><td>string</td><td>是</td><td>-</td><td>.pcap 或 .pcapng 文件相对于工作区的路径。</td></tr><tr><td><code>max_packets</code></td><td>integer</td><td>否</td><td><code>50000</code></td><td>要检查的最大数据包数；上限为 200000。</td></tr></tbody></table></div>
 <h4>输出</h4><p>标题包含文件名和检测到的格式；'packets: N (B bytes) | tcp_syn=N, tcp_rst=N'；'protocols:' 前 8 个；'top_flows:' 前 10 个 src-&gt;dst 对；'top_dst_ports:' 前 10 个，格式为 tcp/N 或 udp/N；'top_dns_queries:' 前 10 个名称。</p>
 <h4>调用示例</h4><div class="code-block"><span class="code-label">json</span><button class="code-copy" type="button">COPY</button><pre><code>{
   &quot;path&quot;: &quot;captures/incident-0412.pcapng&quot;,
@@ -199,7 +202,7 @@
 <dl class="ref-meta"><dt>模式</dt><dd><span class="badge-cat">sec-triage</span> <span class="badge-cat">net-diag</span> <span class="badge-cat">sec-active</span></dd><dt>依赖</dt><dd>无；纯 Go 实现。</dd><dt>限制</dt><dd>只读且离线：不会连接任何服务器，也不会对照信任库校验，因此无法判断证书是否被信任。文件中的私钥会被忽略。路径必须位于工作区内；超过 4 MiB 的文件会被拒绝。</dd></dl>
 
 <h4>参数</h4>
-<div class="table-wrap"><table><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>默认值</th><th>说明</th></tr></thead><tbody><tr><td><code>path</code></td><td>string</td><td>是</td><td>—</td><td>工作区相对路径的 PEM 证书包或 DER 证书。</td></tr><tr><td><code>as_of</code></td><td>string</td><td>否</td><td><code>现在</code></td><td>用于判断有效期的 RFC 3339 时间，例如检查到变更日期时哪些证书已过期。</td></tr><tr><td><code>warn_days</code></td><td>integer</td><td>否</td><td><code>30</code></td><td>标出在此天数内到期的证书。<br><small><code>最大 365</code></small></td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>默认值</th><th>说明</th></tr></thead><tbody><tr><td><code>path</code></td><td>string</td><td>是</td><td>-</td><td>工作区相对路径的 PEM 证书包或 DER 证书。</td></tr><tr><td><code>as_of</code></td><td>string</td><td>否</td><td><code>现在</code></td><td>用于判断有效期的 RFC 3339 时间，例如检查到变更日期时哪些证书已过期。</td></tr><tr><td><code>warn_days</code></td><td>integer</td><td>否</td><td><code>30</code></td><td>标出在此天数内到期的证书。<br><small><code>最大 365</code></small></td></tr></tbody></table></div>
 <h4>输出</h4><p>每张证书一个区块，包含上述字段及其在证书链中的位置，随后是发现项。要检查线上证书，可先用 <code>openssl s_client -connect host:443 -showcerts</code>（通过 shell 工具运行）保存下来，再在这里查看。</p>
 <h4>调用示例</h4><div class="code-block"><span class="code-label">json</span><button class="code-copy" type="button">COPY</button><pre><code>{
   &quot;path&quot;: &quot;tls/fullchain.pem&quot;,
@@ -211,11 +214,11 @@
 <section class="ref-entry">
 <h3 id="sigma_check"><code>sigma_check</code> <span class="ref-badges"><span class="pill pill-teal">内置</span></span><a class="anchor" href="#sigma_check" aria-hidden="true" tabindex="-1">#</a></h3>
 <p class="ref-summary">校验 Sigma 检测规则，并可选择针对工作区日志离线测试这些规则。</p>
-<p>解析每条 Sigma 规则（.yml/.yaml），并按规范检查：title、UUID 格式的 id、status 与 level 取值、日期格式、ATT&amp;CK 标签格式、logsource 是否含 product/category/service、已知字段修饰符、有效的正则（RE2）与 CIDR 值，以及条件是否只引用已定义的搜索标识符。存在问题的规则会被标为 INVALID；警告（缺少 id 或标签、日期或标签异常）则不会。提供 events 时，每条有效规则都会针对日志（JSON 行、JSON 数组，或作为 message 字段的纯文本行）求值，并列出匹配的行号。<code>|</code> 之后的传统聚合也会被测试：对某字段做 <code>count</code>、<code>min</code>、<code>max</code>、<code>avg</code> 或 <code>sum</code>，可选择 <code>by</code> 某字段，与某个数字比较，并在规则的 <code>timeframe</code> 窗口内计算（例如 <code>selection | count() by src_ip &gt; 5</code>）。</p>
-<dl class="ref-meta"><dt>模式</dt><dd><span class="badge-cat">sec-triage</span></dd><dt>依赖</dt><dd>无；纯 Go 实现。</dd><dt>限制</dt><dd>只读、本地且离线。路径必须存在并解析到工作区内，同时做字面检查与符号链接解析后的检查。最多 200 个规则文件与 200000 条事件；事件文件会整体读入内存，单行最长 4 MiB。每个条件只支持一个聚合。使用 <code>timeframe</code> 时，每条匹配事件都必须带有可解析的时间戳字段（<code>@timestamp</code>、<code>timestamp</code>、<code>time</code> 等），否则该规则会被报告为未测试。<code>near</code> 聚合与 Sigma 关联规则不被测试。输出上限为 24 KB。</dd></dl>
+<p>解析每条 Sigma 规则（.yml/.yaml），并按规范检查：title、UUID 格式的 id、status 与 level 取值、日期格式、ATT&amp;CK 标签格式、logsource 是否含 product/category/service、已知字段修饰符、有效的正则（RE2）与 CIDR 值，以及条件是否只引用已定义的搜索标识符。存在问题的规则会被标为 INVALID；警告（缺少 id 或标签、日期或标签异常）则不会。提供 events 时，每条有效规则都会针对日志（JSON 行、JSON 数组，或作为 message 字段的纯文本行）求值，并列出匹配的行号。<code>|</code> 之后的传统聚合也会被测试：对某字段做 <code>count</code>、<code>min</code>、<code>max</code>、<code>avg</code> 或 <code>sum</code>，可选择 <code>by</code> 某字段，与某个数字比较，并在规则的 <code>timeframe</code> 窗口内计算（例如 <code>selection | count() by src_ip &gt; 5</code>）。传统的 <code>near</code> 条件（<code>selection | near other and not third</code>）保留这样的匹配事件：在规则的 <code>timeframe</code> 内、其前后，每个列出的搜索都有匹配事件，而带 not 的搜索没有。Sigma 关联规则（<code>event_count</code>、<code>value_count</code>、<code>value_sum</code>、<code>value_avg</code>、<code>temporal</code>、<code>temporal_ordered</code>，支持 <code>group-by</code>、别名与 <code>timespan</code>）会针对其按 name 或 id 引用的规则进行测试；请将它们放在同一文件中，以 <code>---</code> 分隔。</p>
+<dl class="ref-meta"><dt>模式</dt><dd><span class="badge-cat">sec-triage</span></dd><dt>依赖</dt><dd>无；纯 Go 实现。</dd><dt>限制</dt><dd>只读、本地且离线。路径必须存在并解析到工作区内，同时做字面检查与符号链接解析后的检查。最多 200 个规则文件与 200000 条事件；事件文件会整体读入内存，单行最长 4 MiB。每个条件只支持一个聚合。使用 <code>timeframe</code>、<code>near</code> 或关联规则时，每条匹配事件都必须带有可解析的时间戳字段（<code>@timestamp</code>、<code>timestamp</code>、<code>time</code> 等），否则该规则会被报告为未测试。关联规则的输入不能是使用聚合、<code>near</code> 或另一条关联的规则，这种情况会报告为未测试。集合支持 <code>global</code> 与 <code>reset</code> 操作（后面的文档会覆盖全局字段）；<code>repeat</code> 会被拒绝。输出上限为 24 KB。</dd></dl>
 
 <h4>参数</h4>
-<div class="table-wrap"><table><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>默认值</th><th>说明</th></tr></thead><tbody><tr><td><code>rules</code></td><td>string</td><td>是</td><td>—</td><td>相对于工作区的 Sigma 规则文件，或包含 .yml/.yaml 规则的文件夹（递归遍历）。</td></tr><tr><td><code>events</code></td><td>string</td><td>否</td><td>—</td><td>用于测试规则的、相对于工作区的日志文件。</td></tr><tr><td><code>max_hits</code></td><td>integer</td><td>否</td><td><code>10</code></td><td>每条规则列出的匹配行号数量；上限为 100。</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>默认值</th><th>说明</th></tr></thead><tbody><tr><td><code>rules</code></td><td>string</td><td>是</td><td>-</td><td>相对于工作区的 Sigma 规则文件，或包含 .yml/.yaml 规则的文件夹（递归遍历）。</td></tr><tr><td><code>events</code></td><td>string</td><td>否</td><td>-</td><td>用于测试规则的、相对于工作区的日志文件。</td></tr><tr><td><code>max_hits</code></td><td>integer</td><td>否</td><td><code>10</code></td><td>每条规则列出的匹配行号数量；上限为 100。</td></tr></tbody></table></div>
 <h4>输出</h4><p>标题 'N rules, M valid'（另附 'tested against K events'），随后每条规则包含：路径、valid/INVALID、title 和 level、'problem:' 与 'warning:' 行，测试时还有 'matched X of Y events; lines ...'。使用 base64、base64offset、utf16*、wide、expand 或 fieldref 修饰符的规则会报告为 'not tested'。</p>
 <h4>调用示例</h4><div class="code-block"><span class="code-label">json</span><button class="code-copy" type="button">COPY</button><pre><code>{
   &quot;rules&quot;: &quot;detections/sigma/&quot;,
@@ -223,6 +226,19 @@
   &quot;max_hits&quot;: 20
 }</code></pre></div>
 <h4>提示</h4><ul><li>没有 <code>timeframe</code> 的聚合会在整个日志上计数，工具会给出警告。请设置一个，让测试与规则实际运行时一致。</li><li>先不带 events 运行以修复 INVALID 规则；只有有效规则才会被测试。</li><li>纯文本日志只暴露 message 字段，因此基于字段的规则需要 JSON 事件。</li><li>在 YAML 中为日期值加引号，使其保持为字符串，以避免日期警告。</li></ul>
+</section>
+<section class="ref-entry">
+<h3 id="iam_policy_check"><code>iam_policy_check</code> <span class="ref-badges"><span class="pill pill-teal">内置</span></span><a class="anchor" href="#iam_policy_check" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">标记工作区 JSON 文件中过宽的 AWS IAM 策略授权：管理员权限、通配符、权限提升、公开主体。</p>
+<p>读取 IAM 策略文档（单个策略、带 PolicyDocument 或 AssumeRolePolicyDocument 的包装，或其列表），并报告完整管理员权限、对所有资源的服务级通配符、带 NotAction 或 NotResource 的 Allow、对所有资源的 iam:PassRole、已知的权限提升操作，以及资源策略或信任策略中没有 Condition 的公开 Principal。它只读取文件，从不调用云 API，因此不需要凭据。</p>
+<dl class="ref-meta"><dt>模式</dt><dd><span class="badge-cat">sec-triage</span> <span class="badge-cat">operator</span></dd><dt>依赖</dt><dd>无；纯 Go 实现。</dd><dt>限制</dt><dd>只读、本地且离线；纯 Go 实现。路径必须存在并解析到工作区内。最多 200 个 .json 文件。它只单独判断每条语句：不评估权限边界、SCP、会话策略，也不判断 Condition 是否足够严格，因此“无发现”不代表角色安全。输出上限 24 KB。</dd></dl>
+<h4>参数</h4>
+<div class="table-wrap"><table><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>默认值</th><th>说明</th></tr></thead><tbody><tr><td><code>path</code></td><td>string</td><td>是</td><td>-</td><td>相对于工作区的策略文件，或包含 .json 策略的文件夹。</td></tr><tr><td><code>max_findings</code></td><td>integer</td><td>否</td><td><code>50</code></td><td>列出的发现数量（最大 300）。</td></tr></tbody></table></div>
+<h4>输出</h4><p>首行为 'iam_policy_check: N findings in P policy documents (CRITICAL=.. HIGH=.. MEDIUM=..)'，随后是 '- [SEV] rule file statement N (Sid): why' 行，最严重的在前。规则：admin-access、iam-wildcard、all-actions、service-wildcard、passrole-any、privilege-escalation、assume-any-role、not-action-allow、not-resource-allow、public-principal、public-trust。不含策略的 JSON 文件在末尾计数。</p>
+<h4>调用示例</h4><div class="code-block"><span class="code-label">json</span><button class="code-copy" type="button">COPY</button><pre><code>{
+  &quot;path&quot;: &quot;iam/policies/&quot;
+}</code></pre></div>
+<h4>提示</h4><ul><li>请先导出策略（例如在你自己的 shell 中运行 aws iam get-policy-version）并保存到工作区；本工具从不自行获取。</li><li>可与对创建这些策略的 Terraform 运行的 checkov_scan 搭配使用。</li></ul>
 </section>
 <section class="ref-entry">
 <h3 id="ioc_extract"><code>ioc_extract</code> <span class="ref-badges"><span class="pill pill-teal">内置</span></span><a class="anchor" href="#ioc_extract" aria-hidden="true" tabindex="-1">#</a></h3>
@@ -248,18 +264,18 @@
 <h2 id="binary-forensics">二进制、密码与取证<a class="anchor" href="#binary-forensics" aria-hidden="true" tabindex="-1">#</a></h2>
 <section class="ref-entry">
 <h3 id="binary_triage"><code>binary_triage</code> <span class="ref-badges"><span class="pill pill-teal">内置</span></span><a class="anchor" href="#binary_triage" aria-hidden="true" tabindex="-1">#</a></h3>
-<p class="ref-summary">对工作区二进制文件做静态、从不执行的分诊：ELF、Windows PE 与 Mach-O 的缓解措施、风险导入、节区与分桶字符串。</p>
-<p>用 Go 原生解析文件，绝不运行它。<strong>ELF：</strong>类别、架构、类型、入口点、解释器，缓解措施 NX、PIE、RELRO、栈金丝雀、FORTIFY、是否剥离符号、RUNPATH/RPATH，标出内存不安全 libc 调用（gets、strcpy、system、printf 等）的导入，值得关注的符号名（win、flag、shell、backdoor……）、W+X 节区，以及证据所暗示的漏洞类别的攻击面摘要。<strong>Windows PE：</strong>ASLR、DEP、控制流防护、/GS 栈 cookie、是否已签名、进程注入与执行类 API 的导入、看起来被加壳的节区，以及附加在镜像之后的数据。<strong>Mach-O</strong>（单架构或通用二进制）：PIE、栈金丝雀、代码签名、加密以及 W+X 段。其他文件做魔数识别（ZIP、PDF、归档等）；每个文件还会把可打印字符串分为类 flag、格式串、命令与路径四类。</p>
+<p class="ref-summary">对工作区二进制文件做静态、从不执行的分诊：ELF、Windows PE 与 Mach-O 的缓解措施、加壳与熵信号、风险导入、节区、ROP 候选与分桶字符串。</p>
+<p>用 Go 原生解析文件，绝不运行它。<strong>ELF：</strong>类别、架构、类型、入口点、解释器，缓解措施 NX、PIE、RELRO、栈金丝雀、FORTIFY、是否剥离符号、RUNPATH/RPATH，标出内存不安全 libc 调用（gets、strcpy、system、printf 等）的导入，值得关注的符号名（win、flag、shell、backdoor……）、W+X 节区，以及证据所暗示的漏洞类别的攻击面摘要。<strong>Windows PE：</strong>ASLR、DEP、控制流防护、/GS 栈 cookie、是否已签名、进程注入与执行类 API 的导入、看起来被加壳的节区，以及附加在镜像之后的数据。<strong>Mach-O</strong>（单架构或通用二进制）：PIE、栈金丝雀、代码签名、加密以及 W+X 段。每个二进制文件还会报告整文件熵与已知加壳工具签名（UPX、ASPack、VMProtect、Themida、MPRESS 等）；x86/x86-64 头部还会列出以 RET 字节结尾的原始 ROP gadget 候选窗口及 RET 文件偏移（并非解码后的指令）。其他文件做魔数识别（ZIP、PDF、WebAssembly、归档等）；每个文件还会把可打印字符串分为类 flag、格式串、命令与路径四类。</p>
 <dl class="ref-meta"><dt>模式</dt><dd><span class="badge-cat">sec-triage</span></dd><dt>依赖</dt><dd>无；纯 Go 实现。</dd><dt>限制</dt><dd>只读，不启动子进程，绝不执行该文件。路径必须存在并解析到工作区内，同时做字面检查与符号链接解析后的检查。最多读取前 128 MiB（达到上限时会注明）。输出上限为 24 KB。</dd></dl>
 
 <h4>参数</h4>
-<div class="table-wrap"><table><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>默认值</th><th>说明</th></tr></thead><tbody><tr><td><code>path</code></td><td>string</td><td>是</td><td>—</td><td>要分析的、相对于工作区的二进制文件（文件而非目录）。</td></tr><tr><td><code>min_str</code></td><td>integer</td><td>否</td><td><code>6</code></td><td>字符串的最小可打印连续长度；限制在 4-32 之间。</td></tr><tr><td><code>max_strings</code></td><td>integer</td><td>否</td><td><code>40</code></td><td>每个分类列出的字符串数；上限为 400。</td></tr><tr><td><code>max_symbols</code></td><td>integer</td><td>否</td><td><code>120</code></td><td>每组列出的符号数；上限为 2000。</td></tr></tbody></table></div>
-<h4>输出</h4><p>先是路径与大小的标题；然后是 ELF、PE 或 Mach-O 的格式行与缓解措施表，格式具备时还有导入、值得关注的符号与 W+X 节区，ELF 另有“攻击面（证据所暗示的内容，并非利用方式）”摘要；其他文件显示由魔数得出的格式行。最后是字符串部分，含总数/去重数和四个分类。</p>
+<div class="table-wrap"><table><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>默认值</th><th>说明</th></tr></thead><tbody><tr><td><code>path</code></td><td>string</td><td>是</td><td>-</td><td>要分析的、相对于工作区的二进制文件（文件而非目录）。</td></tr><tr><td><code>min_str</code></td><td>integer</td><td>否</td><td><code>6</code></td><td>字符串的最小可打印连续长度；限制在 4-32 之间。</td></tr><tr><td><code>max_strings</code></td><td>integer</td><td>否</td><td><code>40</code></td><td>每个分类列出的字符串数；上限为 400。</td></tr><tr><td><code>max_symbols</code></td><td>integer</td><td>否</td><td><code>120</code></td><td>每组列出的符号数；上限为 2000。</td></tr></tbody></table></div>
+<h4>输出</h4><p>先是路径与大小的标题；然后是 ELF、PE 或 Mach-O 的格式行与缓解措施表，格式具备时还有导入、值得关注的符号与 W+X 节区，ELF 另有“攻击面（证据所暗示的内容，并非利用方式）”摘要；其他文件显示由魔数得出的格式行。随后是加壳/熵行与加壳签名列表，x86/x86-64 二进制另有 ROP 候选行。最后是字符串部分，含总数/去重数和四个分类。</p>
 <h4>调用示例</h4><div class="code-block"><span class="code-label">json</span><button class="code-copy" type="button">COPY</button><pre><code>{
   &quot;path&quot;: &quot;ctf/pwn/vuln&quot;,
   &quot;max_strings&quot;: 80
 }</code></pre></div>
-<h4>提示</h4><ul><li>先阅读缓解措施表，再看攻击面摘要；摘要由该表推导而来。</li><li>对于带有短 flag 或命令的小型 CTF 二进制文件，可将 min_str 降至 4。</li><li>它只解释攻击面，不做利用或反汇编，这些请用 shell（objdump、gdb）。PE 的缓解措施说明文件自身启用了什么，并不是它是否恶意的结论。</li></ul>
+<h4>提示</h4><ul><li>先阅读缓解措施表，再看攻击面摘要；摘要由该表推导而来。</li><li>对于带有短 flag 或命令的小型 CTF 二进制文件，可将 min_str 降至 4。</li><li>它只解释攻击面，不做利用或反汇编，这些请用 shell（objdump、gdb）。PE 的缓解措施说明文件自身启用了什么，并不是它是否恶意的结论。</li><li>用加壳/熵行与加壳签名判断静态字符串是否低估了加壳二进制；把 ROP 候选窗口当作交给 ROPgadget 或 radare2 确认的线索，而不是已解码的 gadget。</li></ul>
 </section>
 <section class="ref-entry">
 <h3 id="crypto_decode"><code>crypto_decode</code> <span class="ref-badges"><span class="pill pill-teal">内置</span></span><a class="anchor" href="#crypto_decode" aria-hidden="true" tabindex="-1">#</a></h3>
@@ -268,7 +284,7 @@
 <dl class="ref-meta"><dt>模式</dt><dd><span class="badge-cat">sec-triage</span></dd><dt>依赖</dt><dd>无；纯 Go 实现。</dd><dt>限制</dt><dd>只读且离线。若使用 path，则遵循解析符号链接后的工作区限制，且必须指向文件。输入截断至 max_bytes（最大 1 MiB）。不恢复真正的加密密钥；XOR 暴力破解仅限单字节。flag 检测查找 flag{、ctf{、lnc{ 或 flag:。输出上限为 24 KB。</dd></dl>
 
 <h4>参数</h4>
-<div class="table-wrap"><table><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>默认值</th><th>说明</th></tr></thead><tbody><tr><td><code>text</code></td><td>string</td><td>否</td><td>—</td><td>字面输入；text 或 path 必须提供其一（两者都提供时以 text 为准）。</td></tr><tr><td><code>path</code></td><td>string</td><td>否</td><td>—</td><td>作为输入读取的、相对于工作区的文件，用于替代 text。</td></tr><tr><td><code>op</code></td><td>string</td><td>否</td><td><code>detect</code></td><td>要执行的操作。<br><small><code>detect</code> <code>base64</code> <code>base32</code> <code>hex</code> <code>url</code> <code>ascii85</code> <code>base58</code> <code>rot</code> <code>xor</code> <code>frequency</code> <code>hashid</code></small></td></tr><tr><td><code>key</code></td><td>string</td><td>否</td><td>—</td><td>xor 密钥（文本或 0x 前缀的十六进制）或 rot 位移（整数）。省略则暴力破解。</td></tr><tr><td><code>max_bytes</code></td><td>integer</td><td>否</td><td><code>65536</code></td><td>要读取的输入字节数；上限为 1048576。</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>默认值</th><th>说明</th></tr></thead><tbody><tr><td><code>text</code></td><td>string</td><td>否</td><td>-</td><td>字面输入；text 或 path 必须提供其一（两者都提供时以 text 为准）。</td></tr><tr><td><code>path</code></td><td>string</td><td>否</td><td>-</td><td>作为输入读取的、相对于工作区的文件，用于替代 text。</td></tr><tr><td><code>op</code></td><td>string</td><td>否</td><td><code>detect</code></td><td>要执行的操作。<br><small><code>detect</code> <code>base64</code> <code>base32</code> <code>hex</code> <code>url</code> <code>ascii85</code> <code>base58</code> <code>rot</code> <code>xor</code> <code>frequency</code> <code>hashid</code></small></td></tr><tr><td><code>key</code></td><td>string</td><td>否</td><td>-</td><td>xor 密钥（文本或 0x 前缀的十六进制）或 rot 位移（整数）。省略则暴力破解。</td></tr><tr><td><code>max_bytes</code></td><td>integer</td><td>否</td><td><code>65536</code></td><td>要读取的输入字节数；上限为 1048576。</td></tr></tbody></table></div>
 <h4>输出</h4><p>detect：输入大小和熵、字符集、可选的 'shape: looks like &lt;hash&gt;'、带类似 flag 标记的解码尝试，以及重合指数。解码类 op：解码后的字节数和内容（二进制则给出十六进制预览，截断于 2000）。rot：一种位移或全部 25 种。xor：带密钥的结果，或得分最高的 5 个单字节密钥。frequency：计数、熵、IC 和前 16 个字节。hashid：可能的哈希族或无匹配。</p>
 <h4>调用示例</h4><div class="code-block"><span class="code-label">json</span><button class="code-copy" type="button">COPY</button><pre><code>{
   &quot;text&quot;: &quot;ZmxhZ3tiYXNlNjRfaXNfbm90X2VuY3J5cHRpb259&quot;,
@@ -277,13 +293,27 @@
 <h4>提示</h4><ul><li>从 op=detect 开始；它会在一次调用中尝试所有支持的编码。</li><li>密文的重合指数较低，表明更可能是 Vigenere 或多字节 XOR，而非 Caesar。</li><li>将解码结果作为 text 再次输入，即可串联多个 op。</li></ul>
 </section>
 <section class="ref-entry">
+<h3 id="jwt_inspect"><code>jwt_inspect</code> <span class="ref-badges"><span class="pill pill-teal">内置</span></span><a class="anchor" href="#jwt_inspect" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">离线 JWT（JWS）检查：解码头部、声明与签名长度，标记 alg=none、密钥头、可疑 kid、过期异常，并在提供密钥时校验 HS256/384/512 HMAC。</p>
+<p>对令牌字符串或工作区文件做静态分析。解码 base64url JSON 并保留数值声明，报告头部与声明，检查 alg、jku/x5u/jwk 头、kid 中的路径或查询字符、crit 扩展、缺失或过远的 exp、nbf/iat 异常以及签名长度。提供 secret 时以常量时间校验 HS* HMAC；非对称算法会报告为未离线校验。它不伪造令牌，也不信任任何内嵌密钥。</p>
+<dl class="ref-meta"><dt>模式</dt><dd><span class="badge-cat">sec-triage</span> <span class="badge-cat">web-pentest</span> <span class="badge-cat">operator</span></dd><dt>依赖</dt><dd>无；纯 Go 实现。</dd><dt>限制</dt><dd>只读且离线。若使用 path，则遵循解析符号链接后的工作区限制，且必须指向文件。输入上限 1 MiB，输出上限 24 KB。不校验非对称签名，也不内置密钥爆破字典。</dd></dl>
+<h4>参数</h4>
+<div class="table-wrap"><table><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>默认值</th><th>说明</th></tr></thead><tbody><tr><td><code>token</code></td><td>string</td><td>否</td><td>-</td><td>紧凑 JWS/JWT（header.payload.signature）；token 与 path 至少提供一个。</td></tr><tr><td><code>path</code></td><td>string</td><td>否</td><td>-</td><td>保存令牌的、相对于工作区的文件；未提供 token 时使用。</td></tr><tr><td><code>secret</code></td><td>string</td><td>否</td><td>-</td><td>可选的 HMAC 密钥，用于校验 HS256/HS384/HS512。</td></tr><tr><td><code>max_bytes</code></td><td>integer</td><td>否</td><td><code>65536</code></td><td>使用 path 时读取的字节数；上限 1048576。</td></tr></tbody></table></div>
+<h4>输出</h4><p>令牌大小、解码后的头部与声明、签名长度与状态、iat/nbf/exp 时间戳及相对时间说明，以及按严重级别排序的发现列表（或 'findings: none'）。</p>
+<h4>调用示例</h4><div class="code-block"><span class="code-label">json</span><button class="code-copy" type="button">COPY</button><pre><code>{
+  &quot;token&quot;: &quot;eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbiJ9.abc&quot;,
+  &quot;secret&quot;: &quot;changeme&quot;
+}</code></pre></div>
+<h4>提示</h4><ul><li>先看解码后的声明与发现；接受 alg=none 或信任 jku/jwk 的服务端是价值最高的线索。</li><li>传入猜测或已恢复的 HMAC 密钥，可在不离开本机的情况下区分有效签名与伪造令牌。</li><li>它不伪造令牌；请用输出解释可达性与修复方案。</li></ul>
+</section>
+<section class="ref-entry">
 <h3 id="file_carve"><code>file_carve</code> <span class="ref-badges"><span class="pill pill-teal">内置</span></span><a class="anchor" href="#file_carve" aria-hidden="true" tabindex="-1">#</a></h3>
 <p class="ref-summary">只读的文件取证结构图：嵌入签名、容器结尾、附加数据以及十六进制转储。</p>
 <p>op=map（默认）扫描每个偏移量以查找嵌入的文件签名（PNG、JPEG、GIF、PDF、ZIP、gzip、bzip2、xz、7z、RAR、ELF、SQLite、KeePass、tar、RIFF、Ogg、PE），并报告主容器在逻辑上的结尾位置：PNG（IEND）、JPEG（FFD9）、PDF（最后一个 %%EOF）和 ZIP（中央目录结束记录加注释）。该结尾之后的任何字节都会作为附加数据报告，附带其 magic、可打印字符串、64 字节十六进制转储以及可直接用于提取的 dd 命令：即常见的隐写和多格式文件（polyglot）检查。op=hexdump 输出所选范围的十六进制和 ASCII 转储。</p>
 <dl class="ref-meta"><dt>模式</dt><dd><span class="badge-cat">sec-triage</span></dd><dt>依赖</dt><dd>无；纯 Go 实现。</dd><dt>限制</dt><dd>只读：不提取也不写入任何内容（请通过 shell 用 dd 或 binwalk 提取）。路径必须存在并解析到工作区内，会同时按词法和解析符号链接后进行检查。最多读取前 256 MiB（达到上限时注明）。仅对 PNG、JPEG、PDF 和 ZIP 定位容器结尾。输出上限为 24 KB。</dd></dl>
 
 <h4>参数</h4>
-<div class="table-wrap"><table><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>默认值</th><th>说明</th></tr></thead><tbody><tr><td><code>path</code></td><td>string</td><td>是</td><td>—</td><td>要分析结构的、相对于工作区的文件。</td></tr><tr><td><code>op</code></td><td>string</td><td>否</td><td><code>map</code></td><td>map 或 hexdump。<br><small><code>map</code> <code>hexdump</code></small></td></tr><tr><td><code>offset</code></td><td>integer</td><td>否</td><td><code>0</code></td><td>hexdump 的起始偏移量（字节）；必须位于文件内。</td></tr><tr><td><code>length</code></td><td>integer</td><td>否</td><td><code>256</code></td><td>hexdump 的长度（字节）；上限为 4096。</td></tr><tr><td><code>max_items</code></td><td>integer</td><td>否</td><td><code>60</code></td><td>要列出的嵌入签名数；上限为 500。</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>默认值</th><th>说明</th></tr></thead><tbody><tr><td><code>path</code></td><td>string</td><td>是</td><td>-</td><td>要分析结构的、相对于工作区的文件。</td></tr><tr><td><code>op</code></td><td>string</td><td>否</td><td><code>map</code></td><td>map 或 hexdump。<br><small><code>map</code> <code>hexdump</code></small></td></tr><tr><td><code>offset</code></td><td>integer</td><td>否</td><td><code>0</code></td><td>hexdump 的起始偏移量（字节）；必须位于文件内。</td></tr><tr><td><code>length</code></td><td>integer</td><td>否</td><td><code>256</code></td><td>hexdump 的长度（字节）；上限为 4096。</td></tr><tr><td><code>max_items</code></td><td>integer</td><td>否</td><td><code>60</code></td><td>要列出的嵌入签名数；上限为 500。</td></tr></tbody></table></div>
 <h4>输出</h4><p>标题包含路径和大小；map：主格式和熵、带十六进制和十进制偏移量的嵌入签名（非零偏移量标记为 embedded）、容器结尾类型和偏移量，以及附带 dd 提取命令的附加数据详情，或 'not determined for this format'。hexdump：每行 16 字节，包含偏移量、十六进制和 ASCII。</p>
 <h4>调用示例</h4><div class="code-block"><span class="code-label">json</span><button class="code-copy" type="button">COPY</button><pre><code>{
   &quot;path&quot;: &quot;evidence/cat.png&quot;,
@@ -314,10 +344,12 @@
           <li><a class="toc-h3" href="#cert_inspect">cert_inspect</a></li>
           <li><a class="toc-h2" href="#detection-intel">检测与情报</a></li>
           <li><a class="toc-h3" href="#sigma_check">sigma_check</a></li>
+          <li><a class="toc-h3" href="#iam_policy_check">iam_policy_check</a></li>
           <li><a class="toc-h3" href="#ioc_extract">ioc_extract</a></li>
           <li><a class="toc-h2" href="#binary-forensics">二进制、密码与取证</a></li>
           <li><a class="toc-h3" href="#binary_triage">binary_triage</a></li>
           <li><a class="toc-h3" href="#crypto_decode">crypto_decode</a></li>
+          <li><a class="toc-h3" href="#jwt_inspect">jwt_inspect</a></li>
           <li><a class="toc-h3" href="#file_carve">file_carve</a></li>
         </ul>
     </aside>

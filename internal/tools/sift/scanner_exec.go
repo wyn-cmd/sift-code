@@ -44,6 +44,8 @@ type scannerHost struct {
 	// eng & clock are optional: a host built without them has no engagement window.
 	eng   EngagementEndpoint
 	clock func() time.Time
+	// limits is shared by every scanner built from one Register call; nil means no limit.
+	limits *targetLimits
 }
 
 func (h scannerHost) ledger() *ledger {

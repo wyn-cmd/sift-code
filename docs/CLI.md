@@ -121,14 +121,24 @@ a project override:
 reasonix config compact-ratio              # show effective value and source
 reasonix config compact-ratio 75           # set the user-global default
 reasonix config compact-ratio --local 75   # override in ./reasonix.toml
+reasonix config compact-ratio auto         # estimate early fold at 70% for long sessions
 ```
 
-The CLI accepts a percentage above 0 and below 100 (exclusive), with 85% as the
+The CLI accepts a percentage above 0 and below 100 (exclusive), with 90% as the
 built-in default. These bounds follow `CompactRatioMin` & `CompactRatioMax` in
 `internal/contract/config`; TOML stores the corresponding fraction.
 
-Lower values compact earlier & may reduce prompt-prefix cache reuse; higher
-values retain more context before compaction.
+90% remains the built-in default for legacy compatibility. For current sessions,
+50% & 70% are recommended: 50% saves the most, & 70% balances context retention
+with savings.
+
+The archive index, prior-archive link, & Host progress record (with
+goal/latest-user anchors, workspace-relative paths, & open failed checks) keep
+earlier folds cheap to resume from.
+
+Auto folds at 70% when a long session is estimated to pass 90% (900K on a 1M
+window); permission-mode auto enables it, other modes need `compact_mode = "auto"`
+or `compact-ratio auto`.
 
 Project `reasonix.toml` takes precedence over
 the user config. Changes apply to new CLI sessions; an already-running session

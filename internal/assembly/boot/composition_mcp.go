@@ -36,66 +36,13 @@ func (b *builder) prepareCompositionMCP() error {
 		}
 		available = append(available, compositionMCPEntry(spec))
 	}
-	var selected []config.PluginEntry
-	if binding.Digest != "" {
-		var err error
-		var snapshots []agentpreset.MCPSnapshot
-		snapshots, err = resource[agentpreset.MCPSnapshot](binding, "mcp")
-		if err != nil {
-			return err
-		}
-		for _, saved := range snapshots {
-			found := false
-			for _, live := range available {
-				if live.Name != saved.Entry.Name {
-					continue
-				}
-				entry, err := saved.Resolve(live)
-				if err != nil {
-					return compositionResourceError("mcp", saved.Entry.Name, err)
-				}
-				selected = append(selected, entry)
-				found = true
-			}
-			if !found {
-				return compositionResourceError("mcp", saved.Entry.Name, agentcomposition.ErrUnavailable)
-			}
-		}
-	} else {
-		selected = []config.PluginEntry{}
-		for _, entry := range available {
-			if !member(binding.Resolved.MCP, entry.Name) {
-				continue
-			}
-			selected = append(selected, entry)
-		}
-		if err := verifySelected("mcp", binding.Resolved.MCP, selected, func(p config.PluginEntry) string { return p.Name }); err != nil {
-			return err
-		}
+	selected, err := b.resolveCompositionMCP(binding, available)
+	if err != nil {
+		return err
 	}
-	for i := range selected {
-		for _, m := range binding.Resolved.MCP.Members {
-			if m.ID != selected[i].Name {
-				continue
-			}
-			var err error
-			selected[i], err = applyCompositionMCPParameters(selected[i], m.Parameters)
-			if err != nil {
-				return err
-			}
-		}
-		if binding.Digest == "" {
-			copy := selected[i]
-			snapshot := agentpreset.CaptureMCP(copy)
-			for _, original := range b.cfg.EnabledPlugins(b.root, config.DefaultActivationStore()) {
-				if original.Name == copy.Name {
-					snapshot.AuthorizedCommand = original.Command
-				}
-			}
-			if err := keepResource(binding, "mcp", copy.Name, snapshot); err != nil {
-				return err
-			}
-		}
+	selected, err = b.applyCompositionMCP(binding, selected)
+	if err != nil {
+		return err
 	}
 	if binding.Resolved.MCP.Mode == agentcomposition.Inherit {
 		binding.Resolved.MCP = selectionOf(selected, func(p config.PluginEntry) string { return p.Name })
@@ -136,4 +83,75 @@ func splitCompositionMCP(selected []config.PluginEntry, available []plugin.Spec,
 		}
 	}
 	return configured, extra
+}
+
+func (b *builder) resolveCompositionMCP(binding *agentcomposition.Binding, available []config.PluginEntry) ([]config.PluginEntry, error) {
+	if binding.Digest != "" {
+		snapshots, err := resource[agentpreset.MCPSnapshot](binding, "mcp")
+		if err != nil {
+			return nil, err
+		}
+		var selected []config.PluginEntry
+		for _, saved := range snapshots {
+			found := false
+			for _, live := range available {
+				if live.Name != saved.Entry.Name {
+					continue
+				}
+				entry, err := saved.Resolve(live)
+				if err != nil {
+					return nil, compositionResourceError("mcp", saved.Entry.Name, err)
+				}
+				selected = append(selected, entry)
+				found = true
+			}
+			if !found {
+				return nil, compositionResourceError("mcp", saved.Entry.Name, agentcomposition.ErrUnavailable)
+			}
+		}
+		return selected, nil
+	}
+	selected := []config.PluginEntry{}
+	for _, entry := range available {
+		if !member(binding.Resolved.MCP, entry.Name) {
+			continue
+		}
+		if _, owned := b.cfg.PluginPackageOwner(entry.Name); owned && !packageResourcesAllowed(binding) && binding.Resolved.MCP.Mode == agentcomposition.Inherit {
+			continue
+		}
+		selected = append(selected, entry)
+	}
+	if err := verifySelected("mcp", binding.Resolved.MCP, selected, func(p config.PluginEntry) string { return p.Name }); err != nil {
+		return nil, err
+	}
+	return selected, nil
+}
+
+func (b *builder) applyCompositionMCP(binding *agentcomposition.Binding, selected []config.PluginEntry) ([]config.PluginEntry, error) {
+	for i := range selected {
+		for _, m := range binding.Resolved.MCP.Members {
+			if m.ID != selected[i].Name {
+				continue
+			}
+			var err error
+			selected[i], err = applyCompositionMCPParameters(selected[i], m.Parameters)
+			if err != nil {
+				return nil, err
+			}
+		}
+		if binding.Digest != "" {
+			continue
+		}
+		copy := selected[i]
+		snapshot := agentpreset.CaptureMCP(copy)
+		for _, original := range b.cfg.EnabledPlugins(b.root, config.DefaultActivationStore()) {
+			if original.Name == copy.Name {
+				snapshot.AuthorizedCommand = original.Command
+			}
+		}
+		if err := keepResource(binding, "mcp", copy.Name, snapshot); err != nil {
+			return nil, err
+		}
+	}
+	return selected, nil
 }

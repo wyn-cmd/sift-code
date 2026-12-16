@@ -41,7 +41,7 @@ func (b *runtimeBoundMCPTool) Execute(ctx context.Context, args json.RawMessage)
 	var out string
 	err := b.proxy.withRuntimeBoundMCP(ctx, b.server, b.target, func() error {
 		var execErr error
-		out, execErr = b.target.Execute(ctx, args)
+		out, execErr = executeObserved(ctx, b.target, args)
 		return execErr
 	})
 	return out, err
@@ -57,7 +57,7 @@ func (b *runtimeBoundMCPTool) ExecuteWithImages(ctx context.Context, args json.R
 			return execErr
 		}
 		var execErr error
-		out, execErr = b.target.Execute(ctx, args)
+		out, execErr = executeObserved(ctx, b.target, args)
 		return execErr
 	})
 	return out, images, err

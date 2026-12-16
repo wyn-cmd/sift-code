@@ -144,7 +144,7 @@ func (d *reportDoc) docx() ([]byte, error) {
 		}
 	}
 	const wns = `xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"`
-	doc := xmlHeader + `<w:document ` + wns + ` xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>` +
+	doc := xmlHeader + `<w:document ` + wns + ` xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>` +
 		body.String() + `<w:sectPr><w:headerReference w:type="default" r:id="rId3"/><w:headerReference w:type="first" r:id="rId4"/><w:footerReference w:type="default" r:id="rId2"/><w:footerReference w:type="first" r:id="rId5"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1304" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/><w:titlePg/></w:sectPr></w:body></w:document>`
 	tabs := `<w:tabs><w:tab w:val="clear" w:pos="4513"/><w:tab w:val="clear" w:pos="9026"/><w:tab w:val="right" w:pos="9638"/></w:tabs>`
 	footer := xmlHeader + `<w:ftr ` + wns + `><w:p><w:pPr><w:pStyle w:val="Footer"/>` + tabs + `</w:pPr><w:r><w:t>` +
@@ -160,14 +160,14 @@ func (d *reportDoc) docx() ([]byte, error) {
 		return `<Relationship Id="` + id + `" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/` + kind + `" Target="` + target + `"/>`
 	}
 	parts := [][2]string{
-		{"[Content_Types].xml", xmlHeader + `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>` +
+		{"[Content_Types].xml", xmlHeader + `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>` + d.logoContentType() +
 			override("word/document.xml", "document.main") + override("word/styles.xml", "styles") + override("word/footer1.xml", "footer") + override("word/footer2.xml", "footer") +
 			override("word/header1.xml", "header") + override("word/header2.xml", "header") +
 			`<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>`},
 		{"_rels/.rels", xmlHeader + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/></Relationships>`},
 		{"word/document.xml", doc},
 		{"word/_rels/document.xml.rels", xmlHeader + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` + rel("rId1", "styles", "styles.xml") + rel("rId2", "footer", "footer1.xml") +
-			rel("rId3", "header", "header1.xml") + rel("rId4", "header", "header2.xml") + rel("rId5", "footer", "footer2.xml") + `</Relationships>`},
+			rel("rId3", "header", "header1.xml") + rel("rId4", "header", "header2.xml") + rel("rId5", "footer", "footer2.xml") + d.logoRel(rel) + `</Relationships>`},
 		{"word/styles.xml", d.Theme.expand(docxStyles)},
 		{"word/footer1.xml", footer},
 		{"word/footer2.xml", emptyFooter},
@@ -176,7 +176,25 @@ func (d *reportDoc) docx() ([]byte, error) {
 		{"docProps/core.xml", xmlHeader + `<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>` + xmlText(d.Title) + `</dc:title><dc:creator>sift-code</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">` + created + `</dcterms:created></cp:coreProperties>`},
 		{"docProps/app.xml", xmlHeader + `<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>sift-code</Application></Properties>`},
 	}
+	if d.Logo != nil {
+		parts = append(parts, [2]string{"word/media/logo." + d.Logo.ext(), string(d.Logo.Data)})
+	}
 	return zipParts(parts, nil, d.Created)
+}
+
+// logoRel is the relationship that points the cover picture at its media part.
+func (d *reportDoc) logoRel(rel func(id, kind, target string) string) string {
+	if d.Logo == nil {
+		return ""
+	}
+	return rel("rId6", "image", "media/logo."+d.Logo.ext())
+}
+
+func (d *reportDoc) logoContentType() string {
+	if d.Logo == nil {
+		return ""
+	}
+	return `<Default Extension="` + d.Logo.ext() + `" ContentType="` + d.Logo.mime() + `"/>`
 }
 
 // docxRun renders text as runs, turning newlines & tabs into breaks & tabs.
@@ -216,7 +234,16 @@ func (d *reportDoc) docxCover(b *strings.Builder) {
 		if th.Cover == "block" {
 			height, before = 13600, 3200
 		}
+		if d.Logo != nil {
+			height += map[bool]int{true: 0, false: 1400}[th.Cover == "block"]
+			if th.Cover == "block" {
+				before = 1900
+			}
+		}
 		fmt.Fprintf(b, `<w:tbl><w:tblPr><w:tblW w:w="9638" w:type="dxa"/><w:tblInd w:w="320" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="200" w:type="dxa"/><w:left w:w="400" w:type="dxa"/><w:bottom w:w="300" w:type="dxa"/><w:right w:w="400" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="9638"/></w:tblGrid><w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="%d" w:hRule="exact"/></w:trPr><w:tc><w:tcPr><w:tcW w:w="9638" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="%s"/><w:vAlign w:val="%s"/></w:tcPr>`, height, th.Primary, map[bool]string{true: "top", false: "bottom"}[th.Cover == "block"])
+		if d.Logo != nil {
+			b.WriteString(d.Logo.docx(240))
+		}
 		sp := fmt.Sprintf(`<w:spacing w:before="%d" w:after="120"/>`, before)
 		para("Title", docxColour(th.CoverText), d.Title, sp)
 		if d.Subtitle != "" {
@@ -236,6 +263,9 @@ func (d *reportDoc) docxCover(b *strings.Builder) {
 			d.docxTable(b, docBlock{Kind: bkTable, Widths: []int{1, 3}, Rows: d.coverRows()})
 		}
 	default:
+		if d.Logo != nil {
+			b.WriteString(d.Logo.docx(0))
+		}
 		para("Title", "", d.Title, `<w:spacing w:before="2400"/>`)
 		fmt.Fprintf(b, `<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="24" w:space="1" w:color="%s"/></w:pBdr><w:spacing w:after="240" w:line="120" w:lineRule="exact"/></w:pPr></w:p>`, th.Accent)
 		if d.Subtitle != "" {

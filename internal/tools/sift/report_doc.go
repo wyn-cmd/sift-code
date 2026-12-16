@@ -41,6 +41,8 @@ type docBlock struct {
 // content reaches Markdown, DOCX, ODT & PDF.
 type reportDoc struct {
 	Theme          *reportTheme
+	Logo           *reportLogo
+	chapterNo      int
 	HeaderRight    string
 	Title          string
 	Subtitle       string
@@ -52,6 +54,12 @@ type reportDoc struct {
 
 func (d *reportDoc) heading(level int, text string) {
 	d.Blocks = append(d.Blocks, docBlock{Kind: bkHeading, Level: level, Text: cleanText(text)})
+}
+
+// chapter writes a numbered level-1 heading; the number follows the order the chapters are written in.
+func (d *reportDoc) chapter(title string) {
+	d.chapterNo++
+	d.heading(1, fmt.Sprintf("%d. %s", d.chapterNo, title))
 }
 func (d *reportDoc) para(text string) {
 	if text = strings.TrimSpace(cleanText(text)); text != "" {

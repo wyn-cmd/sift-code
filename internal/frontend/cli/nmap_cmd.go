@@ -51,9 +51,9 @@ func nmapNetwork(args []string, stdout, stderr io.Writer) int {
 		return 1
 	}
 	if args[0] == "on" {
-		fmt.Fprintln(stdout, "nmap_scan may use the host network. Its filesystem stays confined & only approved addresses are scanned, but the OS no longer stops a script reaching other hosts.")
+		fmt.Fprintln(stdout, "nmap_scan may use the host network for service/version detection & scripts. Its filesystem stays confined & only approved addresses are scanned, but the OS no longer stops a script reaching other hosts.")
 	} else {
-		fmt.Fprintln(stdout, "nmap_scan refuses to run until host-network use is allowed again")
+		fmt.Fprintln(stdout, "nmap_scan refuses service/version detection & scripts until host-network use is allowed again; a plain port scan still runs, confined through a SOCKS4 relay.")
 	}
 	return 0
 }
@@ -89,7 +89,7 @@ func renderNmapStatus(path, scriptDir string, n config.NmapConfig) string {
 	if n.HostNetwork {
 		b.WriteString("host network: allowed (sift-code nmap network off to withdraw)\n")
 	} else {
-		b.WriteString("host network: not allowed, so nmap_scan refuses to run (sift-code nmap network on)\n")
+		b.WriteString("host network: not allowed, so service_version & scripts refuse to run (sift-code nmap network on); a plain port scan still runs, confined through a SOCKS4 relay\n")
 	}
 	if sandbox.Available() {
 		b.WriteString("filesystem confinement: available\n")

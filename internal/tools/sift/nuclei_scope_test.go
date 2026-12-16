@@ -60,18 +60,22 @@ func TestScopeCoversByNameAddressAndRange(t *testing.T) {
 }
 
 func TestResolveScanTargetRefusesAddressesNoScanShouldReach(t *testing.T) {
-	for _, host := range []string{"0.0.0.0", "224.0.0.1", "169.254.169.254", "127.0.0.1", "::1"} {
+	for _, host := range []string{"0.0.0.0", "224.0.0.1", "ff02::1"} {
 		if _, err := resolveScanTarget(context.Background(), host); !errors.Is(err, ErrNucleiRejected) {
 			t.Errorf("resolveScanTarget(%s) = %v, want ErrNucleiRejected", host, err)
 		}
 	}
-	if ips, err := resolveScanTarget(context.Background(), "10.20.0.5"); err != nil || len(ips) != 1 {
-		t.Fatalf("resolveScanTarget(10.20.0.5) = %v, %v", ips, err)
+	// Loopback, link-local and metadata targets are reachable only through
+	// explicit user scope or approval; resolution itself no longer refuses them.
+	for _, host := range []string{"127.0.0.1", "::1", "169.254.169.254", "10.20.0.5"} {
+		if ips, err := resolveScanTarget(context.Background(), host); err != nil || len(ips) != 1 {
+			t.Fatalf("resolveScanTarget(%s) = %v, %v", host, ips, err)
+		}
 	}
 }
 
 func TestNormalizeScopeEntry(t *testing.T) {
-	for in, want := range map[string]string{"10.20.0.7/24": "10.20.0.0/24", "*.Staging.Example.com": "*.staging.example.com", "App.example.com": "app.example.com", "2001:DB8::1": "2001:db8::1"} {
+	for in, want := range map[string]string{"10.20.0.7/24": "10.20.0.0/24", "*.Staging.Example.com": "*.staging.example.com", "App.example.com": "app.example.com", "2001:DB8::1": "2001:db8::1", "127.0.0.1": "127.0.0.1", "169.254.169.254": "169.254.169.254", "fe80::/10": "fe80::/10"} {
 		if got, err := NormalizeScopeEntry(in); err != nil || got != want {
 			t.Errorf("NormalizeScopeEntry(%q) = %q, %v; want %q", in, got, err, want)
 		}

@@ -35,6 +35,10 @@ type Options struct {
 	// Upstream answers which proxy the host itself would use for a request,
 	// the way http.ProxyFromEnvironment does. Nil dials every target directly.
 	Upstream func(*http.Request) (*url.URL, error)
+	// AllowLocalDestinations admits loopback, link-local, metadata, and this
+	// host's own addresses for an explicitly user-authorised active target.
+	// Off by default so ordinary sandbox egress never reaches them.
+	AllowLocalDestinations bool
 }
 
 // Denial is one refused connection, recorded against the command whose token
@@ -46,11 +50,12 @@ type Denial struct {
 
 // Proxy is a loopback HTTP proxy that admits only what its Policy allows.
 type Proxy struct {
-	policy   Policy
-	upstream func(*http.Request) (*url.URL, error)
-	ln       net.Listener
-	srv      *http.Server
-	socket   string
+	policy                 Policy
+	upstream               func(*http.Request) (*url.URL, error)
+	allowLocalDestinations bool
+	ln                     net.Listener
+	srv                    *http.Server
+	socket                 string
 
 	lookup func(ctx context.Context, host string) ([]net.IP, error)
 	dial   func(ctx context.Context, network, addr string) (net.Conn, error)
@@ -102,9 +107,10 @@ func Start(policy Policy, opts Options) (*Proxy, error) {
 func newProxy(policy Policy, opts Options, ln net.Listener) *Proxy {
 	d := &net.Dialer{Timeout: dialTimeout}
 	p := &Proxy{
-		policy:   policy,
-		upstream: opts.Upstream,
-		ln:       ln,
+		policy:                 policy,
+		upstream:               opts.Upstream,
+		allowLocalDestinations: opts.AllowLocalDestinations,
+		ln:                     ln,
 		lookup: func(ctx context.Context, host string) ([]net.IP, error) {
 			return net.DefaultResolver.LookupIP(ctx, "ip", host)
 		},
@@ -281,7 +287,7 @@ func (p *Proxy) admit(ctx context.Context, token, host, port string, upstream *u
 		return "", reason, nil
 	}
 	if ip := net.ParseIP(strings.Trim(host, "[]")); ip != nil {
-		if forbiddenAddress(ip, p.local) {
+		if !p.allowLocalDestinations && forbiddenAddress(ip, p.local) {
 			return "", ReasonAddress, nil
 		}
 		return net.JoinHostPort(ip.String(), port), "", nil
@@ -294,7 +300,7 @@ func (p *Proxy) admit(ctx context.Context, token, host, port string, upstream *u
 		return "", "", err
 	}
 	for _, ip := range ips {
-		if forbiddenAddress(ip, p.local) {
+		if !p.allowLocalDestinations && forbiddenAddress(ip, p.local) {
 			continue
 		}
 		if upstream != nil {

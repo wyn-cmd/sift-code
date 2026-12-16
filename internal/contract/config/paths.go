@@ -330,6 +330,20 @@ func (r Roots) PeersDir() string {
 	return filepath.Join(dir, "peers")
 }
 
+// EngagementDir holds the engagement ledger's HMAC key & the witness records
+// of what the host last wrote: machine-wide, under the state root, never inside
+// a project. Runtime sandboxes deny reading it.
+func (r Roots) EngagementDir() string {
+	dir := r.userSupportDir()
+	if strings.TrimSpace(dir) == "" {
+		return ""
+	}
+	return filepath.Join(dir, "engagement")
+}
+
+// EngagementDir is the process's engagement key & witness directory.
+func EngagementDir() string { return processRoots().EngagementDir() }
+
 // RemoteStateDir is <home>/remote under these roots. A serve launched over SSH
 // keeps its launch token there, so runtime sandboxes deny reading it.
 func (r Roots) RemoteStateDir() string {

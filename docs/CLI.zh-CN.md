@@ -108,14 +108,21 @@ CLI 使用原币或按 ISO 排序的币种桶。语言和主机 locale 不再选
 reasonix config compact-ratio              # 查看生效值及来源
 reasonix config compact-ratio 75           # 设置用户全局默认值
 reasonix config compact-ratio --local 75   # 写入 ./reasonix.toml 项目覆盖
+reasonix config compact-ratio auto         # 为长会话估计在 70% 提前折叠
 ```
 
-可设置范围为大于 0% 且小于 100%（不含端点），内置默认值为 85%。边界由
+可设置范围为大于 0% 且小于 100%（不含端点），内置默认值为 90%。边界由
 `internal/contract/config` 的 `CompactRatioMin` 和 `CompactRatioMax` 定义；TOML 保存对应的小数比例。
 
-数值越低越早压缩，可能降低 prompt prefix
-缓存复用率；数值越高则会在压缩前保留更多上下文。项目 `reasonix.toml` 的优先级高于
-用户全局配置。修改会应用于新启动的 CLI 会话；已经运行的会话继续使用启动时加载的阈值。
+90% 为兼容旧配置仍保留为内置默认值。对于当前会话，推荐使用 50% 与 70%：
+50% 最省，70% 在保留上下文与节省之间取得平衡。
+
+归档索引、前一归档链接，以及 Host progress record（包含目标、最新用户请求、
+工作区相对路径与仍开放的失败检查）让更早折叠后的恢复依然廉价。
+
+auto 估计会话超过 90% 时于 70% 提前折叠；权限模式 auto 自动启用，其他模式需设置
+`compact_mode = "auto"`。项目 `reasonix.toml` 的优先级高于用户全局配置。修改会应用于新启动的 CLI 会话；
+已经运行的会话继续使用启动时加载的阈值。
 
 ## Diff 渲染
 

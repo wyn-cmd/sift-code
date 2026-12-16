@@ -43,6 +43,7 @@ func skillFromEmbedded(item builtincontent.SkillMarkdown) Skill {
 		Scope:       ScopeBuiltin,
 		Path:        "(builtin:" + item.Path + ")",
 		RunAs:       parseRunAs(item.RunAs, item.Context, item.Agent),
+		Invocation:  parseInvocation(item.Frontmatter[skillFrontmatterInvocation]),
 
 		InvocationFlags: parseInvocationFlags(item.Frontmatter),
 	}

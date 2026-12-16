@@ -7,14 +7,12 @@ package config
 import (
 	"errors"
 	"fmt"
+	"golang.org/x/text/unicode/norm"
 	"net/url"
 	"os"
 	"path/filepath"
-	"strings"
-
-	"golang.org/x/text/unicode/norm"
-
 	"reasonix/internal/base/netclient"
+	"strings"
 )
 
 // Config is Reasonix's runtime configuration.
@@ -1120,6 +1118,7 @@ type AgentConfig struct {
 	// readable, but loading clears it and rendering omits it.
 	AutoPlanClassifier string  `toml:"auto_plan_classifier"`
 	CompactRatio       float64 `toml:"compact_ratio"`
+	CompactMode        string  `toml:"compact_mode"`
 	// Retired: a fold keeps no history verbatim, so these four are read and
 	// ignored. Old files that name them still load.
 	Keep               []string `toml:"keep"`
@@ -1330,6 +1329,7 @@ func Default() *Config {
 			AutoPlan:        "off",
 			// Soft/snip/force are load-only compatibility; CompactRatio alone drives maintenance.
 			CompactRatio:           0.90,
+			CompactMode:            CompactModeFixed,
 			MaxSubagentDepth:       8,
 			MaxProviderRetries:     10,
 			MaxSubagentConcurrency: 0,

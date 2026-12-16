@@ -149,13 +149,13 @@ func (t *reportExportTool) Execute(ctx context.Context, raw json.RawMessage) (st
 			return "", fmt.Errorf("report_export: %w", err)
 		}
 		written = append(written, base+".sarif")
-		if err := t.write(base+".sarif", doc); err != nil {
+		if err := t.write(ctx, base+".sarif", doc); err != nil {
 			return "", err
 		}
 	}
 	if format != "sarif" {
 		written = append(written, base+".md")
-		if err := t.write(base+".md", []byte(renderReportMarkdown(a, stamp))); err != nil {
+		if err := t.write(ctx, base+".md", []byte(renderReportMarkdown(a, stamp))); err != nil {
 			return "", err
 		}
 	}
@@ -261,7 +261,7 @@ func (c *ctxReader) Read(p []byte) (int, error) {
 	return c.r.Read(p)
 }
 
-func (t *reportExportTool) write(rel string, doc []byte) error {
+func (t *reportExportTool) write(ctx context.Context, rel string, doc []byte) error {
 	abs := filepath.Join(t.root, rel)
 	if err := os.MkdirAll(filepath.Dir(abs), 0o755); err != nil {
 		return fmt.Errorf("report_export: %w", err)
@@ -269,7 +269,7 @@ func (t *reportExportTool) write(rel string, doc []byte) error {
 	if err := os.WriteFile(abs, doc, 0o600); err != nil {
 		return fmt.Errorf("report_export: %w", err)
 	}
-	newLedger(t.root).artifact("report_export", "", rel, doc)
+	newLedger(t.root).artifactFor(ctx, "report_export", "", rel, doc)
 	return nil
 }
 

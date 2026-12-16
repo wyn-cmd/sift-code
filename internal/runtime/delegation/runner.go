@@ -101,15 +101,20 @@ func (r *Runner) Run(ctx context.Context, spec RunSpec) (RunOutput, error) {
 		return RunOutput{}, fmt.Errorf("sub-agent model: %w", err)
 	}
 	readOnly := spec.ReadOnly || agent.PlanModeFromContext(ctx)
+	defaults := childDefaultTools(ctx)
 	var subReg *tool.Registry
 	if readOnly {
 		names := spec.Tools
 		if len(names) == 0 {
-			names = subagentBaseTools
+			names = defaults
 		}
 		subReg = agent.ReadOnlySubagentToolRegistryForDepthWithRuntime(r.Registry, names, childDepth, r.MaxDepth, r.CapRuntime)
 	} else {
-		subReg = agent.SubagentToolRegistryForDepthWithRuntime(r.Registry, baseTools(spec.Tools), childDepth, r.MaxDepth, r.CapRuntime)
+		names, err := narrowTools(defaults, spec.Tools)
+		if err != nil {
+			return RunOutput{}, err
+		}
+		subReg = agent.SubagentToolRegistryForDepthWithRuntime(r.Registry, names, childDepth, r.MaxDepth, r.CapRuntime)
 	}
 	if subReg.Len() == 0 {
 		return RunOutput{}, fmt.Errorf("sub-agent has no tools available")
@@ -176,17 +181,31 @@ func (r *Runner) prepare(ctx context.Context, spec RunSpec, system string, subRe
 
 var subagentBaseTools = []string{"read_file", "write_file", "bash"}
 
-func baseTools(allowed []string) []string {
+// childDefaultTools is what a sub-agent gets when its call names no tools: the composition's own
+// tools when it selects them, else the three a plain session lends.
+func childDefaultTools(ctx context.Context) []string {
+	if names := agent.CompositionChildTools(ctx); len(names) != 0 {
+		return names
+	}
+	return subagentBaseTools
+}
+
+// narrowTools keeps the defaults a call asked for. Asking for none of them is an error: an empty
+// list would otherwise read downstream as "every tool".
+func narrowTools(defaults, allowed []string) ([]string, error) {
 	if len(allowed) == 0 {
-		return subagentBaseTools
+		return defaults, nil
 	}
 	var out []string
-	for _, name := range subagentBaseTools {
+	for _, name := range defaults {
 		if slices.Contains(allowed, name) {
 			out = append(out, name)
 		}
 	}
-	return out
+	if len(out) == 0 {
+		return nil, errors.New("none of the requested tools is available to a sub-agent here")
+	}
+	return out, nil
 }
 
 func executionFor(parentID string, index int) string {

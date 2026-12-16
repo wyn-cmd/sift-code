@@ -35,6 +35,7 @@ var constraints = map[string]Entry{
 	"desktop.expand_thinking":                       {Via: viaBool((*config.Config).SetExpandThinking)},
 	"desktop.status_bar_items":                      {Via: viaList((*config.Config).SetDesktopStatusBarItems)},
 	"agent.compact_ratio":                           {Via: viaFloat((*config.Config).SetCompactRatio)},
+	"agent.compact_mode":                            {Via: viaString((*config.Config).SetCompactMode)},
 	"agent.advisor_model":                           {Free: true},
 	"agent.auto_plan_classifier":                    {Free: true},
 	"agent.decision_model":                          {Free: true},

@@ -52,10 +52,7 @@ func (a *contextWindow) capacityCompactTrigger() int {
 	if window <= 0 {
 		return 0
 	}
-	ratio := a.compactRatio
-	if ratio <= 0 {
-		ratio = defaultCompactRatio
-	}
+	ratio := a.effectiveCompactRatio()
 	if a.ablation.Off(ablation.Compaction) {
 		ratio = 0.5
 	}

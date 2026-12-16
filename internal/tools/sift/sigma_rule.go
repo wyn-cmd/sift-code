@@ -1,7 +1,10 @@
 package sift
 
 import (
+	"bytes"
+	"errors"
 	"fmt"
+	"io"
 	"path"
 	"regexp"
 	"slices"
@@ -13,12 +16,15 @@ import (
 // sigmaRule is one parsed Sigma rule: its search identifiers and the parsed
 // condition that combines them.
 type sigmaRule struct {
+	id, name  string
 	title     string
 	level     string
 	tags      []string
 	searches  map[string]sigmaSearch
 	condition sigmaExpr
 	agg       *sigmaAgg
+	near      *sigmaNear
+	corr      *sigmaCorrelation
 	problems  []string
 	warnings  []string
 }
@@ -36,13 +42,70 @@ var (
 
 // parseSigma reads one rule document. Problems make the rule invalid; warnings do not.
 func parseSigma(doc []byte) sigmaRule {
+	return parseSigmaDocs(doc)[0]
+}
+
+// parseSigmaDocs reads every YAML document of a rule file; a file always yields at least one.
+func parseSigmaDocs(doc []byte) []sigmaRule {
+	dec := yaml.NewDecoder(bytes.NewReader(doc))
+	var out []sigmaRule
+	var global map[string]any
+	for {
+		var top map[string]any
+		err := dec.Decode(&top)
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			r := sigmaRule{searches: map[string]sigmaSearch{}}
+			r.problems = append(r.problems, "not valid YAML: "+err.Error())
+			return append(out, r)
+		}
+		switch top["action"] {
+		case "global":
+			delete(top, "action")
+			global = mergeSigmaMaps(global, top)
+			continue
+		case "reset":
+			global = nil
+			continue
+		}
+		if top != nil {
+			out = append(out, parseSigmaTop(mergeSigmaMaps(global, top)))
+		}
+	}
+	if len(out) == 0 {
+		out = append(out, parseSigmaTop(nil))
+	}
+	return out
+}
+
+func parseSigmaTop(top map[string]any) sigmaRule {
 	r := sigmaRule{searches: map[string]sigmaSearch{}}
-	var top map[string]any
-	if err := yaml.Unmarshal(doc, &top); err != nil {
-		r.problems = append(r.problems, "not valid YAML: "+err.Error())
+	r.parseMeta(top)
+	if a, ok := top["action"]; ok {
+		r.problems = append(r.problems, fmt.Sprintf("action %v: only the global & reset collection actions are supported, so write each rule as its own document", a))
 		return r
 	}
+	if c, ok := top["correlation"]; ok {
+		r.parseCorrelation(c)
+		return r
+	}
+	r.checkLogsource(top["logsource"])
+	det, ok := top["detection"].(map[string]any)
+	if !ok {
+		r.problems = append(r.problems, "detection is required and must be a map")
+		return r
+	}
+	r.parseDetection(det)
+	return r
+}
+
+// parseMeta reads the fields every rule document shares, detection or correlation.
+func (r *sigmaRule) parseMeta(top map[string]any) {
 	r.title, _ = top["title"].(string)
+	r.name, _ = top["name"].(string)
+	r.id, _ = top["id"].(string)
 	if strings.TrimSpace(r.title) == "" {
 		r.problems = append(r.problems, "title is required")
 	}
@@ -64,14 +127,6 @@ func parseSigma(doc []byte) sigmaRule {
 		}
 	}
 	r.checkTags(top["tags"])
-	r.checkLogsource(top["logsource"])
-	det, ok := top["detection"].(map[string]any)
-	if !ok {
-		r.problems = append(r.problems, "detection is required and must be a map")
-		return r
-	}
-	r.parseDetection(det)
-	return r
 }
 
 func (r *sigmaRule) checkEnum(top map[string]any, key string, allowed []string) {
@@ -151,12 +206,13 @@ func (r *sigmaRule) parseDetection(det map[string]any) {
 	}
 	var exprs []sigmaExpr
 	for _, c := range conds {
-		e, agg, err := parseCondition(c, r.searchNames())
+		e, agg, near, err := parseConditionWithNear(c, r.searchNames())
 		if err != nil {
 			r.problems = append(r.problems, "condition: "+err.Error())
 			continue
 		}
-		if agg != nil {
+		r.near = near
+		if agg != nil || near != nil {
 			if len(conds) > 1 {
 				r.problems = append(r.problems, "condition: an aggregation needs a single condition")
 			}
@@ -169,13 +225,17 @@ func (r *sigmaRule) parseDetection(det map[string]any) {
 		switch {
 		case err != nil:
 			r.problems = append(r.problems, "timeframe: "+err.Error())
-		case r.agg == nil:
-			r.warnings = append(r.warnings, "timeframe has no effect without an aggregation after |")
+		case r.agg == nil && r.near == nil:
+			r.warnings = append(r.warnings, "timeframe has no effect without an aggregation or near after |")
+		case r.near != nil:
+			r.near.window = d
 		default:
 			r.agg.window = d
 		}
 	} else if r.agg != nil {
 		r.warnings = append(r.warnings, "aggregation without a timeframe counts over the whole log")
+	} else if r.near != nil {
+		r.problems = append(r.problems, "timeframe: "+errNearNeedsTimeframe.Error())
 	}
 	if len(exprs) > 0 {
 		r.condition = sigmaOr(exprs)
@@ -198,6 +258,27 @@ func matchNames(pattern string, names []string) []string {
 		if ok, _ := path.Match(pattern, n); ok {
 			out = append(out, n)
 		}
+	}
+	return out
+}
+
+// mergeSigmaMaps overlays b on a: nested maps merge, anything else in b replaces a's value.
+func mergeSigmaMaps(a, b map[string]any) map[string]any {
+	if a == nil {
+		return b
+	}
+	out := make(map[string]any, len(a)+len(b))
+	for k, v := range a {
+		out[k] = v
+	}
+	for k, v := range b {
+		bm, bok := v.(map[string]any)
+		am, aok := out[k].(map[string]any)
+		if aok && bok {
+			out[k] = mergeSigmaMaps(am, bm)
+			continue
+		}
+		out[k] = v
 	}
 	return out
 }

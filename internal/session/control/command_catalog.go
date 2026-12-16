@@ -14,7 +14,7 @@ func (c *Controller) Commands() []command.Command {
 	if summary := c.CompositionSummary(); summary != nil && summary.ResourceMode == "live" {
 		b := c.CompositionBinding()
 		cmds, _ := command.LoadRoots(config.RootsForHome(c.PresetStore().Home).CommandRootsForRoot(c.workspaceRoot)...)
-		return compositionCommands(cmds, b.Resolved)
+		return compositionCommands(cmds, b)
 	}
 	if p := c.commands.Load(); p != nil {
 		return *p

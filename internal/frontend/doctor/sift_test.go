@@ -20,7 +20,7 @@ func TestCollectAndRenderSiftReport(t *testing.T) {
 		t.Fatalf("expected non-empty tool lists: %+v", rep)
 	}
 	text := RenderSiftText(rep)
-	for _, want := range []string{"sift-code security & network diagnostics", "egress_redaction:   always", "wyn-cmd triage CLIs", "system security & network CLIs"} {
+	for _, want := range []string{"sift-code security & network diagnostics", "egress_redaction:   always", "sqli scope:", "wyn-cmd triage CLIs", "system security & network CLIs"} {
 		if !strings.Contains(text, want) {
 			t.Errorf("RenderSiftText missing %q:\n%s", want, text)
 		}

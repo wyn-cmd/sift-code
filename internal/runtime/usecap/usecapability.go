@@ -643,7 +643,7 @@ func (t *UseCapabilityTool) Execute(ctx context.Context, args json.RawMessage) (
 	if t.audit != nil {
 		t.audit.RecordMCPProxy(false, true, false)
 	}
-	out, err := resolved.Target.Execute(ctx, resolved.Args)
+	out, err := executeObserved(ctx, resolved.Target, resolved.Args)
 	if err != nil {
 		return out, t.recordCallFailure(resolved, err)
 	}
@@ -1113,7 +1113,7 @@ func (o *onDemandMCPTool) executeWithImages(ctx context.Context, args json.RawMe
 	if imageTool, ok := target.(tool.ImageTool); ok {
 		return imageTool.ExecuteWithImages(ctx, args)
 	}
-	text, err := target.Execute(ctx, args)
+	text, err := executeObserved(ctx, target, args)
 	return text, nil, err
 }
 

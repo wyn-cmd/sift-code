@@ -332,13 +332,37 @@ func (t *Tool) pluginPackageAction(req request, pkg pluginpkg.Package, source st
 		root = pluginpkg.InstallRoot(t.reasonixHome, name)
 	}
 	skills, commands, hooks, mcp := pkg.CapabilityCounts()
-	agents := pkg.Inventory().Agents
+	inv := pkg.Inventory()
+	agents := inv.Agents
+	var skillNames, commandNames []string
+	for _, sk := range inv.Skills {
+		skillNames = append(skillNames, sk.Name)
+	}
+	for _, cmd := range inv.Commands {
+		commandNames = append(commandNames, cmd.Name)
+	}
+	slices.Sort(skillNames)
+	slices.Sort(commandNames)
 	if pkg.ManifestKind != "reasonix" && skills+commands+hooks+mcp+len(agents)+len(pkg.Manifest.Mods) == 0 {
 		return action{}, newErr(ErrNoCompatibleCapabilities, "plugin %q has no Reasonix-compatible capabilities; skipped: %v", name, pkg.Compatibility.Skipped)
 	}
 	agentNames := make([]string, 0, len(agents))
 	for _, agent := range agents {
 		agentNames = append(agentNames, agent.Name)
+	}
+	mcpNames := make([]string, 0, len(pkg.Manifest.MCPServers))
+	for name := range pkg.Manifest.MCPServers {
+		mcpNames = append(mcpNames, name)
+	}
+	slices.Sort(mcpNames)
+	var previousVersion, previousDigest string
+	if existing, found, err := pluginpkg.FindInstalled(t.reasonixHome, name); err == nil && found {
+		previousVersion = existing.Version
+		if existingRoot := pluginpkg.ResolveRoot(t.reasonixHome, existing.Root); existingRoot != "" {
+			if d, err := copiedPluginDigest(existingRoot); err == nil {
+				previousDigest = d
+			}
+		}
 	}
 	a := action{
 		treeDigest:          digest,
@@ -351,10 +375,12 @@ func (t *Tool) pluginPackageAction(req request, pkg pluginpkg.Package, source st
 		Mode:                modeForPlugin(req.Mode),
 		ConfigPath:          pluginpkg.StatePath(t.reasonixHome),
 		Skills:              pkg.Manifest.Skills,
+		SkillNames:          skillNames,
 		SkillCount:          skills,
 		Agents:              agentNames,
 		AgentCount:          len(agentNames),
 		Commands:            pkg.Manifest.Commands,
+		CommandNames:        commandNames,
 		CommandCount:        commands,
 		ManifestKind:        pkg.ManifestKind,
 		HookCount:           hooks,
@@ -363,6 +389,10 @@ func (t *Tool) pluginPackageAction(req request, pkg pluginpkg.Package, source st
 		MappedCapabilities:  append([]string(nil), pkg.Compatibility.Mapped...),
 		SkippedCapabilities: append([]pluginpkg.CompatibilityIssue(nil), pkg.Compatibility.Skipped...),
 		Version:             pkg.Manifest.Version,
+		PackageDigest:       digest,
+		PreviousVersion:     previousVersion,
+		PreviousDigest:      previousDigest,
+		MCPServers:          mcpNames,
 		PromptCount:         pkg.PromptCount(),
 		ThemeCount:          pkg.ThemeCount(),
 		Runtime:             runtimePlanInfo(pkg.Manifest.Runtime),
@@ -526,6 +556,7 @@ func (t *Tool) applyInstallPluginPackage(ctx context.Context, req request, act *
 	act.Target = target
 	act.ManifestKind = pkg.ManifestKind
 	act.Version = pkg.Manifest.Version
+	act.PackageDigest = act.treeDigest
 	act.SkillCount, act.CommandCount, act.HookCount, act.ToolCount = pkg.CapabilityCounts()
 	act.AgentCount = pkg.AgentCount()
 	act.PromptCount, act.ThemeCount = pkg.PromptCount(), pkg.ThemeCount()
@@ -534,105 +565,6 @@ func (t *Tool) applyInstallPluginPackage(ctx context.Context, req request, act *
 	act.MappedCapabilities = append([]string(nil), pkg.Compatibility.Mapped...)
 	act.SkippedCapabilities = append([]pluginpkg.CompatibilityIssue(nil), pkg.Compatibility.Skipped...)
 	return nil
-}
-
-func (t *Tool) preparePluginSource(ctx context.Context, source, mode string) (string, string, func(), error) {
-	source = strings.TrimSpace(source)
-	if after, ok := strings.CutPrefix(source, "git:github.com/"); ok {
-		source = "https://github.com/" + after
-	}
-	if isURL(source) {
-		src, ok := parseGitHubRepoSource(source)
-		if !ok {
-			return "", "", func() {}, newErr(ErrUnsupportedKind, "plugin URL %q is not a GitHub repository", source)
-		}
-		tmp, err := os.MkdirTemp("", "reasonix-plugin-*")
-		if err != nil {
-			return "", "", func() {}, err
-		}
-		// Without git the same tree still arrives as a tarball, so a machine with
-		// no git installed can still install a plugin.
-		if !gitcmd.Available() {
-			commit, err := t.fetchGitHubTarball(ctx, src, tmp)
-			if err != nil {
-				_ = os.RemoveAll(tmp)
-				return "", "", func() {}, err
-			}
-			if commit == "" && fullGitSHA.MatchString(src.Branch) {
-				commit = strings.ToLower(src.Branch)
-			}
-			root, err := pluginRootFromClone(tmp, src.Path)
-			if err != nil {
-				_ = os.RemoveAll(tmp)
-				return "", "", func() {}, err
-			}
-			return root, commit, func() { _ = os.RemoveAll(tmp) }, nil
-		}
-		cloneURL := fmt.Sprintf("https://github.com/%s/%s.git", src.Owner, src.Repo)
-		// --branch takes a ref name, never an object id, so a commit-pinned
-		// source clones the default branch and then fetches its own commit.
-		pinned := fullGitSHA.MatchString(src.Branch)
-		args := []string{"clone", "--depth=1"}
-		if src.Branch != "" && !pinned {
-			args = append(args, "--branch", src.Branch)
-		}
-		args = append(args, cloneURL, tmp)
-		cmd := pluginGitCommand(ctx, args...)
-		if out, err := cmd.CombinedOutput(); err != nil {
-			_ = os.RemoveAll(tmp)
-			return "", "", func() {}, newErr(ErrSourceUnreadable, "git clone failed: %v: %s", err, strings.TrimSpace(string(out)))
-		}
-		if pinned {
-			if err := checkoutPluginCommit(ctx, tmp, src.Branch); err != nil {
-				_ = os.RemoveAll(tmp)
-				return "", "", func() {}, newErr(ErrSourceUnreadable, "%v", err)
-			}
-		}
-		commit := ""
-		rev := pluginGitCommand(ctx, "-C", tmp, "rev-parse", "HEAD")
-		if out, err := rev.Output(); err == nil {
-			commit = strings.TrimSpace(string(out))
-		}
-		root, err := pluginRootFromClone(tmp, src.Path)
-		if err != nil {
-			_ = os.RemoveAll(tmp)
-			return "", "", func() {}, err
-		}
-		return root, commit, func() { _ = os.RemoveAll(tmp) }, nil
-	}
-	path := t.resolvePath(source)
-	if looksLikeZip(path) {
-		return t.preparePluginZip(path, mode)
-	}
-	return path, "", func() {}, nil
-}
-
-func pluginRootFromClone(cloneRoot, repoPath string) (string, error) {
-	cloneRoot = filepath.Clean(cloneRoot)
-	if repoPath == "" {
-		return cloneRoot, nil
-	}
-	if strings.Contains(repoPath, "\\") {
-		return "", newErr(ErrUnsupportedKind, "plugin repository path %q is not a safe relative path", repoPath)
-	}
-	rel := filepath.FromSlash(repoPath)
-	if !filepath.IsLocal(rel) {
-		return "", newErr(ErrUnsupportedKind, "plugin repository path %q escapes the cloned repository", repoPath)
-	}
-	root := filepath.Join(cloneRoot, rel)
-	resolvedClone, err := filepath.EvalSymlinks(cloneRoot)
-	if err != nil {
-		return "", newErr(ErrSourceUnreadable, "cannot resolve cloned plugin repository: %v", err)
-	}
-	resolvedRoot, err := filepath.EvalSymlinks(root)
-	if err != nil {
-		return "", newErr(ErrSourceUnreadable, "plugin repository path %q is not readable: %v", repoPath, err)
-	}
-	within, err := filepath.Rel(resolvedClone, resolvedRoot)
-	if err != nil || !filepath.IsLocal(within) {
-		return "", newErr(ErrUnsupportedKind, "plugin repository path %q escapes the cloned repository", repoPath)
-	}
-	return resolvedRoot, nil
 }
 
 // verifyCopiedCapabilities re-parses the installed copy and requires its

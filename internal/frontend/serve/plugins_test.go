@@ -126,6 +126,15 @@ func TestPluginPlanWritesNothing(t *testing.T) {
 	if act["riskLevel"] == nil || act["riskLevel"] == "" {
 		t.Fatalf("action = %v, want a risk level", act)
 	}
+	if body["contentDigest"] == nil || body["contentDigest"] == "" || act["packageDigest"] == nil || act["packageDigest"] == "" {
+		t.Fatalf("plan digest missing: plan=%v action=%v", body["contentDigest"], act["packageDigest"])
+	}
+	if skills, _ := act["skillNames"].([]any); len(skills) != 1 || skills[0] != "greet" {
+		t.Fatalf("action skillNames = %v, want greet", act["skillNames"])
+	}
+	if servers, _ := act["mcpServers"].([]any); len(servers) != 1 || servers[0] != "docs" {
+		t.Fatalf("action mcpServers = %v, want docs", act["mcpServers"])
+	}
 	if _, err := os.Stat(pluginpkg.InstallRoot(home, "demo")); !os.IsNotExist(err) {
 		t.Fatalf("plan wrote an install root: %v", err)
 	}

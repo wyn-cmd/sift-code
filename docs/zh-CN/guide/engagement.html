@@ -72,6 +72,7 @@
             <li><a href="./tools-active.html">主动工具</a></li>
             <li><a href="./engagement.html" aria-current="page">授权与报告</a></li>
             <li><a href="./skills.html">技能</a></li>
+            <li><a href="./plugins.html">插件包与扩展</a></li>
             <li><a href="./cli.html">命令行与命令</a></li>
           </ul>
         </div>
@@ -79,6 +80,8 @@
           <h4>指南</h4>
           <ul>
             <li><a href="./workflows.html">工作流程</a></li>
+            <li><a href="./goals.html">目标与任务合约</a></li>
+            <li><a href="./scheduling.html">计划运行</a></li>
             <li><a href="./safety.html">安全模型</a></li>
             <li><a href="./configuration.html">配置与集成</a></li>
           </ul>
@@ -106,7 +109,7 @@
 <ul><li><strong>已记录的授权。</strong> 必须先记录 <code>reference</code> 与 <code>authorised_by</code>，或 <code>self_owned</code>。参见<a href="#required-authorisation">记录授权</a>。</li><li><strong>范围列表。</strong> <code>sift.engagement.scope</code> 是所有主动扫描器共用的一份列表；<code>sift.nuclei.scope</code> 与 <code>sift.nmap.scope</code> 只为单个扫描器增加目标。它们接受主机名、<code>*.domain</code>、IP 或 CIDR。被覆盖的目标无需询问即可运行。回环、未指定、组播以及链路本地（云元数据）地址始终被拒绝。</li><li><strong>按扫描器区分的审批卡片。</strong> 列表之外的目标每次都会询问真人，任何审批模式都不能代答。你可以选择允许一次、本会话允许或始终允许。对一个扫描器的许可不会覆盖另一个，所以为 Nuclei 放行某主机，并不等于允许对它运行 nmap。</li><li><strong>测试时间窗口。</strong> 设置了 <code>window_start</code> 或 <code>window_end</code> 后，该时段之外的主动扫描会被拒绝。无法解析的窗口会拒绝扫描，而不是放行。</li><li><strong>主机网络选择加入。</strong> <code>nmap_scan</code> 还需要执行 <code>sift-code nmap network on</code>。参见 <a href="./tools-active.html#nmap_scan"><code>nmap_scan</code></a>。</li><li><strong>账本。</strong> 如果主机无法记录一项授权决定，它本来会放行的操作就会被拒绝。</li></ul>
 <h3 id="engagement-settings">项目设置<a class="anchor" href="#engagement-settings" aria-hidden="true" tabindex="-1">#</a></h3>
 <p>这些设置位于用户 <code>config.toml</code> 的 <code>[sift.engagement]</code> 下。用 <code>sift-code engagement set KEY VALUE</code> 设置，用 <code>clear KEY</code> 删除。</p>
-<div class="table-wrap"><table><thead><tr><th>键</th><th>作用</th></tr></thead><tbody><tr><td><code>name</code>、<code>client</code>、<code>reference</code>、<code>authorised_by</code>、<code>tester</code></td><td>印在报告封面及其范围与授权章节中。主动扫描前必须有 <code>reference</code> 与 <code>authorised_by</code>，除非 <code>self_owned</code> 为 true；其余不做强制检查。</td></tr><tr><td><code>window_start</code>、<code>window_end</code></td><td>强制执行。可用 RFC 3339 时间，或按本机时区解释的 <code>YYYY-MM-DD</code> 日期；结束日期算到当天结束。两端可只设其一。</td></tr><tr><td><code>self_owned</code></td><td>你声明目标属于你自己，以代替编号与授权人。取值 <code>true</code> 或 <code>false</code>；用 <code>sift-code engagement set self_owned true</code> 设置。不会放宽范围。</td></tr><tr><td><code>scope</code></td><td>所有主动扫描器无需询问即可访问的目标。用 <code>sift-code engagement scope list|add|remove</code> 编辑。条目格式与单个扫描器自己的列表相同；Nornir 仍保留独立的列表。</td></tr><tr><td><code>report_template</code></td><td>调用未指定模板时 <code>pentest_report</code> 使用的视觉模板。参见<a href="#templates">报告模板</a>。</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>键</th><th>作用</th></tr></thead><tbody><tr><td><code>name</code>、<code>client</code>、<code>reference</code>、<code>authorised_by</code>、<code>tester</code></td><td>印在报告封面及其范围与授权章节中。主动扫描前必须有 <code>reference</code> 与 <code>authorised_by</code>，除非 <code>self_owned</code> 为 true；其余不做强制检查。</td></tr><tr><td><code>window_start</code>、<code>window_end</code></td><td>强制执行。可用 RFC 3339 时间，或按本机时区解释的 <code>YYYY-MM-DD</code> 日期；结束日期算到当天结束。两端可只设其一。</td></tr><tr><td><code>self_owned</code></td><td>你声明目标属于你自己，以代替编号与授权人。取值 <code>true</code> 或 <code>false</code>；用 <code>sift-code engagement set self_owned true</code> 设置。不会放宽范围。</td></tr><tr><td><code>scope</code></td><td>所有主动扫描器无需询问即可访问的目标。用 <code>sift-code engagement scope list|add|remove</code> 编辑。条目格式与单个扫描器自己的列表相同；Nornir 仍保留独立的列表。</td></tr><tr><td><code>max_per_target</code></td><td>同一目标上最多可同时运行的主动扫描数，对所有扫描器和所有智能体合计。取 1 到 16 的整数，默认为 2。目标按地址计数，因此同一台机器的两个名称共用一个计数。超出上限的扫描会立即被拒绝，不会再询问你，并且会告知模型原因；该拒绝在账本中记为 <code>target-busy</code>。用 <code>sift-code engagement set max_per_target 4</code> 调高；<code>sift-code engagement clear max_per_target</code> 恢复默认值。<code>sift-code engagement status</code> 与 <code>sift-code doctor sift</code> 会显示当前上限。</td></tr><tr><td><code>report_template</code></td><td>调用未指定模板时 <code>pentest_report</code> 使用的视觉模板。参见<a href="#templates">报告模板</a>。</td></tr><tr><td><code>report_colour</code>、<code>report_font</code>、<code>report_logo</code>、<code>report_sections</code></td><td>在模板之上为报告加上品牌。参见<a href="#branding">为报告加上品牌</a>。</td></tr></tbody></table></div>
 <div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code engagement set client &quot;Example Pte Ltd&quot;
 sift-code engagement set authorised_by &quot;J. Tan, CISO&quot;
 sift-code engagement set tester &quot;A. Lim&quot;
@@ -122,11 +125,16 @@ sift-code engagement note &quot;客户已电话同意加入 api.example.com&quot
 <p>子智能体使用同一份记录（它就是你的用户配置），但并不因此获得任何权限：子智能体没有人可以批准范围外的目标，所以会被拒绝，也无法修改记录。正在等待你的子智能体可以向你显示表单，由你来填写。在 Linux 上，shell 沙箱会阻止模型的 shell 写入你的用户配置；Windows 只有在你开启写入受限令牌时才有此限制，因此在 Windows 上请把表单和命令行当作唯一可信的途径。</p>
 <p>此前在没有任何记录的情况下运行 Nuclei 或 nmap 的安装，在本版本之后会被拒绝，直到使用上述三种方式之一。</p>
 <h2 id="ledger">项目账本<a class="anchor" href="#ledger" aria-hidden="true" tabindex="-1">#</a></h2>
-<p>主机把每一条事实以一行追加到工作区的 <code>.sift/engagement/ledger.jsonl</code>。每条记录都带有前一条记录的哈希，所以被修改、删除或调换顺序的记录会让哈希链断裂。</p>
+<p>主机把每一条事实以一行追加到工作区的 <code>.sift/engagement/ledger.jsonl</code>。每条记录都带有前一条记录的哈希，所以被修改、删除或调换顺序的记录会让哈希链断裂。工具调用、授权决定与保存文件的记录还会写明发起调用的智能体：<code>root</code> 或 <code>subagent:&lt;深度&gt;</code>，它同样在哈希之内，因此标签也无法被改写。没有标签的记录写于此功能之前，或来自智能体之外的调用。</p>
 <div class="table-wrap"><table><thead><tr><th>类型</th><th>记录内容</th></tr></thead><tbody><tr><td><code>tool</code></td><td>每一次 sift 工具调用：工具、目标、参数的哈希、结果与耗时。URL 中的凭据在写入前会被移除。</td></tr><tr><td><code>auth</code></td><td>每一个主动扫描授权决定：在范围内、已批准、已拒绝、被拒绝执行，或在测试窗口之外。</td></tr><tr><td><code>artifact</code></td><td>主机保存的每个文件（例如扫描结果或报告）及其 SHA-256。</td></tr><tr><td><code>note</code></td><td>你用 <code>sift-code engagement note</code> 添加的内容（最多 500 个字符），标明为测试人员自己的话。</td></tr></tbody></table></div>
 <div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code engagement log 20                 # 最近 20 条记录
 sift-code engagement verify                 # 重新推导哈希链
-sift-code engagement verify &lt;CHAIN-HEAD&gt;    # 同时与你先前保存的链头比对</code></pre></div>
+sift-code engagement verify &lt;CHAIN-HEAD&gt;    # 同时与你先前保存的链头比对
+sift-code engagement key status             # 账本密钥的位置，以及主机最后写入的内容
+sift-code engagement key export &gt; key.txt   # 把密钥备份到只有你能读取的地方
+sift-code engagement key import key.txt     # 恢复密钥（--force 会替换已有密钥）
+sift-code engagement key forget             # 在你有意重置本工作区账本之后使用</code></pre></div>
+<p>一台机器上的第一条账本记录会在状态目录（<code>engagement/ledger.key</code>，权限 0600）中生成一个随机的 256 位密钥，位于所有工作区之外。此后每条记录都带有其哈希的 HMAC。没有密钥，能写入工作区的人就无法在重写文件、重新计算哈希之后仍让 MAC 通过校验。主机还在密钥旁为每个工作区保存它最后写入的那条记录，所以被截断或被剥掉 MAC 的账本将不再与之相符。状态目录在沙箱的禁止读取名单上，因此模型运行的命令读不到密钥。</p>
 <p>账本涵盖 sift 工具。通过通用 shell 工具运行的命令不在其中，所以报告也不会声称做过它们；条目也不会说明调用来自根智能体还是子智能体。</p>
 <section class="ref-entry">
 <h3 id="engagement_log"><code>engagement_log</code> <span class="ref-badges"><span class="pill pill-teal">只读</span></span><a class="anchor" href="#engagement_log" aria-hidden="true" tabindex="-1">#</a></h3>
@@ -189,6 +197,18 @@ sift-code engagement verify &lt;CHAIN-HEAD&gt;    # 同时与你先前保存的�
 <p>模板决定 DOCX、ODT 与 PDF 输出的视觉设计。可用 <code>template</code> 参数选择，用 <code>sift-code engagement set report_template NAME</code> 设置默认值，或用 <code>sift-code engagement templates</code> 列出所有模板。未选择时使用 <code>classic</code>。未知名称会被拒绝。</p>
 <div class="table-wrap"><table><thead><tr><th>模板</th><th>外观</th></tr></thead><tbody><tr><td><code>classic</code></td><td>深蓝色标题，章节标题下有一条细线；封面素雅正式。默认模板。</td></tr><tr><td><code>modern</code></td><td>青绿与琥珀配色，封面有一条色带，每个章节标题旁有一道竖条。</td></tr><tr><td><code>midnight</code></td><td>深色封面面板，天蓝色点缀，衬线体章节标题，旁有竖条。</td></tr><tr><td><code>mono</code></td><td>纯灰度，黑白打印效果好；严重程度靠深浅与文字标签区分。</td></tr></tbody></table></div>
 <p>表格采用隔行底纹；除 <code>mono</code> 外，所有模板中的严重程度单元格都按级别着色。</p>
+<h3 id="branding">为报告加上品牌<a class="anchor" href="#branding" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>四个仅限用户的设置，可在模板之上为报告加上品牌。用 <code>sift-code engagement set KEY VALUE</code> 设置。无法使用的值在设置时就会被拒绝。若已保存的值之后失效（例如 logo 文件被移走），报告仍会生成，工具结果会说明哪些设置没有生效。</p>
+<div class="table-wrap"><table><thead><tr><th>键</th><th>作用</th></tr></thead><tbody><tr><td><code>report_colour</code></td><td>六位十六进制数，例如 <code>0F766E</code>。替换模板在封面、标题和表头上的主色。封面文字会在白色与近黑色之间切换，以便在该颜色上保持可读。</td></tr><tr><td><code>report_font</code></td><td>DOCX 与 ODT 正文和标题所用的字体族名称。读者的机器必须装有该字体，否则文字处理软件会换用其他字体。PDF 输出始终使用内嵌字体。</td></tr><tr><td><code>report_logo</code></td><td>PNG 或 JPEG 的绝对路径，不超过 1 MB，每边 16 至 2000 像素。它位于封面顶部，缩放到约 5 × 2 厘米以内。每次生成报告时都会读取该文件，所以请勿移动它。PDF 输出会把透明部分铺在白色上，因此在 <code>modern</code> 与 <code>midnight</code> 封面上，白底 logo 会显示为白色方块；请改用 <code>classic</code>，或使用适合深色背景的 logo。</td></tr><tr><td><code>report_sections</code></td><td>主要章节的顺序，以逗号分隔，取值为 <code>summary</code>、<code>scope</code>、<code>methodology</code>、<code>findings</code>、<code>closing</code>。章节按你给出的顺序编号；未列出的按默认顺序排在后面。文档控制与目录始终在最前，附录与完整性声明始终在最后。</td></tr></tbody></table></div>
+<h3 id="signing">为报告签名<a class="anchor" href="#signing" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>签名让读者能够核对：报告就是你签发的那份文件，之后没有被修改。签名由你在命令行中完成。模型可调用的工具都无法签名，签名密钥也放在沙箱读取不到的状态目录中。</p>
+<div class="code-block"><pre><code>sift-code engagement sign REPORT.pdf             # 在旁边生成 REPORT.pdf.sift-sig.json
+sift-code engagement key public                  # 提供给读者的公钥
+sift-code engagement verify-report REPORT.pdf --pubkey KEY   # 读者运行的命令
+sift-code engagement key export --signing &gt; signing.txt     # 备份签名密钥
+sift-code engagement key import signing.txt --signing       # 恢复（--force 会替换已有密钥）</code></pre></div>
+<p>第一次 <code>sign</code> 或 <code>key public</code> 会在状态目录中创建一个 Ed25519 密钥（<code>engagement/report-signing.key</code>，权限 0600），与账本密钥分开，所以核对报告的读者无需接触账本密钥。签名文件记录报告的 SHA-256 与大小、时间、<code>tester</code> 设置、当时的账本链头以及密钥 ID。账本无法通过校验时拒绝签名，每次签名都会在账本中留下一条备注。</p>
+<p><code>verify-report</code> 只信任两种密钥：你用 <code>--pubkey</code> 提供的（64 个十六进制字符，或装有它们的文件），或本机自己的签名密钥。签名文件里带的密钥并不能证明签名者是谁，所以请通过与报告不同的渠道把公钥交给读者。</p>
 <section class="ref-entry">
 <h3 id="report_export"><code>report_export</code> <span class="ref-badges"><span class="pill pill-sky">写入文件</span></span><a class="anchor" href="#report_export" aria-hidden="true" tabindex="-1">#</a></h3>
 <p class="ref-summary">把发现写成 SARIF 2.1.0 和/或 Markdown，校验 CWE 与 ATT&amp;CK 编号并为证据计算哈希。</p>
@@ -225,7 +245,7 @@ sift-code engagement verify &lt;CHAIN-HEAD&gt;    # 同时与你先前保存的�
 <p>输入 <code>/pentest-report</code> 会启动一份引导式流程。它会逐个询问缺少的项目信息，询问你想要的格式与模板，读取账本与已保存的扫描文件，整理发现、撰写叙述，然后调用 <code>pentest_report</code>。</p>
 <p>这是仅限用户的命令。模型在技能列表中看不到它，也无法启动它，所以只有你输入时才会运行。你仍然可以直接用自然语言要求模型出报告；相关指引也内置在工具与 <code>builtin:sec-active</code> 的角色设定中。</p>
 <h2 id="limits">注意事项<a class="anchor" href="#limits" aria-hidden="true" tabindex="-1">#</a></h2>
-<ul><li><strong>账本没有签名。</strong> 哈希链能暴露被修改、删除或调换顺序的记录，但无法阻止拥有工作区写权限的人重写整个文件并重新计算所有哈希。每份报告都会印出链头；请把报告（或仅这个链头）放在对方改不到的地方，然后运行 <code>sift-code engagement verify CHAIN-HEAD</code>。</li><li><strong>文件格式。</strong> DOCX 与 ODT 在测试中检查了 XML 是否良构以及包结构。WordCraft 的校验器通过了 DOCX 文件，两种格式的每个模板也都用 WordCraft 渲染检查过。依赖版式之前，请先用你自己的文字处理软件打开一次。</li><li><strong>默认格式。</strong> 用户没有指定时，报告写成 DOCX 与 PDF。</li><li><strong>Windows。</strong> 主动扫描器不支持 Windows，因此那里没有可供出报告的主动账本。</li></ul>
+<ul><li><strong>密钥保护账本不受工作区影响，而不是不受你影响。</strong> 持有密钥或能写入你状态目录的人，可以写出能通过校验的记录。请用 <code>sift-code engagement key export</code> 备份密钥：若丢失，较早的记录会显示为已加密钥但无法校验。在启用密钥之前写成的账本，或在没有密钥目录的机器上写成的账本，只有哈希链而没有密钥，并会如实说明。每份报告都会印出链头和密钥状态；请把报告（或仅这个链头）放在攻击者改不到的地方，然后运行 <code>sift-code engagement verify CHAIN-HEAD</code>。在 Windows 上，状态目录仅受你账户的文件权限保护，而不受沙箱保护。</li><li><strong>签名是分离式的。</strong> 报告签名是单独的 <code>.sift-sig.json</code> 文件中的 Ed25519 签名，而不是嵌在 PDF 或 Word 文件内的数字签名，所以 Acrobat 和 Word 不会显示它。它证明某个密钥的持有者签署了这份确切的文件，但不证明该密钥属于谁。若签名密钥丢失，就无法再用同一密钥签署新报告，所以请导出备份。</li><li><strong>品牌设置的限制。</strong> logo 仅支持 PNG 或 JPEG，不支持 SVG。与模板其他颜色冲突的颜色仍会照原样应用，签发报告前请先检查封面。</li><li><strong>文件格式。</strong> DOCX 与 ODT 在测试中检查了 XML 是否良构以及包结构。WordCraft 的校验器通过了 DOCX 文件，两种格式的每个模板也都用 WordCraft 渲染检查过。依赖版式之前，请先用你自己的文字处理软件打开一次。</li><li><strong>默认格式。</strong> 用户没有指定时，报告写成 DOCX 与 PDF。</li><li><strong>Windows。</strong> 主动扫描器不支持 Windows，因此那里没有可供出报告的主动账本。</li></ul>
       </article>
       <nav class="guide-pager" aria-label="上一页 / 下一页">
         <a class="pager-prev" href="./tools-active.html"><small>← 上一页</small><strong>主动工具</strong></a>
@@ -244,6 +264,8 @@ sift-code engagement verify &lt;CHAIN-HEAD&gt;    # 同时与你先前保存的�
           <li><a class="toc-h2" href="#reporting">报告</a></li>
           <li><a class="toc-h3" href="#pentest_report">pentest_report</a></li>
           <li><a class="toc-h3" href="#templates">报告模板</a></li>
+          <li><a class="toc-h3" href="#branding">为报告加上品牌</a></li>
+          <li><a class="toc-h3" href="#signing">为报告签名</a></li>
           <li><a class="toc-h3" href="#report_export">report_export</a></li>
           <li><a class="toc-h3" href="#pentest-report-command">/pentest-report 命令</a></li>
           <li><a class="toc-h2" href="#limits">注意事项</a></li>

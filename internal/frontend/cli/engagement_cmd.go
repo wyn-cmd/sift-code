@@ -4,19 +4,25 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 
+	"reasonix/internal/assembly/boot"
 	"reasonix/internal/contract/config"
 	"reasonix/internal/tools/sift"
 )
 
-const engagementUsage = "usage: sift-code engagement <status|set KEY VALUE|clear KEY|scope list|add ENTRY...|remove ENTRY...|note TEXT|log [N]|verify [CHAIN-HEAD]>\nkeys: name, client, reference, authorised_by, tester, window_start, window_end, report_template, self_owned (true|false)\n       scope       targets every active scanner may reach without asking\n       templates   list the report templates"
+const engagementUsage = "usage: sift-code engagement <status|set KEY VALUE|clear KEY|scope list|add ENTRY...|remove ENTRY...|note TEXT|log [N]|verify [CHAIN-HEAD]|key status|public|export|import [FILE] [--force] [--signing]|forget|sign FILE|verify-report FILE [--pubkey KEY]>\nkeys: name, client, reference, authorised_by, tester, window_start, window_end, report_template, self_owned (true|false)\n       max_per_target (1 to 16; active scans against one target at once, default 2)\n       report_colour (six hex digits), report_font (a family name), report_logo (a PNG or JPEG path), report_sections (summary, scope, methodology, findings, closing in the order wanted)\n       scope       targets every active scanner may reach without asking\n       templates   list the report templates"
 
 // engagementCommand manages the authorised test an active scan is checked
 // against, & reads the ledger the host keeps of it. Settings live in the user's
 // own config, which no project file can change.
 func engagementCommand(args []string, stdout, stderr io.Writer) int {
+	if root, err := os.Getwd(); err == nil {
+		sift.UseLedgerKeyDir(root, config.EngagementDir())
+	}
 	if len(args) == 0 {
 		fmt.Fprintln(stderr, engagementUsage)
 		return 2
@@ -67,6 +73,12 @@ func engagementCommand(args []string, stdout, stderr io.Writer) int {
 			}
 		}
 		return engagementLog(limit, stdout, stderr)
+	case "key":
+		return engagementKey(args[1:], os.Stdin, stdout, stderr)
+	case "sign":
+		return engagementSign(args[1:], stdout, stderr)
+	case "verify-report":
+		return engagementVerifyReport(args[1:], stdout, stderr)
 	case "verify":
 		if len(args) > 2 {
 			fmt.Fprintln(stderr, engagementUsage)
@@ -83,8 +95,11 @@ func engagementSet(key, value string, stdout, stderr io.Writer) int {
 	defer unlock()
 	path := config.UserConfigPath()
 	cfg := config.LoadForEdit(path)
-	if key == "self_owned" {
+	switch key {
+	case "self_owned":
 		return setSelfOwned(cfg, path, value, stdout, stderr)
+	case "max_per_target":
+		return setMaxPerTarget(cfg, path, value, stdout, stderr)
 	}
 	field := cfg.Sift.Engagement.Field(key)
 	if field == nil {
@@ -94,6 +109,21 @@ func engagementSet(key, value string, stdout, stderr io.Writer) int {
 	if value != "" && (key == "window_start" || key == "window_end") {
 		if _, err := sift.ParseWindowTime(value, key == "window_end"); err != nil {
 			fmt.Fprintln(stderr, "engagement:", key+":", err)
+			return 2
+		}
+	}
+	if strings.HasPrefix(key, "report_") && key != "report_template" {
+		value = strings.TrimSpace(value)
+		if key == "report_logo" && value != "" {
+			abs, err := filepath.Abs(value)
+			if err != nil {
+				fmt.Fprintln(stderr, "engagement:", err)
+				return 2
+			}
+			value = abs
+		}
+		if err := sift.CheckReportBrand(key, value); err != nil {
+			fmt.Fprintln(stderr, "engagement:", err)
 			return 2
 		}
 	}
@@ -138,10 +168,28 @@ func setSelfOwned(cfg *config.Config, path, value string, stdout, stderr io.Writ
 	return 0
 }
 
+// setMaxPerTarget stores the limit on active scans against one target at once; clearing it restores the default.
+func setMaxPerTarget(cfg *config.Config, path, value string, stdout, stderr io.Writer) int {
+	n := 0
+	if v := strings.TrimSpace(value); v != "" {
+		parsed, err := strconv.Atoi(v)
+		if err != nil || parsed < 1 || parsed > sift.MaxTargetCap {
+			fmt.Fprintf(stderr, "engagement: max_per_target is a whole number from 1 to %d, got %q (clear it for the default of %d)\n", sift.MaxTargetCap, v, sift.DefaultTargetCap)
+			return 2
+		}
+		n = parsed
+	}
+	cfg.Sift.Engagement.MaxPerTarget = n
+	if err := cfg.SaveTo(path); err != nil {
+		fmt.Fprintln(stderr, "engagement:", err)
+		return 1
+	}
+	fmt.Fprintf(stdout, "%s (%s)\n", engagementSettings(cfg.Sift.Engagement).CapStatus(), path)
+	return 0
+}
+
 func engagementSettings(e config.EngagementConfig) sift.EngagementSettings {
-	return sift.EngagementSettings{Name: e.Name, Client: e.Client, Reference: e.Reference, AuthorisedBy: e.AuthorisedBy,
-		Tester: e.Tester, WindowStart: e.WindowStart, WindowEnd: e.WindowEnd, ReportTemplate: e.ReportTemplate,
-		SelfOwned: e.SelfOwned, Scope: e.Scope}
+	return boot.EngagementSettingsFrom(e)
 }
 
 func engagementStatus(stdout io.Writer) int {
@@ -175,11 +223,15 @@ func renderEngagementStatus(s config.SiftConfig, root string, now time.Time) str
 	default:
 		b.WriteString("window: open now\n")
 	}
-	fmt.Fprintf(&b, "scope: shared %d entries, nuclei %d, nmap %d (anything else asks a person each time)\n", len(e.Scope), len(s.Nuclei.Scope), len(s.Nmap.Scope))
+	fmt.Fprintf(&b, "scope: shared %d entries, nuclei %d, nmap %d, sqli %d, zap %d, netprobe %d, cloud %d (anything else asks a person each time)\n", len(e.Scope), len(s.Nuclei.Scope), len(s.Nmap.Scope), len(s.Sqli.Scope), len(s.Zap.Scope), len(s.NetProbe.Scope), len(s.Cloud.Scope))
+	fmt.Fprintf(&b, "concurrency: %s\n", engagementSettings(e).CapStatus())
 	if entries, check, err := sift.ReadLedger(root); err == nil {
 		state := "intact"
 		if !check.Intact() {
 			state = "BROKEN at entry " + fmt.Sprint(check.BrokenAt)
+		}
+		if check.Intact() {
+			state += "; " + check.KeyState()
 		}
 		fmt.Fprintf(&b, "ledger: %d entries in %s, %s\n", len(entries), sift.LedgerRel, state)
 	}
@@ -196,7 +248,7 @@ func engagementVerify(args []string, stdout, stderr io.Writer) int {
 		return 1
 	}
 	if check.Intact() {
-		fmt.Fprintf(stdout, "ledger: %d entries, chain intact, head %s\n", len(entries), check.Head)
+		fmt.Fprintf(stdout, "ledger: %d entries, chain intact, head %s\n%s\n", len(entries), check.Head, check.KeyState())
 	} else {
 		fmt.Fprintf(stdout, "ledger: BROKEN at entry %d: %s\n", check.BrokenAt, check.Problem)
 		return 1

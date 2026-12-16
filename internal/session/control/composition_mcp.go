@@ -22,7 +22,7 @@ func (c *Controller) pinnedMCPEntry(live config.PluginEntry) (config.PluginEntry
 		if err != nil {
 			return live, err
 		}
-		if owner, owned := cfg.PluginPackageOwner(live.Name); owned && !binding.Resolved.Extensions.Allows(owner) {
+		if owner, owned := cfg.PluginPackageOwner(live.Name); owned && !compositionAllowsPlugin(binding, owner) {
 			return live, fmt.Errorf("%w: MCP extension %s is outside this composition", agentcomposition.ErrLocked, owner)
 		}
 		return applyLiveMCPParameters(live, binding.Resolved.MCP)

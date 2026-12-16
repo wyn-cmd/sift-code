@@ -12,7 +12,6 @@ package control
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"log/slog"
 	"os"
@@ -217,20 +216,6 @@ type approvalReply struct {
 	persist bool // true = write "always allow" rule to config
 }
 
-type pendingApproval struct {
-	id           string
-	tool         string
-	subject      string
-	reason       string
-	rawInput     json.RawMessage
-	fresh        bool
-	requireHuman bool
-	autoDrain    bool
-	kind         string // tool | plan | recovery; empty = tool
-	recovery     *event.RecoveryApproval
-	reply        chan approvalReply
-}
-
 type plannerSessionResetter interface {
 	ResetPlannerSession()
 }
@@ -313,6 +298,8 @@ type Options struct {
 	// QuoteContext is the same live pricing projection used by the assembled sink.
 	QuoteContext *event.QuoteContext
 	Policy       permission.Policy
+	// CompactMode is the configured automatic maintenance mode ("fixed" or "auto").
+	CompactMode string
 	// SubagentGate is the shared gate every headless-only sub-agent surface
 	// reads; nil disables gating there. The approval-mode setters Update it so
 	// a runtime switch reaches sub-agents, not only the executor's own gate.
@@ -528,6 +515,7 @@ func New(opts Options) *Controller {
 	c.initRecoveryGate(opts.RecoveryReviewer, opts.RecoveryHeadless)
 	c.observeJobs(opts.TaskStore)
 	c.bindObserve()
+	c.syncCompactAdaptive()
 	return c
 }
 

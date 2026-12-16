@@ -251,6 +251,7 @@ func (pb *pdfBuilder) cover(d *reportDoc) {
 	default:
 		pb.y = pdfPageH - 200
 	}
+	pb.logo(pdfMargin, pdfPageH-pdfMargin)
 	for _, line := range pb.bold.wrap(d.Title, 28, pdfTextW) {
 		pb.text(pb.bold, 28, pdfMargin, pb.y, titleColour, line)
 		pb.y -= 34
@@ -552,10 +553,15 @@ func (pb *pdfBuilder) assemble(d *reportDoc) ([]byte, error) {
 			return nil, err
 		}
 	}
+	imgID := pageBase + 2*len(pb.pages)
+	xobj := ""
+	if d.Logo != nil {
+		xobj = fmt.Sprintf(" /XObject << /Im1 %d 0 R >>", imgID)
+	}
 	for i, pg := range pb.pages {
 		pid, cid := pageBase+2*i, pageBase+2*i+1
 		kids = append(kids, fmt.Sprintf("%d 0 R", pid))
-		o.obj(pid, fmt.Sprintf("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %.2f %.2f] /Resources << /Font << %s >> >> /Contents %d 0 R >>", pdfPageW, pdfPageH, strings.Join(fontRes, " "), cid))
+		o.obj(pid, fmt.Sprintf("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %.2f %.2f] /Resources << /Font << %s >>%s >> /Contents %d 0 R >>", pdfPageW, pdfPageH, strings.Join(fontRes, " "), xobj, cid))
 		if err := o.stream(cid, "", pg.Bytes()); err != nil {
 			return nil, err
 		}
@@ -564,6 +570,16 @@ func (pb *pdfBuilder) assemble(d *reportDoc) ([]byte, error) {
 	o.obj(2, fmt.Sprintf("<< /Type /Pages /Kids [%s] /Count %d >>", strings.Join(kids, " "), len(kids)))
 	o.obj(3, fmt.Sprintf("<< /Title %s /Producer (sift-code) /CreationDate (D:%sZ) >>", pdfString(d.Title), d.Created.UTC().Format("20060102150405")))
 	last := pageBase + 2*len(pb.pages) - 1
+	if d.Logo != nil {
+		pix, err := d.Logo.rgb()
+		if err != nil {
+			return nil, err
+		}
+		if err := o.stream(imgID, fmt.Sprintf("/Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceRGB /BitsPerComponent 8", d.Logo.W, d.Logo.H), pix); err != nil {
+			return nil, err
+		}
+		last = imgID
+	}
 	xref := o.buf.Len()
 	fmt.Fprintf(&o.buf, "xref\n0 %d\n0000000000 65535 f \n", last+1)
 	for id := 1; id <= last; id++ {

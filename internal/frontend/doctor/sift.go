@@ -22,16 +22,22 @@ type SiftReport struct {
 	RedactEmails     bool                      `json:"redact_emails"`
 	WynCmdTools      []sift.ExternalToolStatus `json:"wyn_cmd_tools"`
 	SystemTools      []sift.ExternalToolStatus `json:"system_tools"`
+	GhidraHeadless   string                    `json:"ghidra_headless,omitempty"`
 	SSHConfigExists  bool                      `json:"ssh_config_exists"`
 	SuzieQ           SuzieQStatus              `json:"suzieq"`
 	ReadOnlyMCP      []string                  `json:"read_only_mcp"`
 	Batfish          BatfishSettings           `json:"batfish"`
 	Nuclei           NucleiSettings            `json:"nuclei"`
 	Nmap             NmapSettings              `json:"nmap"`
+	Sqli             SqliSettings              `json:"sqli"`
+	Zap              ZapSettings               `json:"zap"`
+	NetProbe         NetProbeSettings          `json:"netprobe"`
 	Engagement       EngagementStatus          `json:"engagement"`
 	Nornir           NornirSettings            `json:"nornir"`
 	Intel            sift.IntelStatus          `json:"intel"`
 	Volatility       VolatilitySettings        `json:"volatility"`
+	Disk             DiskSettings              `json:"disk"`
+	Cloud            CloudSettings             `json:"cloud"`
 }
 
 // VolatilitySettings is the [sift.volatility] container configuration volatility_inspect uses.
@@ -42,6 +48,26 @@ type VolatilitySettings struct {
 	CPUs         string `json:"cpus"`
 	SymbolsDir   string `json:"symbols_dir,omitempty"`
 	SymbolsFound bool   `json:"symbols_found,omitempty"`
+}
+
+// DiskSettings is the [sift.disk] container configuration disk_inspect & plaso_timeline use.
+type DiskSettings struct {
+	Runtime    string `json:"runtime"`
+	TSKImage   string `json:"tsk_image"`
+	PlasoImage string `json:"plaso_image"`
+	Memory     string `json:"memory"`
+	CPUs       string `json:"cpus"`
+}
+
+// CloudSettings is what bounds prowler_scan: the user's account scope, its container & the credential variables.
+type CloudSettings struct {
+	Runtime  string   `json:"runtime"`
+	Image    string   `json:"image"`
+	Region   string   `json:"region"`
+	Memory   string   `json:"memory"`
+	CPUs     string   `json:"cpus"`
+	Scope    []string `json:"scope"`
+	CredsSet bool     `json:"creds_set"`
 }
 
 // NornirSettings is what bounds the Nornir device tools.
@@ -62,6 +88,35 @@ type NucleiSettings struct {
 	Confinable   bool     `json:"confinable"`
 }
 
+// SqliSettings is what bounds sqli_check: the user's scope, its rate limit,
+// and whether this host can confine a test.
+type SqliSettings struct {
+	Scope      []string `json:"scope"`
+	RateLimit  int      `json:"rate_limit"`
+	Confinable bool     `json:"confinable"`
+}
+
+// ZapSettings is what bounds web_crawl: the user's scope, its rate limit, &
+// which backend (if any) answered when doctor sift last probed it.
+type ZapSettings struct {
+	Scope       []string `json:"scope"`
+	RateLimit   int      `json:"rate_limit"`
+	Memory      string   `json:"memory"`
+	PathFound   string   `json:"path_found,omitempty"`
+	Runtime     string   `json:"runtime,omitempty"`
+	RuntimePath string   `json:"runtime_path,omitempty"`
+	Confinable  bool     `json:"confinable"`
+	NativeOnly  bool     `json:"native_only"`
+}
+
+// NetProbeSettings is what bounds net_probe: the user's scope, its rate limit, & the resolver dns checks ask.
+type NetProbeSettings struct {
+	Scope       []string `json:"scope"`
+	RateLimit   int      `json:"rate_limit"`
+	Resolver    string   `json:"resolver,omitempty"`
+	HostNetwork bool     `json:"host_network,omitempty"`
+}
+
 // EngagementStatus is the authorised test active scans are checked against.
 // WindowNote says why a set window is closed.
 type EngagementStatus struct {
@@ -75,6 +130,7 @@ type EngagementStatus struct {
 	Authorised  bool   `json:"authorised"`
 	Authority   string `json:"authority,omitempty"`
 	SharedScope int    `json:"shared_scope"`
+	TargetCap   int    `json:"target_cap"`
 }
 
 // NmapSettings is what bounds nmap_scan: the user's scope, its rate limit,
@@ -104,9 +160,11 @@ type SuzieQStatus struct {
 }
 
 var systemNetSecTools = []string{
-	"tshark", "tcpdump", "mtr", "dig", "ss", "nft", "iptables", "wg",
-	"semgrep", "trivy", "yara", "yr", "osqueryi", "gitleaks", "kube-bench", "nuclei", "nmap",
+	"tshark", "tcpdump", "ping", "traceroute", "mtr", "dig", "delv", "ss", "nft", "iptables", "wg",
+	"semgrep", "trivy", "osv-scanner", "checkov", "hayabusa", "suricata", "zeek", "yara", "yr", "osqueryi", "gitleaks", "kube-bench", "nuclei", "nmap", "sqlmap",
 	"objdump", "readelf", "nm", "binwalk", "exiftool", "steghide", "foremost", "radare2", "gdb", "john",
+	"msfconsole", "msfvenom", "msfdb", "searchsploit", "ncat", "socat", "tmux", "gdb-multiarch", "lldb", "r2", "rizin",
+	"ghidraRun", "analyzeHeadless", "cutter", "retdec-decompiler",
 }
 
 // CollectSift probes the local environment for sift-code triage & network tools.
@@ -129,6 +187,7 @@ func CollectSift(cfg *config.Config) SiftReport {
 			sshExists = true
 		}
 	}
+	ghidraHeadless, _ := sift.ResolveGhidraHeadless(os.Getenv)
 	sq := cfg.Sift.SuzieQ
 	key := config.ResolveCredentialForRoot(".", sq.KeyEnv())
 	readOnly := []string{}
@@ -143,15 +202,21 @@ func CollectSift(cfg *config.Config) SiftReport {
 		Batfish:          batfishSettings(cfg.Sift.Batfish),
 		Nuclei:           nucleiSettings(cfg.Sift.Nuclei),
 		Nmap:             nmapSettings(cfg.Sift.Nmap),
+		Sqli:             sqliSettings(cfg.Sift.Sqli),
+		Zap:              zapSettings(cfg.Sift.Zap),
+		NetProbe:         netProbeSettings(cfg.Sift.NetProbe),
 		Engagement:       engagementStatus(cfg.Sift.Engagement, time.Now()),
 		Nornir:           nornirSettings(cfg.Sift.Nornir),
 		Intel:            sift.ProbeIntel(cfg.Sift.Intel.Dir),
 		Volatility:       volatilitySettings(cfg.Sift.Volatility),
+		Disk:             diskSettings(cfg.Sift.Disk),
+		Cloud:            cloudSettings(cfg.Sift.Cloud),
 		EgressRedaction:  cfg.Secrets.NormalizedEgressRedaction(),
 		RedactPrivateIPs: cfg.Secrets.RedactPrivateIPs,
 		RedactEmails:     cfg.Secrets.RedactEmails,
 		WynCmdTools:      sift.DetectInstalledTools(),
 		SystemTools:      sys,
+		GhidraHeadless:   ghidraHeadless,
 		SSHConfigExists:  sshExists,
 	}
 }
@@ -162,6 +227,11 @@ func RenderSiftText(r SiftReport) string {
 	b.WriteString("sift-code security & network diagnostics\n")
 	fmt.Fprintf(&b, "  egress_redaction:   %s (private_ips=%v, emails=%v)\n", r.EgressRedaction, r.RedactPrivateIPs, r.RedactEmails)
 	fmt.Fprintf(&b, "  ssh_config (~/.ssh/config): present=%v\n", r.SSHConfigExists)
+	ghidra := "not found (set GHIDRA_INSTALL_DIR or put analyzeHeadless on PATH)"
+	if r.GhidraHeadless != "" {
+		ghidra = r.GhidraHeadless
+	}
+	fmt.Fprintf(&b, "  ghidra:             %s\n", ghidra)
 	if r.SuzieQ.URL == "" {
 		b.WriteString("  suzieq:             not configured ([sift.suzieq] url)\n")
 	} else {
@@ -184,6 +254,23 @@ func RenderSiftText(r SiftReport) string {
 	}
 	fmt.Fprintf(&b, "  engagement:         %s\n", engagementLine(r.Engagement))
 	fmt.Fprintf(&b, "  nmap scope:         %s; %d connections/s; scripts %s; filesystem confinement=%v; host network allowed=%v\n", nmapScope, r.Nmap.RateLimit, orNone(r.Nmap.ScriptDir), r.Nmap.Confinable, r.Nmap.HostNetwork)
+	sqliScope := "empty, every target is asked about (sift-code sqli scope add ...)"
+	if len(r.Sqli.Scope) > 0 {
+		sqliScope = strings.Join(r.Sqli.Scope, ", ")
+	}
+	fmt.Fprintf(&b, "  sqli scope:         %s; %d requests/s; confinement available=%v\n", sqliScope, r.Sqli.RateLimit, r.Sqli.Confinable)
+	zapScope := "empty, every target is asked about (sift-code zap scope add ...)"
+	if len(r.Zap.Scope) > 0 {
+		zapScope = strings.Join(r.Zap.Scope, ", ")
+	}
+	zapBackend := "native crawler only (no ZAP on PATH or container runtime found)"
+	if r.Zap.PathFound != "" {
+		zapBackend = "ZAP on PATH: " + r.Zap.PathFound
+	} else if r.Zap.Runtime != "" {
+		zapBackend = "ZAP via " + r.Zap.Runtime + " container (" + r.Zap.RuntimePath + ")"
+	}
+	fmt.Fprintf(&b, "  web_crawl scope:    %s; %d requests/s; %s\n", zapScope, r.Zap.RateLimit, zapBackend)
+	fmt.Fprintf(&b, "  net_probe scope:    %s; %d probes/s; dns resolver %s; host network allowed=%v\n", scopeText(r.NetProbe.Scope, "sift-code netprobe scope add ..."), r.NetProbe.RateLimit, orDefault(r.NetProbe.Resolver, "this host's own"), r.NetProbe.HostNetwork)
 	if r.Nornir.Python == "" {
 		b.WriteString("  nornir:             not set up (sift-code nornir setup)\n")
 	} else {
@@ -195,6 +282,8 @@ func RenderSiftText(r SiftReport) string {
 		b.WriteString("  exploit intel:      not cached (sift-code intel update)\n")
 	}
 	fmt.Fprintf(&b, "  volatility:         %s, runtime %s, limits %s RAM / %s CPUs (live state: sift-code volatility status)\n", r.Volatility.Image, r.Volatility.Runtime, r.Volatility.Memory, r.Volatility.CPUs)
+	fmt.Fprintf(&b, "  prowler_scan:       aws account scope %s; credentials set=%v; image %s, region %s, runtime %s, limits %s RAM / %s CPUs (live state: sift-code cloud status)\n", scopeText(r.Cloud.Scope, "sift-code cloud scope add ACCOUNT"), r.Cloud.CredsSet, r.Cloud.Image, r.Cloud.Region, r.Cloud.Runtime, r.Cloud.Memory, r.Cloud.CPUs)
+	fmt.Fprintf(&b, "  disk forensics:     sleuthkit %s, plaso %s, runtime %s, limits %s RAM / %s CPUs (live state: sift-code disk status)\n", r.Disk.TSKImage, r.Disk.PlasoImage, r.Disk.Runtime, r.Disk.Memory, r.Disk.CPUs)
 	if len(r.ReadOnlyMCP) == 0 {
 		b.WriteString("  read_only MCP:      none (add one with: sift-code mcp add --preset netbox)\n")
 	} else {
@@ -254,8 +343,8 @@ func nucleiSettings(n config.NucleiConfig) NucleiSettings {
 
 func engagementStatus(e config.EngagementConfig, now time.Time) EngagementStatus {
 	st := EngagementStatus{Name: e.Name, Client: e.Client, Reference: e.Reference, WindowStart: e.WindowStart, WindowEnd: e.WindowEnd, WindowOpen: true}
-	s := sift.EngagementSettings{Reference: e.Reference, AuthorisedBy: e.AuthorisedBy, SelfOwned: e.SelfOwned, WindowStart: e.WindowStart, WindowEnd: e.WindowEnd}
-	st.SharedScope = len(e.Scope)
+	s := sift.EngagementSettings{Reference: e.Reference, AuthorisedBy: e.AuthorisedBy, SelfOwned: e.SelfOwned, WindowStart: e.WindowStart, WindowEnd: e.WindowEnd, MaxPerTarget: e.MaxPerTarget}
+	st.SharedScope, st.TargetCap = len(e.Scope), s.TargetCap()
 	if s.CheckAuthorised() == nil {
 		st.Authorised, st.Authority = true, s.Authority()
 	}
@@ -266,6 +355,10 @@ func engagementStatus(e config.EngagementConfig, now time.Time) EngagementStatus
 }
 
 func engagementLine(e EngagementStatus) string {
+	return fmt.Sprintf("%s; at most %d active scans per target at once", engagementState(e), e.TargetCap)
+}
+
+func engagementState(e EngagementStatus) string {
 	name := orNone(e.Name)
 	if e.Client != "" {
 		name += " for " + e.Client
@@ -290,12 +383,82 @@ func nmapSettings(n config.NmapConfig) NmapSettings {
 		Confinable: sandbox.Available(), HostNetwork: n.HostNetwork}
 }
 
+func sqliSettings(s config.SqliConfig) SqliSettings {
+	scope := s.Scope
+	if scope == nil {
+		scope = []string{}
+	}
+	return SqliSettings{Scope: scope, RateLimit: s.RateLimitOr(), Confinable: sandbox.Available() && sandbox.EgressSupported()}
+}
+
+func netProbeSettings(n config.NetProbeConfig) NetProbeSettings {
+	scope := n.Scope
+	if scope == nil {
+		scope = []string{}
+	}
+	return NetProbeSettings{Scope: scope, RateLimit: n.RateLimitOr(), Resolver: n.Resolver, HostNetwork: n.HostNetwork}
+}
+
+func scopeText(scope []string, hint string) string {
+	if len(scope) == 0 {
+		return "empty, every target is asked about (" + hint + ")"
+	}
+	return strings.Join(scope, ", ")
+}
+
+func orDefault(s, def string) string {
+	if s == "" {
+		return def
+	}
+	return s
+}
+
+func zapSettings(z config.ZapConfig) ZapSettings {
+	scope := z.Scope
+	if scope == nil {
+		scope = []string{}
+	}
+	s := ZapSettings{Scope: scope, RateLimit: z.RateLimitOr(), Memory: z.MemoryOr(),
+		Confinable: sandbox.Available() && sandbox.EgressSupported()}
+	for _, name := range []string{"zap-baseline.py", "zap-full-scan.py", "zap.sh", "owasp-zap"} {
+		if p, err := exec.LookPath(name); err == nil {
+			s.PathFound = p
+			break
+		}
+	}
+	if runtimeName, path, err := sift.ProbeZapRuntime(z.Runtime); err == nil {
+		s.Runtime, s.RuntimePath = runtimeName, path
+	}
+	s.NativeOnly = s.PathFound == "" && s.Runtime == ""
+	return s
+}
+
 func batfishSettings(bf config.BatfishConfig) BatfishSettings {
 	runtime := bf.Runtime
 	if runtime == "" {
 		runtime = "auto"
 	}
 	return BatfishSettings{Address: fmt.Sprintf("127.0.0.1:%d", bf.PortOr()), Runtime: runtime, Memory: bf.MemoryOr()}
+}
+
+func diskSettings(d config.DiskConfig) DiskSettings {
+	return DiskSettings{
+		Runtime:    orDefault(d.Runtime, "auto"),
+		TSKImage:   orDefault(d.TSKImage, sift.DiskDefaultTSKImage),
+		PlasoImage: orDefault(d.PlasoImage, sift.DiskDefaultPlasoImage),
+		Memory:     d.MemoryOr(),
+		CPUs:       d.CPUsOr(),
+	}
+}
+
+func cloudSettings(c config.CloudConfig) CloudSettings {
+	key, secret, _ := c.CredentialEnvs()
+	scope := c.Scope
+	if scope == nil {
+		scope = []string{}
+	}
+	return CloudSettings{Runtime: orDefault(c.Runtime, "auto"), Image: orDefault(c.Image, sift.CloudDefaultImage), Region: c.RegionOr(), Memory: c.MemoryOr(), CPUs: c.CPUsOr(),
+		Scope: scope, CredsSet: config.ResolveCredentialForRoot(".", key).Set && config.ResolveCredentialForRoot(".", secret).Set}
 }
 
 func volatilitySettings(v config.VolatilityConfig) VolatilitySettings {

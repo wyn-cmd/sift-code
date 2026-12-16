@@ -62,7 +62,7 @@ func TestSigmaReportsEveryProblemInABrokenRule(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"INVALID", "status final", "level severe", "logsource needs at least one of", `unknown modifier "containz"`, "the near aggregation is not supported", "no id", `tag "attack.t11"`} {
+	for _, want := range []string{"INVALID", "status final", "level severe", "logsource needs at least one of", `unknown modifier "containz"`, `near: "ghost" is not a search identifier`, "no id", `tag "attack.t11"`} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("missing %q:\n%s", want, out)
 		}

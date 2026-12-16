@@ -3,6 +3,7 @@ package boot
 import (
 	"context"
 	"fmt"
+	"runtime"
 	"strings"
 	"sync/atomic"
 
@@ -171,6 +172,9 @@ func preflightExtensionRuntimes(ctx context.Context, home string, ext extensionB
 	}
 	ensureModHost()
 	packages, loadWarnings := sidecar.LoadRuntimePackagesFor(home, ext.session.WorkspaceRoot)
+	if runtime.GOOS == "windows" && len(packages) > 0 {
+		ext.warn("Plugin package runtimes on Windows run without the OS write-confinement sandbox; the package process is a trusted host process there.")
+	}
 	var binding *agentcomposition.Binding
 	if len(bindings) > 0 {
 		binding = bindings[0]

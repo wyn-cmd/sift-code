@@ -13,7 +13,7 @@ import (
 
 // operatorSchemaBudget bounds what Operator mode adds to the first request. Raising it
 // is a line in the diff with a reason beside it; the default session's budget is separate.
-const operatorSchemaBudget = 20000
+const operatorSchemaBudget = 25000
 
 func providerRequestFor(t *testing.T, selection string) []byte {
 	t.Helper()
@@ -60,7 +60,7 @@ func toolsSchemaTokens(t *testing.T, body []byte) int {
 // active scanners, & it must pay for that only in its own sessions.
 func TestOperatorCompositionCarriesCodingAndActiveToolsWithinItsOwnBudget(t *testing.T) {
 	op := providerRequestFor(t, "builtin:operator")
-	for _, name := range []string{"edit_file", "write_file", "bash", "nmap_scan", "nuclei_scan", "nornir_change", "engagement_request", "pentest_report", "volatility_inspect"} {
+	for _, name := range []string{"edit_file", "write_file", "bash", "nmap_scan", "nuclei_scan", "sqli_check", "nornir_change", "engagement_request", "pentest_report", "volatility_inspect"} {
 		if !bytes.Contains(op, []byte(`"name":"`+name+`"`)) {
 			t.Errorf("operator request lacks %s", name)
 		}
@@ -71,7 +71,7 @@ func TestOperatorCompositionCarriesCodingAndActiveToolsWithinItsOwnBudget(t *tes
 		t.Errorf("operator tool schemas are %d tokens, over the %d budget", got, operatorSchemaBudget)
 	}
 	def := providerRequestFor(t, "")
-	for _, name := range []string{"nmap_scan", "engagement_request", "nornir_change"} {
+	for _, name := range []string{"nmap_scan", "sqli_check", "engagement_request", "nornir_change"} {
 		if bytes.Contains(def, []byte(`"name":"`+name+`"`)) {
 			t.Errorf("the default session carries %s", name)
 		}

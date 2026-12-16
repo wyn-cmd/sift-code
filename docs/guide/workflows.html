@@ -72,6 +72,7 @@
             <li><a href="./tools-active.html">Active tools</a></li>
             <li><a href="./engagement.html">Engagement &amp; reporting</a></li>
             <li><a href="./skills.html">Skills</a></li>
+            <li><a href="./plugins.html">Plugins &amp; extensions</a></li>
             <li><a href="./cli.html">CLI & commands</a></li>
           </ul>
         </div>
@@ -79,6 +80,8 @@
           <h4>Guides</h4>
           <ul>
             <li><a href="./workflows.html" aria-current="page">Workflows</a></li>
+            <li><a href="./goals.html">Goals &amp; task contracts</a></li>
+            <li><a href="./scheduling.html">Scheduled runs</a></li>
             <li><a href="./safety.html">Safety model</a></li>
             <li><a href="./configuration.html">Configuration</a></li>
           </ul>
@@ -127,6 +130,15 @@ sift-code volatility status</code></pre></div></li>
   <li><p>Each <code>volatility_inspect</code> call runs offline in a networkless container with the image mounted read-only &amp; CPU &amp; memory limits applied.</p></li>
 </ol>
 
+<h2 id="disk-forensics">Investigate a disk image<a class="anchor" href="#disk-forensics" aria-hidden="true" tabindex="-1">#</a></h2>
+<ol class="steps">
+  <li><p>Build the Sleuth Kit image &amp; pull the pinned plaso image once (needs podman or Docker &amp; network access for this step only):</p><div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code disk pull
+sift-code disk status</code></pre></div></li>
+  <li><p>Put the image inside the workspace &amp; start <code>builtin:sec-triage</code>. Ask for the layout first:</p><div class="code-block"><span class="code-label">TUI</span><button class="code-copy" type="button">COPY</button><pre><code>Run mmls on evidence/laptop.dd, then list the deleted files on the main partition</code></pre></div></li>
+  <li><p><code>disk_inspect</code> reads the partition table, lists files (<code>deleted_only</code> finds removed ones) &amp; reads one inode with <code>icat</code>. Each call runs offline in a networkless container with the image mounted read-only.</p></li>
+  <li><p>For a time-ordered view, ask for <code>plaso_timeline</code>. It starts with file system times only; ask for a preset such as <code>win7</code> or <code>linux</code> over a narrow <code>after</code>/<code>before</code> window to add event logs, registry &amp; browser history. It can be slow on a large image.</p></li>
+</ol>
+
 <h2 id="network-review">Review a network change before it ships<a class="anchor" href="#network-review" aria-hidden="true" tabindex="-1">#</a></h2>
 <ol class="steps">
   <li><p>Put the current &amp; proposed configs in two folders, for example <code>current/</code> &amp; <code>proposed/</code>.</p></li>
@@ -140,6 +152,28 @@ sift-code volatility status</code></pre></div></li>
 sift-code nuclei scope add staging.example.internal</code></pre></div></li>
   <li><p>Start <code>builtin:sec-active</code> &amp; run:</p><div class="code-block"><span class="code-label">TUI</span><button class="code-copy" type="button">COPY</button><pre><code>/web-scan https://staging.example.internal</code></pre></div></li>
   <li><p>The scan starts with the quick profile &amp; widens only when the findings justify it. Targets outside your scope trigger an approval card. Results are saved as JSONL under <code>.sift/scans/</code>.</p></li>
+</ol>
+
+<h2 id="web-pentest">Run a web application penetration test<a class="anchor" href="#web-pentest" aria-hidden="true" tabindex="-1">#</a></h2>
+<ol class="steps">
+  <li><p>Put the application in scope. ZAP is optional; <code>zap status</code> shows which backend this host will use:</p><div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code zap scope add staging.example.internal
+sift-code zap status</code></pre></div></li>
+  <li><p>Record who authorised the test, or let the first call ask you with a form:</p><div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code engagement set reference TICKET-123
+sift-code engagement set authorised_by "Your Name"</code></pre></div></li>
+  <li><p>Start <code>builtin:web-pentest</code> &amp; run:</p><div class="code-block"><span class="code-label">TUI</span><button class="code-copy" type="button">COPY</button><pre><code>/web-pentest https://staging.example.internal/</code></pre></div></li>
+  <li><p>The playbook crawls the application with <code>web_crawl</code> &amp; tells you which backend answered. With ZAP it covers injection, XSS &amp; misconfiguration classes; the built-in crawler only audits security headers &amp; cookie flags. It keeps one coverage line per OWASP Top 10 category, marking a category nothing covers as not tested. <code>net_probe</code> is also available here for TLS &amp; DNS checks of the host.</p></li>
+  <li><p>Ask for the report. The model writes the narrative, findings &amp; coverage; the host adds the scope, authorisation, activity &amp; evidence hashes from its own ledger. Deeper nmap, Nuclei &amp; sqlmap testing is <code>builtin:sec-active</code>.</p></li>
+</ol>
+
+<h2 id="cloud-audit">Audit an AWS account<a class="anchor" href="#cloud-audit" aria-hidden="true" tabindex="-1">#</a></h2>
+<ol class="steps">
+  <li><p>Pull the pinned Prowler image once (needs podman or Docker &amp; network access for this step only; the image is about 3.4 GB):</p><div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code cloud pull
+sift-code cloud status</code></pre></div></li>
+  <li><p>Create an IAM identity for the audit with the SecurityAudit &amp; ViewOnlyAccess managed policies, then export its keys in the shell that starts sift-code. The model never sees them, &amp; root credentials are refused:</p><div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>export SIFT_AWS_ACCESS_KEY_ID=&lt;access key id&gt;
+export SIFT_AWS_SECRET_ACCESS_KEY=&lt;secret access key&gt;</code></pre></div></li>
+  <li><p>Record who authorised the audit (see <a href="./engagement.html">Engagement &amp; reporting</a>) &amp; pre-authorise the account, then start <code>builtin:sec-active</code>:</p><div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code cloud scope add 123456789012</code></pre></div></li>
+  <li><p>Ask for the audit:</p><div class="code-block"><span class="code-label">TUI</span><button class="code-copy" type="button">COPY</button><pre><code>Audit AWS account 123456789012 for critical &amp; high findings in IAM &amp; S3</code></pre></div></li>
+  <li><p><code>prowler_scan</code> first asks AWS which account the keys belong to &amp; stops if it is not that account. It then lists the failed checks by severity &amp; saves the result under <code>.sift/scans/</code> as evidence. Use <code>report_export</code> or <code>pentest_report</code> to put the findings in a report.</p></li>
 </ol>
 
 <h2 id="device-change">Make one device change with a safety net<a class="anchor" href="#device-change" aria-hidden="true" tabindex="-1">#</a></h2>
@@ -159,7 +193,7 @@ sift-code nornir scope add leaf-01</code></pre></div></li>
       </article>
       <nav class="guide-pager" aria-label="Previous / Next">
         <a class="pager-prev" href="./cli.html"><small>← Previous</small><strong>CLI & commands</strong></a>
-        <a class="pager-next" href="./safety.html"><small>Next →</small><strong>Safety model</strong></a>
+        <a class="pager-next" href="./goals.html"><small>Next →</small><strong>Goals &amp; task contracts</strong></a>
       </nav>
     </main>
 
@@ -170,8 +204,11 @@ sift-code nornir scope add leaf-01</code></pre></div></li>
           <li><a class="toc-h2" href="#incident-triage">Triage an incident folder</a></li>
           <li><a class="toc-h2" href="#packet-hunt">Hunt through a packet capture</a></li>
           <li><a class="toc-h2" href="#memory-forensics">Analyse a memory image</a></li>
+          <li><a class="toc-h2" href="#disk-forensics">Investigate a disk image</a></li>
           <li><a class="toc-h2" href="#network-review">Review a network change before it ships</a></li>
           <li><a class="toc-h2" href="#web-scan">Scan a web application you are authorised to test</a></li>
+          <li><a class="toc-h2" href="#web-pentest">Run a web application penetration test</a></li>
+          <li><a class="toc-h2" href="#cloud-audit">Audit an AWS account</a></li>
           <li><a class="toc-h2" href="#device-change">Make one device change with a safety net</a></li>
           <li><a class="toc-h2" href="#ctf">Work a CTF challenge</a></li>
         </ul>

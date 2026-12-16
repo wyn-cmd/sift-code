@@ -14,7 +14,6 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
-	"slices"
 	"sort"
 	"strings"
 )
@@ -30,7 +29,7 @@ func newCryptoDecodeTool(root string) *cryptoDecodeTool { return &cryptoDecodeTo
 func (t *cryptoDecodeTool) Name() string   { return "crypto_decode" }
 func (t *cryptoDecodeTool) ReadOnly() bool { return true }
 func (t *cryptoDecodeTool) Description() string {
-	return "Offline encoding & classical-cipher analysis of a string (text) or a workspace file (path). op=detect (default) auto-tries base64/base32/hex/url/ascii85/base58, reports entropy, charset, index of coincidence, & a likely hash type, & flags any flag-like decode. Other ops decode or analyse directly: base64, base32, hex, url, ascii85, base58, rot (key=shift, or all 25), xor (key as text or 0x-hex, or single-byte brute scored for English), frequency, hashid. Static analysis only; it recovers no real cryptographic keys."
+	return "Offline encoding & classical-cipher analysis of a string (text) or a workspace file (path). op=detect (default) auto-tries base64/base32/hex/url/ascii85/base58, reports entropy, charset, index of coincidence, & a likely hash type, & flags any flag-like decode. Other ops decode or analyse directly: base64, base32, hex, url, ascii85, base58, rot (key=shift, or all 25), xor (key as text or 0x-hex, or single-byte brute scored for English), frequency, hashid, morse, bacon, binary, atbash, vigenere (key required), reverse. Static analysis only; it recovers no real cryptographic keys."
 }
 
 func (t *cryptoDecodeTool) Schema() json.RawMessage {
@@ -39,7 +38,7 @@ func (t *cryptoDecodeTool) Schema() json.RawMessage {
   "properties": {
     "text": { "type": "string", "description": "Literal input. One of text or path is required." },
     "path": { "type": "string", "description": "Workspace-relative file to read as input instead of text." },
-    "op": { "type": "string", "enum": ["detect","base64","base32","hex","url","ascii85","base58","rot","xor","frequency","hashid"], "description": "Operation (default detect)." },
+    "op": { "type": "string", "enum": ["detect","base64","base32","hex","url","ascii85","base58","rot","xor","frequency","hashid","morse","bacon","binary","atbash","vigenere","reverse"], "description": "Operation (default detect)." },
     "key": { "type": "string", "description": "xor key (text, or 0x-prefixed hex); or rot shift (a number). Omit xor/rot key to brute-force." },
     "max_bytes": { "type": "integer", "description": "Input bytes to read (default 65536, max 1048576)." }
   }
@@ -102,6 +101,10 @@ func (t *cryptoDecodeTool) Execute(_ context.Context, raw json.RawMessage) (stri
 		cryptoFrequency(&b, data)
 	case "hashid":
 		cryptoHashID(&b, strings.TrimSpace(string(data)))
+	case "morse", "bacon", "binary", "atbash", "vigenere", "reverse":
+		if err := cryptoClassical(&b, data, op, args.Key); err != nil {
+			return "", fmt.Errorf("crypto_decode: %s: %w", op, err)
+		}
 	default:
 		return "", fmt.Errorf("crypto_decode: unknown op %q", op)
 	}
@@ -133,38 +136,6 @@ func decodeNamed(op, s string) ([]byte, error) {
 		return decodeBase58(s)
 	}
 	return nil, fmt.Errorf("unknown encoding")
-}
-
-func decodeBase58(s string) ([]byte, error) {
-	idx := map[byte]int{}
-	for i, c := range base58Alphabet {
-		idx[c] = i
-	}
-	num := []byte{0}
-	for i := range len(s) {
-		v, ok := idx[s[i]]
-		if !ok {
-			return nil, fmt.Errorf("invalid base58 char %q", s[i])
-		}
-		carry := v
-		for j := range slices.Backward(num) {
-			carry += 58 * int(num[j])
-			num[j] = byte(carry & 0xff)
-			carry >>= 8
-		}
-		for carry > 0 {
-			num = append([]byte{byte(carry & 0xff)}, num...)
-			carry >>= 8
-		}
-	}
-	zeros := 0
-	for zeros < len(s) && s[zeros] == '1' {
-		zeros++
-	}
-	for len(num) > 1 && num[0] == 0 {
-		num = num[1:]
-	}
-	return append(make([]byte, zeros), num...), nil
 }
 
 func dropSpace(r rune) rune {

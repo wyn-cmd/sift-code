@@ -36,6 +36,15 @@ func unknownCommand(cmd string, rest []string) int {
 	if cmd == "nmap" {
 		return nmapCommand(rest, os.Stdout, os.Stderr)
 	}
+	if cmd == "sqli" {
+		return sqliCommand(rest, os.Stdout, os.Stderr)
+	}
+	if cmd == "zap" {
+		return zapCommand(rest, os.Stdout, os.Stderr)
+	}
+	if cmd == "netprobe" {
+		return netprobeCommand(rest, os.Stdout, os.Stderr)
+	}
 	if cmd == "nornir" {
 		return nornirCommand(rest, os.Stdout, os.Stderr)
 	}
@@ -44,6 +53,12 @@ func unknownCommand(cmd string, rest []string) int {
 	}
 	if cmd == "volatility" {
 		return volatilityCommand(rest, os.Stdout, os.Stderr)
+	}
+	if cmd == "disk" {
+		return diskCommand(rest, os.Stdout, os.Stderr)
+	}
+	if cmd == "cloud" {
+		return cloudCommand(rest, os.Stdout, os.Stderr)
 	}
 	fmt.Fprintf(os.Stderr, i18n.M.UnknownCommandFmt+"\n\n", cmd)
 	usage()

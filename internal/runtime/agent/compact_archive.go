@@ -35,7 +35,11 @@ func (a *contextWindow) outputsDir() string {
 // finds the same file.
 func (a *contextWindow) foldToArchive(fold []provider.Message, instructions string) (foldSummary, error) {
 	res := foldSummary{Mode: CompactionModeArchived, Spans: 1, FoldTokens: a.summaryInputTokens(fold)}
-	body := renderTranscriptVerbatim(fold)
+	clean, previous := archiveFoldMessages(fold)
+	body := renderTranscriptVerbatim(clean)
+	if previous != "" {
+		body = "Prior Archive: " + previous + "\n\n" + body
+	}
 	if strings.TrimSpace(body) == "" {
 		return res, fmt.Errorf("archive: nothing to archive")
 	}
@@ -61,15 +65,80 @@ func (a *contextWindow) foldToArchive(fold []provider.Message, instructions stri
 		}
 		return res, fmt.Errorf("archive: %w", werr)
 	}
-	res.Text = archivePointer(path, len(fold), instructions)
+	indexPath := writeArchiveIndex(filepath.Dir(path), path, len(fold))
+	res.Text = archivePointer(path, len(fold), indexPath, previous, instructions)
 	return res, nil
 }
 
-func archivePointer(path string, n int, instructions string) string {
+// archiveFoldMessages drops prior pointer boilerplate from the archived body,
+// keeping only one short link to the previous archive file.
+func archiveFoldMessages(fold []provider.Message) ([]provider.Message, string) {
+	clean := make([]provider.Message, 0, len(fold))
+	previous := ""
+	for _, m := range fold {
+		if isCompactionSummary(m) {
+			if p := summaryArchivePath(m.Content); p != "" {
+				previous = p
+			}
+			continue
+		}
+		clean = append(clean, m)
+	}
+	return clean, previous
+}
+
+func summaryArchivePath(content string) string {
+	for line := range strings.SplitSeq(content, "\n") {
+		if rest, ok := strings.CutPrefix(strings.TrimSpace(line), "Archive: "); ok {
+			if p := strings.TrimSpace(rest); p != "" {
+				return p
+			}
+		}
+	}
+	return ""
+}
+
+// writeArchiveIndex keeps a one-line manifest of every archive so a later fold
+// can be found in one lookup rather than by walking pointer links.
+func writeArchiveIndex(dir, archive string, n int) string {
+	indexPath := filepath.Join(dir, "archive-index.md")
+	var entries []string
+	if data, err := os.ReadFile(indexPath); err == nil {
+		for line := range strings.SplitSeq(string(data), "\n") {
+			if strings.HasPrefix(line, "- ") {
+				entries = append(entries, line)
+			}
+		}
+	}
+	marker := "Archive: " + archive
+	seen := false
+	for _, entry := range entries {
+		if strings.Contains(entry, marker) {
+			seen = true
+			break
+		}
+	}
+	if !seen {
+		entries = append(entries, fmt.Sprintf("- Archive: %s, %d message(s)", archive, n))
+	}
+	body := "# Archive index\n" + strings.Join(entries, "\n") + "\n"
+	if err := os.WriteFile(indexPath, []byte(body), 0o644); err != nil {
+		return ""
+	}
+	return indexPath
+}
+
+func archivePointer(path string, n int, indexPath, previous, instructions string) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "%d earlier message(s) were moved out of this conversation to free context. They were archived, not summarized: the record is complete and verbatim.\n\n", n)
-	fmt.Fprintf(&b, "Archive: %s\n\n", path)
-	b.WriteString("Read it with read_file (a window at a time when it is long) or search it with grep for a name, path or keyword. Before you continue, recover from it the goal, the decisions made, the files touched and what remains, and say what you will do next. Do not guess what it contains.")
+	fmt.Fprintf(&b, "Archive: %s\n", path)
+	if indexPath != "" {
+		fmt.Fprintf(&b, "Archive index: %s\n", indexPath)
+	}
+	if previous != "" {
+		fmt.Fprintf(&b, "Prior Archive: %s\n", previous)
+	}
+	b.WriteString("\nStart with the Host progress record; only recover missing details from the archive. Search with grep for a name, path or keyword, call recall with a query, or read a targeted window with read_file rather than the whole file. Before you act, recover any missing goal, decisions, files touched and next step. Do not guess what it contains.")
 	if focus := strings.TrimSpace(instructions); focus != "" {
 		b.WriteString("\n\nWhat the user asked you to keep in focus: " + focus)
 	}

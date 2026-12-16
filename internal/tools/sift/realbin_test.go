@@ -400,3 +400,39 @@ func TestRealBinNmap(t *testing.T) {
 		t.Errorf("a brute script: got %v", err)
 	}
 }
+func TestRealBinSQLMap(t *testing.T) {
+	needBin(t, "sqlmap")
+	target := os.Getenv("SIFT_REALBIN_NUCLEI_TARGET")
+	if target == "" {
+		if strict() {
+			t.Fatal("SIFT_REALBIN_NUCLEI_TARGET is unset; run.sh starts the target container")
+		}
+		t.Skip("no target container")
+	}
+	u, err := url.Parse(target)
+	if err != nil {
+		t.Fatal(err)
+	}
+	root := testenv.TempDir(t)
+	spec := sandbox.Spec{Mode: "enforce", WriteRoots: []string{root}}
+	if !sandbox.AvailableFor(spec) || !sandbox.EgressSupported() {
+		if strict() {
+			t.Fatal("sqlmap needs the OS sandbox with egress confinement")
+		}
+		t.Skip("OS sandbox with egress confinement unavailable")
+	}
+	sockets := testenv.TempDir(t)
+	newTool := func(scope []string) *sqliCheckTool {
+		return newSqliCheckTool(scannerHost{root: root, sb: spec, eng: testAuthority}, SqliEndpoint{RateLimit: 10, Scope: func() []string { return scope },
+			ListenSocket: func(p *egress.Proxy) error { return p.ListenUnix(filepath.Join(sockets, egress.NewToken()+".sock")) }})
+	}
+	call := `{"target":"` + strings.TrimRight(target, "/") + `/?id=1","level":1,"risk":1,"technique":"B","timeout_min":5}`
+	out := execTool(t, newTool([]string{u.Hostname()}), call)
+	wantAll(t, out, "sqli_check on "+u.Hostname(), ".sift/scans/sqli-")
+	if _, err := newTool(nil).Execute(context.Background(), json.RawMessage(call)); !errors.Is(err, ErrSqliApprovalRequired) {
+		t.Errorf("out-of-scope target with nobody to ask: got %v", err)
+	}
+	if _, err := newTool([]string{u.Hostname()}).Execute(context.Background(), json.RawMessage(`{"target":"`+strings.TrimRight(target, "/")+`/?id=1","action":"dbs"}`)); !errors.Is(err, ErrSqliApprovalRequired) {
+		t.Errorf("in-scope attack with nobody to approve: got %v", err)
+	}
+}

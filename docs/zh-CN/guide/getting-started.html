@@ -72,6 +72,7 @@
             <li><a href="./tools-active.html">主动工具</a></li>
             <li><a href="./engagement.html">授权与报告</a></li>
             <li><a href="./skills.html">技能</a></li>
+            <li><a href="./plugins.html">插件包与扩展</a></li>
             <li><a href="./cli.html">命令行与命令</a></li>
           </ul>
         </div>
@@ -79,6 +80,8 @@
           <h4>指南</h4>
           <ul>
             <li><a href="./workflows.html">工作流程</a></li>
+            <li><a href="./goals.html">目标与任务合约</a></li>
+            <li><a href="./scheduling.html">计划运行</a></li>
             <li><a href="./safety.html">安全模型</a></li>
             <li><a href="./configuration.html">配置与集成</a></li>
           </ul>
@@ -100,7 +103,7 @@
 <ul>
   <li>macOS（Intel 或 Apple 芯片）、Linux（amd64 或 arm64）或 Windows（amd64 或 arm64）。Windows 版本未签名。</li>
   <li>DeepSeek 或任意兼容 OpenAI 或 Anthropic 接口的提供商的 API 密钥。</li>
-  <li>可选：你想驱动的外部扫描器（Semgrep、Trivy、YARA、tshark 等），以及用于 Batfish 和 Volatility 3 的 podman 或 Docker。</li>
+  <li>可选：你想驱动的外部扫描器（Semgrep、Trivy、YARA、tshark 等），以及用于 Batfish、Volatility 3、Sleuth Kit 和 plaso 的 podman 或 Docker。</li>
 </ul>
 
 <h2 id="install">安装<a class="anchor" href="#install" aria-hidden="true" tabindex="-1">#</a></h2>
@@ -135,6 +138,16 @@ sift-code upgrade --check    # show what would be installed
 sift-code upgrade --force    # reinstall even if already current</code></pre></div>
 <p><code>sift-code update</code> 是其别名。升级来自 <code>wyn-cmd/sift-code</code> 的 GitHub Releases，且只考虑稳定的 <code>vX.Y.Z</code> 标签。</p>
 
+<h3 id="upgrading-from-v0-9">从 v0.9.x 升级</h3>
+<ul>
+  <li><strong>主动扫描需要授权记录。</strong>用 <code>sift-code engagement set</code> 设置一次 <code>reference</code> 与 <code>authorised_by</code>，或用 <code>--self-owned</code> 启动，或使用 <code>engagement_request</code> 表单。在记录为空时，Nuclei 或 nmap 运行会被拒绝。</li>
+  <li><strong>主机网络选项。</strong><code>nmap_scan</code> 的服务版本探测与脚本需要 <code>sift-code nmap network on</code>；<code>net_probe</code> 的 <code>icmp</code>、<code>traceroute</code> 与 <code>mtr</code> 需要 <code>sift-code netprobe network on</code>。在 Linux 上普通 nmap 端口扫描仍受沙盒限制。</li>
+  <li><strong>密钥化账本。</strong>HMAC 密钥位于 <code>&lt;Reasonix home&gt;/engagement/ledger.key</code>；用 <code>sift-code engagement key export</code> 备份。较旧二进制会把带标签的账本读作损坏，因此请升级所有读取该账本的客户端。</li>
+  <li><strong>报告签名。</strong><code>engagement verify-report</code> 只信任你传入的密钥或本机自己的密钥；用 <code>sift-code engagement key public</code> 获取。</li>
+  <li><strong>压缩。</strong>默认值仍为 <code>0.90</code> 以保持兼容；现在更早的折叠恢复成本很低，新会话推荐 <code>0.50</code> 与 <code>0.70</code>。</li>
+  <li><strong>新容器。</strong>用 <code>sift-code disk pull</code> / <code>sift-code cloud pull</code> 拉取磁盘取证或 Prowler 镜像；<code>sift-code doctor sift</code> 会报告缺失项。</li>
+</ul>
+
 <h2 id="connect-a-provider">连接模型提供商<a class="anchor" href="#connect-a-provider" aria-hidden="true" tabindex="-1">#</a></h2>
 <div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code setup</code></pre></div>
 <p>设置管理器可让你添加兼容 OpenAI 或 Anthropic 接口的提供商，发现或手动输入其模型，测试连接，并选择默认模型。选择 <strong>Save &amp; exit</strong> 以写入更改。在 TUI 中，<code>/setup</code> 会打开同一个管理器。</p>
@@ -156,7 +169,7 @@ api_key_env = &quot;DEEPSEEK_API_KEY&quot;</code></pre></div>
 
 <h2 id="check-your-tools">检查哪些工具已就绪<a class="anchor" href="#check-your-tools" aria-hidden="true" tabindex="-1">#</a></h2>
 <div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code doctor sift</code></pre></div>
-<p>该命令报告出站脱敏是否开启，SuzieQ、Batfish、Nuclei、Nornir、漏洞利用情报缓存和 Volatility 的配置情况，连接了哪些只读 MCP 服务器，以及安装了哪些配套 CLI 和系统 CLI。它只检查各二进制文件是否在 <code>PATH</code> 中，不报告版本。添加 <code>--json</code> 可输出机器可读格式。</p>
+<p>该命令报告出站脱敏是否开启，SuzieQ、Batfish、Nuclei、Nornir、漏洞利用情报缓存、Volatility 和磁盘取证的配置情况，连接了哪些只读 MCP 服务器，以及安装了哪些配套 CLI 和系统 CLI。它只检查各二进制文件是否在 <code>PATH</code> 中，不报告版本。添加 <code>--json</code> 可输出机器可读格式。</p>
 <p>内置工具无需安装任何依赖。其余均为可选：只安装你打算使用的扫描器即可。</p>
 
 <h2 id="first-session">你的第一个会话<a class="anchor" href="#first-session" aria-hidden="true" tabindex="-1">#</a></h2>
@@ -197,6 +210,7 @@ echo &quot;explain this code&quot; | sift-code run</code></pre></div>
           <li><a class="toc-h3" href="#install-manual">从发布归档手动安装</a></li>
           <li><a class="toc-h3" href="#build-from-source">从源码构建</a></li>
           <li><a class="toc-h2" href="#upgrade">升级</a></li>
+          <li><a class="toc-h3" href="#upgrading-from-v0-9">从 v0.9.x 升级</a></li>
           <li><a class="toc-h2" href="#connect-a-provider">连接模型提供商</a></li>
           <li><a class="toc-h2" href="#check-your-tools">检查哪些工具已就绪</a></li>
           <li><a class="toc-h2" href="#first-session">你的第一个会话</a></li>

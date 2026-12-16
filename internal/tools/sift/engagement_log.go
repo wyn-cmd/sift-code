@@ -22,14 +22,22 @@ type ledgered struct {
 	eng  EngagementEndpoint
 }
 
-var ledgerSubjectKeys = []string{"target", "path", "rules", "query", "config_dir", "image", "device", "name"}
+var ledgerSubjectKeys = []string{"target", "path", "rules", "query", "config_dir", "image", "device", "name", "program"}
+
+// ApprovalPreview forwards the underlying tool's structured approval preview when it has one.
+func (l ledgered) ApprovalPreview(args json.RawMessage) *tool.ApprovalPreview {
+	if p, ok := l.Tool.(tool.ApprovalPreviewer); ok {
+		return p.ApprovalPreview(args)
+	}
+	return nil
+}
 
 func (l ledgered) Execute(ctx context.Context, args json.RawMessage) (string, error) {
 	start := time.Now()
 	out, err := l.Tool.Execute(ctx, args)
 	sum := sha256.Sum256(args)
 	e := LedgerEntry{Kind: LedgerTool, Tool: l.Name(), Subject: ledgerSubject(args), ArgsSHA256: hex.EncodeToString(sum[:]),
-		Outcome: "ok", DurationMS: time.Since(start).Milliseconds()}
+		Outcome: "ok", DurationMS: time.Since(start).Milliseconds(), Agent: callerLabel(ctx)}
 	if err != nil {
 		e.Outcome, e.Detail = "error", oneLine(err.Error(), 300)
 	}
@@ -104,7 +112,7 @@ func renderLedger(entries []LedgerEntry, check LedgerCheck, kind, toolName strin
 	}
 	fmt.Fprintf(&b, "engagement_log: %d entries, %s .. %s, chain head %s\n", len(entries), entries[0].Time, entries[len(entries)-1].Time, check.Head)
 	if check.Intact() {
-		b.WriteString("integrity: intact (every entry chains to the one before it)\n")
+		fmt.Fprintf(&b, "integrity: intact (every entry chains to the one before it); %s\n", check.KeyState())
 	} else {
 		fmt.Fprintf(&b, "integrity: BROKEN at entry %d: %s. Do not rely on entries from there on.\n", check.BrokenAt, check.Problem)
 	}
@@ -146,6 +154,12 @@ func renderLedger(entries []LedgerEntry, check LedgerCheck, kind, toolName strin
 		fmt.Fprintf(&b, "#%d %s %s %s", e.Seq, e.Time, e.Kind, e.Tool)
 		if e.Subject != "" {
 			b.WriteString(" " + e.Subject)
+		}
+		if e.Agent != "" {
+			b.WriteString(" agent=" + e.Agent)
+		}
+		if e.Package != "" {
+			b.WriteString(" package=" + e.Package)
 		}
 		if e.Auth != "" {
 			b.WriteString(" authorisation=" + e.Auth)

@@ -12,6 +12,8 @@ type ActiveScanRequest struct {
 	Addresses []string
 	Profile   string
 	RateLimit int
+	// Action names an attack action that needs a fresh decision even on an in-scope target.
+	Action string
 }
 
 // ActiveScanApprover asks a person whether a target may be scanned. No approval

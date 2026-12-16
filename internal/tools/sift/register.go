@@ -9,19 +9,27 @@ import (
 )
 
 // Endpoints is what each live-system tool may reach: suzieq_query only the
-// configured server, batfish_query only its loopback container, nuclei_scan and nmap_scan only
-// targets in scope or approved, the Nornir tools only devices in scope, and the
-// intel readers only the local feed cache.
+// configured server, batfish_query only its loopback container, nuclei_scan, nmap_scan
+// and sqli_check only targets in scope or approved, the Nornir tools only devices in scope,
+// and the intel readers only the local feed cache.
 type Endpoints struct {
 	SuzieQ     SuzieQEndpoint
+	Ghidra     GhidraEndpoint
 	Batfish    BatfishEndpoint
 	Nuclei     NucleiEndpoint
 	Engagement EngagementEndpoint
 	Nmap       NmapEndpoint
+	Sqli       SqliEndpoint
+	WebCrawl   WebCrawlEndpoint
+	NetProbe   NetProbeEndpoint
 	Nornir     NornirEndpoint
 	Intel      IntelEndpoint
 	Trivy      TrivyEndpoint
+	OSV        OSVEndpoint
 	Volatility VolatilityEndpoint
+	Disk       DiskEndpoint
+	Cloud      CloudEndpoint
+	Hayabusa   HayabusaEndpoint
 }
 
 // Register adds the sift-code triage tools to reg, confined to workspaceRoot.
@@ -35,22 +43,31 @@ func Register(reg *tool.Registry, workspaceRoot string, sb sandbox.Spec, ep Endp
 	add(newSecretScanTool(root))
 	add(newLogTriageTool(root))
 	add(newConfigAuditTool(root))
-	scanners := scannerHost{root: root, sb: sb, eng: ep.Engagement}
+	scanners := scannerHost{root: root, sb: sb, eng: ep.Engagement, limits: &targetLimits{}}
 	add(newCLIBridgeTool(scanners))
+	add(newInteractiveSessionTool(scanners))
 	add(newNetCalcTool())
 	add(newNetConfigLintTool(root))
 	add(newPcapInspectTool(root))
 	add(newSemgrepScanTool(scanners))
 	add(newTrivyScanTool(scanners, ep.Intel, ep.Trivy))
+	add(newOSVScanTool(scanners, ep.Intel, ep.OSV))
+	add(newCheckovScanTool(scanners))
 	add(newYaraScanTool(scanners))
 	add(newTsharkInspectTool(scanners))
 	add(newOsqueryQueryTool(scanners))
 	add(newGitleaksScanTool(scanners))
 	add(newKubeBenchTool(scanners))
 	add(newSigmaCheckTool(root))
+	add(newEvtxHuntTool(scanners, ep.Hayabusa))
+	add(newSuricataPcapTool(scanners))
+	add(newZeekPcapTool(scanners))
+	add(newIAMPolicyCheckTool(root))
 	add(newIOCExtractTool(root, ep.Intel))
 	add(newBinaryTriageTool(root))
+	add(newGhidraInspectTool(scanners, ep.Ghidra))
 	add(newCryptoDecodeTool(root))
+	add(newJWTInspectTool(root))
 	add(newFileCarveTool(root))
 	add(newCertInspectTool(root))
 	add(newReportExportTool(root))
@@ -59,10 +76,16 @@ func Register(reg *tool.Registry, workspaceRoot string, sb sandbox.Spec, ep Endp
 	add(newBatfishQueryTool(root, ep.Batfish))
 	add(newNucleiScanTool(scanners, ep.Nuclei))
 	add(newNmapScanTool(scanners, ep.Nmap))
+	add(newSqliCheckTool(scanners, ep.Sqli))
+	add(newWebCrawlTool(scanners, ep.WebCrawl))
+	add(newNetProbeTool(scanners, ep.NetProbe))
+	add(newProwlerScanTool(scanners, ep.Cloud))
 	nornir := nornirHost{h: scanners, ep: ep.Nornir}
 	add(newNornirGetTool(nornir))
 	add(newNornirChangeTool(nornir))
 	add(newVolatilityInspectTool(root, ep.Volatility))
+	add(newDiskInspectTool(root, ep.Disk))
+	add(newPlasoTimelineTool(root, ep.Disk))
 	reg.Add(newEngagementLogTool(root))
 	reg.Add(newEngagementRequestTool(root, ep.Engagement))
 }

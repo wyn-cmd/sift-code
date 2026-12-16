@@ -8,6 +8,22 @@ import (
 	"reasonix/internal/contract/config"
 )
 
+func TestEngagementLineStatesTheTargetLimit(t *testing.T) {
+	now := time.Date(2026, 12, 15, 9, 0, 0, 0, time.UTC)
+	for name, tc := range map[string]struct {
+		e    config.EngagementConfig
+		want string
+	}{
+		"default": {config.EngagementConfig{SelfOwned: true}, "at most 2 active scans per target at once"},
+		"set":     {config.EngagementConfig{SelfOwned: true, MaxPerTarget: 6}, "at most 6 active scans per target at once"},
+		"capped":  {config.EngagementConfig{MaxPerTarget: 400}, "at most 16 active scans per target at once"},
+	} {
+		if got := engagementLine(engagementStatus(tc.e, now)); !strings.Contains(got, tc.want) {
+			t.Errorf("%s: line = %q, want %q", name, got, tc.want)
+		}
+	}
+}
+
 func TestEngagementLineSaysScansAreRefusedWithoutAuthorisation(t *testing.T) {
 	now := time.Date(2026, 12, 15, 9, 0, 0, 0, time.UTC)
 	for name, tc := range map[string]struct {

@@ -31,8 +31,7 @@ func (p activeScanApprover) ApproveActiveScan(ctx context.Context, req tool.Acti
 		return true, nil
 	}
 	args, _ := json.Marshal(req)
-	reply, err := p.c.requestApprovalDecision(ctx, approvalRequest{tool: ActiveScanApprovalTool, subject: subject, args: args,
-		reason: fmt.Sprintf(i18n.M.ActiveScanReasonFmt, req.Scanner, target, strings.Join(req.Addresses, ", "), req.Profile, req.RateLimit), fresh: true})
+	reply, err := p.c.requestApprovalDecision(ctx, approvalRequest{tool: ActiveScanApprovalTool, subject: subject, args: args, reason: scanReason(req, target), fresh: true})
 	if err != nil || !reply.allow {
 		return false, err
 	}
@@ -45,9 +44,33 @@ func (p activeScanApprover) ApproveActiveScan(ctx context.Context, req tool.Acti
 	return true, nil
 }
 
+// scanReason words the card from the request's shape: a scan that names no address & no
+// rate (an account audit) must not read as "0 requests per second" to a person.
+func scanReason(req tool.ActiveScanRequest, target string) string {
+	if len(req.Addresses) == 0 && req.RateLimit == 0 && req.Action == "" {
+		return fmt.Sprintf(i18n.M.ActiveScanAccountReasonFmt, req.Scanner, target, req.Profile)
+	}
+	format := i18n.M.ActiveScanReasonFmt
+	if req.Action != "" {
+		format = i18n.M.ActiveScanActionReasonFmt
+	}
+	return fmt.Sprintf(format, req.Scanner, target, strings.Join(req.Addresses, ", "), orProfile(req.Profile, req.Action), req.RateLimit)
+}
+
+func orProfile(profile, action string) string {
+	if action != "" {
+		return action
+	}
+	return profile
+}
+
 // rememberScanTarget adds target to the scanner's user-only scope list.
 func rememberScanTarget(scanner, target string) RememberResult {
-	rule := "sift." + strings.TrimSuffix(scanner, "_scan") + ".scope += " + target
+	key := config.ScanScopeKey(scanner)
+	if key == "" {
+		key = scanner + " scope"
+	}
+	rule := key + " += " + target
 	if target == "" {
 		return RememberResult{Rule: rule, Err: errors.New("no target to add")}
 	}

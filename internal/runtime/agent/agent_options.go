@@ -2,6 +2,10 @@
 package agent
 
 import (
+	"context"
+	"encoding/json"
+	"time"
+
 	"reasonix/internal/base/secrets"
 	"reasonix/internal/contract/ablation"
 	"reasonix/internal/contract/provider"
@@ -78,6 +82,9 @@ type Options struct {
 	EventSource string
 	// Gate is the per-call permission gate. nil disables gating.
 	Gate Gate
+	// ToolCallObserver runs after each tool call finishes, so the host can
+	// record package-supplied calls on the engagement ledger.
+	ToolCallObserver func(ctx context.Context, t tool.Tool, args json.RawMessage, err error, duration time.Duration)
 	// CheckTargetAccess applies workspace path policy before hooks or previews.
 	CheckTargetAccess tool.TargetAccessCheck
 	// ReadOnlyExecution enables a permanent host-side read-only boundary for
@@ -101,6 +108,7 @@ type Options struct {
 	// back to defaults when unset.
 	ContextWindow     int
 	CompactRatio      float64
+	CompactAdaptive   bool
 	CompactionBudgets CompactionBudgets
 	// Deprecated compatibility inputs. New agents ignore these fields; automatic
 	// maintenance is controlled only by CompactRatio.

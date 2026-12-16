@@ -127,28 +127,49 @@ sift-code --agent-composition builtin:sec-triage        # 以安全模式启动�
 |---|---|---|
 | `builtin:sec-triage` | 代码、配置、日志与事件证据分诊 | 否 |
 | `builtin:net-diag` | 网络诊断、抓包分析与变更前建模 | 只读 |
-| `builtin:sec-active` | 经授权的 Nuclei Web 扫描 | 是，需审批 |
+| `builtin:sec-active` | 经授权的 Web、端口与 SQL 注入测试，以及 TLS、DNS 与连通性探测 | 是，需审批 |
+| `builtin:web-pentest` | 对单个 Web 应用做 OWASP Top 10 与 ASVS 测试，并出具覆盖情况报告 | 是，需审批 |
 | `builtin:net-change` | 通过 Nornir 与 NAPALM 修改设备配置 | 是，需审批 |
+
+`builtin:operator` 用 `sift-code --self-owned` 启动，把以上所有工具与文件编辑工具放进同一个会话。它用于你自己拥有或获授权测试的系统，不再限制文件编辑工具。
 
 ### 工具
 
 - **内置分诊：** `secret_scan`、`log_triage`、`config_audit`、`net_calc`、`net_config_lint` 与 `pcap_inspect`。
 - **需自行安装的扫描器**，均与 shell 工具运行在同一个操作系统沙箱中：
-  - Semgrep（`semgrep_scan`）、Trivy（`trivy_scan`）、Gitleaks（`gitleaks_scan`，包括 git 历史）、osquery（`osquery_query`）以及 kube-bench（`kube_bench`）。
+  - Semgrep（`semgrep_scan`）、Trivy（`trivy_scan`）、OSV-Scanner（`osv_scan`）、Checkov（`checkov_scan`）、Hayabusa（`evtx_hunt`）、Suricata（`suricata_pcap`）、Zeek（`zeek_pcap`）、Gitleaks（`gitleaks_scan`，包括 git 历史）、osquery（`osquery_query`）以及 kube-bench（`kube_bench`）。
   - YARA 或 YARA-X（`yara_scan`，`engine: auto | yara | yara-x`）。
   - tshark（`tshark_inspect`），不会加载你个人的 Wireshark Lua 插件或配置文件。
   - `sift_tool`，连接 `wyn-cmd` 配套 CLI 的桥接工具。
-- **检测与情报：** `sigma_check` 校验 Sigma 规则并用样本日志测试；`ioc_extract` 从报告与日志中提取已去武装化（defanged）的指标。运行一次 `sift-code intel update` 缓存 CISA KEV 目录与 EPSS 评分后，`trivy_scan` 会优先列出已被利用的漏洞。
-- **静态二进制分析：** `binary_triage` 以原生方式解析工作区中的 ELF、Windows PE 或 Mach-O 二进制文件且从不执行它，报告其架构、缓解措施、内存不安全的导入、节区、字符串，以及其结构所提示的漏洞类别。适用于 CTF rev/pwn、固件与恶意软件的只读逆向分诊。
-- **密码学与取证辅助：** `crypto_decode` 解码常见编码，暴力破解凯撒密码与单字节 XOR，并报告熵值与可能的哈希类型。`file_carve` 列出嵌入文件、找出容器结束后附加的数据，并以十六进制转储指定区域。两者均离线且只读。
+- **检测与情报：** `iam_policy_check` 离线检查导出的 AWS IAM 策略中过宽的授权。`sigma_check` 校验 Sigma 规则并用样本日志测试；`ioc_extract` 从报告与日志中提取已去武装化（defanged）的指标。运行一次 `sift-code intel update` 缓存 CISA KEV 目录与 EPSS 评分后，`trivy_scan` 会优先列出已被利用的漏洞。
+- **Ghidra 逆向工程：** `ghidra_inspect` 在临时项目中离线运行无头 Ghidra（`analyzeHeadless`），为工作区二进制提供概览、函数列表、反编译 C 与交叉引用。设置 `GHIDRA_INSTALL_DIR` 或将 `analyzeHeadless` 放入 `PATH`；见 `/ghidra`。
+- **交互式会话：** `interactive_session` 在与 bash 相同的 OS 沙箱下用真实伪终端跨轮次驱动 Metasploit 的 `msfconsole`、`gdb`、`radare2`、`nc`、`ssh`、`sqlmap`、`python` 或 shell；无需 `tmux`。见 `/interactive-session`。
+- **静态二进制分析：** `binary_triage` 原生解析 ELF、PE 或 Mach-O 且从不执行，报告架构、缓解措施、内存不安全导入、节区、字符串与结构提示的漏洞类别。
+  - 还报告整文件熵、已知加壳签名（UPX、ASPack、VMProtect 等）、x86/x86-64 的 ROP gadget 候选与 WebAssembly 魔数。适用于 CTF rev/pwn、固件与恶意软件。
+- **密码学与取证辅助：** `crypto_decode` 解码常见编码、暴力破解凯撒与单字节 XOR，并报告熵与可能的哈希类型。
+  - `jwt_inspect` 离线解码 JWT 头部与声明，标记 alg=none、密钥头、可疑 kid 与过期异常，并按提供的密钥校验 HMAC。
+  - `file_carve` 映射嵌入文件、找出附加数据并提供十六进制转储。三者均离线且只读。
 - **内存取证：** `volatility_inspect` 在隔离、无网络的容器中运行一组白名单内的只读 Volatility 3 插件，镜像以只读方式挂载，并限制 CPU 与内存。
   - 先运行一次 `sift-code volatility pull`：它会构建一个固定版本的本地镜像（Volatility 3 2.28.2，基础镜像与 wheel 包均按哈希固定），因此分析过程本身从不访问网络。
   - 可用 `sift-code volatility status` 检查状态。
+- **磁盘取证：** `disk_inspect` 对磁盘镜像运行一组固定的只读 Sleuth Kit 命令（`mmls`、`fsstat`、`fls`、`istat`、`icat`），`plaso_timeline` 则用 plaso 为其生成超级时间线。
+  - 两者都在隔离、无网络的容器中运行，镜像只读挂载，并有 CPU/内存限制。两者都不能写入证据，也不能把文件恢复到磁盘上。
+  - 先运行一次 `sift-code disk pull`：它根据固定版本的配方构建 Sleuth Kit 镜像，并按摘要拉取 plaso 镜像，因此分析过程本身从不访问网络。
+  - 可用 `sift-code disk status` 检查状态。
 - **在线网络状态：** SuzieQ（`suzieq_query`）、只读的 NetBox MCP 预设（`sift-code mcp add --preset netbox`，或在 TUI 的 `/mcp` 面板中按 `p`），以及 Batfish（`batfish_query`），其本地容器只有在你批准后才会启动。
 - **证书检查：** `cert_inspect` 离线读取 PEM 证书包或 DER 文件中的 X.509 证书，报告有效期、密钥与签名强度、SAN 以及证书链关系，且从不解码私钥。
 - **主动扫描：** `nuclei_scan` 只访问扫描范围内或经你批准的目标，只运行 HTTP 模板，从不运行 DoS、模糊测试、暴力破解或侵入性模板。可通过 `sift-code nuclei status`、`sift-code nuclei scope add|list|remove` 与 `sift-code nuclei update-templates` 管理。
-  - `nmap_scan` 是针对单个获批主机的 TCP 连接扫描，只运行经审核的 NSE 脚本（`safe`、`default`、`discovery`、`version`）。它需要使用主机网络，因此在你执行 `sift-code nmap network on` 之前拒绝运行。
+  - `nmap_scan` 是针对单个获批主机的 TCP 连接扫描。在 Linux 上，普通端口扫描在沙箱中运行并被限制在已批准的地址内；服务版本探测与经审核的 NSE 脚本（`safe`、`default`、`discovery`、`version`）需要先执行 `sift-code nmap network on`。
   - 可通过 `sift-code nmap status` 与 `sift-code nmap scope add|list|remove` 管理。
+  - `sqli_check` 对单个获批目标封装 sqlmap：默认只做检测，每个攻击操作（导出、SQL 查询、系统命令、文件读写）都会再次询问用户。用 `sift-code sqli status` 与 `sift-code sqli scope add|list|remove` 管理。
+  - `web_crawl` 爬取单个 Web 应用并做 OWASP 风格的基线审计。用 `sift-code zap status` 与 `sift-code zap scope add|list|remove` 管理。
+    - 它使用 `PATH` 中的 ZAP，或你批准的固定版本 ZAP 容器。
+    - 两者都没有时，使用只审计响应头与 Cookie 标志的内置爬虫。
+  - `net_probe` 检查单台主机的 TLS 版本与密码套件、DNS 记录与 DNSSEC，或 TCP 可达性。用 `sift-code netprobe status`、`sift-code netprobe scope add|list|remove` 与 `sift-code netprobe resolver` 管理。
+  - `prowler_scan` 用 Prowler 只读审计单个 AWS 账号的配置，容器唯一的对外通路是只放行 AWS API 域名的代理。
+    - 先运行一次 `sift-code cloud pull`（约 3.4 GB），再用 `sift-code cloud scope add` 预先授权账号。
+    - 为带有 SecurityAudit 与 ViewOnlyAccess 策略的 IAM 身份导出 `SIFT_AWS_ACCESS_KEY_ID` 与 `SIFT_AWS_SECRET_ACCESS_KEY`。root 凭据会被拒绝。
+    - 仅支持 Linux 与 AWS。
 - **委托记录与报告：**
   - 主机会在 `.sift/engagement/` 中保存一份哈希链式账本，记录每次 sift 工具调用、每次扫描授权决定以及保存的文件。
   - `sift-code engagement set|status|note|log|verify` 用于管理委托信息：客户、编号、授权人和测试时间窗。设定时间窗后，窗口外的主动扫描会被拒绝。
@@ -166,10 +187,11 @@ sift-code --agent-composition builtin:sec-triage        # 以安全模式启动�
 
 可按名称调用的内置操作手册：
 
-- **安全分诊：** `/sec-audit`、`/incident-triage`、`/mem-forensics`、`/linux-host-triage`、`/web-log-intrusion`、`/container-image-audit`、`/vuln-prioritise`、`/k8s-audit` 与 `/detection-rule`。
+- **安全分诊：** `/sec-audit`、`/web-vuln-review`、`/llm-redteam`、`/ad-review`、`/cloud-posture-review`、`/firmware-iot-review`、`/incident-triage`、`/mem-forensics`、`/linux-host-triage` 与 `/web-log-intrusion`。
+- **更多分诊：** `/container-image-audit`、`/vuln-prioritise`、`/k8s-audit`、`/detection-rule`、`/finding-methodology`、`/interactive-session` 与 `/ghidra`。
 - **CTF 与逆向工程：** `/ctf` 会把题目分派给 `/ctf-rev`、`/ctf-crypto` 或 `/ctf-forensics`。它们只做静态分析与漏洞解释，不生成漏洞利用代码。
 - **网络：** `/net-review`、`/linux-net-diag`、`/pcap-hunt`、`/dns-exfil-hunt` 与 `/network-change-review`。
-- **主动：** `/web-scan`。
+- **主动：** `/web-scan`、`/web-pentest`、`/nmap-scan` 与 `/pentest-report`。
 
 报告会在适用时将发现项映射到 MITRE ATT&CK 技术。如需添加自己的技能，请参阅[技能](./docs/SKILLS.md)。
 

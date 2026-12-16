@@ -38,7 +38,7 @@ func TestRevisionCanonicalizesParameterObjects(t *testing.T) {
 
 func TestMinimalTemplateHasNoAutomationOrDelegation(t *testing.T) {
 	definitions := Builtins()
-	if len(definitions) != 7 || definitions[6].ID != BuiltinOperator || definitions[0].ID != BuiltinGeneral || definitions[1].ID != BuiltinMinimal || definitions[2].ID != BuiltinSecTriage || definitions[3].ID != BuiltinNetDiag || definitions[4].ID != BuiltinSecActive || definitions[5].ID != BuiltinNetChange {
+	if len(definitions) != 8 || definitions[7].ID != BuiltinOperator || definitions[0].ID != BuiltinGeneral || definitions[1].ID != BuiltinMinimal || definitions[2].ID != BuiltinSecTriage || definitions[3].ID != BuiltinNetDiag || definitions[4].ID != BuiltinSecActive || definitions[5].ID != BuiltinWebPentest || definitions[6].ID != BuiltinNetChange {
 		t.Fatalf("built-in modes = %+v", definitions)
 	}
 	minimal := definitions[1]
@@ -73,8 +73,8 @@ func TestHardenedBuiltinsExcludeWriteTools(t *testing.T) {
 			}
 		}
 	}
-	if found != 4 {
-		t.Fatalf("expected 4 hardened builtins, got %d", found)
+	if found != 5 {
+		t.Fatalf("expected 5 hardened builtins, got %d", found)
 	}
 }
 
@@ -88,7 +88,7 @@ func TestOperatorIsTheOnlyCompositionMixingWriteToolsWithActiveScanners(t *testi
 		var write, active bool
 		for _, m := range d.Tools.Members {
 			write = write || m.ID == "write_file" || m.ID == "edit_file"
-			active = active || m.ID == "nuclei_scan" || m.ID == "nmap_scan"
+			active = active || m.ID == "nuclei_scan" || m.ID == "nmap_scan" || m.ID == "sqli_check"
 		}
 		if write && active && d.ID != BuiltinOperator {
 			t.Errorf("%s mixes file-mutation tools with active scanners", d.ID)
@@ -97,7 +97,7 @@ func TestOperatorIsTheOnlyCompositionMixingWriteToolsWithActiveScanners(t *testi
 }
 
 func TestActiveToolsStayInTheirOwnComposition(t *testing.T) {
-	owner := map[string]string{"nuclei_scan": BuiltinSecActive, "nornir_change": BuiltinNetChange}
+	owner := map[string]string{"nuclei_scan": BuiltinSecActive, "nmap_scan": BuiltinSecActive, "sqli_check": BuiltinSecActive, "nornir_change": BuiltinNetChange}
 	for _, d := range Builtins() {
 		for name, want := range owner {
 			has := false

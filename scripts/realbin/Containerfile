@@ -15,6 +15,13 @@ ARG NUCLEI_SHA256=ea63d4ae232808cd7c6bc00d0142428e231fab59dae01042246097d195835a
 ARG YARAX_VERSION=1.25.0
 ARG YARAX_SHA256=d41f47bf8f22fd68c70ca4d72c1d26276a81b247b23afb48acc19944ac2a3cd8
 ARG SEMGREP_VERSION=1.189.0
+ARG CHECKOV_VERSION=3.4.15
+ARG OSV_VERSION=2.7.1
+ARG OSV_SHA256=fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8
+ARG HAYABUSA_VERSION=4.5.2
+ARG HAYABUSA_SHA256=cc9c2e6fd45157f471ba5b79863f0e1981457ee965b1ce99273d46bf88b01274
+ARG EVTX_SAMPLE_COMMIT=4ceed2f4706daf601c212a8f91c113dd85349a2c
+ARG EVTX_SAMPLE_SHA256=4ee3de8ac48d973a800666c3e1d757d11eaf9a960e7144db566bb51d903b4b09
 
 ENV DEBIAN_FRONTEND=noninteractive
 RUN echo "wireshark-common wireshark-common/install-setuid boolean false" | debconf-set-selections \
@@ -39,12 +46,21 @@ RUN set -eu; \
   fetch yr.tgz "https://github.com/VirusTotal/yara-x/releases/download/v${YARAX_VERSION}/yara-x-v${YARAX_VERSION}-x86_64-unknown-linux-gnu.tar.gz" "${YARAX_SHA256}"; \
   tar -xzf yr.tgz -C /usr/local/bin yr; \
   python3 -m venv /opt/semgrep && /opt/semgrep/bin/pip install -q "semgrep==${SEMGREP_VERSION}" && ln -s /opt/semgrep/bin/semgrep /usr/local/bin/semgrep; \
+  fetch osv-scanner "https://github.com/google/osv-scanner/releases/download/v${OSV_VERSION}/osv-scanner_linux_amd64" "${OSV_SHA256}"; \
+  install -m 0755 osv-scanner /usr/local/bin/osv-scanner; \
+  fetch hayabusa.zip "https://github.com/Yamato-Security/hayabusa/releases/download/v${HAYABUSA_VERSION}/hayabusa-${HAYABUSA_VERSION}-lin-x64-musl.zip" "${HAYABUSA_SHA256}"; \
+  mkdir -p /opt/hayabusa && unzip -q -o hayabusa.zip -d /opt/hayabusa && chmod 0755 "/opt/hayabusa/hayabusa-${HAYABUSA_VERSION}-lin-x64-musl" && ln -s "/opt/hayabusa/hayabusa-${HAYABUSA_VERSION}-lin-x64-musl" /usr/local/bin/hayabusa; \
+  mkdir -p /opt/evtx; \
+  fetch /opt/evtx/sample.evtx "https://raw.githubusercontent.com/sbousseaden/EVTX-ATTACK-SAMPLES/${EVTX_SAMPLE_COMMIT}/AutomatedTestingTools/Malware/rundll32_cmd_schtask.evtx" "${EVTX_SAMPLE_SHA256}"; \
+  python3 -m venv /opt/checkov && /opt/checkov/bin/pip install -q "checkov==${CHECKOV_VERSION}" && ln -s /opt/checkov/bin/checkov /usr/local/bin/checkov; \
   cd / && rm -rf /tmp/dl
 
 RUN apt-get update -qq \
- && apt-get install -y -qq --no-install-recommends nmap \
+ && apt-get install -y -qq --no-install-recommends nmap sqlmap suricata \
  && rm -rf /var/lib/apt/lists/*
 
+# Zeek is not in Debian, so the zeek_pcap real-binary test skips in this image.
+ENV SIFT_REALBIN_EVTX=/opt/evtx/sample.evtx
 RUN useradd -m -u 1000 sift
 USER sift
 WORKDIR /home/sift

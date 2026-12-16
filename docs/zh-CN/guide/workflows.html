@@ -72,6 +72,7 @@
             <li><a href="./tools-active.html">主动工具</a></li>
             <li><a href="./engagement.html">授权与报告</a></li>
             <li><a href="./skills.html">技能</a></li>
+            <li><a href="./plugins.html">插件包与扩展</a></li>
             <li><a href="./cli.html">命令行与命令</a></li>
           </ul>
         </div>
@@ -79,6 +80,8 @@
           <h4>指南</h4>
           <ul>
             <li><a href="./workflows.html" aria-current="page">工作流程</a></li>
+            <li><a href="./goals.html">目标与任务合约</a></li>
+            <li><a href="./scheduling.html">计划运行</a></li>
             <li><a href="./safety.html">安全模型</a></li>
             <li><a href="./configuration.html">配置与集成</a></li>
           </ul>
@@ -127,6 +130,15 @@ sift-code volatility status</code></pre></div></li>
   <li><p>每次 <code>volatility_inspect</code> 调用都在无网络的容器中离线运行，镜像以只读方式挂载，并施加 CPU 与内存限制。</p></li>
 </ol>
 
+<h2 id="disk-forensics">调查磁盘镜像<a class="anchor" href="#disk-forensics" aria-hidden="true" tabindex="-1">#</a></h2>
+<ol class="steps">
+  <li><p>构建一次 Sleuth Kit 镜像，并拉取固定版本的 plaso 镜像（仅此步骤需要 podman 或 Docker 以及网络）：</p><div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code disk pull
+sift-code disk status</code></pre></div></li>
+  <li><p>把镜像放进工作区并启动 <code>builtin:sec-triage</code>。先请它给出磁盘布局：</p><div class="code-block"><span class="code-label">TUI</span><button class="code-copy" type="button">COPY</button><pre><code>对 evidence/laptop.dd 运行 mmls，然后列出主分区上已删除的文件</code></pre></div></li>
+  <li><p><code>disk_inspect</code> 读取分区表、列出文件（<code>deleted_only</code> 可找出被删除的文件），并用 <code>icat</code> 读取单个 inode。每次调用都在无网络的容器中离线运行，镜像以只读方式挂载。</p></li>
+  <li><p>需要按时间排序的视图时，请求 <code>plaso_timeline</code>。它起初只给出文件系统时间；可在较窄的 <code>after</code>/<code>before</code> 时间窗口内指定 <code>win7</code> 或 <code>linux</code> 等预设，以加入事件日志、注册表和浏览器历史。镜像很大时它可能较慢。</p></li>
+</ol>
+
 <h2 id="network-review">上线前审查网络变更<a class="anchor" href="#network-review" aria-hidden="true" tabindex="-1">#</a></h2>
 <ol class="steps">
   <li><p>把当前配置和拟议配置分别放进两个目录，例如 <code>current/</code> 和 <code>proposed/</code>。</p></li>
@@ -140,6 +152,28 @@ sift-code volatility status</code></pre></div></li>
 sift-code nuclei scope add staging.example.internal</code></pre></div></li>
   <li><p>启动 <code>builtin:sec-active</code> 并运行：</p><div class="code-block"><span class="code-label">TUI</span><button class="code-copy" type="button">COPY</button><pre><code>/web-scan https://staging.example.internal</code></pre></div></li>
   <li><p>扫描先使用快速配置，只有在发现结果有必要时才扩大。范围之外的目标会触发审批卡片。结果以 JSONL 格式保存在 <code>.sift/scans/</code> 下。</p></li>
+</ol>
+
+<h2 id="web-pentest">进行 Web 应用渗透测试<a class="anchor" href="#web-pentest" aria-hidden="true" tabindex="-1">#</a></h2>
+<ol class="steps">
+  <li><p>把应用加入范围。ZAP 是可选的；<code>zap status</code> 会显示本机将使用哪个后端：</p><div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code zap scope add staging.example.internal
+sift-code zap status</code></pre></div></li>
+  <li><p>记录是谁授权了这次测试，或者让第一次调用通过表单向你询问：</p><div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code engagement set reference TICKET-123
+sift-code engagement set authorised_by "你的姓名"</code></pre></div></li>
+  <li><p>启动 <code>builtin:web-pentest</code> 并运行：</p><div class="code-block"><span class="code-label">TUI</span><button class="code-copy" type="button">COPY</button><pre><code>/web-pentest https://staging.example.internal/</code></pre></div></li>
+  <li><p>该操作手册用 <code>web_crawl</code> 爬取应用，并告诉你由哪个后端作答。使用 ZAP 时覆盖注入、XSS 与配置错误类问题；内置爬虫只审计安全响应头与 Cookie 标志。它为每个 OWASP Top 10 类别记录一行覆盖情况，没有工具覆盖的类别会标为未测试。本模式中也可使用 <code>net_probe</code> 对主机做 TLS 与 DNS 检查。</p></li>
+  <li><p>请求生成报告。叙述、发现与覆盖情况由模型撰写；范围、授权、活动与证据哈希由宿主从自己的账本添加。更深入的 nmap、Nuclei 与 sqlmap 测试属于 <code>builtin:sec-active</code>。</p></li>
+</ol>
+
+<h2 id="cloud-audit">审计 AWS 账号<a class="anchor" href="#cloud-audit" aria-hidden="true" tabindex="-1">#</a></h2>
+<ol class="steps">
+  <li><p>拉取一次固定版本的 Prowler 镜像（仅此步骤需要 podman 或 Docker 以及网络；镜像约 3.4 GB）：</p><div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code cloud pull
+sift-code cloud status</code></pre></div></li>
+  <li><p>为审计创建带有 SecurityAudit 与 ViewOnlyAccess 托管策略的 IAM 身份，然后在启动 sift-code 的 shell 中导出它的密钥。模型看不到这些密钥，root 凭据会被拒绝：</p><div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>export SIFT_AWS_ACCESS_KEY_ID=&lt;access key id&gt;
+export SIFT_AWS_SECRET_ACCESS_KEY=&lt;secret access key&gt;</code></pre></div></li>
+  <li><p>记录谁授权了这次审计（参见<a href="./engagement.html">授权与报告</a>），并预先授权该账号，然后启动 <code>builtin:sec-active</code>：</p><div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code cloud scope add 123456789012</code></pre></div></li>
+  <li><p>请求审计：</p><div class="code-block"><span class="code-label">TUI</span><button class="code-copy" type="button">COPY</button><pre><code>审计 AWS 账号 123456789012 中 IAM 与 S3 的严重和高危问题</code></pre></div></li>
+  <li><p><code>prowler_scan</code> 会先向 AWS 询问密钥属于哪个账号，不是该账号就停止。随后按严重程度列出失败的检查，并把结果作为证据保存到 <code>.sift/scans/</code>。用 <code>report_export</code> 或 <code>pentest_report</code> 把发现写入报告。</p></li>
 </ol>
 
 <h2 id="device-change">在有安全保障的前提下变更一台设备<a class="anchor" href="#device-change" aria-hidden="true" tabindex="-1">#</a></h2>
@@ -159,7 +193,7 @@ sift-code nornir scope add leaf-01</code></pre></div></li>
       </article>
       <nav class="guide-pager" aria-label="上一页 / 下一页">
         <a class="pager-prev" href="./cli.html"><small>← 上一页</small><strong>命令行与命令</strong></a>
-        <a class="pager-next" href="./safety.html"><small>下一页 →</small><strong>安全模型</strong></a>
+        <a class="pager-next" href="./goals.html"><small>下一页 →</small><strong>目标与任务合约</strong></a>
       </nav>
     </main>
 
@@ -170,8 +204,11 @@ sift-code nornir scope add leaf-01</code></pre></div></li>
           <li><a class="toc-h2" href="#incident-triage">分诊事件目录</a></li>
           <li><a class="toc-h2" href="#packet-hunt">在抓包文件中狩猎</a></li>
           <li><a class="toc-h2" href="#memory-forensics">分析内存镜像</a></li>
+          <li><a class="toc-h2" href="#disk-forensics">调查磁盘镜像</a></li>
           <li><a class="toc-h2" href="#network-review">上线前审查网络变更</a></li>
           <li><a class="toc-h2" href="#web-scan">扫描你获授权测试的 Web 应用</a></li>
+          <li><a class="toc-h2" href="#web-pentest">进行 Web 应用渗透测试</a></li>
+          <li><a class="toc-h2" href="#cloud-audit">审计 AWS 账号</a></li>
           <li><a class="toc-h2" href="#device-change">在有安全保障的前提下变更一台设备</a></li>
           <li><a class="toc-h2" href="#ctf">解 CTF 题目</a></li>
         </ul>
