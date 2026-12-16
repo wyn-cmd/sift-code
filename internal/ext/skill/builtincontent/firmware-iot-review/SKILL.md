@@ -1,6 +1,6 @@
 ---
 name: firmware-iot-review
-description: Read-only firmware & IoT artifact triage for CTF and security review: structure map, carving, strings/secrets, binary analysis, bootloader/credential clues, and vulnerability explanation without executing the firmware.
+description: Read-only firmware & IoT artifact triage for CTF and security review, covering structure map, carving, strings/secrets, binary analysis, bootloader/credential clues, and vulnerability explanation without executing the firmware.
 runAs: subagent
 read-only: true
 invocation: manual
