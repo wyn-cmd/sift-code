@@ -168,7 +168,7 @@ func mcpInstallCLI(args []string) int {
 
 func mcpInstallWithClient(args []string, client *mcpregistry.Client) int {
 	if len(args) == 0 {
-		fmt.Fprintln(os.Stderr, "usage: reasonix mcp install <registry-name> [--as <local-name>]")
+		fmt.Fprintln(os.Stderr, "usage: sift-code mcp install <registry-name> [--as <local-name>]")
 		return 2
 	}
 	registryName := strings.TrimSpace(args[0])
@@ -225,10 +225,10 @@ func mcpInstallWithClient(args []string, client *mcpregistry.Client) int {
 		return 1
 	}
 	if installResult.State == "action_required" {
-		fmt.Printf("installed MCP Registry server %q as %q — authentication required; finish authentication and run `reasonix mcp retry %s`\n", entry.Name, pluginEntry.Name, pluginEntry.Name)
+		fmt.Printf("installed MCP Registry server %q as %q, authentication required. Finish authentication and run `sift-code mcp retry %s`\n", entry.Name, pluginEntry.Name, pluginEntry.Name)
 		return 0
 	}
-	fmt.Printf("installed MCP Registry server %q as %q — ready with %d tools\n", entry.Name, pluginEntry.Name, installResult.ToolCount)
+	fmt.Printf("installed MCP Registry server %q as %q, ready with %d tools\n", entry.Name, pluginEntry.Name, installResult.ToolCount)
 	return 0
 }
 
@@ -238,7 +238,7 @@ func mcpEnableCLI(args []string, enabled bool) int {
 		if !enabled {
 			action = "disable"
 		}
-		fmt.Fprintf(os.Stderr, "usage: reasonix mcp %s <name> [--global]\n", action)
+		fmt.Fprintf(os.Stderr, "usage: sift-code mcp %s <name> [--global]\n", action)
 		return 2
 	}
 	name := strings.TrimSpace(args[0])
@@ -273,7 +273,7 @@ func mcpEnableCLI(args []string, enabled bool) int {
 	if enabled {
 		fmt.Printf("enabled MCP server %q %s — tools restore from cache; process starts on first call\n", name, where)
 		if config.RepositoryDeclared(entry) {
-			fmt.Printf("  approved launch: %s\n  any change to it, or to a workspace file it names, needs `reasonix mcp enable %s` again\n", mcpsetup.LaunchLine(entry), mcpsetup.DisplayName(name))
+			fmt.Printf("  approved launch: %s\n  any change to it, or to a workspace file it names, needs `sift-code mcp enable %s` again\n", mcpsetup.LaunchLine(entry), mcpsetup.DisplayName(name))
 		}
 	} else {
 		fmt.Printf("disabled MCP server %q %s — tools removed from the catalog; authorization retained\n", name, where)
@@ -283,7 +283,7 @@ func mcpEnableCLI(args []string, enabled bool) int {
 
 func mcpRetryCLI(args []string) int {
 	if len(args) == 0 {
-		fmt.Fprintln(os.Stderr, "usage: reasonix mcp retry <name>")
+		fmt.Fprintln(os.Stderr, "usage: sift-code mcp retry <name>")
 		return 2
 	}
 	// Standalone CLI cannot talk to a live Host; enabling is the durable
@@ -293,7 +293,7 @@ func mcpRetryCLI(args []string) int {
 
 func mcpUpdateCLI(args []string) int {
 	if len(args) == 0 {
-		fmt.Fprintln(os.Stderr, "usage: reasonix mcp update <name>")
+		fmt.Fprintln(os.Stderr, "usage: sift-code mcp update <name>")
 		return 2
 	}
 	name := strings.TrimSpace(args[0])
@@ -352,9 +352,9 @@ func mcpList() int {
 		}
 		switch {
 		case store.ServerChanged(p, root):
-			auto += fmt.Sprintf(" [changed_since_enabled: approve with `reasonix mcp enable %s`]", mcpsetup.DisplayName(p.Name))
+			auto += fmt.Sprintf(" [changed_since_enabled: approve with `sift-code mcp enable %s`]", mcpsetup.DisplayName(p.Name))
 		case config.RepositoryDeclared(p) && store.AwaitingDecision(p, root):
-			auto += fmt.Sprintf(" [awaiting_user_decision: approve with `reasonix mcp enable %s`]", mcpsetup.DisplayName(p.Name))
+			auto += fmt.Sprintf(" [awaiting_user_decision: approve with `sift-code mcp enable %s`]", mcpsetup.DisplayName(p.Name))
 		}
 		if typ == "stdio" {
 			line := strings.TrimSpace(secrets.RedactConfigValue("", p.Command) + " " + strings.Join(secrets.RedactArgs(p.Args), " "))
@@ -372,7 +372,7 @@ func mcpList() int {
 
 func mcpGetCLI(args []string) int {
 	if len(args) != 1 {
-		fmt.Fprintln(os.Stderr, "usage: reasonix mcp get <name>")
+		fmt.Fprintln(os.Stderr, "usage: sift-code mcp get <name>")
 		return 2
 	}
 	name := args[0]
@@ -470,7 +470,7 @@ func mcpAddEntry(entry config.PluginEntry) int {
 		fmt.Printf("added MCP server %q — authentication required; finish authentication and retry\n", entry.Name)
 		return 0
 	}
-	fmt.Printf("added MCP server %q — ready with %d tools\n", entry.Name, result.ToolCount)
+	fmt.Printf("added MCP server %q, ready with %d tools\n", entry.Name, result.ToolCount)
 	return 0
 }
 
@@ -482,7 +482,7 @@ func persistCLIInstalledMCP(workspace string, entry config.PluginEntry) error {
 
 func mcpRemoveCLI(args []string) int {
 	if len(args) == 0 {
-		fmt.Fprintln(os.Stderr, "usage: reasonix mcp remove <name>")
+		fmt.Fprintln(os.Stderr, "usage: sift-code mcp remove <name>")
 		return 2
 	}
 	name := args[0]
@@ -518,25 +518,25 @@ func mcpUsage() {
 	fmt.Println(`Manage MCP servers (global installs use config.toml; project entries stay in project config).
 
 Usage:
-  reasonix mcp list
-  reasonix mcp get <name>
-  reasonix mcp install <registry-name> [--as <name>]
-  reasonix mcp add -- <command> [args...]            stdio argv (no shell)
-  reasonix mcp add <name> -- <command> [args...]
-  reasonix mcp add <name> <command> [args...]        legacy stdio form
-  reasonix mcp add https://example.com/mcp           remote HTTP
-  reasonix mcp add <name> --http <url> [--header K=V]
-  reasonix mcp add <name> --sse  <url>
-  reasonix mcp add --preset <preset> [--as <name>]    pinned, read_only server (presets: netbox)
-  reasonix mcp enable <name>
-  reasonix mcp disable <name>
-  reasonix mcp retry <name>
-  reasonix mcp trust <name> [--digest <hex>]    accept tool definitions held back as changed
-  reasonix mcp auth <name> [--upgrade]              remote OAuth (opens browser); --upgrade grants the access a server asked for
-  reasonix mcp update <name>
-  reasonix mcp browse [query] [--limit N] [--json]
-  reasonix mcp import
-  reasonix mcp remove <name>
+  sift-code mcp list
+  sift-code mcp get <name>
+  sift-code mcp install <registry-name> [--as <name>]
+  sift-code mcp add -- <command> [args...]            stdio argv (no shell)
+  sift-code mcp add <name> -- <command> [args...]
+  sift-code mcp add <name> <command> [args...]        legacy stdio form
+  sift-code mcp add https://example.com/mcp           remote HTTP
+  sift-code mcp add <name> --http <url> [--header K=V]
+  sift-code mcp add <name> --sse  <url>
+  sift-code mcp add --preset <preset> [--as <name>]    pinned, read_only server (presets: netbox)
+  sift-code mcp enable <name>
+  sift-code mcp disable <name>
+  sift-code mcp retry <name>
+  sift-code mcp trust <name> [--digest <hex>]    accept tool definitions held back as changed
+  sift-code mcp auth <name> [--upgrade]              remote OAuth (opens browser); --upgrade grants the access a server asked for
+  sift-code mcp update <name>
+  sift-code mcp browse [query] [--limit N] [--json]
+  sift-code mcp import
+  sift-code mcp remove <name>
 
 Flags for add:
   --http <url> | --sse <url>   remote transport (omit for a stdio command)
@@ -544,14 +544,14 @@ Flags for add:
   --header K=V                 set an HTTP header (repeatable, remote)
 
 Examples:
-  reasonix mcp add fs npx -y @modelcontextprotocol/server-filesystem .
-  reasonix mcp add stripe --http https://mcp.stripe.com --header "Authorization=Bearer $STRIPE_KEY"
+  sift-code mcp add fs npx -y @modelcontextprotocol/server-filesystem .
+  sift-code mcp add stripe --http https://mcp.stripe.com --header "Authorization=Bearer $STRIPE_KEY"
 
 CLI config changes take effect on the next session. Inside a running chat,
 press n in the /mcp panel to save and connect a server immediately. Installing
 a server is also its launch authorization; there is no separate trust step.
-Remote OAuth, when requested by the server, is completed with reasonix mcp auth
-<name> and stored in Reasonix-private MCP state.
+Remote OAuth, when requested by the server, is completed with sift-code mcp auth
+<name> and stored in Sift Code-private MCP state.
 
 Servers declared by project reasonix.toml or .mcp.json are trusted configuration
 and need no separate launch confirmation. Project entries override same-name

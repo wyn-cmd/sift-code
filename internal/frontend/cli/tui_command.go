@@ -41,7 +41,7 @@ func runTUI(args []string, version string) int {
 			fmt.Fprint(os.Stderr, hint)
 			return 2
 		}
-		fmt.Fprintln(os.Stderr, i18n.M.ErrorPrefix, "reasonix tui needs an interactive terminal; use `reasonix run` for scripts")
+		fmt.Fprintln(os.Stderr, i18n.M.ErrorPrefix, "sift-code tui needs an interactive terminal; use `sift-code run` for scripts")
 		return 2
 	}
 	profile, err := f.runtimeProfile()

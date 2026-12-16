@@ -42,6 +42,30 @@ type cloudCalls struct {
 	err     error
 }
 
+func TestCloudScanSchemasCarryTypedEnums(t *testing.T) {
+	for _, tc := range []struct {
+		name, key string
+		schema    json.RawMessage
+	}{
+		{"prowler_scan", "severity", (&prowlerScanTool{}).Schema()},
+		{"checkov_scan", "framework", (&checkovScanTool{}).Schema()},
+	} {
+		var doc struct {
+			Properties map[string]struct {
+				Items struct {
+					Enum []string `json:"enum"`
+				} `json:"items"`
+			} `json:"properties"`
+		}
+		if err := json.Unmarshal(tc.schema, &doc); err != nil {
+			t.Fatalf("%s schema is not JSON: %v", tc.name, err)
+		}
+		if got := doc.Properties[tc.key].Items.Enum; len(got) == 0 {
+			t.Fatalf("%s %s enum is empty", tc.name, tc.key)
+		}
+	}
+}
+
 func cloudTool(t *testing.T, scope ...string) (*prowlerScanTool, *cloudCalls) {
 	t.Helper()
 	if runtime.GOOS != "linux" {

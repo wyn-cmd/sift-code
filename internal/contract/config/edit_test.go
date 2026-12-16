@@ -104,6 +104,7 @@ func TestUIThemeStyleNormalizes(t *testing.T) {
 		want string
 	}{
 		{"", ""},
+		{" ssepiol ", "ssepiol"},
 		{"AURORA", "aurora"},
 		{" nocturne ", "nocturne"},
 		{" glacier ", "glacier"},

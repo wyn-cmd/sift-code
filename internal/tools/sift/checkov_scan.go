@@ -27,16 +27,17 @@ func (t *checkovScanTool) Description() string {
 }
 func (t *checkovScanTool) ReadOnly() bool { return true }
 func (t *checkovScanTool) Schema() json.RawMessage {
-	enum, _ := json.Marshal(checkovFrameworks)
-	return json.RawMessage(`{
-  "type": "object",
-  "properties": {
-    "path": { "type": "string", "description": "Workspace-relative directory (scanned recursively) or one IaC file (default: workspace root)." },
-    "framework": { "type": "array", "items": { "type": "string", "enum": ` + string(enum) + ` }, "description": "Only run these frameworks (default: all infrastructure-as-code frameworks)." },
-    "max_findings": { "type": "integer", "description": "Findings to list (default 50, max 300)." },
-    "timeout_sec": { "type": "integer", "description": "Timeout in seconds (default 300, max 900)." }
-  }
-}`)
+	schema := map[string]any{
+		"type": "object",
+		"properties": map[string]any{
+			"path":         map[string]any{"type": "string", "description": "Workspace-relative directory (scanned recursively) or one IaC file (default: workspace root)."},
+			"framework":    map[string]any{"type": "array", "items": map[string]any{"type": "string", "enum": checkovFrameworks}, "description": "Only run these frameworks (default: all infrastructure-as-code frameworks)."},
+			"max_findings": map[string]any{"type": "integer", "description": "Findings to list (default 50, max 300)."},
+			"timeout_sec":  map[string]any{"type": "integer", "description": "Timeout in seconds (default 300, max 900)."},
+		},
+	}
+	b, _ := json.Marshal(schema)
+	return json.RawMessage(b)
 }
 
 type checkovReport struct {

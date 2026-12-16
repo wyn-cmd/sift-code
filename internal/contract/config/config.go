@@ -363,7 +363,7 @@ func (c *Config) UICommandMode() bool {
 
 func normalizeThemeStyle(style string) string {
 	switch strings.ToLower(strings.TrimSpace(style)) {
-	case "graphite", "aurora", "slate", "carbon", "nocturne", "amber", "ember", "midnight", "sandstone", "porcelain", "linen", "glacier":
+	case "ssepiol", "graphite", "aurora", "slate", "carbon", "nocturne", "amber", "ember", "midnight", "sandstone", "porcelain", "linen", "glacier":
 		return strings.ToLower(strings.TrimSpace(style))
 	default:
 		return ""
@@ -1306,7 +1306,7 @@ func Default() *Config {
 		ConfigVersion:    freshConfigVersion,
 		DefaultModel:     "deepseek-flash",
 		CredentialsStore: CredentialsStoreAuto, Peers: defaultPeers(), Mods: defaultMods(),
-		UI:      UIConfig{Theme: "auto", ShowTurnUsage: true, ShowChangedFiles: true},
+		UI:      UIConfig{Theme: "auto", ThemeStyle: "ssepiol", ShowTurnUsage: true, ShowChangedFiles: true},
 		Desktop: DesktopConfig{ConversationWidth: "standard"},
 		Billing: BillingConfig{},
 		Tools:   ToolsConfig{PresentFiles: true},

@@ -66,6 +66,14 @@ func (m *model) queueSlash(display string) (tea.Cmd, bool) {
 			}
 			return msg
 		}
+	case "/stats":
+		run = func() tea.Msg {
+			t, err := m.client.TimingStats(m.ctx)
+			if err != nil {
+				return slashDoneMsg{level: "error", text: "stats: " + err.Error()}
+			}
+			return slashDoneMsg{level: "info", text: formatTimingStats(t)}
+		}
 	case "/btw":
 		run = m.btwRun(rest)
 	case "/export":

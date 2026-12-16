@@ -1,8 +1,10 @@
 package control
 
 import (
+	"context"
 	"errors"
 	"fmt"
+	"time"
 
 	"reasonix/internal/base/i18n"
 	"reasonix/internal/contract/config"
@@ -75,6 +77,34 @@ func (c *Controller) SaveDisplayCurrency(mode string) error {
 	group.emitLocked(c, event.Event{Kind: event.Notice, Level: event.LevelInfo, Code: event.NoticeCodeDisplayCurrency,
 		Text: fmt.Sprintf(i18n.M.CurrencyChangedFmt, currencyDisplay(pref), resolved), Detail: pref})
 	return nil
+}
+
+// walletHintTimeout bounds the optional pre-turn wallet read used to resolve an
+// automatic display currency, so an unreachable wallet cannot stall a turn.
+const walletHintTimeout = 2 * time.Second
+
+// adoptWalletCurrencyForTurn resolves an automatic display currency from the
+// provider's wallet before a turn quotes usage. Interactive frontends also read
+// the wallet for the status line; headless runs have no such reader.
+func (c *Controller) adoptWalletCurrencyForTurn(ctx context.Context) {
+	if c == nil || c.balance == nil {
+		return
+	}
+	if config.LoadForEdit(config.UserConfigPath()).DisplayCurrencyPref() != "" {
+		return
+	}
+	c.mu.Lock()
+	adopted := c.display.walletCurrency != ""
+	c.mu.Unlock()
+	if adopted {
+		return
+	}
+	hintCtx, cancel := context.WithTimeout(ctx, walletHintTimeout)
+	defer cancel()
+	reading := c.balance.Read(hintCtx)
+	if reading.Balance != nil {
+		c.AdoptWalletCurrency(reading.Balance.PrimaryCurrency())
+	}
 }
 
 // AdoptWalletCurrency values the session in the wallet's currency while the

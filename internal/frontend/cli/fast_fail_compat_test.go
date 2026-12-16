@@ -16,7 +16,7 @@ import (
 func TestBareReasonixWithoutTerminalExitsZero(t *testing.T) {
 	var code int
 	stdout, _ := captureCLIOutput(t, func() { code = Run(nil, "test") })
-	if code != 0 || !strings.Contains(stdout, "reasonix") {
+	if code != 0 || !strings.Contains(stdout, "sift-code") {
 		t.Fatalf("bare reasonix exited %d, want 0 with usage:\n%s", code, stdout)
 	}
 	captureCLIOutput(t, func() { code = Run([]string{"--model", "m"}, "test") })

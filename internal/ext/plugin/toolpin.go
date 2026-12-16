@@ -342,9 +342,9 @@ func writeToolPins(path string, digests map[string]string, follow bool) error {
 // server name is never embedded: it could carry terminal or shell syntax.
 func trustCommand(name string) string {
 	if config.IsValidMCPServerName(name) {
-		return "`reasonix mcp trust " + name + "`"
+		return "`sift-code mcp trust " + name + "`"
 	}
-	return "`reasonix mcp trust` with this server's name"
+	return "`sift-code mcp trust` with this server's name"
 }
 
 // announceReadOnlyWithheld tells the operator which tools a read_only server

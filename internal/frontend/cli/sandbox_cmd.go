@@ -14,7 +14,7 @@ import (
 func sandboxCommand(args []string) int {
 	cfg, err := config.Load()
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "reasonix sandbox:", err)
+		fmt.Fprintln(os.Stderr, "sift-code sandbox:", err)
 		return 1
 	}
 	dir := cfg.Roots().SandboxDir()
@@ -22,7 +22,7 @@ func sandboxCommand(args []string) int {
 	case len(args) == 1 && args[0] == "list":
 		sid, roots, err := sandbox.GrantedRoots(dir)
 		if err != nil {
-			fmt.Fprintln(os.Stderr, "reasonix sandbox:", err)
+			fmt.Fprintln(os.Stderr, "sift-code sandbox:", err)
 			return 1
 		}
 		if len(roots) == 0 {
@@ -37,7 +37,7 @@ func sandboxCommand(args []string) int {
 	case len(args) == 1 && args[0] == "revoke":
 		done, failed, err := sandbox.RevokeGrants(dir)
 		if err != nil {
-			fmt.Fprintln(os.Stderr, "reasonix sandbox:", err)
+			fmt.Fprintln(os.Stderr, "sift-code sandbox:", err)
 			return 1
 		}
 		for _, r := range done {
@@ -54,6 +54,6 @@ func sandboxCommand(args []string) int {
 		}
 		return 0
 	}
-	fmt.Fprintln(os.Stderr, "usage: reasonix sandbox list | revoke   (Windows only: the folders the sandbox granted, and taking them back)")
+	fmt.Fprintln(os.Stderr, "usage: sift-code sandbox list | revoke   (Windows only: the folders the sandbox granted, and taking them back)")
 	return 2
 }

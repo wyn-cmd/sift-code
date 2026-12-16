@@ -616,6 +616,8 @@ Committed for `v1.0.0` (see the release plan above); none has a design review ye
   - It stays opt-in; permission-mode auto enables it for the executor, while YOLO and other modes require the setting. The CLI guidance recommends 50% for further savings when earlier context loss is acceptable.
 - `interactive_session` runs allowlisted interactive consoles (msfconsole, gdb, radare2, nc, ssh, sqlmap, python, shells) in a native PTY under the bash sandbox & session job manager, with `/interactive-session` guidance; no tmux dependency.
 - `ghidra_inspect` runs headless Ghidra (`analyzeHeadless`) offline under the OS sandbox in a fresh temporary project for overview/functions/decompile/xrefs, with `/ghidra` guidance; doctor reports Ghidra detection.
+- `/stats` prints a host-local timing breakdown for the session. The default dark theme is `ssepiol`, and headless sessions resolve automatic display currency from the provider wallet before the first turn.
+- Cloud and Nornir tool schemas build through `encoding/json`, and the remaining `reasonix` CLI strings now read `sift-code`.
 
 ---
 

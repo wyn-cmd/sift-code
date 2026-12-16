@@ -16,10 +16,10 @@ import (
 func sessionLeaseResumeRefusal(err error, takeover bool) string {
 	if takeover {
 		return control.SessionInUseMessage(err) +
-			"; --takeover cannot take a session from another Reasonix process: close it, or rerun with --copy to continue in a duplicated session"
+			"; --takeover cannot take a session from another Sift Code process: close it, or rerun with --copy to continue in a duplicated session"
 	}
 	return control.SessionInUseMessage(err) +
-		"; close the other Reasonix window or process, or rerun with --copy to continue in a duplicated session"
+		"; close the other Sift Code window or process, or rerun with --copy to continue in a duplicated session"
 }
 
 // cliSessionRecoveredHandler moves the single-session CLI lease during the

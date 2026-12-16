@@ -35,7 +35,19 @@ func (t *nornirGetTool) Description() string {
 }
 func (t *nornirGetTool) ReadOnly() bool { return true }
 func (t *nornirGetTool) Schema() json.RawMessage {
-	return json.RawMessage(`{"type":"object","properties":{"inventory_dir":{"type":"string","description":"Workspace folder with hosts.yaml (and optional groups.yaml, defaults.yaml); default inventory"},"hosts":{"type":"array","items":{"type":"string"},"description":"Inventory host names, 1 to 20"},"getters":{"type":"array","items":{"type":"string","enum":[` + quotedList(nornirGetters) + `]}},"commands":{"type":"array","items":{"type":"string"},"description":"show commands; output filters after | are allowed, redirects are not"},"max_bytes":{"type":"integer","description":"Output cap, default 24000"}},"required":["hosts"]}`)
+	schema := map[string]any{
+		"type":     "object",
+		"required": []string{"hosts"},
+		"properties": map[string]any{
+			"inventory_dir": map[string]any{"type": "string", "description": "Workspace folder with hosts.yaml (and optional groups.yaml, defaults.yaml); default inventory"},
+			"hosts":         map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "Inventory host names, 1 to 20"},
+			"getters":       map[string]any{"type": "array", "items": map[string]any{"type": "string", "enum": nornirGetters}},
+			"commands":      map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "show commands; output filters after | are allowed, redirects are not"},
+			"max_bytes":     map[string]any{"type": "integer", "description": "Output cap, default 24000"},
+		},
+	}
+	b, _ := json.Marshal(schema)
+	return json.RawMessage(b)
 }
 
 type nornirGetArgs struct {
@@ -111,14 +123,6 @@ func isShowCommand(c string) bool {
 		}
 	}
 	return true
-}
-
-func quotedList(items []string) string {
-	q := make([]string, len(items))
-	for i, s := range items {
-		q[i] = fmt.Sprintf("%q", s)
-	}
-	return strings.Join(q, ",")
 }
 
 func capBytes(s string, n int) string {
