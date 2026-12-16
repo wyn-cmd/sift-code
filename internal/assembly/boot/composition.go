@@ -148,7 +148,7 @@ func (b *builder) bindCompositionSkills() error {
 	if binding.Live() {
 		b.prompt.skillStore.ConfigureDiscoverySource(b.liveSkillSource())
 		b.prompt.skillStore.Restrict(func(sk skill.Skill) bool {
-			return binding.Resolved.Skills.Allows(sk.SlashName()) && (sk.Plugin == "" || binding.Resolved.Extensions.Allows(sk.Plugin))
+			return binding.Resolved.Skills.Allows(sk.SlashName()) && (sk.Plugin == "" || compositionAllowsPlugin(binding, sk.Plugin))
 		})
 		b.prompt.skills = b.prompt.skillStore.List()
 		if binding.SystemPrompt != "" {
@@ -172,7 +172,7 @@ func (b *builder) bindCompositionSkills() error {
 	} else {
 		skills = []skill.Skill{}
 		for _, sk := range b.prompt.skillStore.CompositionSkills() {
-			if !member(binding.Resolved.Skills, sk.SlashName()) || sk.Plugin != "" && !member(binding.Resolved.Extensions, sk.Plugin) {
+			if !member(binding.Resolved.Skills, sk.SlashName()) || sk.Plugin != "" && !compositionAllowsPlugin(binding, sk.Plugin) {
 				continue
 			}
 			var err error

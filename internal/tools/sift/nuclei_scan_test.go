@@ -90,8 +90,8 @@ func TestNucleiRefusesBadInputBeforeAnythingRuns(t *testing.T) {
 		{`{"target":"10.20.0.5","profile":"everything"}`, ErrNucleiRejected},
 		{`{"target":"10.20.0.5","templates_dir":"../../etc"}`, ErrPathOutsideWorkspace},
 		{`{"target":"10.20.0.0/24"}`, ErrNucleiRejected},
-		{`{"target":"http://127.0.0.1:8080"}`, ErrNucleiRejected},
-		{`{"target":"http://169.254.169.254/latest/meta-data"}`, ErrNucleiRejected},
+		{`{"target":"http://127.0.0.1:8080"}`, ErrNucleiApprovalRequired},
+		{`{"target":"http://169.254.169.254/latest/meta-data"}`, ErrNucleiApprovalRequired},
 	} {
 		if _, err := nt.Execute(context.Background(), json.RawMessage(c.args)); !errors.Is(err, c.want) {
 			t.Errorf("%s: err = %v, want %v", c.args, err, c.want)

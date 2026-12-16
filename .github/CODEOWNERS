@@ -9,8 +9,8 @@
 * @wyn-cmd @esengine
 
 # User-facing guides and references.
-/docs/ @wyn-cmd @SivanCola
-/sdk/ @wyn-cmd @SivanCola
+/docs/ @wyn-cmd
+/sdk/ @wyn-cmd
 
 # Contracts and processes inherited from upstream.
 /docs/DOCS_STANDARD.md @wyn-cmd @esengine

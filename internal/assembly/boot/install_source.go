@@ -25,6 +25,8 @@ func addInstallSourceTool(ctx context.Context, reg *tool.Registry, host *plugin.
 		// The model's apply must present back a plan someone could read.
 		// Hosts skip this: the click that reached them already was the user.
 		RequireApprovedPlan: true,
+		RequireRemovalPlan:  true,
+		Audit:               installSourceAudit(root),
 		ConnectMCP: func(e config.PluginEntry) (installsource.MCPConnectResult, error) {
 			spec := pluginspec.FromEntry(e, root, specOptions)
 			if stderr != nil {

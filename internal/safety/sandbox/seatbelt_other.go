@@ -180,6 +180,9 @@ func bwrapBaseArgs(spec Spec) []string {
 	}
 	args = append(args, bwrapDeviceArgs(spec.AllowDevices)...)
 	args = append(args, bwrapTmpMountArgs(spec)...)
+	for _, root := range bwrapReadBinds(spec.ReadRoots) {
+		args = append(args, "--ro-bind", root, root)
+	}
 	if spec.Network && !egressBridged(spec) {
 		// Re-allow network by removing the network namespace.
 		args = args[1:] // drop --unshare-net
@@ -195,6 +198,9 @@ func bwrapBaseArgs(spec Spec) []string {
 	for _, p := range deniedAuthorityEndpoints(spec) {
 		args = append(args, "--ro-bind", "/dev/null", p)
 	}
+	// A killed wrapper takes its child with it, so killing the process this
+	// binary started reaps the confined program too.
+	args = append(args, "--die-with-parent")
 	return args
 }
 
@@ -322,6 +328,29 @@ func bwrapExecutableMountArgs(args []string) []string {
 		out = append(out, "--dir", current)
 	}
 	return append(out, "--ro-bind", source, destination)
+}
+
+// bwrapReadBinds are explicit read roots hidden by the private /tmp mount.
+func bwrapReadBinds(roots []string) []string {
+	var out []string
+	for _, root := range roots {
+		root = strings.TrimSpace(root)
+		if root == "" {
+			continue
+		}
+		abs, err := filepath.Abs(root)
+		if err != nil {
+			continue
+		}
+		if !fileutil.Under(abs, "/tmp") || abs == "/tmp" || !dirExists(abs) {
+			continue
+		}
+		if real, err := filepath.EvalSymlinks(abs); err == nil {
+			abs = real
+		}
+		out = append(out, abs)
+	}
+	return out
 }
 
 // bwrapWriteBinds are the resolved directories bound writable. Only outermost

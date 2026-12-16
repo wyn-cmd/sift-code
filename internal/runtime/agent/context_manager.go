@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 
+	"reasonix/internal/contract/event"
 	"reasonix/internal/contract/provider"
 )
 
@@ -107,7 +108,6 @@ func (m ContextManager) prepareOnce(ctx context.Context, policy ContextPreparePo
 	if a.effectiveContextWindow() <= 0 || len(visible) == 0 {
 		return prepared, nil
 	}
-	fold := a.compactTrigger()
 	hard := a.hardInputCeiling()
 	// pressure only decides whether to fold; the hard ceiling stays on the local
 	// estimate, because a provider count no fold can lower must not end the turn.
@@ -119,6 +119,13 @@ func (m ContextManager) prepareOnce(ctx context.Context, policy ContextPreparePo
 	} else {
 		pressure = a.promptPressure(visibleShape, prepared.ProjectionVersion, pressure)
 	}
+	if policy.Trigger == CompactionTriggerPressure {
+		if announce := a.observeAdaptiveCompact(visible, pressure); announce && a.svc.sink != nil {
+			a.svc.sink.Emit(event.Event{Kind: event.Notice, Level: event.LevelInfo, Code: event.NoticeCodeCompactAuto,
+				Text: compactAutoNoticeText, Detail: compactAutoNoticeDetail})
+		}
+	}
+	fold := a.compactTrigger()
 	inputHash := a.contextMaintenanceInputHash(visible)
 	if blocked, reason := a.contextMaintenanceBlocked(inputHash, ownEst, policy.Trigger == CompactionTriggerOverflow); blocked && policy.Trigger != CompactionTriggerManual {
 		// A generation that freed nothing has nothing left to try, so the

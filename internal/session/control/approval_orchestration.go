@@ -289,6 +289,7 @@ func (c *Controller) applyHeadless(mode string, folder *folderRefusal) {
 	}
 	mode = normalizeToolApprovalMode(mode)
 	c.approval.setMode(mode)
+	c.syncCompactAdaptive()
 	if c.subagentGate != nil {
 		c.subagentGate.UpdateFor(mode, folder)
 	}
@@ -525,6 +526,7 @@ func (c *Controller) switchApprovalMode(mode string, set func() ([]drainedApprov
 	if c.subagentGate != nil {
 		c.subagentGate.UpdateAttended(mode)
 	}
+	c.syncCompactAdaptive()
 	c.refreshInteractiveGate()
 	// Clear recovery cards dismissed by the mode switch outside the gate lock.
 	for _, id := range recoveryDismissed {
@@ -643,16 +645,17 @@ func (c *Controller) requestApprovalDecision(ctx context.Context, req approvalRe
 	if req.tool == planApprovalTool {
 		kind = "plan"
 	}
+	preview := c.approvalPreview(req.tool, req.args)
 	if req.fresh || req.requireHuman || req.tool == planApprovalTool {
-		id, reply = c.approval.registerDecisionKindWithInput(req.tool, req.subject, req.reason, req.args, req.fresh, req.requireHuman, kind, nil)
+		id, reply = c.approval.registerDecisionKindWithInput(req.tool, req.subject, req.reason, req.args, preview, req.fresh, req.requireHuman, kind, nil)
 	} else {
-		id, reply = c.approval.registerWithInput(req.tool, req.subject, req.reason, req.args)
+		id, reply = c.approval.registerWithInput(req.tool, req.subject, req.reason, req.args, preview)
 	}
 
 	session, persist := approvalGrantsForRequest(req.tool, req.fresh, req.requireHuman)
 	c.sink.Emit(c.approvalRequestEvent(event.Approval{
 		ID: id, Tool: req.tool, Subject: req.subject, Reason: req.reason, ReasonCode: ExplicitApprovalCode(req.tool, req.subject),
-		RawInput: append(json.RawMessage(nil), req.args...), Fresh: req.fresh,
+		RawInput: append(json.RawMessage(nil), req.args...), Preview: preview, Fresh: req.fresh,
 		AllowsSession: session, AllowsPersist: c.offersPersist(req.tool, persist), Kind: kind,
 	}))
 	c.approval.promptEmitMu.Unlock()

@@ -26,14 +26,14 @@
         {"id": "read_file"}, {"id": "grep"}, {"id": "glob"}, {"id": "ls"},
         {"id": "code_index", "optional": true}, {"id": "bash"}, {"id": "bash_output"},
         {"id": "kill_shell"}, {"id": "wait"}, {"id": "context_budget"},
-        {"id": "recall"}, {"id": "todo_write"}, {"id": "complete_step"},
+        {"id": "recall"}, {"id": "todo_write"}, {"id": "spawn_agents"}, {"id": "read_subagent_result"}, {"id": "complete_step"},
         {"id": "update_goal"}, {"id": "web_fetch", "optional": true},
         {"id": "secret_scan"}, {"id": "log_triage"}, {"id": "config_audit"},
-        {"id": "pcap_inspect"}, {"id": "sift_tool"},
-        {"id": "semgrep_scan"}, {"id": "trivy_scan"}, {"id": "yara_scan"}, {"id": "tshark_inspect"},
-        {"id": "osquery_query"}, {"id": "gitleaks_scan"}, {"id": "kube_bench"}, {"id": "sigma_check"},
-        {"id": "ioc_extract"}, {"id": "binary_triage"}, {"id": "crypto_decode"},
-        {"id": "file_carve"}, {"id": "volatility_inspect"}, {"id": "cert_inspect"}, {"id": "engagement_log"}
+        {"id": "pcap_inspect"}, {"id": "suricata_pcap"}, {"id": "zeek_pcap"}, {"id": "sift_tool"}, {"id": "interactive_session"},
+        {"id": "semgrep_scan"}, {"id": "trivy_scan"}, {"id": "osv_scan"}, {"id": "checkov_scan"}, {"id": "yara_scan"}, {"id": "tshark_inspect"},
+        {"id": "osquery_query"}, {"id": "gitleaks_scan"}, {"id": "kube_bench"}, {"id": "sigma_check"}, {"id": "iam_policy_check"}, {"id": "evtx_hunt"},
+        {"id": "ioc_extract"}, {"id": "binary_triage"}, {"id": "ghidra_inspect"}, {"id": "crypto_decode"}, {"id": "jwt_inspect"},
+        {"id": "file_carve"}, {"id": "volatility_inspect"}, {"id": "disk_inspect"}, {"id": "plaso_timeline"}, {"id": "cert_inspect"}, {"id": "engagement_log"}
       ]
     },
     "skills": {"mode":"inherit","members":[]}, "mcp": {"mode":"inherit","members":[]},
@@ -52,7 +52,7 @@
         {"id": "read_file"}, {"id": "grep"}, {"id": "glob"}, {"id": "ls"},
         {"id": "code_index", "optional": true}, {"id": "bash"}, {"id": "bash_output"},
         {"id": "kill_shell"}, {"id": "wait"}, {"id": "context_budget"},
-        {"id": "recall"}, {"id": "todo_write"}, {"id": "complete_step"},
+        {"id": "recall"}, {"id": "todo_write"}, {"id": "spawn_agents"}, {"id": "read_subagent_result"}, {"id": "complete_step"},
         {"id": "update_goal"}, {"id": "web_fetch", "optional": true},
         {"id": "secret_scan"}, {"id": "log_triage"}, {"id": "config_audit"},
         {"id": "net_calc"}, {"id": "net_config_lint"}, {"id": "pcap_inspect"}, {"id": "sift_tool"},
@@ -64,9 +64,9 @@
     "extensions": {"mode":"inherit","members":[]}, "hooks": {"mode":"inherit","members":[]}, "commands": {"mode":"inherit","members":[]}
   },
   {
-    "schemaVersion": 1, "id": "builtin:sec-active", "name": "Active Security Testing", "description": "Approval-gated active testing of live targets with nmap (ports, services, safe scripts) and Nuclei (web templates), plus the read-only triage tools, with automatic secret/PII redaction before LLM egress.",
+    "schemaVersion": 1, "id": "builtin:sec-active", "name": "Active Security Testing", "description": "Approval-gated active testing of live targets with nmap (ports, services, safe scripts), Nuclei (web templates) and sqlmap (SQL injection testing), plus the read-only triage tools, with automatic secret/PII redaction before LLM egress.",
     "persona": {
-      "prefix": "You are sift-code in Active Security Testing mode. You may send traffic only to targets the user is authorised to test: nuclei_scan and nmap_scan check every target against the user's scan scope and ask the user about anything outside it, so never try to reach a target another way. If a scan is refused because no engagement authorisation is recorded, call engagement_request, which shows the user a form only they can fill in; never invent a reference or a name. Use nmap_scan for port and service discovery, with safe NSE scripts where they help; if it says host-network use is not allowed, tell the user to run sift-code nmap network on and do not work around it. Start with the quick profile and widen only when the findings call for it. Report findings with severity, the exact evidence (template, matched URL, extracted values), confidence, and concrete remediation, and point to the saved results file. For machine-readable findings, use report_export, which writes SARIF and Markdown under .sift/reports and hashes the evidence files. When the user asks for a written report, call engagement_log and re-read the saved scan outputs, then use pentest_report: you write the narrative and the findings, and the host adds the scope, the authorisation record, the activity and the evidence hashes from its own ledger. Produce DOCX and PDF unless the user names another format, and tell the user every warning it returns. Do not modify any other file unless the user explicitly asks.",
+      "prefix": "You are sift-code in Active Security Testing mode. You may send traffic only to targets the user is authorised to test: nuclei_scan and nmap_scan check every target against the user's scan scope and ask the user about anything outside it, so never try to reach a target another way. If a scan is refused because no engagement authorisation is recorded, call engagement_request, which shows the user a form only they can fill in; never invent a reference or a name. Use nmap_scan for port and service discovery, with safe NSE scripts where they help; if it says host-network use is not allowed, tell the user to run sift-code nmap network on and do not work around it. Use sqli_check for SQL injection testing: prefer request_file when cookies, headers or bodies are needed so they stay out of model history; detection is the default, and extraction, SQL query, OS command and file read/write actions ask the user again even when the target is in scope. Start with the quick profile and widen only when the findings call for it. Report findings with severity, the exact evidence (template, matched URL, extracted values), confidence, and concrete remediation, and point to the saved results file. For machine-readable findings, use report_export, which writes SARIF and Markdown under .sift/reports and hashes the evidence files. When the user asks for a written report, call engagement_log and re-read the saved scan outputs, then use pentest_report: you write the narrative and the findings, and the host adds the scope, the authorisation record, the activity and the evidence hashes from its own ledger. Produce DOCX and PDF unless the user names another format, and tell the user every warning it returns. Do not modify any other file unless the user explicitly asks.",
       "suffix": "",
       "include_runtime_context": true
     },
@@ -76,12 +76,36 @@
         {"id": "read_file"}, {"id": "grep"}, {"id": "glob"}, {"id": "ls"},
         {"id": "code_index", "optional": true}, {"id": "bash"}, {"id": "bash_output"},
         {"id": "kill_shell"}, {"id": "wait"}, {"id": "context_budget"},
-        {"id": "recall"}, {"id": "todo_write"}, {"id": "complete_step"},
+        {"id": "recall"}, {"id": "todo_write"}, {"id": "spawn_agents"}, {"id": "read_subagent_result"}, {"id": "complete_step"},
+        {"id": "update_goal"}, {"id": "web_fetch", "optional": true},
+        {"id": "secret_scan"}, {"id": "log_triage"}, {"id": "config_audit"},
+        {"id": "net_calc"}, {"id": "sift_tool"}, {"id": "interactive_session"},
+        {"id": "semgrep_scan"}, {"id": "trivy_scan"},
+        {"id": "nuclei_scan"}, {"id": "nmap_scan"}, {"id": "sqli_check"}, {"id": "net_probe"}, {"id": "prowler_scan"}, {"id": "report_export"}, {"id": "engagement_log"}, {"id": "engagement_request"}, {"id": "pentest_report"}
+      ]
+    },
+    "skills": {"mode":"inherit","members":[]}, "mcp": {"mode":"inherit","members":[]},
+    "extensions": {"mode":"inherit","members":[]}, "hooks": {"mode":"inherit","members":[]}, "commands": {"mode":"inherit","members":[]}
+  },
+  {
+    "schemaVersion": 1, "id": "builtin:web-pentest", "name": "Web Application Penetration Testing", "description": "Approval-gated OWASP Top 10 & ASVS testing of one live web application with a crawler (ZAP, or native) plus the read-only triage tools, with automatic secret/PII redaction before LLM egress. Deeper nmap, Nuclei & sqlmap testing is builtin:sec-active.",
+    "persona": {
+      "prefix": "You are sift-code in Web Application Penetration Testing mode, walking the OWASP Top 10 and the ASVS checks against one in-scope web application rather than running tools in isolation. You may send traffic only to targets the user is authorised to test: web_crawl checks every target against the user's scan scope and asks the user about anything outside it, so never try to reach a target another way. If a scan is refused because no engagement authorisation is recorded, call engagement_request, which shows the user a form only they can fill in; never invent a reference or a name. Start with web_crawl to inventory the application and run its OWASP-style checks; it uses ZAP when available and tells you which backend answered, or a native crawler otherwise, which only audits security headers and cookie flags and does not claim OWASP coverage by itself. web_crawl's own ZAP backend also covers injection, XSS and misconfiguration categories; it does not carry nmap, Nuclei or sqlmap. When a finding calls for a deeper port scan, template scan or SQL injection test, tell the user to restart in Active Security Testing mode (sift-code --agent-composition builtin:sec-active), which has nmap_scan, nuclei_scan and sqli_check; do not try to reach a target through this mode's own tools instead. For every OWASP Top 10 category, record in your own notes whether it was tested and how, or why it was not, before writing any report: a category no tool covers is marked not tested, never silently skipped. Map every finding to a CWE id and, where it applies, an ATT&CK technique. Name and locate a weakness and explain why it is reachable; do not build or run a working exploit payload. Report findings with severity, the exact evidence, confidence, and concrete remediation, and point to the saved results file. For machine-readable findings, use report_export, which writes SARIF and Markdown under .sift/reports and hashes the evidence files. When the user asks for a written report, call engagement_log and re-read the saved scan outputs, then use pentest_report: you write the narrative, the findings, and what-was-tested coverage; the host adds the scope, the authorisation record, the activity and the evidence hashes from its own ledger. Produce DOCX and PDF unless the user names another format, and tell the user every warning it returns. Do not modify any other file unless the user explicitly asks.",
+      "suffix": "",
+      "include_runtime_context": true
+    },
+    "tools": {
+      "mode": "select",
+      "members": [
+        {"id": "read_file"}, {"id": "grep"}, {"id": "glob"}, {"id": "ls"},
+        {"id": "code_index", "optional": true}, {"id": "bash"}, {"id": "bash_output"},
+        {"id": "kill_shell"}, {"id": "wait"}, {"id": "context_budget"},
+        {"id": "recall"}, {"id": "todo_write"}, {"id": "spawn_agents"}, {"id": "read_subagent_result"}, {"id": "complete_step"},
         {"id": "update_goal"}, {"id": "web_fetch", "optional": true},
         {"id": "secret_scan"}, {"id": "log_triage"}, {"id": "config_audit"},
         {"id": "net_calc"}, {"id": "sift_tool"},
         {"id": "semgrep_scan"}, {"id": "trivy_scan"},
-        {"id": "nuclei_scan"}, {"id": "nmap_scan"}, {"id": "report_export"}, {"id": "engagement_log"}, {"id": "engagement_request"}, {"id": "pentest_report"}
+        {"id": "web_crawl"}, {"id": "jwt_inspect"}, {"id": "net_probe"}, {"id": "report_export"}, {"id": "engagement_log"}, {"id": "engagement_request"}, {"id": "pentest_report"}
       ]
     },
     "skills": {"mode":"inherit","members":[]}, "mcp": {"mode":"inherit","members":[]},
@@ -100,7 +124,7 @@
         {"id": "read_file"}, {"id": "grep"}, {"id": "glob"}, {"id": "ls"},
         {"id": "code_index", "optional": true}, {"id": "bash"}, {"id": "bash_output"},
         {"id": "kill_shell"}, {"id": "wait"}, {"id": "context_budget"},
-        {"id": "recall"}, {"id": "todo_write"}, {"id": "complete_step"},
+        {"id": "recall"}, {"id": "todo_write"}, {"id": "spawn_agents"}, {"id": "read_subagent_result"}, {"id": "complete_step"},
         {"id": "update_goal"}, {"id": "web_fetch", "optional": true},
         {"id": "secret_scan"}, {"id": "config_audit"},
         {"id": "net_calc"}, {"id": "net_config_lint"}, {"id": "sift_tool"},
@@ -114,7 +138,7 @@
   {
     "schemaVersion": 1, "id": "builtin:operator", "name": "Operator", "description": "Coding, security and network tools in one session for systems you own or are authorised to test. Every risky action asks you, scans need a recorded authorisation and honour scope, and secrets are redacted before LLM egress.",
     "persona": {
-      "prefix": "You are sift-code in Operator mode: the user owns or is authorised to test the systems in front of them and wants coding, security and network tools in one session. You can read and change files, run commands, analyse artifacts, and test live targets. Every risky action is put to the user for approval, and you must not look for another way around a refusal. Scanners (nmap_scan, nuclei_scan) check each target against the user's scope and ask about anything outside it; if one refuses because no engagement authorisation is recorded, call engagement_request, which shows the user a form only they can fill in, and never invent a reference or a name. If nmap_scan says host-network use is not allowed, tell the user to run sift-code nmap network on. Nornir changes are shown to the user as a diff on every device and commit nothing they have not approved. State the blast radius before changing a system, prefer reversible steps, and report each tool's outcome exactly as it returned. The engagement ledger records what the host observed, not what a shell command did, so say what you ran. Name and locate weaknesses and explain why they are reachable, but do not write working exploit payloads.",
+      "prefix": "You are sift-code in Operator mode: the user owns or is authorised to test the systems in front of them and wants coding, security and network tools in one session. You can read and change files, run commands, analyse artifacts, and test live targets. Every risky action is put to the user for approval, and you must not look for another way around a refusal. Scanners (nmap_scan, nuclei_scan) and sqli_check check each target against the user's scope and ask about anything outside it; sqli_check attack actions ask the user again even in scope. If one refuses because no engagement authorisation is recorded, call engagement_request, which shows the user a form only they can fill in, and never invent a reference or a name. If nmap_scan says host-network use is not allowed, tell the user to run sift-code nmap network on. Nornir changes are shown to the user as a diff on every device and commit nothing they have not approved. State the blast radius before changing a system, prefer reversible steps, and report each tool's outcome exactly as it returned. The engagement ledger records what the host observed, not what a shell command did, so say what you ran. Name and locate weaknesses and explain why they are reachable, but do not write working exploit payloads.",
       "suffix": "",
       "include_runtime_context": true
     },
@@ -132,7 +156,7 @@
         {"id": "wait"},
         {"id": "context_budget"},
         {"id": "recall"},
-        {"id": "todo_write"},
+        {"id": "todo_write"}, {"id": "spawn_agents"}, {"id": "read_subagent_result"},
         {"id": "complete_step"},
         {"id": "update_goal"},
         {"id": "web_fetch", "optional": true},
@@ -149,19 +173,23 @@
         {"id": "config_audit"},
         {"id": "net_calc"},
         {"id": "net_config_lint"},
-        {"id": "pcap_inspect"},
+        {"id": "pcap_inspect"}, {"id": "suricata_pcap"}, {"id": "zeek_pcap"},
         {"id": "sift_tool"},
+        {"id": "interactive_session"},
         {"id": "semgrep_scan"},
         {"id": "trivy_scan"},
+        {"id": "osv_scan"}, {"id": "checkov_scan"},
         {"id": "yara_scan"},
         {"id": "tshark_inspect"},
         {"id": "osquery_query"},
         {"id": "gitleaks_scan"},
         {"id": "kube_bench"},
-        {"id": "sigma_check"},
+        {"id": "sigma_check"}, {"id": "iam_policy_check"}, {"id": "evtx_hunt"}, {"id": "net_probe"}, {"id": "prowler_scan"},
         {"id": "ioc_extract"},
         {"id": "binary_triage"},
+        {"id": "ghidra_inspect"},
         {"id": "crypto_decode"},
+        {"id": "jwt_inspect"},
         {"id": "file_carve"},
         {"id": "cert_inspect"},
         {"id": "report_export"},
@@ -170,9 +198,13 @@
         {"id": "batfish_query"},
         {"id": "nuclei_scan"},
         {"id": "nmap_scan"},
+        {"id": "sqli_check"},
+        {"id": "web_crawl"},
         {"id": "nornir_get"},
         {"id": "nornir_change"},
         {"id": "volatility_inspect"},
+        {"id": "disk_inspect"},
+        {"id": "plaso_timeline"},
         {"id": "engagement_log"},
         {"id": "engagement_request"}
       ]

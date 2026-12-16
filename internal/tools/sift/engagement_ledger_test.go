@@ -184,7 +184,7 @@ func TestAuthorisationDecisionsAreRecordedBeforeTheyAreReturned(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			root := workspace(t)
 			ctx, _ := tc.ctx()
-			err := authoriseScan(ctx, authFor(root, EngagementSettings{Name: "Acme external", Reference: "SOW-1", AuthorisedBy: "A. Client"}, now), tc.scope, 20, "app.example.com", ip, "web")
+			err := authoriseOnce(ctx, authFor(root, EngagementSettings{Name: "Acme external", Reference: "SOW-1", AuthorisedBy: "A. Client"}, now), tc.scope, 20, "app.example.com", ip, "web")
 			if !errors.Is(err, tc.wantErr) && !(tc.wantErr == nil && err == nil) {
 				t.Fatalf("err = %v, want %v", err, tc.wantErr)
 			}
@@ -209,7 +209,7 @@ func TestScanIsRefusedOutsideTheTestingWindowEvenInScope(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			root := workspace(t)
-			err := authoriseScan(context.Background(), authFor(root, eng, tc.now), []string{"10.20.0.0/24"}, 20, "10.20.0.5", ip, "web")
+			err := authoriseOnce(context.Background(), authFor(root, eng, tc.now), []string{"10.20.0.0/24"}, 20, "10.20.0.5", ip, "web")
 			if tc.want != errors.Is(err, ErrScanOutsideWindow) {
 				t.Fatalf("err = %v, want outside-window=%v", err, tc.want)
 			}
@@ -236,7 +236,7 @@ func TestAScanWhoseDecisionCannotBeRecordedDoesNotRun(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(root, ".sift"), []byte("blocked"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	err := authoriseScan(context.Background(), authFor(root, EngagementSettings{}, time.Now()), []string{"10.20.0.0/24"}, 20, "10.20.0.5", []net.IP{net.ParseIP("10.20.0.5")}, "web")
+	err := authoriseOnce(context.Background(), authFor(root, EngagementSettings{}, time.Now()), []string{"10.20.0.0/24"}, 20, "10.20.0.5", []net.IP{net.ParseIP("10.20.0.5")}, "web")
 	if !errors.Is(err, ErrLedgerUnavailable) {
 		t.Fatalf("err = %v, want ErrLedgerUnavailable: an unrecorded scan must not start", err)
 	}

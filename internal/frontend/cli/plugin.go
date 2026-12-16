@@ -17,6 +17,7 @@ import (
 	"reasonix/internal/ext/pluginpkg"
 	"reasonix/internal/ext/skill"
 	"reasonix/internal/ext/theme"
+	"reasonix/internal/tools/sift"
 )
 
 func pluginCommand(args []string) int {
@@ -173,7 +174,13 @@ func parsePluginRemoveArgs(args []string) (string, bool, error) {
 
 func runInstallSourceJSON(body map[string]any) int {
 	raw, _ := json.Marshal(body)
-	tl := installsource.NewTool(installsource.Options{})
+	root, _ := os.Getwd()
+	tl := installsource.NewTool(installsource.Options{
+		ProjectRoot: root,
+		Audit: func(ctx context.Context, ev installsource.AuditEvent) {
+			_ = sift.AppendLedgerEvent(root, sift.PackageChangeEntry(ctx, ev.Action, ev.Name, ev.Version, ev.Source, ev.Digest, ev.Outcome, ev.Detail))
+		},
+	})
 	out, err := tl.Execute(context.Background(), raw)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)

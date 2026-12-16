@@ -1486,103 +1486,16 @@ func configReasoningLanguageCommand(args []string) int {
 	return 0
 }
 
-func configCompactRatioCommand(args []string) int {
-	fs := flag.NewFlagSet("config compact-ratio", flag.ContinueOnError)
-	local := fs.Bool("local", false, "write ./reasonix.toml instead of the user config")
-	if err := fs.Parse(args); err != nil {
-		return 2
-	}
-	rest := fs.Args()
-	if len(rest) > 1 {
-		configCompactRatioUsage()
-		return 2
-	}
-	if len(rest) == 0 {
-		cfg, err := config.LoadForRootReadOnly(".")
-		if err != nil {
-			fmt.Fprintln(os.Stderr, i18n.M.ErrorPrefix, err)
-			return 1
-		}
-		fmt.Printf("compact_ratio = %s (%s)\n", formatCompactRatioPercent(cfg.Agent.CompactRatio), compactRatioSource())
-		return 0
-	}
-	ratio, err := parseCLICompactRatio(rest[0])
-	if err != nil {
-		fmt.Fprintln(os.Stderr, i18n.M.ErrorPrefix, err)
-		return 2
-	}
-	path := config.UserConfigPath()
-	scope := "user"
-	if *local {
-		path = config.ProjectConfigPath(".")
-		scope = "project"
-	}
-	if path == "" {
-		fmt.Fprintln(os.Stderr, i18n.M.ErrorPrefix, "cannot resolve config path")
-		return 1
-	}
-	unlock, err := config.LockConfigFileEdits(path)
-	if err != nil {
-		fmt.Fprintln(os.Stderr, i18n.M.ErrorPrefix, err)
-		return 1
-	}
-	defer unlock()
-	if *local {
-		if _, err := os.Stat(path); errors.Is(err, os.ErrNotExist) {
-			saved, err := config.SaveMinimalProjectCompactRatio(path, ratio)
-			if err != nil {
-				fmt.Fprintln(os.Stderr, i18n.M.ErrorPrefix, err)
-				return 1
-			}
-			fmt.Printf("compact_ratio = %s (%s: %s)\n", formatCompactRatioPercent(saved), scope, displayPath(path))
-			return 0
-		} else if err != nil {
-			fmt.Fprintln(os.Stderr, i18n.M.ErrorPrefix, err)
-			return 1
-		}
-	}
-	cfg, err := config.LoadForEditReadOnlyStrict(path)
-	if err != nil {
-		fmt.Fprintln(os.Stderr, i18n.M.ErrorPrefix, err)
-		return 1
-	}
-	if err := cfg.SetCompactRatio(ratio); err != nil {
-		fmt.Fprintln(os.Stderr, i18n.M.ErrorPrefix, err)
-		return 2
-	}
-	if err := cfg.SaveTo(path); err != nil {
-		fmt.Fprintln(os.Stderr, i18n.M.ErrorPrefix, err)
-		return 1
-	}
-	fmt.Printf("compact_ratio = %s (%s: %s)\n", formatCompactRatioPercent(cfg.Agent.CompactRatio), scope, displayPath(path))
-	return 0
-}
-
-func compactRatioSource() string {
-	if path := config.ProjectConfigPath("."); config.ConfigFileDefinesCompactRatio(path) {
-		return "project: " + displayPath(path)
-	}
-	if path := config.UserConfigPath(); path != "" && config.ConfigFileDefinesCompactRatio(path) {
-		return "user: " + displayPath(path)
-	}
-	return "built-in default"
-}
-
-func formatCompactRatioPercent(ratio float64) string {
-	value := strings.TrimRight(strings.TrimRight(fmt.Sprintf("%.2f", ratio*100), "0"), ".")
-	return value + "%"
-}
-
 func configUsage() {
 	fmt.Printf(`Usage:
   reasonix config reasoning-language [--local] [auto|zh|en]
-  reasonix config compact-ratio [--local] [PERCENT] (%s)
+  reasonix config compact-ratio [--local] [PERCENT|auto] (%s)
   reasonix config currency [auto|CNY|USD]
 `, compactRatioPercentageRequirement())
 }
 
 func configCompactRatioUsage() {
-	fmt.Printf("Usage:\n  reasonix config compact-ratio [--local] [PERCENT] (%s)\n", compactRatioPercentageRequirement())
+	fmt.Printf("Usage:\n  reasonix config compact-ratio [--local] [PERCENT|auto] (%s)\n", compactRatioPercentageRequirement())
 }
 
 func configAutoPlanCompatibilityUsage() {

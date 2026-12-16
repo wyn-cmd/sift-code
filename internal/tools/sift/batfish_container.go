@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"os/exec"
-	"regexp"
 	"strconv"
 	"strings"
 	"sync"
@@ -35,12 +34,9 @@ const (
 	batfishImageVersion = "2026.08.27.3685"
 	// BatfishContainerName names the one container sift-code starts.
 	BatfishContainerName = "sift-code-batfish"
-	batfishLabelKey      = "io.sift-code.managed"
 	batfishLabelValue    = "batfish"
 	batfishServicePort   = 9996
 )
-
-var batfishMemory = regexp.MustCompile(`^[1-9][0-9]{0,5}[kmgKMG]?$`)
 
 // BatfishEndpoint is the user's [sift.batfish] choice of runtime, host port and memory limit.
 type BatfishEndpoint struct {
@@ -75,7 +71,7 @@ func (h *batfishHost) validate() error {
 	if h.ep.Port < 1 || h.ep.Port > 65535 {
 		return fmt.Errorf("%w: port %d", ErrBatfishConfig, h.ep.Port)
 	}
-	if !batfishMemory.MatchString(h.ep.Memory) {
+	if !containerMemoryRe.MatchString(h.ep.Memory) {
 		return fmt.Errorf("%w: memory %q (use a size such as 8g)", ErrBatfishConfig, h.ep.Memory)
 	}
 	switch h.ep.Runtime {
@@ -87,16 +83,7 @@ func (h *batfishHost) validate() error {
 
 // runtime resolves the container CLI from the configured one, else podman, else docker.
 func (h *batfishHost) runtime() (name, path string, err error) {
-	candidates := []string{"podman", "docker"}
-	if h.ep.Runtime != "" {
-		candidates = []string{h.ep.Runtime}
-	}
-	for _, c := range candidates {
-		if p, lookErr := h.lookPath(c); lookErr == nil {
-			return c, p, nil
-		}
-	}
-	return "", "", ErrBatfishNoRuntime
+	return findContainerRuntime(h.lookPath, h.ep.Runtime, ErrBatfishNoRuntime)
 }
 
 // ensure makes the Batfish service answer on the port, starting the container after a fresh human approval when nothing is there.
@@ -167,7 +154,7 @@ func (h *batfishHost) runArgs() []string {
 	return []string{
 		"run", "--detach", "--rm", "--pull", "missing",
 		"--name", BatfishContainerName,
-		"--label", batfishLabelKey + "=" + batfishLabelValue,
+		"--label", managedContainerLabelKey + "=" + batfishLabelValue,
 		"--publish", "127.0.0.1:" + strconv.Itoa(h.ep.Port) + ":" + strconv.Itoa(batfishServicePort),
 		"--memory", h.ep.Memory,
 		"--pids-limit", "4096",
@@ -178,7 +165,7 @@ func (h *batfishHost) runArgs() []string {
 }
 
 func (h *batfishHost) managed(ctx context.Context, path string) ([]string, error) {
-	out, err := h.runCLI(ctx, path, "ps", "--all", "--quiet", "--filter", "label="+batfishLabelKey+"="+batfishLabelValue)
+	out, err := h.runCLI(ctx, path, "ps", "--all", "--quiet", "--filter", "label="+managedContainerLabelKey+"="+batfishLabelValue)
 	if err != nil {
 		return nil, fmt.Errorf("%w: listing containers: %w", ErrBatfishStart, err)
 	}

@@ -126,12 +126,17 @@ func TestAFoldRetainsNothingButThePointer(t *testing.T) {
 		t.Fatalf("CompactNow = %+v, %v; want a fold", verdict, err)
 	}
 	visible := a.window().modelVisibleMessages()
-	if len(visible) != 2 || visible[0].Role != provider.RoleSystem || !isCompactionSummary(visible[1]) {
+	if len(visible) < 2 || visible[0].Role != provider.RoleSystem || !isCompactionSummary(visible[1]) {
 		t.Fatalf("visible = %+v, want the system prompt and one pointer", visible)
 	}
 	for _, word := range []string{"blue-whale", "friday", "owner lin"} {
 		if strings.Contains(visible[1].Content, word) {
 			t.Fatalf("the pointer carries %q; it must only point", word)
+		}
+	}
+	for _, m := range visible[2:] {
+		if !m.Derived {
+			t.Fatalf("history survived the fold: %+v", m)
 		}
 	}
 	files, _ := filepath.Glob(filepath.Join(dir, "session.outputs", "fold-*.md"))
@@ -143,5 +148,60 @@ func TestAFoldRetainsNothingButThePointer(t *testing.T) {
 		if !strings.Contains(string(body), word) {
 			t.Fatalf("the archive lost %q", word)
 		}
+	}
+}
+
+func pointerArchivePath(t *testing.T, pointer string) string {
+	t.Helper()
+	for line := range strings.SplitSeq(pointer, "\n") {
+		if rest, ok := strings.CutPrefix(strings.TrimSpace(line), "Archive: "); ok {
+			return rest
+		}
+	}
+	t.Fatalf("pointer names no archive:\n%s", pointer)
+	return ""
+}
+
+func TestArchiveIndexAndPriorLinkReplaceRecursivePointer(t *testing.T) {
+	a, _, _ := archiveAgent(t, &sessionstore.Session{}, event.Discard)
+	first, err := a.window().foldToArchive([]provider.Message{
+		{Role: provider.RoleSystem, Content: "sys"},
+		{Role: provider.RoleUser, Content: "first work"},
+		{Role: provider.RoleAssistant, Content: "done one"},
+	}, "")
+	if err != nil {
+		t.Fatalf("first foldToArchive: %v", err)
+	}
+	firstPath := pointerArchivePath(t, first.Text)
+	second, err := a.window().foldToArchive([]provider.Message{
+		formatSummaryMessage(first.Text),
+		{Role: provider.RoleAssistant, Content: "second work"},
+	}, "")
+	if err != nil {
+		t.Fatalf("second foldToArchive: %v", err)
+	}
+	secondPath := pointerArchivePath(t, second.Text)
+	if !strings.Contains(second.Text, "Archive index: ") || !strings.Contains(second.Text, "Prior Archive: "+firstPath) {
+		t.Fatalf("second pointer lacks the index or prior link:\n%s", second.Text)
+	}
+	indexPath := filepath.Join(filepath.Dir(firstPath), "archive-index.md")
+	index, err := os.ReadFile(indexPath)
+	if err != nil {
+		t.Fatalf("archive index: %v", err)
+	}
+	for _, want := range []string{firstPath, secondPath} {
+		if !strings.Contains(string(index), want) {
+			t.Fatalf("archive index lacks %s:\n%s", want, index)
+		}
+	}
+	body, err := os.ReadFile(secondPath)
+	if err != nil {
+		t.Fatalf("second archive: %v", err)
+	}
+	if strings.Contains(string(body), "archived, not summarized") {
+		t.Fatalf("second archive still holds recursive pointer boilerplate:\n%s", body)
+	}
+	if !strings.Contains(string(body), "Prior Archive: "+firstPath) || !strings.Contains(string(body), "second work") {
+		t.Fatalf("second archive lost its prior link or its own work:\n%s", body)
 	}
 }

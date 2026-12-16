@@ -72,6 +72,7 @@
             <li><a href="./tools-active.html">主动工具</a></li>
             <li><a href="./engagement.html">授权与报告</a></li>
             <li><a href="./skills.html">技能</a></li>
+            <li><a href="./plugins.html">插件包与扩展</a></li>
             <li><a href="./cli.html">命令行与命令</a></li>
           </ul>
         </div>
@@ -79,6 +80,8 @@
           <h4>指南</h4>
           <ul>
             <li><a href="./workflows.html">工作流程</a></li>
+            <li><a href="./goals.html">目标与任务合约</a></li>
+            <li><a href="./scheduling.html">计划运行</a></li>
             <li><a href="./safety.html">安全模型</a></li>
             <li><a href="./configuration.html" aria-current="page">配置与集成</a></li>
           </ul>
@@ -150,9 +153,27 @@ call_timeout_seconds = 600</code></pre></div>
   <li>检查点随会话保存，重启和恢复会话后依然保留。</li>
 </ul>
 
+<h2 id="context-compaction">上下文与压缩<a class="anchor" href="#context-compaction" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>上下文窗口决定长会话何时把较早的消息折叠出视野。<code>context_window</code> 设置模型的预算；<code>0</code> 关闭自动压缩。<code>compact_ratio</code> 是触发折叠的窗口占比。<code>0.90</code>（90%）为兼容旧配置仍保留为内置默认值，但<strong>推荐使用 50% 与 70%</strong>：50% 在长会话中最省，70% 在保留上下文与节省之间取得平衡。</p>
+<div class="code-block"><span class="code-label">config.toml</span><button class="code-copy" type="button">COPY</button><pre><code>[agent]
+compact_ratio = 0.90            # 兼容默认；0.70 平衡；0.50 推荐用于节省
+# compact_mode = &quot;auto&quot;         # 对长会话估算并在 70% 提前折叠</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>设置</th><th>含义</th></tr></thead><tbody>
+<tr><td><code>context_window</code></td><td>模型的 token 预算；<code>0</code> 禁用自动压缩。</td></tr>
+<tr><td><code>compact_ratio</code></td><td>触发折叠的窗口占比（大于 0 且小于 1）。命令行接受 1 到 99 的百分比。</td></tr>
+<tr><td><code>compact_mode</code></td><td><code>fixed</code>（默认）或 <code>auto</code>。auto 根据宿主侧的 token 增长估算长会话，不发送模型提示词，并在当前轮有工具工作、多个用户轮次、已有过折叠，或增长即将越过基础阈值时于 70% 提前折叠。权限模式 <code>auto</code> 会为执行器启用它；其他模式需要此设置或 <code>compact-ratio auto</code>。</td></tr>
+</tbody></table></div>
+<div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code config compact-ratio              # 查看生效百分比及来源
+sift-code config compact-ratio 70           # 将用户级默认值设为平衡比例
+sift-code config compact-ratio --local 50   # 在 ./reasonix.toml 中覆盖
+sift-code config compact-ratio auto         # 启用提前折叠估算</code></pre></div>
+<p>更改对新会话生效；正在运行的会话保持启动时加载的阈值。在 TUI 中，<code>/context</code> 显示用量与阈值，<code>/compact</code> 立即请求一次折叠。</p>
+<p><strong>为什么现在 50% 与 70% 更高效。</strong>折叠会把移除的内容原样归档到会话记录旁的 <code>fold-&lt;hash&gt;.md</code>，将每次折叠的一行索引写入 <code>archive-index.md</code>，并在上下文中留下一个带有索引与前一归档直接链接的简短指针。模型只需两次查找即可访问任意旧折叠，而不必每次折叠都顺着指针链逐级回溯，因此更早的折叠不再承担不断增长的检索成本。安装折叠后，宿主还会在请求尾部追加派生的 <strong>Host progress record</strong>，包含原始用户目标、最新用户请求、任务清单、工作区相对路径的已修改文件（裁剪时保留文件名）、通过的检查与仍开放的失败检查。该记录紧凑、有界且具有权威性，下一轮可以先依据它恢复状态，再按需查询归档。原始会话记录保持完整，可供恢复与回溯。</p>
+<p>90% 仍作为兼容默认值保留给现有配置与不会触发折叠的短会话；对于长工作会话，建议使用 <code>50%</code> 或 <code>70%</code>（或使用 <code>compact-ratio auto</code>，在估计长会话会超过 90% 即 1M 窗口上的 900K 时于 70% 提前折叠）。</p>
+
 <h2 id="sift-settings">sift 设置<a class="anchor" href="#sift-settings" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>所有 <code>[sift.*]</code> 键只从你的用户 <code>config.toml</code> 读取。它们及其默认值列在<a href="./tools-live.html#settings">实时系统</a>和<a href="./tools-active.html#settings">主动工具</a>页面上。大多数设置会由 <code>sift-code intel update</code>、<code>nornir setup</code> 和 <code>scope</code> 子命令为你写入。</p>
-<p>主动工具另有三组用户专属设置：<code>[sift.nmap]</code>（<code>scope</code>、<code>rate_limit</code>、<code>host_network</code>），详见<a href="./tools-active.html#port-scanning">主动工具</a>页；<code>[sift.engagement]</code>（项目信息、<code>self_owned</code>、共用的 <code>scope</code> 列表、测试窗口与 <code>report_template</code>），详见<a href="./engagement.html#engagement-settings">授权与报告</a>页。它们都只能在你的用户配置中设置。</p>
+<p>主动工具另有多组用户专属设置：<code>[sift.nmap]</code>（<code>scope</code>、<code>rate_limit</code>、<code>host_network</code>）、<code>[sift.sqli]</code>（<code>scope</code>、<code>rate_limit</code>）、<code>[sift.zap]</code>（<code>scope</code>、<code>rate_limit</code>、<code>runtime</code>、<code>memory</code>）、<code>[sift.netprobe]</code>（<code>scope</code>、<code>rate_limit</code>、<code>resolver</code>、<code>host_network</code>）与 <code>[sift.cloud]</code>（AWS 账号 ID 的 <code>scope</code>、<code>runtime</code>、<code>image</code>、<code>memory</code>、<code>cpus</code>、<code>region</code> 以及三个凭据变量名），详见<a href="./tools-active.html#settings">主动工具</a>页；<code>[sift.engagement]</code>（项目信息、<code>self_owned</code>、共用的 <code>scope</code> 列表、<code>max_per_target</code>、测试窗口、<code>report_template</code> 与报告品牌键 <code>report_colour</code>、<code>report_font</code>、<code>report_logo</code>、<code>report_sections</code>），详见<a href="./engagement.html#engagement-settings">授权与报告</a>页。它们都只能在你的用户配置中设置。</p>
 
       </article>
       <nav class="guide-pager" aria-label="上一页 / 下一页">
@@ -171,6 +192,7 @@ call_timeout_seconds = 600</code></pre></div>
           <li><a class="toc-h2" href="#instructions-memory">常驻指令与记忆</a></li>
           <li><a class="toc-h2" href="#hooks">钩子</a></li>
           <li><a class="toc-h2" href="#checkpoints">检查点与回退</a></li>
+          <li><a class="toc-h2" href="#context-compaction">上下文与压缩</a></li>
           <li><a class="toc-h2" href="#sift-settings">sift 设置</a></li>
         </ul>
     </aside>

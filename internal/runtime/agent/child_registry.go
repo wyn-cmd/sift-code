@@ -28,6 +28,7 @@ var subagentRecursiveTools = []string{
 }
 
 var subagentAlwaysHiddenTools = []string{
+	"spawn_agents",
 	"parallel_tasks",
 	"fleet",
 	"read_subagent_result",

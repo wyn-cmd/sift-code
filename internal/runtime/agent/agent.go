@@ -606,10 +606,6 @@ func (a *Agent) SetSink(sink event.Sink) {
 	a.svc.sink = withProducer(sink, a.eventSource)
 }
 
-// CompactRatio returns the fraction of the window at which auto-compaction
-// fires (e.g. 0.8). The status line uses it to show headroom to the next compact.
-func (a *Agent) CompactRatio() float64 { return a.compactRatio }
-
 // CompactNow runs one requested projection compaction (canonical transcript
 // untouched). Asking waives the automatic threshold and how much was added since
 // the last checkpoint, but a context nothing was added to is still declined
@@ -704,7 +700,7 @@ func New(prov provider.Provider, tools *tool.Registry, session *sessionstore.Ses
 		sess: sessionRuntime{
 			conversation: session,
 			path:         strings.TrimSpace(opts.SessionPath),
-			win:          windowState{cacheState: CacheStateUnknown},
+			win:          windowState{cacheState: CacheStateUnknown, adaptive: adaptiveCompact{enabled: opts.CompactAdaptive}},
 		},
 		task:           newTaskRuntime(opts.TaskBudget),
 		role:           newAgentRole(opts),

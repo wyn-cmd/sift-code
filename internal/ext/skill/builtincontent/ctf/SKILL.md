@@ -13,6 +13,11 @@ Work a CTF challenge from its artifacts to a flag, using sift-code's read-only t
 
 This workflow does **static analysis & vulnerability explanation**. For memory-corruption (pwn) challenges it identifies the bug class & explains why it is exploitable; it does not write a working exploit. If the user needs exploit generation, that is theirs to drive with a model & tooling of their choice.
 
+For an interactive console (msfconsole, gdb, radare2, python, nc, ssh), use `interactive_session` in
+`sec-triage`, `sec-active`, or `operator`, with the `/interactive-session` playbook. It adds a PTY under the bash sandbox.
+
+For deeper static RE with Ghidra installed, use `ghidra_inspect` with the `/ghidra` playbook.
+
 ## Step 1: Classify
 
 Read the challenge `README`/prompt & list the files. Map to a category:
@@ -28,7 +33,7 @@ Load the matching skill & follow it:
 - rev / static pwn analysis -> `/ctf-rev`
 - crypto -> `/ctf-crypto`
 - forensics / stego -> `/ctf-forensics`
-- web -> `/sec-audit` (source review) plus the web notes below.
+- web -> `/sec-audit` (source review) and `/web-vuln-review` (class-by-class taint review) plus the web notes below.
 - OSINT -> the OSINT notes below.
 
 ## Step 3: Report

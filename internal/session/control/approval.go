@@ -186,31 +186,31 @@ func (a *approvalManager) requiredHumanAnsweredLocked(tool, subject string) bool
 // register allocates an approval ID, records the pending prompt, and returns the
 // reply channel the resolve path will signal.
 func (a *approvalManager) register(tool, subject, reason string) (string, chan approvalReply) {
-	return a.registerWithInput(tool, subject, reason, nil)
+	return a.registerWithInput(tool, subject, reason, nil, nil)
 }
 
-func (a *approvalManager) registerWithInput(tool, subject, reason string, rawInput json.RawMessage) (string, chan approvalReply) {
-	return a.registerDecisionWithInput(tool, subject, reason, rawInput, false, false)
+func (a *approvalManager) registerWithInput(tool, subject, reason string, rawInput, preview json.RawMessage) (string, chan approvalReply) {
+	return a.registerDecisionWithInput(tool, subject, reason, rawInput, preview, false, false)
 }
 
 // registerDecision allocates an approval ID for either an ordinary tool
 // permission or a fresh user decision. Fresh decisions are not auto-drained when
 // the user switches to auto/yolo tool approval while the prompt is visible.
 func (a *approvalManager) registerDecision(tool, subject, reason string, fresh, requireHuman bool) (string, chan approvalReply) {
-	return a.registerDecisionWithInput(tool, subject, reason, nil, fresh, requireHuman)
+	return a.registerDecisionWithInput(tool, subject, reason, nil, nil, fresh, requireHuman)
 }
 
-func (a *approvalManager) registerDecisionWithInput(tool, subject, reason string, rawInput json.RawMessage, fresh, requireHuman bool) (string, chan approvalReply) {
-	return a.registerDecisionKindWithInput(tool, subject, reason, rawInput, fresh, requireHuman, "", nil)
+func (a *approvalManager) registerDecisionWithInput(tool, subject, reason string, rawInput, preview json.RawMessage, fresh, requireHuman bool) (string, chan approvalReply) {
+	return a.registerDecisionKindWithInput(tool, subject, reason, rawInput, preview, fresh, requireHuman, "", nil)
 }
 
 // registerDecisionKind is registerDecision with optional Kind/Recovery payload
 // so Auto Guard cards survive ReplayPendingPrompts.
 func (a *approvalManager) registerDecisionKind(tool, subject, reason string, fresh, requireHuman bool, kind string, rec *event.RecoveryApproval) (string, chan approvalReply) {
-	return a.registerDecisionKindWithInput(tool, subject, reason, nil, fresh, requireHuman, kind, rec)
+	return a.registerDecisionKindWithInput(tool, subject, reason, nil, nil, fresh, requireHuman, kind, rec)
 }
 
-func (a *approvalManager) registerDecisionKindWithInput(tool, subject, reason string, rawInput json.RawMessage, fresh, requireHuman bool, kind string, rec *event.RecoveryApproval) (string, chan approvalReply) {
+func (a *approvalManager) registerDecisionKindWithInput(tool, subject, reason string, rawInput, preview json.RawMessage, fresh, requireHuman bool, kind string, rec *event.RecoveryApproval) (string, chan approvalReply) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	id := a.ids.issue()
@@ -221,7 +221,7 @@ func (a *approvalManager) registerDecisionKindWithInput(tool, subject, reason st
 	}
 	a.approvals[id] = pendingApproval{
 		id:   id,
-		tool: tool, subject: subject, reason: reason, rawInput: append(json.RawMessage(nil), rawInput...), fresh: fresh, requireHuman: requireHuman,
+		tool: tool, subject: subject, reason: reason, rawInput: append(json.RawMessage(nil), rawInput...), preview: append(json.RawMessage(nil), preview...), fresh: fresh, requireHuman: requireHuman,
 		autoDrain: autoDrain, kind: kind, recovery: rec, reply: reply,
 	}
 	return id, reply
@@ -528,7 +528,7 @@ func (a *approvalManager) snapshotPrompts() ([]event.Approval, []event.Ask) {
 		session, persist := approvalGrantsForRequest(p.tool, p.fresh, p.requireHuman)
 		approvals = append(approvals, event.Approval{
 			ID: id, Tool: p.tool, Subject: p.subject, Reason: p.reason, ReasonCode: ExplicitApprovalCode(p.tool, p.subject),
-			RawInput: append(json.RawMessage(nil), p.rawInput...), Fresh: p.fresh,
+			RawInput: append(json.RawMessage(nil), p.rawInput...), Preview: append(json.RawMessage(nil), p.preview...), Fresh: p.fresh,
 			AllowsSession: session, AllowsPersist: persist,
 			Kind: p.kind, Recovery: p.recovery,
 		})
@@ -750,4 +750,19 @@ func (a *approvalManager) revokeSessionGrant(rule string) int {
 		changed()
 	}
 	return n
+}
+
+type pendingApproval struct {
+	id           string
+	tool         string
+	subject      string
+	reason       string
+	rawInput     json.RawMessage
+	preview      json.RawMessage
+	fresh        bool
+	requireHuman bool
+	autoDrain    bool
+	kind         string // tool | plan | recovery; empty = tool
+	recovery     *event.RecoveryApproval
+	reply        chan approvalReply
 }

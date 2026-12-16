@@ -417,6 +417,13 @@ func (s *updateSink) requestPermission(ctx context.Context, a event.Approval) {
 	if a.Subject != "" {
 		title = a.Tool + " " + a.Subject
 	}
+	content := []toolContent(nil)
+	if summary := approvalPreviewText(a.Preview); summary != "" {
+		if len(title) > 0 {
+			content = append(content, toolContent{Type: "content", Content: textBlock(title)})
+		}
+		content = append(content, toolContent{Type: "content", Content: textBlock(summary)})
+	}
 	options := approvalOptions(a.Tool, a.Subject, a.Fresh, a.AllowsPersist)
 	params := PermissionRequestParams{
 		SessionID: s.sessionID,
@@ -426,6 +433,7 @@ func (s *updateSink) requestPermission(ctx context.Context, a event.Approval) {
 			Title:      title,
 			Kind:       toolKindFor(a.Tool),
 			Status:     "pending",
+			Content:    content,
 			RawInput:   rawJSON(string(a.RawInput)),
 			Locations:  s.toolLocations(a.Tool, string(a.RawInput)),
 			Meta:       s.permissionMeta(a),
@@ -464,6 +472,9 @@ func (s *updateSink) permissionMeta(a event.Approval) map[string]any {
 	}
 	if reason := strings.TrimSpace(a.Reason); reason != "" {
 		reasonix["reason"] = reason
+	}
+	if len(a.Preview) > 0 && json.Valid(a.Preview) {
+		reasonix["preview"] = json.RawMessage(a.Preview)
 	}
 	if a.Tool == "bash" && strings.TrimSpace(s.cwd) != "" {
 		var input struct {
@@ -759,41 +770,4 @@ func (s *updateSink) absPath(p string) string {
 		return p
 	}
 	return filepath.Join(s.cwd, p)
-}
-
-// planEntriesFromTodoArgs maps a todo_write argument payload onto ACP plan
-// entries. Phase items (level 0) rank high, sub-steps medium; unknown statuses
-// degrade to pending so a malformed item cannot poison the whole update.
-func planEntriesFromTodoArgs(rawArgs string) ([]PlanEntry, bool) {
-	var p struct {
-		Todos []struct {
-			Content string `json:"content"`
-			Status  string `json:"status"`
-			Level   int    `json:"level"`
-		} `json:"todos"`
-	}
-	if json.Unmarshal([]byte(rawArgs), &p) != nil || len(p.Todos) == 0 {
-		return nil, false
-	}
-	entries := make([]PlanEntry, 0, len(p.Todos))
-	for _, t := range p.Todos {
-		if strings.TrimSpace(t.Content) == "" {
-			continue
-		}
-		status := t.Status
-		switch status {
-		case "pending", "in_progress", "completed":
-		default:
-			status = "pending"
-		}
-		priority := "medium"
-		if t.Level == 0 {
-			priority = "high"
-		}
-		entries = append(entries, PlanEntry{Content: t.Content, Priority: priority, Status: status})
-	}
-	if len(entries) == 0 {
-		return nil, false
-	}
-	return entries, true
 }

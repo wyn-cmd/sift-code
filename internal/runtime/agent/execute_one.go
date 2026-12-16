@@ -9,6 +9,7 @@ import (
 	"reasonix/internal/runtime/writeclaim"
 	"reasonix/internal/state/workspacelease"
 	"strings"
+	"time"
 
 	"reasonix/internal/contract/event"
 	"reasonix/internal/contract/planmode"
@@ -745,6 +746,10 @@ func (a *Agent) executeStoppable(turn, cctx context.Context, plan *toolCallPlan)
 	runTool, runArgs := plan.runTool, plan.runArgs
 	cctx, endCall := a.stops.begin(cctx, plan.call.ID)
 	defer endCall()
+	started := time.Now()
+	defer func() {
+		tool.ObserveToolCall(cctx, runTool, runArgs, err, time.Since(started))
+	}()
 	if de, ok := runTool.(tool.DetailedExecutor); ok {
 		var detailed tool.DetailedResult
 		detailed, err = de.ExecuteDetailed(cctx, runArgs)

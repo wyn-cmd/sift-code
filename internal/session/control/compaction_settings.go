@@ -12,8 +12,9 @@ type CompactionSettings struct {
 	// Trigger is the boundary this session folds at, read from the agent
 	// rather than recomputed here: two implementations of one rule is how the
 	// number a user reads stops matching the one that fires.
-	Trigger int    `json:"trigger"`
-	Path    string `json:"path"`
+	Trigger  int    `json:"trigger"`
+	Path     string `json:"path"`
+	Adaptive bool   `json:"adaptive,omitempty"`
 }
 
 // CompactionSettings reports the fold bounds for this session.
@@ -26,6 +27,7 @@ func (c *Controller) CompactionSettings() CompactionSettings {
 	if c.executor != nil {
 		out.ContextWindow = c.executor.ContextWindow()
 		out.Trigger = c.executor.CompactTrigger()
+		out.Adaptive = c.executor.CompactAdaptive()
 	}
 	return out
 }

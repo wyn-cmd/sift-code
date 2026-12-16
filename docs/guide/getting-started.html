@@ -72,6 +72,7 @@
             <li><a href="./tools-active.html">Active tools</a></li>
             <li><a href="./engagement.html">Engagement &amp; reporting</a></li>
             <li><a href="./skills.html">Skills</a></li>
+            <li><a href="./plugins.html">Plugins &amp; extensions</a></li>
             <li><a href="./cli.html">CLI & commands</a></li>
           </ul>
         </div>
@@ -79,6 +80,8 @@
           <h4>Guides</h4>
           <ul>
             <li><a href="./workflows.html">Workflows</a></li>
+            <li><a href="./goals.html">Goals &amp; task contracts</a></li>
+            <li><a href="./scheduling.html">Scheduled runs</a></li>
             <li><a href="./safety.html">Safety model</a></li>
             <li><a href="./configuration.html">Configuration</a></li>
           </ul>
@@ -100,7 +103,7 @@
 <ul>
   <li>macOS (Intel or Apple silicon), Linux (amd64 or arm64), or Windows (amd64 or arm64). Windows builds are unsigned.</li>
   <li>An API key for DeepSeek or any OpenAI-compatible or Anthropic-compatible provider.</li>
-  <li>Optional: the external scanners you want to drive (Semgrep, Trivy, YARA, tshark, &amp; so on), &amp; podman or Docker for Batfish &amp; Volatility 3.</li>
+  <li>Optional: the external scanners you want to drive (Semgrep, Trivy, YARA, tshark, &amp; so on), &amp; podman or Docker for Batfish, Volatility 3, Sleuth Kit, &amp; plaso.</li>
 </ul>
 
 <h2 id="install">Install<a class="anchor" href="#install" aria-hidden="true" tabindex="-1">#</a></h2>
@@ -135,6 +138,16 @@ sift-code upgrade --check    # show what would be installed
 sift-code upgrade --force    # reinstall even if already current</code></pre></div>
 <p><code>sift-code update</code> is an alias. Upgrades come from the GitHub Releases of <code>wyn-cmd/sift-code</code> &amp; only consider stable <code>vX.Y.Z</code> tags.</p>
 
+<h3 id="upgrading-from-v0-9">Upgrading from v0.9.x</h3>
+<ul>
+  <li><strong>Active scans need an engagement record.</strong> Set <code>reference</code> &amp; <code>authorised_by</code> once with <code>sift-code engagement set</code>, launch with <code>--self-owned</code>, or use the <code>engagement_request</code> form. A Nuclei or nmap run with an empty record is refused until then.</li>
+  <li><strong>Host-network opt-ins.</strong> <code>nmap_scan</code> service-version detection &amp; scripts need <code>sift-code nmap network on</code>; <code>net_probe</code> <code>icmp</code>, <code>traceroute</code>, &amp; <code>mtr</code> need <code>sift-code netprobe network on</code>. Plain nmap port scans stay confined on Linux.</li>
+  <li><strong>Keyed ledger.</strong> The HMAC key lives at <code>&lt;Reasonix home&gt;/engagement/ledger.key</code>; back it up with <code>sift-code engagement key export</code>. Older binaries read a labelled ledger as broken, so upgrade every client that reads it.</li>
+  <li><strong>Report signing.</strong> <code>engagement verify-report</code> trusts only a key you pass or this machine's own key; get yours with <code>sift-code engagement key public</code>.</li>
+  <li><strong>Compaction.</strong> The default stays <code>0.90</code> for compatibility; <code>0.50</code> &amp; <code>0.70</code> are recommended for new sessions now that earlier folds resume cheaply.</li>
+  <li><strong>New containers.</strong> Pull disk/plaso or Prowler images with <code>sift-code disk pull</code> / <code>sift-code cloud pull</code>; <code>sift-code doctor sift</code> reports what is missing.</li>
+</ul>
+
 <h2 id="connect-a-provider">Connect a model provider<a class="anchor" href="#connect-a-provider" aria-hidden="true" tabindex="-1">#</a></h2>
 <div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code setup</code></pre></div>
 <p>The setup manager lets you add an OpenAI-compatible or Anthropic-compatible provider, discover or enter its models, test the connection, &amp; choose a default model. Choose <strong>Save &amp; exit</strong> to write the changes. Inside the TUI, <code>/setup</code> opens the same manager.</p>
@@ -156,7 +169,7 @@ api_key_env = &quot;DEEPSEEK_API_KEY&quot;</code></pre></div>
 
 <h2 id="check-your-tools">Check which tools are ready<a class="anchor" href="#check-your-tools" aria-hidden="true" tabindex="-1">#</a></h2>
 <div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code doctor sift</code></pre></div>
-<p>This reports whether egress redaction is on, how SuzieQ, Batfish, Nuclei, Nornir, the exploit-intelligence cache, &amp; Volatility are configured, which read-only MCP servers are connected, &amp; which companion &amp; system CLIs are installed. It only checks whether each binary is on <code>PATH</code>; it does not report versions. Add <code>--json</code> for machine-readable output.</p>
+<p>This reports whether egress redaction is on, how SuzieQ, Batfish, Nuclei, Nornir, the exploit-intelligence cache, Volatility, &amp; disk forensics are configured, which read-only MCP servers are connected, &amp; which companion &amp; system CLIs are installed. It only checks whether each binary is on <code>PATH</code>; it does not report versions. Add <code>--json</code> for machine-readable output.</p>
 <p>The built-in tools need nothing installed. Everything else is optional: install only the scanners you plan to use.</p>
 
 <h2 id="first-session">Your first session<a class="anchor" href="#first-session" aria-hidden="true" tabindex="-1">#</a></h2>
@@ -197,6 +210,7 @@ echo &quot;explain this code&quot; | sift-code run</code></pre></div>
           <li><a class="toc-h3" href="#install-manual">Manual install from a release archive</a></li>
           <li><a class="toc-h3" href="#build-from-source">Build from source</a></li>
           <li><a class="toc-h2" href="#upgrade">Upgrade</a></li>
+          <li><a class="toc-h3" href="#upgrading-from-v0-9">Upgrading from v0.9.x</a></li>
           <li><a class="toc-h2" href="#connect-a-provider">Connect a model provider</a></li>
           <li><a class="toc-h2" href="#check-your-tools">Check which tools are ready</a></li>
           <li><a class="toc-h2" href="#first-session">Your first session</a></li>

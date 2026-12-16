@@ -143,6 +143,23 @@ func get(t *testing.T, c *http.Client, target string) (*http.Response, string) {
 
 var names = map[string]string{"allowed.test": "93.184.216.34", "other.test": "93.184.216.35", "sneaky.test": "127.0.0.1"}
 
+func TestAllowLocalDestinationsAdmitsScopedLocalTargets(t *testing.T) {
+	backend := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { _, _ = io.WriteString(w, "ok") }))
+	defer backend.Close()
+	localNames := map[string]string{"local.test": "127.0.0.1", "meta.test": "169.254.169.254"}
+	h := newHarness(t, Policy{Allow: []string{"local.test", "meta.test"}}, Options{AllowLocalDestinations: true}, localNames, backend.Listener.Addr().String())
+	c := h.client("local-cmd")
+	for _, target := range []string{"http://local.test/", "http://meta.test/"} {
+		resp, body := get(t, c, target)
+		if resp.StatusCode != http.StatusOK || body != "ok" {
+			t.Fatalf("%s = %d %q", target, resp.StatusCode, body)
+		}
+	}
+	if got := h.dialed(); !slices.Equal(got, []string{"127.0.0.1:80", "169.254.169.254:80"}) {
+		t.Fatalf("dialed %v, want the explicitly allowed local addresses", got)
+	}
+}
+
 func TestForwardAdmitsAllowedAndRecordsRefusals(t *testing.T) {
 	backend := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Header.Get("Proxy-Authorization") != "" {

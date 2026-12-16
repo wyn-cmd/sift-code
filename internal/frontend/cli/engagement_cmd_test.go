@@ -2,6 +2,8 @@ package cli
 
 import (
 	"bytes"
+	"image"
+	"image/png"
 	"os"
 	"path/filepath"
 	"strings"
@@ -72,6 +74,38 @@ func TestEngagementSetClearAndStatus(t *testing.T) {
 	}
 	if code, _, _ := runEngagement(t, "clear", "client"); code != 0 || config.LoadForEdit(config.UserConfigPath()).Sift.Engagement.Client != "" {
 		t.Fatal("clear did not empty the key")
+	}
+}
+
+func TestEngagementTargetCapIsSetClearedValidatedAndShown(t *testing.T) {
+	t.Setenv("REASONIX_HOME", testenv.TempDir(t))
+	_, status, _ := runEngagement(t, "status")
+	if !strings.Contains(status, "concurrency: at most 2 active scans against one target at once (the default;") {
+		t.Fatalf("status does not show the default limit:\n%s", status)
+	}
+	if code, out, e := runEngagement(t, "set", "max_per_target", "4"); code != 0 || !strings.Contains(out, "at most 4 active scans") {
+		t.Fatalf("set: exit %d: %s %s", code, out, e)
+	}
+	if got := config.LoadForEdit(config.UserConfigPath()).Sift.Engagement.MaxPerTarget; got != 4 {
+		t.Fatalf("saved %d", got)
+	}
+	_, status, _ = runEngagement(t, "status")
+	if !strings.Contains(status, "concurrency: at most 4 active scans") || strings.Contains(status, "the default;") {
+		t.Fatalf("status after setting 4:\n%s", status)
+	}
+	for _, bad := range []string{"0", "17", "-1", "many", "2.5"} {
+		if code, _, e := runEngagement(t, "set", "max_per_target", bad); code != 2 || !strings.Contains(e, "from 1 to 16") {
+			t.Errorf("%q: exit %d: %s", bad, code, e)
+		}
+	}
+	if got := config.LoadForEdit(config.UserConfigPath()).Sift.Engagement.MaxPerTarget; got != 4 {
+		t.Fatalf("a rejected value changed the setting to %d", got)
+	}
+	if code, out, e := runEngagement(t, "clear", "max_per_target"); code != 0 || !strings.Contains(out, "at most 2 active scans") {
+		t.Fatalf("clear: exit %d: %s %s", code, out, e)
+	}
+	if got := config.LoadForEdit(config.UserConfigPath()).Sift.Engagement.MaxPerTarget; got != 0 {
+		t.Fatalf("clear left %d", got)
 	}
 }
 
@@ -163,5 +197,45 @@ func TestEngagementNoteIsRecordedCappedAndRefusedWhenEmpty(t *testing.T) {
 	entries, check, _ := sift.ReadLedger(root)
 	if len(entries) != 1 || !check.Intact() || entries[0].Kind != sift.LedgerNote || entries[0].Tool != "tester" || len(entries[0].Detail) > 505 || !strings.HasPrefix(entries[0].Detail, "Client agreed by phone to add 10.9.0.0/24") {
 		t.Fatalf("entries = %+v", entries)
+	}
+}
+
+func TestEngagementReportBrandSettings(t *testing.T) {
+	t.Setenv("REASONIX_HOME", testenv.TempDir(t))
+	dir := testenv.TempDir(t)
+	img := image.NewNRGBA(image.Rect(0, 0, 64, 32))
+	var buf bytes.Buffer
+	if err := png.Encode(&buf, img); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "logo.png"), buf.Bytes(), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(dir)
+	for _, kv := range [][2]string{{"report_colour", "#0f766e"}, {"report_font", "Noto Sans"}, {"report_sections", "findings, summary"}, {"report_logo", "logo.png"}} {
+		if code, _, e := runEngagement(t, "set", kv[0], kv[1]); code != 0 {
+			t.Fatalf("set %s exit %d: %s", kv[0], code, e)
+		}
+	}
+	e := config.LoadForEdit(config.UserConfigPath()).Sift.Engagement
+	if e.ReportColour != "#0f766e" || e.ReportFont != "Noto Sans" || e.ReportSections != "findings, summary" || e.ReportLogo != filepath.Join(dir, "logo.png") {
+		t.Fatalf("saved %+v, want the logo stored as an absolute path", e)
+	}
+	_, status, _ := runEngagement(t, "status")
+	for _, want := range []string{"report_colour:", "report_font:", "report_logo:", "report_sections:"} {
+		if !strings.Contains(status, want) {
+			t.Errorf("status lacks %q:\n%s", want, status)
+		}
+	}
+	for _, bad := range [][2]string{{"report_colour", "teal"}, {"report_font", "x;y"}, {"report_sections", "summary,nope"}, {"report_logo", "missing.png"}} {
+		if code, _, _ := runEngagement(t, "set", bad[0], bad[1]); code == 0 {
+			t.Errorf("%s=%q was accepted", bad[0], bad[1])
+		}
+	}
+	if got := config.LoadForEdit(config.UserConfigPath()).Sift.Engagement.ReportColour; got != "#0f766e" {
+		t.Errorf("a refused set changed report_colour to %q", got)
+	}
+	if code, _, _ := runEngagement(t, "clear", "report_logo"); code != 0 || config.LoadForEdit(config.UserConfigPath()).Sift.Engagement.ReportLogo != "" {
+		t.Error("clear did not empty report_logo")
 	}
 }

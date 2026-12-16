@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>目标与任务合约 | sift-code 指南</title>
+  <meta name="description" content="通过 Goal 运行时与书面的任务合约，把长期目标运行至完成。">
+  <meta property="og:title" content="目标与任务合约 | sift-code 指南">
+  <meta property="og:type" content="article">
+  <link rel="alternate" hreflang="en" href="../../guide/goals.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f14'/%3E%3Cpath d='M6 8h20l-7.5 8.5V24l-5-2.5v-5L6 8z' fill='none' stroke='%232dd4bf' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../site.css">
+  <link rel="stylesheet" href="../../guide.css">
+</head>
+<body data-guide-root="./">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="../index.html" aria-label="sift-code 首页">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="#0e141b" stroke="rgba(45,212,191,0.35)" stroke-width="1.2"/>
+          <path d="M7 9h18l-6.8 7.6V23.5l-4.4-2.2v-4.7L7 9z" fill="none" stroke="#2dd4bf" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="16" cy="12" r="1.4" fill="#38bdf8"/>
+        </svg>
+        <span class="brand-name">sift-code</span>
+        <span class="brand-tag">指南</span>
+      </a>
+
+      <nav class="nav" aria-label="Primary">
+        <a href="./index.html">指南</a>
+        <a href="./modes.html">模式</a>
+        <a href="./tools-native.html">工具</a>
+        <a href="./skills.html">技能</a>
+        <a href="./cli.html">命令行</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="lang-switch" role="group" aria-label="Language / 语言">
+          <a href="../../guide/goals.html" hreflang="en" lang="en">EN</a>
+          <a href="./goals.html" hreflang="zh-CN" lang="zh-CN" aria-current="true">中文</a>
+        </div>
+        <a class="btn btn-primary" href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          GitHub
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <div class="guide-shell">
+    <aside class="guide-sidebar" aria-label="指南">
+      <div class="guide-search">
+        <input id="guide-search-input" type="search" placeholder="搜索指南  ( / )" autocomplete="off" aria-label="搜索指南  ( / )">
+        <div id="guide-search-results" class="guide-search-results" role="listbox"></div>
+      </div>
+        <div class="guide-nav-group">
+          <h4>入门</h4>
+          <ul>
+            <li><a href="./index.html">概览</a></li>
+            <li><a href="./getting-started.html">快速开始</a></li>
+            <li><a href="./modes.html">工作模式</a></li>
+          </ul>
+        </div>
+        <div class="guide-nav-group">
+          <h4>参考</h4>
+          <ul>
+            <li><a href="./tools-native.html">内置工具</a></li>
+            <li><a href="./tools-scanners.html">扫描器工具</a></li>
+            <li><a href="./tools-live.html">在线系统工具</a></li>
+            <li><a href="./tools-active.html">主动工具</a></li>
+            <li><a href="./engagement.html">授权与报告</a></li>
+            <li><a href="./skills.html">技能</a></li>
+            <li><a href="./plugins.html">插件包与扩展</a></li>
+            <li><a href="./cli.html">命令行与命令</a></li>
+          </ul>
+        </div>
+        <div class="guide-nav-group">
+          <h4>指南</h4>
+          <ul>
+            <li><a href="./workflows.html">工作流程</a></li>
+            <li><a href="./goals.html" aria-current="page">目标与任务合约</a></li>
+            <li><a href="./scheduling.html">计划运行</a></li>
+            <li><a href="./safety.html">安全模型</a></li>
+            <li><a href="./configuration.html">配置与集成</a></li>
+          </ul>
+        </div>
+    </aside>
+    <div class="guide-sidebar-backdrop"></div>
+
+    <main class="guide-main" id="top">
+      <button class="btn btn-secondary guide-menu-btn" type="button" aria-expanded="false">☰ 目录</button>
+      <div class="guide-breadcrumb"><a href="../index.html">sift-code</a> / <a href="./index.html">指南</a> / 目标与任务合约</div>
+      <article class="guide-article">
+        <header>
+          <p class="section-kicker">指南</p>
+          <h1>目标与任务合约</h1>
+          <p class="guide-lead">把长期目标运行到完成、阻塞、暂停或清除，并用任务合约说明工作边界。</p>
+        </header>
+
+<h2 id="overview">概览<a class="anchor" href="#overview" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>目标是长期运行任务的运行时。sift-code 会持续工作，直到目标完成、被阻塞、暂停或清除。普通对话绝不会隐式改变协作模式；使用 <code>/goal</code> 启动长期目标。</p>
+<h2 id="commands">命令<a class="anchor" href="#commands" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>命令</th><th>作用</th></tr></thead><tbody><tr><td><code>/goal &lt;目标&gt;</code></td><td>以此目标启动 Goal。</td></tr><tr><td><code>/goal status</code></td><td>显示状态、轮次、请求、token 与活跃工作时间。</td></tr><tr><td><code>/goal pause</code></td><td>暂停运行中的目标，保留其待办、Delivery 检查点与运行时历史。</td></tr><tr><td><code>/goal resume</code></td><td>继续暂停的目标；配置了 token 预算时会授予新的额度，累计统计保持不变。</td></tr><tr><td><code>/goal clear</code></td><td>移除当前目标。</td></tr></tbody></table></div>
+<p>终端页脚会显示目标状态、轮次、请求、token 与活跃工作时间，并在未运行时指明停止原因。</p>
+<h2 id="contract">任务合约<a class="anchor" href="#contract" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>对于复杂工作，请把目标写成任务合约：Context、Request、Output format、Constraints 与 Pause policy。Goal 模式会把这些部分视为自主工作的边界。除非下一步需要不可逆或外部可见的操作、范围变更，或只有用户能提供的信息，否则它会在合理默认下继续推进。</p>
+<h2 id="progress">进度与完成<a class="anchor" href="#progress" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+  <li>进度以目标为范围，并基于新颖性：新的读取或搜索结果、变更、验证、待办或签核变化与审查会推进目标；完全重复的工具、参数与结果不会。</li>
+  <li>每个目标轮次结束时，模型通过结构化的 <code>update_goal</code> 工具报告处置：<code>continue</code>、<code>complete</code> 或 <code>blocked</code>。未收到报告时，独立的有界评估器会评判该轮一次；评估器失败会暂停目标而不是静默继续。</li>
+  <li>重复的宿主失败、零证据轮次与待办停滞阈值会注入策略重定向并重置干预纪元；它们不会暂停目标。</li>
+  <li>完成由 Delivery 就绪状态与有界 Goal 评估器共同决定。目标状态保存在会话 sidecar 中（只读的旧 <code>.reasonix/autoresearch/</code> 归档可作为普通 Goal 恢复）。</li>
+</ul>
+<h2 id="budgets">限制与预算<a class="anchor" href="#budgets" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Goal 默认没有模型轮次、跨 Run 轮数、墙钟时间或数值型无进度上限。要限制无人值守循环，可在用户配置中设置 token 预算：</p>
+<div class="code-block"><span class="code-label">config.toml</span><button class="code-copy" type="button">COPY</button><pre><code>[agent]
+goal_token_budget = 20000000   # 0（默认）= 关闭</code></pre></div>
+<p>达到正数 token 预算会产生一次总结与可恢复的 <code>budget_spend</code> 暂停。<code>/goal resume</code> 会授予新的配置额度，同时保留累计 Goal 统计。显式的正数 <code>max_steps</code>、任务时间与任务成本预算仍然可用。暂停的 Goal 会保留其待办、Delivery 检查点与运行时历史。</p>
+
+      </article>
+      <nav class="guide-pager" aria-label="上一页 / 下一页">
+        <a class="pager-prev" href="./workflows.html"><small>← 上一页</small><strong>工作流程</strong></a>
+        <a class="pager-next" href="./scheduling.html"><small>下一页 →</small><strong>计划运行</strong></a>
+      </nav>
+    </main>
+
+    <aside class="guide-toc" aria-label="本页内容">
+        <h4>本页内容</h4>
+        <ul>
+          <li><a class="toc-h2" href="#overview">概览</a></li>
+          <li><a class="toc-h2" href="#commands">命令</a></li>
+          <li><a class="toc-h2" href="#contract">任务合约</a></li>
+          <li><a class="toc-h2" href="#progress">进度与完成</a></li>
+          <li><a class="toc-h2" href="#budgets">限制与预算</a></li>
+        </ul>
+    </aside>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>sift-code</strong>
+        <span>MIT 许可证 &middot; 从 <a href="https://github.com/esengine/DeepSeek-Reasonix" target="_blank" rel="noopener">esengine/DeepSeek-Reasonix</a>（<code>v2.61.0</code>）分叉、独立维护的纯终端版本。</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">代码仓库</a>
+        <a href="https://github.com/wyn-cmd/sift-code/releases" target="_blank" rel="noopener">版本发布</a>
+        <a href="https://github.com/wyn-cmd/sift-code/issues" target="_blank" rel="noopener">发现错误？请在 GitHub 上提交 issue。</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../site.js"></script>
+  <script src="./search-index.js"></script>
+  <script src="../../guide.js"></script>
+</body>
+</html>

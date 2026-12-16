@@ -15,9 +15,13 @@ func (b *builder) prepareCompositionModules() error {
 	installed, _ := pluginpkg.LoadInstalled(b.roots.Home())
 	selected := []pluginpkg.InstalledPackage{}
 	for _, pkg := range installed {
-		if member(binding.Resolved.Extensions, pkg.Installed.Name) {
-			selected = append(selected, pkg)
+		if !member(binding.Resolved.Extensions, pkg.Installed.Name) {
+			continue
 		}
+		if !packageResourcesAllowed(binding) && binding.Resolved.Extensions.Mode == agentcomposition.Inherit {
+			continue
+		}
+		selected = append(selected, pkg)
 	}
 	if err := verifySelected("extensions", binding.Resolved.Extensions, selected, func(p pluginpkg.InstalledPackage) string { return p.Installed.Name }); err != nil {
 		return err

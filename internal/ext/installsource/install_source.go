@@ -17,6 +17,7 @@ import (
 	"slices"
 	"sort"
 	"strings"
+	"sync"
 
 	"reasonix/internal/base/fileutil"
 	"reasonix/internal/base/secrets"
@@ -63,9 +64,20 @@ type Options struct {
 	// a preview handed out. On for the model, whose apply would otherwise be the
 	// first moment anyone could learn what the source holds; off for hosts.
 	RequireApprovedPlan bool
+	// RequireRemovalPlan makes plugin package removal two-phase like install:
+	// a plan with the package inventory and digest is shown, then applied with
+	// its planId. On for the model; hosts already confirm their own action.
+	RequireRemovalPlan bool
 	// PreparePlugin replaces plugin source resolution. Tests only: production
 	// code constructing Options must not set it.
 	PreparePlugin func(ctx context.Context, source, mode string) (root, commit string, cleanup func(), err error)
+	// Audit receives one event per applied install/update/removal action.
+	Audit func(ctx context.Context, ev AuditEvent)
+}
+
+// AuditEvent is one applied package or capability action for the host ledger.
+type AuditEvent struct {
+	Op, Action, Kind, Name, Version, Source, Digest, Outcome, Detail string
 }
 
 // Tool is install_source. Callers hold the concrete type so a call is
@@ -81,12 +93,17 @@ type Tool struct {
 	onDisconnect        OnDisconnectFunc
 	approval            ApprovalFunc
 	requireApprovedPlan bool
+	requireRemovalPlan  bool
 	// preparePlugin overrides plugin source preparation in tests. nil uses
 	// preparePluginSource. Plan and apply both resolve the source through the
 	// same function, and git sources additionally report the resolved commit,
 	// so the capability set the approval covers is by construction the one
 	// that gets installed (apply pins the approved commit on divergence).
 	preparePlugin func(ctx context.Context, source, mode string) (root, commit string, cleanup func(), err error)
+	audit         func(ctx context.Context, ev AuditEvent)
+	planMu        sync.Mutex
+	plans         map[string]*tool.ApprovalPreview
+	planOrder     []string
 }
 
 // NewTool returns the install_source tool that callers register with the agent's
@@ -133,7 +150,10 @@ func NewTool(opts Options) *Tool {
 		onDisconnect:        opts.OnDisconnect,
 		approval:            opts.Approval,
 		requireApprovedPlan: opts.RequireApprovedPlan,
+		requireRemovalPlan:  opts.RequireRemovalPlan,
 		preparePlugin:       opts.PreparePlugin,
+		audit:               opts.Audit,
+		plans:               map[string]*tool.ApprovalPreview{},
 	}
 }
 
@@ -204,7 +224,7 @@ func (t *Tool) execute(ctx context.Context, raw json.RawMessage, res *Result) (o
 	}
 
 	if req.Op == "uninstall" {
-		return t.executeUninstall(req), nil
+		return t.executeUninstall(req)
 	}
 
 	actions, warnings, err := t.plan(ctx, req)
@@ -248,28 +268,7 @@ func (t *Tool) execute(ctx context.Context, raw json.RawMessage, res *Result) (o
 	// returns. Nothing was written, so "planned" is the honest status.
 	unticketed := req.Apply && t.requireApprovedPlan && strings.TrimSpace(req.PlanID) == ""
 	if !req.Apply || unticketed {
-		for i := range actions {
-			actions[i].Status = "planned"
-		}
-		scope := commonActionScope(actions)
-		out := response{
-			OK:       true,
-			Status:   "planned",
-			Op:       req.Op,
-			Applied:  false,
-			Source:   req.Source,
-			Kind:     summarizeKind(actions),
-			Kinds:    kindCounts(actions),
-			Scope:    scope,
-			Mode:     req.Mode,
-			PlanID:   planID,
-			Actions:  publicActions(actions),
-			Warnings: warnings,
-			Next:     planNext(unticketed),
-
-			ContentDigest: contentDigest(actions),
-		}
-		return marshalJSON(out), nil
+		return t.planResponse(req, actions, warnings, planID, unticketed), nil
 	}
 
 	if req.PlanID != "" && req.PlanID != planID {
@@ -322,6 +321,7 @@ func (t *Tool) executeApply(ctx context.Context, req request, actions []action, 
 		}
 		warnings = append(warnings, actions[i].Warnings...)
 	}
+	t.auditActions(ctx, req.Op, actions)
 	status := "done"
 	next := "Installed and verified."
 	if !ok {
@@ -364,72 +364,6 @@ func cleanupActionResources(actions []action) {
 // asks the host to disconnect. We do not consult the approval hook for
 // uninstall: the user already named the entry, and removal is the inverse
 // of the install they authorized.
-func (t *Tool) executeUninstall(req request) string {
-	actions := []action{}
-	scopes := t.uninstallSearchScopes(req)
-	for _, scope := range scopes {
-		actions = t.uninstallActionsForScope(req.Name, scope)
-		if len(actions) > 0 {
-			break
-		}
-	}
-
-	scope := commonActionScope(actions)
-	if len(actions) == 0 {
-		if len(scopes) == 1 {
-			scope = scopes[0]
-		} else {
-			scope = strings.Join(scopes, "/")
-		}
-		return marshalJSON(response{
-			OK:      false,
-			Status:  "blocked",
-			Op:      req.Op,
-			Applied: false,
-			Source:  req.Source,
-			Name:    req.Name,
-			Scope:   scope,
-			Next:    "No installed skill or MCP server matched that name in the chosen scope.",
-		})
-	}
-
-	// Uninstall is destructive but symmetric with a previously approved
-	// install, so we apply directly. Each action is independent.
-	ok := true
-	anySucceeded := false
-	for i := range actions {
-		if err := t.apply(context.Background(), req, &actions[i]); err != nil {
-			ok = false
-			actions[i].Status = "failed"
-			actions[i].failure = err
-			actions[i].Next = "Inspect the error, then retry op=uninstall."
-			continue
-		}
-		actions[i].Status = "done"
-		anySucceeded = true
-	}
-	status := "done"
-	if !ok {
-		status = "partial"
-		if !anySucceeded {
-			status = "failed"
-		}
-	}
-	return marshalJSON(response{
-		OK:      ok,
-		Status:  status,
-		Op:      req.Op,
-		Applied: true,
-		Source:  req.Source,
-		Name:    req.Name,
-		Kind:    summarizeKind(actions),
-		Kinds:   kindCounts(actions),
-		Scope:   scope,
-		Actions: publicActions(actions),
-		Next:    "Removed.",
-	})
-}
-
 func (t *Tool) uninstallSearchScopes(req request) []string {
 	if req.scopeExplicit && req.Scope != "" {
 		return []string{req.Scope}
@@ -497,7 +431,7 @@ func (t *Tool) uninstallActionsForScope(name, scope string) []action {
 					ConfigPath:   pluginpkg.StatePath(t.reasonixHome),
 					ManifestKind: p.ManifestKind,
 					Version:      p.Version,
-					RiskLevel:    RiskMedium,
+					RiskLevel:    RiskHigh,
 					RiskReasons: []string{
 						"removes a plugin package and disables its skills, hooks, and MCP servers",
 					},
@@ -786,3 +720,36 @@ var (
 func defaultCurrentDir() (string, error)            { return os.Getwd() }
 func defaultUserHomeDir() (string, error)           { return os.UserHomeDir() }
 func defaultLstat(path string) (os.FileInfo, error) { return os.Lstat(path) }
+
+func (t *Tool) auditActions(ctx context.Context, op string, actions []action) {
+	if t.audit == nil {
+		return
+	}
+	for i := range actions {
+		a := actions[i]
+		ev := AuditEvent{Op: op, Action: a.Action, Kind: a.Kind, Name: a.Name, Version: a.Version, Source: a.Source,
+			Digest: contentDigest(actions[i : i+1]), Outcome: a.Status}
+		if a.failure != nil {
+			ev.Detail = a.failure.Error()
+		}
+		if a.PreviousDigest != "" {
+			ev.Detail = strings.TrimSpace("previous=" + a.PreviousVersion + " " + a.PreviousDigest + " " + ev.Detail)
+		}
+		t.audit(ctx, ev)
+	}
+}
+
+func (t *Tool) planResponse(req request, actions []action, warnings []string, planID string, unticketed bool) string {
+	for i := range actions {
+		actions[i].Status = "planned"
+	}
+	digest := contentDigest(actions)
+	out := response{
+		OK: true, Status: "planned", Op: req.Op, Applied: false, Source: req.Source,
+		Kind: summarizeKind(actions), Kinds: kindCounts(actions), Scope: commonActionScope(actions),
+		Mode: req.Mode, PlanID: planID, Actions: publicActions(actions), Warnings: warnings,
+		Next: planNext(unticketed), ContentDigest: digest,
+	}
+	t.cachePlan(planID, buildApprovalPreview(req, actions, digest))
+	return marshalJSON(out)
+}

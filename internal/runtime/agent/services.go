@@ -1,7 +1,10 @@
 package agent
 
 import (
+	"context"
+	"encoding/json"
 	"sync/atomic"
+	"time"
 
 	"reasonix/internal/base/diff"
 	"reasonix/internal/base/nilutil"
@@ -44,6 +47,7 @@ type agentServices struct {
 	// gate is the per-call permission gate for both standard and Plan
 	// workflows. nil disables gating entirely.
 	gate              Gate
+	toolObserver      func(ctx context.Context, t tool.Tool, args json.RawMessage, err error, duration time.Duration)
 	checkTargetAccess tool.TargetAccessCheck
 	// extensions is the frozen Extension Protocol v2 dispatcher for this
 	// controller generation; nil means every intercept point passes through
@@ -123,6 +127,7 @@ func newAgentServices(
 		pricing:           opts.Pricing,
 		sink:              sink,
 		gate:              gate,
+		toolObserver:      opts.ToolCallObserver,
 		checkTargetAccess: opts.CheckTargetAccess,
 		extensions:        opts.Extensions,
 		recoveryGate:      opts.RecoveryGate,

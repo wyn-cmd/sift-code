@@ -2,6 +2,7 @@ package tui
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"strings"
 
@@ -153,12 +154,12 @@ func (m *model) approvalPanel(it *Item) []string {
 		}
 		name, detail := approvalToolDetails(a.Tool)
 		subject := strings.TrimSpace(a.Subject)
-		preview, shown := "", ""
+		previewText, shown := "", ""
 		if subject != "" {
 			shown = oneLine(subject, max(width-28, 16))
-			preview = " " + termrender.Accent(shown)
+			previewText = " " + termrender.Accent(shown)
 		}
-		body := strings.TrimSpace(fmt.Sprintf(i18n.M.ToolApprovalPromptFmt, name, preview, detail, ""))
+		body := strings.TrimSpace(fmt.Sprintf(i18n.M.ToolApprovalPromptFmt, name, previewText, detail, ""))
 		if reason := strings.TrimSpace(a.Reason); reason != "" {
 			body += " · " + oneLine(reason, width)
 		}
@@ -166,6 +167,9 @@ func (m *model) approvalPanel(it *Item) []string {
 		text[0] = approvalTitle(text[0])
 		if shown != subject {
 			text = append(text, subjectRows(subject, width)...)
+		}
+		if rows := approvalPreviewRows(a.Preview, width); len(rows) > 0 {
+			text = append(text, rows...)
 		}
 	}
 	return m.finishApprovalPanel(it, a, text)
@@ -231,4 +235,43 @@ func approvalToolDetails(tool string) (name, detail string) {
 		}
 	}
 	return termrender.ToolDisplayName(tool), fmt.Sprintf(i18n.M.ToolApprovalSourceFmt, i18n.M.ToolApprovalBuiltIn)
+}
+
+// approvalPreviewRows renders the tool's structured approval facts: every
+// labelled row and every high-risk action, wrapped rather than clipped.
+func approvalPreviewRows(raw json.RawMessage, width int) []string {
+	if len(raw) == 0 {
+		return nil
+	}
+	var preview struct {
+		Title string `json:"title"`
+		Rows  []struct {
+			Label string `json:"label"`
+			Value string `json:"value"`
+		} `json:"rows"`
+		HighRisk []string `json:"highRisk"`
+	}
+	if json.Unmarshal(raw, &preview) != nil || (preview.Title == "" && len(preview.Rows) == 0 && len(preview.HighRisk) == 0) {
+		return nil
+	}
+	var out []string
+	if preview.Title != "" {
+		out = append(out, approvalTitle(preview.Title))
+	}
+	for _, row := range preview.Rows {
+		label := strings.TrimSpace(row.Label)
+		value := strings.TrimSpace(row.Value)
+		if label == "" && value == "" {
+			continue
+		}
+		line := "  " + label + ": " + value
+		out = append(out, wrapRows("", line, width, func(s string) string { return s })...)
+	}
+	if len(preview.HighRisk) > 0 {
+		out = append(out, approvalTitle("High-risk actions"))
+		for _, item := range preview.HighRisk {
+			out = append(out, wrapRows("  - ", item, width, func(s string) string { return s })...)
+		}
+	}
+	return out
 }

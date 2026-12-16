@@ -34,6 +34,14 @@ func ResolveTrivyCacheDir(getenv func(string) string) string {
 	if dir := strings.TrimSpace(getenv("TRIVY_CACHE_DIR")); dir != "" {
 		return dir
 	}
+	if base := userCacheBase(getenv); base != "" {
+		return filepath.Join(base, "trivy")
+	}
+	return ""
+}
+
+// userCacheBase is the OS user cache directory, read through getenv.
+func userCacheBase(getenv func(string) string) string {
 	var base string
 	switch runtime.GOOS {
 	case "windows":
@@ -51,10 +59,7 @@ func ResolveTrivyCacheDir(getenv func(string) string) string {
 			}
 		}
 	}
-	if strings.TrimSpace(base) == "" {
-		return ""
-	}
-	return filepath.Join(base, "trivy")
+	return strings.TrimSpace(base)
 }
 
 func newTrivyScanTool(h scannerHost, intel IntelEndpoint, ep TrivyEndpoint) *trivyScanTool {

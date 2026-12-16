@@ -72,6 +72,7 @@
             <li><a href="./tools-active.html">Active tools</a></li>
             <li><a href="./engagement.html">Engagement &amp; reporting</a></li>
             <li><a href="./skills.html">Skills</a></li>
+            <li><a href="./plugins.html">Plugins &amp; extensions</a></li>
             <li><a href="./cli.html">CLI & commands</a></li>
           </ul>
         </div>
@@ -79,6 +80,8 @@
           <h4>Guides</h4>
           <ul>
             <li><a href="./workflows.html">Workflows</a></li>
+            <li><a href="./goals.html">Goals &amp; task contracts</a></li>
+            <li><a href="./scheduling.html">Scheduled runs</a></li>
             <li><a href="./safety.html">Safety model</a></li>
             <li><a href="./configuration.html">Configuration</a></li>
           </ul>
@@ -98,25 +101,28 @@
 
 <h2 id="what-is-sift-code">What sift-code is<a class="anchor" href="#what-is-sift-code" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>sift-code is a terminal-first AI agent for code, cybersecurity, &amp; network engineering. It ships as one static Go binary with a full-screen terminal interface (TUI), a headless mode for scripts, &amp; an Agent Client Protocol (ACP) server for editors. It is a fork of DeepSeek-Reasonix, so it keeps Reasonix's configuration home (<code>~/.reasonix</code>) &amp; its <code>REASONIX.md</code>, <code>AGENTS.md</code>, &amp; <code>CLAUDE.md</code> instruction files.</p>
-<p>On top of the coding agent, sift-code adds four hardened <a href="./modes.html">modes</a> with 30 security &amp; network tools, &amp; 22 built-in <a href="./skills.html">skills</a> (step-by-step playbooks) that drive those tools for you.</p>
+<p>On top of the coding agent, sift-code adds five hardened <a href="./modes.html">modes</a> with 46 security &amp; network tools, &amp; 31 built-in <a href="./skills.html">skills</a> (step-by-step playbooks) that drive those tools for you.</p>
 
 <h2 id="start-here">Start here<a class="anchor" href="#start-here" aria-hidden="true" tabindex="-1">#</a></h2>
 <div class="guide-cards">
   <a class="guide-card" href="./getting-started.html"><strong>Getting started</strong><span>Install, connect a model provider, &amp; run your first session.</span></a>
-  <a class="guide-card" href="./modes.html"><strong>Modes</strong><span>Choose between everyday coding &amp; the four hardened security &amp; network modes.</span></a>
+  <a class="guide-card" href="./modes.html"><strong>Modes</strong><span>Choose between everyday coding &amp; the five hardened security &amp; network modes.</span></a>
   <a class="guide-card" href="./workflows.html"><strong>Workflows</strong><span>End-to-end walkthroughs: code audits, incident triage, packet hunts, memory forensics, scans, &amp; device changes.</span></a>
   <a class="guide-card" href="./safety.html"><strong>Safety model</strong><span>What the sandbox, redaction, scope gates, &amp; approval cards protect, &amp; what they do not.</span></a>
 </div>
 
 <h2 id="reference">Reference<a class="anchor" href="#reference" aria-hidden="true" tabindex="-1">#</a></h2>
 <div class="guide-cards">
-  <a class="guide-card" href="./tools-native.html"><strong>Built-in tools</strong><span>11 native Go tools that need nothing installed: secrets, logs, configs, packets, binaries, Sigma, IOCs.</span></a>
+  <a class="guide-card" href="./tools-native.html"><strong>Built-in tools</strong><span>14 native Go tools that need nothing installed: secrets, logs, configs, packets, binaries, Sigma, IOCs.</span></a>
   <a class="guide-card" href="./tools-scanners.html"><strong>Scanner tools</strong><span>Typed, sandboxed adapters for Semgrep, Trivy, YARA, tshark, osquery, Gitleaks, kube-bench, &amp; companion CLIs.</span></a>
-  <a class="guide-card" href="./tools-live.html"><strong>Live-system tools</strong><span>Read-only SuzieQ, Batfish, Volatility 3, &amp; NetBox for real network &amp; memory state.</span></a>
+  <a class="guide-card" href="./tools-live.html"><strong>Live-system tools</strong><span>Read-only SuzieQ, Batfish, Volatility 3, Sleuth Kit, plaso, &amp; NetBox for real network, memory, &amp; disk state.</span></a>
   <a class="guide-card" href="./tools-active.html"><strong>Active tools</strong><span>Approval-gated Nuclei &amp; nmap scanning, &amp; Nornir device reads &amp; changes.</span></a>
   <a class="guide-card" href="./engagement.html"><strong>Engagement &amp; reporting</strong><span>The authorisation ledger &amp; pentest reports in DOCX, PDF, ODT, or Markdown.</span></a>
-  <a class="guide-card" href="./skills.html"><strong>Skills</strong><span>All 22 built-in playbooks, from <code>/sec-audit</code> to <code>/ctf</code> &amp; <code>/network-change-review</code>.</span></a>
+  <a class="guide-card" href="./skills.html"><strong>Skills</strong><span>All 31 built-in playbooks, from <code>/sec-audit</code> to <code>/ctf</code> &amp; <code>/network-change-review</code>.</span></a>
   <a class="guide-card" href="./cli.html"><strong>CLI &amp; commands</strong><span>Command-line flags, sift subcommands, slash commands, &amp; keyboard shortcuts.</span></a>
+  <a class="guide-card" href="./plugins.html"><strong>Plugins &amp; extensions</strong><span>Install per-user plugin packages: skills, agents, commands, MCP servers, &amp; SDK extensions with a confirmation card &amp; sandbox.</span></a>
+  <a class="guide-card" href="./goals.html"><strong>Goals &amp; task contracts</strong><span>Run a long objective to completion with `/goal` &amp; a written task contract.</span></a>
+  <a class="guide-card" href="./scheduling.html"><strong>Scheduled runs</strong><span>Run a read-only task on a timetable &amp; leave the result waiting.</span></a>
 </div>
 
 <h2 id="how-the-pieces-fit">How the pieces fit<a class="anchor" href="#how-the-pieces-fit" aria-hidden="true" tabindex="-1">#</a></h2>

@@ -91,7 +91,40 @@ gh release create v0.8.0 --title "sift-code v0.8.0" --notes-file <file holding t
 | Neighbouring behaviours tested | Every adapter's unit tests, the `/mcp` panel's add, review, install, & Esc paths, preset install ignoring caller launch fields, credential sink registry, composition wire-byte & budget tests, & `make realbin` (14 real-tool tests). |
 | Why this layer | Sandboxing & cache grants sit in `scannerHost`, which every adapter shares, & presets are served by `serve` & installed through the existing controller port, so every frontend uses one path. |
 
-The full list of changes & what remains open is in [Phase 6 of the plan](./SIFT_CODE_PLAN.md).
+## v1.0.0 release notes
+
+`v1.0.0` ships every item in the `v1.0.0` release plan after `v0.9.1`.
+
+**New tools & workflows**
+
+- `sqli_check` (sqlmap, in `sec-active` & `operator`) with shared `request_file` redaction, `web_crawl` (ZAP container or pure-Go crawler), & the `builtin:web-pentest` composition.
+- `evtx_hunt` (Hayabusa), `suricata_pcap` & `zeek_pcap` over offline captures.
+- `osv_scan` & `checkov_scan` for supply-chain & IaC findings, plus `iam_policy_check` & `prowler_scan` (AWS) for read-only cloud posture.
+- `net_probe` for TLS, DNS & DNSSEC, TCP-connect timing, ICMP, traceroute, mtr, AXFR, RPKI & BGP.
+- `disk_inspect` (Sleuth Kit) & `plaso_timeline` in networkless containers, with `sift-code disk pull` to build or pull them.
+- `jwt_inspect`, `interactive_session`, `ghidra_inspect`, & AI-provider token rules in `secret_scan`.
+- Custom report templates & brand settings, detached Ed25519 report signing, & a keyed HMAC engagement ledger.
+- Per-user plugin packages with Reasonix manifest compatibility & sandboxed package runtimes.
+- Sigma correlation & `near` rules, plus auto compaction (`compact_mode = "auto"` / `compact-ratio auto`).
+
+**Upgrade notes & migration**
+
+- Active scans now require an engagement record with `reference` & `authorised_by`, or `--self-owned`. Set it with `sift-code engagement set ...`, `sift-code --self-owned`, or the `engagement_request` form. An install that ran Nuclei or nmap with an empty record is refused after upgrading.
+- `nmap_scan` service/version detection & `scripts` need the user opt-in `sift-code nmap network on`. Plain port scans stay confined on Linux. `net_probe` `icmp`/`traceroute`/`mtr` need `sift-code netprobe network on`.
+- The engagement ledger is keyed. Its HMAC key lives in `<Reasonix home>/engagement/ledger.key` (0600). Export or back it up with `sift-code engagement key export`. Ledger entries now carry an `agent` field, so an older binary reads a labelled ledger as broken. Upgrade every client that reads the ledger.
+- Report signatures carry their own public key. `verify-report` trusts only a key you pass or this machine's own signing key (`sift-code engagement key public`).
+- Compaction still defaults to `0.90` for legacy compatibility. `0.50` & `0.70` are recommended for new sessions. The archive index, prior-archive links, & Host progress record keep earlier folds cheap to resume from.
+- Plugin packages install per user in the state directory, & no online marketplace ships. Existing Reasonix packages install unchanged.
+- New container-backed tools are Linux-only where a shared kernel is required (`prowler_scan`, disk forensics, ZAP container). Check `sift-code doctor sift`.
+
+### v1.0.0 pull request body
+
+| Section | Content |
+| --- | --- |
+| Cause | Completes the `v1.0.0` release plan, including active testing, forensics, supply-chain, cloud, network diagnostics, keyed ledger, report signing, plugin packages, & final bug review (finding #39 fixed). |
+| Blast radius | Sift tools & compositions, skill registry (`builtin_embed.go`), engagement config/ledger, report writers, plugin package loading, compaction defaults/guidance, docs & guide pages. Default coding sessions keep their schema budget. |
+| Neighbouring behaviours tested | Sift adapter & composition tests, boot effect tests (including the full `internal/assembly/boot` suite), skill listing/gating tests, engagement ledger/key tests, report signing tests, guide search-index validation, `make check`, `go vet ./...`. |
+| Why this layer | Tool adapters live in `internal/tools/sift`, shared scope/ledger/report behaviour is in the controller & boot assembly, & embedded skill metadata is parsed once in `skillFromEmbedded`, so every frontend & composition inherits one path. |
 
 ## Verification
 

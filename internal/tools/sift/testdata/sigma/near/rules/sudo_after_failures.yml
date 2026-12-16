@@ -1,0 +1,18 @@
+title: Sudo shortly after a failed login without MFA
+id: 5b0e8c1d-2f4a-4a9e-9c3b-7d1e6a2f4b10
+status: test
+level: medium
+logsource:
+  product: linux
+  service: auth
+tags:
+  - attack.t1548
+detection:
+  selection:
+    message|contains: Failed password
+  sudo:
+    message|contains: sudo
+  mfa:
+    message|contains: mfa_ok
+  timeframe: 2m
+  condition: selection | near sudo and not mfa

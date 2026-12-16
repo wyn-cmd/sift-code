@@ -14,10 +14,15 @@ type SiftConfig struct {
 	Batfish    BatfishConfig    `toml:"batfish"`
 	Nuclei     NucleiConfig     `toml:"nuclei"`
 	Nmap       NmapConfig       `toml:"nmap"`
+	Sqli       SqliConfig       `toml:"sqli"`
+	Zap        ZapConfig        `toml:"zap"`
+	NetProbe   NetProbeConfig   `toml:"netprobe"`
 	Engagement EngagementConfig `toml:"engagement"`
 	Nornir     NornirConfig     `toml:"nornir"`
 	Intel      IntelConfig      `toml:"intel"`
 	Volatility VolatilityConfig `toml:"volatility"`
+	Disk       DiskConfig       `toml:"disk"`
+	Cloud      CloudConfig      `toml:"cloud"`
 }
 
 // VolatilityConfig bounds volatility_inspect's isolated container runtime and
@@ -112,6 +117,74 @@ func (n NmapConfig) RateLimitOr() int {
 	return n.RateLimit
 }
 
+// SqliConfig bounds sqli_check. Scope lists the hosts, *.domains, addresses
+// and CIDRs a test may reach without asking; anything else needs a person.
+type SqliConfig struct {
+	Scope     []string `toml:"scope"`
+	RateLimit int      `toml:"rate_limit"`
+}
+
+// RateLimitOr is requests per second, 5 by default and never above 100.
+func (s SqliConfig) RateLimitOr() int {
+	switch {
+	case s.RateLimit <= 0:
+		return 5
+	case s.RateLimit > 100:
+		return 100
+	}
+	return s.RateLimit
+}
+
+// ZapConfig bounds web_crawl's ZAP backend: a PATH binary or a pinned
+// container, both run once per call, never as a standing daemon.
+type ZapConfig struct {
+	Runtime   string   `toml:"runtime"`
+	Memory    string   `toml:"memory"`
+	Scope     []string `toml:"scope"`
+	RateLimit int      `toml:"rate_limit"`
+}
+
+// NetProbeConfig bounds net_probe: the targets it may reach without asking, its
+// request rate, & the DNS resolver dns checks ask (empty means the host's own).
+type NetProbeConfig struct {
+	Scope     []string `toml:"scope"`
+	RateLimit int      `toml:"rate_limit"`
+	Resolver  string   `toml:"resolver"`
+	// HostNetwork allows ICMP ping, traceroute and mtr, which need the host
+	// network because ICMP cannot go through the egress proxy; false refuses them.
+	HostNetwork bool `toml:"host_network"`
+}
+
+// RateLimitOr is probes per second, 10 by default and never above 100.
+func (n NetProbeConfig) RateLimitOr() int {
+	switch {
+	case n.RateLimit <= 0:
+		return 10
+	case n.RateLimit > 100:
+		return 100
+	}
+	return n.RateLimit
+}
+
+// MemoryOr is the ZAP container memory limit, 2g by default.
+func (z ZapConfig) MemoryOr() string {
+	if m := strings.TrimSpace(z.Memory); m != "" {
+		return m
+	}
+	return "2g"
+}
+
+// RateLimitOr is requests per second, 10 by default and never above 100.
+func (z ZapConfig) RateLimitOr() int {
+	switch {
+	case z.RateLimit <= 0:
+		return 10
+	case z.RateLimit > 100:
+		return 100
+	}
+	return z.RateLimit
+}
+
 // EngagementConfig describes the authorised test. The window is enforced: an
 // active scan outside it is refused. The rest is recorded & printed in reports.
 type EngagementConfig struct {
@@ -124,14 +197,21 @@ type EngagementConfig struct {
 	WindowEnd    string `toml:"window_end"`
 	// ReportTemplate is the visual template of a pentest report: classic, modern, midnight or mono.
 	ReportTemplate string `toml:"report_template"`
+	// ReportColour, ReportFont, ReportLogo & ReportSections brand a report on top of its template.
+	ReportColour   string `toml:"report_colour"`
+	ReportFont     string `toml:"report_font"`
+	ReportLogo     string `toml:"report_logo"`
+	ReportSections string `toml:"report_sections"`
 	// SelfOwned is the user's attestation that the targets are their own, in place of a reference & signatory.
 	SelfOwned bool `toml:"self_owned"`
 	// Scope lists targets every active scanner may reach without asking.
 	Scope []string `toml:"scope"`
+	// MaxPerTarget caps active scans running against one target at once, across every scanner & agent; 0 is the default.
+	MaxPerTarget int `toml:"max_per_target"`
 }
 
 // EngagementFields lists the keys of [sift.engagement] in display order.
-var EngagementFields = []string{"name", "client", "reference", "authorised_by", "tester", "window_start", "window_end", "report_template"}
+var EngagementFields = []string{"name", "client", "reference", "authorised_by", "tester", "window_start", "window_end", "report_template", "report_colour", "report_font", "report_logo", "report_sections"}
 
 // Record merges what the user entered into the engagement; a blank value keeps what is recorded.
 func (e *EngagementConfig) Record(selfOwned bool, reference, authorisedBy, client, name string) {
@@ -165,8 +245,27 @@ func (e *EngagementConfig) Field(key string) *string {
 		return &e.WindowEnd
 	case "report_template":
 		return &e.ReportTemplate
+	case "report_colour":
+		return &e.ReportColour
+	case "report_font":
+		return &e.ReportFont
+	case "report_logo":
+		return &e.ReportLogo
+	case "report_sections":
+		return &e.ReportSections
 	}
 	return nil
+}
+
+// scanScopeSections names the [sift.*] section holding each active scanner's scope list.
+var scanScopeSections = map[string]string{"nuclei_scan": "nuclei", "nmap_scan": "nmap", "sqli_check": "sqli", "web_crawl": "zap", "net_probe": "netprobe", "prowler_scan": "cloud"}
+
+// ScanScopeKey is the settings key of an active scanner's scope list, or "" for a tool without one.
+func ScanScopeKey(scanner string) string {
+	if section, ok := scanScopeSections[scanner]; ok {
+		return "sift." + section + ".scope"
+	}
+	return ""
 }
 
 // ScanScope is the scope list an active scanner reads, or nil for a tool without one.
@@ -176,6 +275,14 @@ func (s *SiftConfig) ScanScope(scanner string) *[]string {
 		return &s.Nuclei.Scope
 	case "nmap_scan":
 		return &s.Nmap.Scope
+	case "sqli_check":
+		return &s.Sqli.Scope
+	case "web_crawl":
+		return &s.Zap.Scope
+	case "net_probe":
+		return &s.NetProbe.Scope
+	case "prowler_scan":
+		return &s.Cloud.Scope
 	}
 	return nil
 }
@@ -225,6 +332,10 @@ func (s SuzieQConfig) TLSVerified() bool { return s.VerifyTLS == nil || *s.Verif
 func cloneSift(s SiftConfig) SiftConfig {
 	s.Nuclei.Scope = slices.Clone(s.Nuclei.Scope)
 	s.Nmap.Scope = slices.Clone(s.Nmap.Scope)
+	s.Sqli.Scope = slices.Clone(s.Sqli.Scope)
+	s.Zap.Scope = slices.Clone(s.Zap.Scope)
+	s.NetProbe.Scope = slices.Clone(s.NetProbe.Scope)
+	s.Cloud.Scope = slices.Clone(s.Cloud.Scope)
 	s.Nornir.Scope = slices.Clone(s.Nornir.Scope)
 	s.Engagement.Scope = slices.Clone(s.Engagement.Scope)
 	if s.SuzieQ.VerifyTLS != nil {
@@ -232,6 +343,45 @@ func cloneSift(s SiftConfig) SiftConfig {
 		s.SuzieQ.VerifyTLS = &v
 	}
 	return s
+}
+
+// renderZap writes [sift.zap], split out of renderSift to keep its own
+// complexity off that function's budget.
+func renderZap(b *strings.Builder, z ZapConfig) {
+	if len(z.Scope) == 0 && z.RateLimit == 0 && z.Runtime == "" && z.Memory == "" {
+		return
+	}
+	b.WriteString("[sift.zap]   # targets web_crawl may reach without asking, user/global only\n")
+	writeStringList(b, "scope", z.Scope)
+	if z.RateLimit != 0 {
+		fmt.Fprintf(b, "rate_limit = %d\n", z.RateLimit)
+	}
+	if z.Runtime != "" {
+		fmt.Fprintf(b, "runtime = %q\n", z.Runtime)
+	}
+	if z.Memory != "" {
+		fmt.Fprintf(b, "memory = %q\n", z.Memory)
+	}
+	b.WriteString("\n")
+}
+
+// renderNetProbe writes [sift.netprobe], split out of renderSift for its complexity budget.
+func renderNetProbe(b *strings.Builder, n NetProbeConfig) {
+	if len(n.Scope) == 0 && n.RateLimit == 0 && n.Resolver == "" && !n.HostNetwork {
+		return
+	}
+	b.WriteString("[sift.netprobe]   # targets net_probe may reach without asking, user/global only\n")
+	writeStringList(b, "scope", n.Scope)
+	if n.RateLimit != 0 {
+		fmt.Fprintf(b, "rate_limit = %d\n", n.RateLimit)
+	}
+	if n.Resolver != "" {
+		fmt.Fprintf(b, "resolver = %q\n", n.Resolver)
+	}
+	if n.HostNetwork {
+		b.WriteString("host_network = true\n")
+	}
+	b.WriteString("\n")
 }
 
 // renderSift writes [sift.*] for the user scope so saved settings survive full-file rewrites. The project scope never carries them.
@@ -269,6 +419,16 @@ func renderSift(b *strings.Builder, s SiftConfig) {
 		}
 		b.WriteString("\n")
 	}
+	if q := s.Sqli; len(q.Scope) > 0 || q.RateLimit != 0 {
+		b.WriteString("[sift.sqli]   # targets sqli_check may reach without asking, user/global only\n")
+		writeStringList(b, "scope", q.Scope)
+		if q.RateLimit != 0 {
+			fmt.Fprintf(b, "rate_limit = %d\n", q.RateLimit)
+		}
+		b.WriteString("\n")
+	}
+	renderZap(b, s.Zap)
+	renderNetProbe(b, s.NetProbe)
 	if e := s.Engagement; !reflect.DeepEqual(e, EngagementConfig{}) {
 		b.WriteString("[sift.engagement]   # the authorised test: window is enforced, the rest is recorded in reports, user/global only\n")
 		for _, k := range EngagementFields {
@@ -280,6 +440,9 @@ func renderSift(b *strings.Builder, s SiftConfig) {
 			b.WriteString("self_owned = true\n")
 		}
 		writeStringList(b, "scope", e.Scope)
+		if e.MaxPerTarget != 0 {
+			fmt.Fprintf(b, "max_per_target = %d\n", e.MaxPerTarget)
+		}
 		b.WriteString("\n")
 	}
 	renderNornir(b, s.Nornir)
@@ -296,6 +459,8 @@ func renderSift(b *strings.Builder, s SiftConfig) {
 		}
 		b.WriteString("\n")
 	}
+	renderDisk(b, s.Disk)
+	renderCloud(b, s.Cloud)
 }
 
 func renderNornir(b *strings.Builder, n NornirConfig) {
@@ -353,6 +518,15 @@ func (h heldScope) narrowSift(c *Config) {
 	if !reflect.DeepEqual(c.Sift.Nmap, h.sift.Nmap) {
 		c.ignoreProject("sift.nmap", fmt.Sprintf("scope=%q host_network=%v", c.Sift.Nmap.Scope, c.Sift.Nmap.HostNetwork), ProjectUserOnly)
 	}
+	if !reflect.DeepEqual(c.Sift.Sqli, h.sift.Sqli) {
+		c.ignoreProject("sift.sqli", fmt.Sprintf("scope=%q", c.Sift.Sqli.Scope), ProjectUserOnly)
+	}
+	if !reflect.DeepEqual(c.Sift.Zap, h.sift.Zap) {
+		c.ignoreProject("sift.zap", fmt.Sprintf("scope=%q", c.Sift.Zap.Scope), ProjectUserOnly)
+	}
+	if !reflect.DeepEqual(c.Sift.NetProbe, h.sift.NetProbe) {
+		c.ignoreProject("sift.netprobe", fmt.Sprintf("scope=%q resolver=%q host_network=%v", c.Sift.NetProbe.Scope, c.Sift.NetProbe.Resolver, c.Sift.NetProbe.HostNetwork), ProjectUserOnly)
+	}
 	if !reflect.DeepEqual(c.Sift.Engagement, h.sift.Engagement) {
 		c.ignoreProject("sift.engagement", fmt.Sprintf("name=%q", c.Sift.Engagement.Name), ProjectUserOnly)
 	}
@@ -364,6 +538,12 @@ func (h heldScope) narrowSift(c *Config) {
 	}
 	if c.Sift.Volatility != h.sift.Volatility {
 		c.ignoreProject("sift.volatility", fmt.Sprintf("runtime=%q image=%q", c.Sift.Volatility.Runtime, c.Sift.Volatility.Image), ProjectUserOnly)
+	}
+	if c.Sift.Disk != h.sift.Disk {
+		c.ignoreProject("sift.disk", fmt.Sprintf("runtime=%q tsk_image=%q plaso_image=%q", c.Sift.Disk.Runtime, c.Sift.Disk.TSKImage, c.Sift.Disk.PlasoImage), ProjectUserOnly)
+	}
+	if !reflect.DeepEqual(c.Sift.Cloud, h.sift.Cloud) {
+		c.ignoreProject("sift.cloud", fmt.Sprintf("scope=%q image=%q", c.Sift.Cloud.Scope, c.Sift.Cloud.Image), ProjectUserOnly)
 	}
 	c.Sift = cloneSift(h.sift)
 }

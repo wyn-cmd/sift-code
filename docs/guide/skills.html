@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Skills | sift-code Guide</title>
-  <meta name="description" content="Skills are written playbooks that drive the tools for you: which to run, in what order, what to check, &amp; how to report. sift-code ships 22 of them.">
+  <meta name="description" content="Skills are written playbooks that drive the tools for you: which to run, in what order, what to check, &amp; how to report. sift-code ships 31 of them.">
   <meta property="og:title" content="Skills | sift-code Guide">
   <meta property="og:type" content="article">
   <link rel="alternate" hreflang="zh-CN" href="../zh-CN/guide/skills.html">
@@ -72,6 +72,7 @@
             <li><a href="./tools-active.html">Active tools</a></li>
             <li><a href="./engagement.html">Engagement &amp; reporting</a></li>
             <li><a href="./skills.html" aria-current="page">Skills</a></li>
+            <li><a href="./plugins.html">Plugins &amp; extensions</a></li>
             <li><a href="./cli.html">CLI & commands</a></li>
           </ul>
         </div>
@@ -79,6 +80,8 @@
           <h4>Guides</h4>
           <ul>
             <li><a href="./workflows.html">Workflows</a></li>
+            <li><a href="./goals.html">Goals &amp; task contracts</a></li>
+            <li><a href="./scheduling.html">Scheduled runs</a></li>
             <li><a href="./safety.html">Safety model</a></li>
             <li><a href="./configuration.html">Configuration</a></li>
           </ul>
@@ -93,7 +96,7 @@
         <header>
           <p class="section-kicker">Reference</p>
           <h1>Skills</h1>
-          <p class="guide-lead">Skills are written playbooks that drive the tools for you: which to run, in what order, what to check, &amp; how to report. sift-code ships 22 of them.</p>
+          <p class="guide-lead">Skills are written playbooks that drive the tools for you: which to run, in what order, what to check, &amp; how to report. sift-code ships 31 of them.</p>
         </header>
 
 <h2 id="running-a-skill">Running a skill<a class="anchor" href="#running-a-skill" aria-hidden="true" tabindex="-1">#</a></h2>
@@ -110,7 +113,7 @@
 </ul>
 <div class="callout callout-tip"><span class="callout-title">Reports map to MITRE ATT&amp;CK</span><p>Where it fits, the security skills tag findings with MITRE ATT&amp;CK techniques, grade severity, &amp; end with what was checked &amp; what was not.</p></div>
 <h2 id="all-skills">All skills at a glance<a class="anchor" href="#all-skills" aria-hidden="true" tabindex="-1">#</a></h2>
-<div class="table-wrap"><table><thead><tr><th>Skill</th><th>Group</th><th>Runs as</th><th>What it does</th></tr></thead><tbody><tr><td><a href="#skill-sec-audit"><code>/sec-audit</code></a></td><td>Security triage</td><td>subagent, read-only</td><td>Read-only security audit of a codebase &amp; its configs for secrets, CI/MCP hygiene, auth/authz flaws, injection, &amp; unsafe defaults.</td></tr><tr><td><a href="#skill-incident-triage"><code>/incident-triage</code></a></td><td>Security triage</td><td>subagent, read-only</td><td>Read-only triage of incident artifacts (logs, auth bursts, captures, memory images, timelines) into a UTC timeline with defanged IOCs.</td></tr><tr><td><a href="#skill-container-image-audit"><code>/container-image-audit</code></a></td><td>Security triage</td><td>subagent, read-only</td><td>Read-only Trivy audit of Dockerfiles, Compose files, Helm charts, &amp; Kubernetes manifests for misconfiguration, baked-in secrets, &amp; vulnerable packages.</td></tr><tr><td><a href="#skill-k8s-audit"><code>/k8s-audit</code></a></td><td>Security triage</td><td>subagent, read-only</td><td>Read-only Kubernetes review combining the CIS benchmark on a node (kube_bench) with Trivy misconfiguration scans of manifests, Helm charts, &amp; Kustomize output.</td></tr><tr><td><a href="#skill-linux-host-triage"><code>/linux-host-triage</code></a></td><td>Security triage</td><td>subagent, read-only</td><td>Read-only hunt for persistence, privilege escalation, &amp; unexpected network exposure on a live Linux host using osquery &amp; its logs.</td></tr><tr><td><a href="#skill-mem-forensics"><code>/mem-forensics</code></a></td><td>Security triage</td><td>subagent, read-only</td><td>Read-only memory image triage with volatility_inspect in an isolated, networkless container.</td></tr><tr><td><a href="#skill-vuln-prioritise"><code>/vuln-prioritise</code></a></td><td>Security triage</td><td>subagent, read-only</td><td>Turns a dependency or image vulnerability scan into a short ordered fix list using KEV, EPSS, reachability, &amp; fix availability rather than CVSS alone.</td></tr><tr><td><a href="#skill-web-log-intrusion"><code>/web-log-intrusion</code></a></td><td>Security triage</td><td>subagent, read-only</td><td>Read-only investigation of web server &amp; WAF access logs for exploitation attempts, web shells, &amp; successful compromise.</td></tr><tr><td><a href="#skill-detection-rule"><code>/detection-rule</code></a></td><td>Security triage</td><td>subagent</td><td>Drafts a Sigma rule for an observed behaviour, validates it &amp; tests it against attack &amp; benign log samples with sigma_check.</td></tr><tr><td><a href="#skill-ctf"><code>/ctf</code></a></td><td>CTF &amp; reverse engineering</td><td>subagent</td><td>Routes a CTF challenge to the right static-analysis workflow (rev, pwn, crypto, forensics, web or OSINT) &amp; drives it to a flag.</td></tr><tr><td><a href="#skill-ctf-rev"><code>/ctf-rev</code></a></td><td>CTF &amp; reverse engineering</td><td>subagent, read-only</td><td>Static reverse engineering of a CTF or malware binary: triage, disassembly, logic recovery, &amp; memory-safety bug explanation.</td></tr><tr><td><a href="#skill-ctf-crypto"><code>/ctf-crypto</code></a></td><td>CTF &amp; reverse engineering</td><td>subagent, read-only</td><td>Analyses a cryptography CTF challenge: identifies the scheme from its source, names the weakness class, &amp; plans the recovery.</td></tr><tr><td><a href="#skill-ctf-forensics"><code>/ctf-forensics</code></a></td><td>CTF &amp; reverse engineering</td><td>subagent, read-only</td><td>Works a forensics CTF challenge by carving &amp; inspecting pcaps, disk images, memory dumps, documents, &amp; images for hidden data.</td></tr><tr><td><a href="#skill-pcap-hunt"><code>/pcap-hunt</code></a></td><td>Network</td><td>subagent, read-only</td><td>Read-only packet capture investigation with pure-Go pcap_inspect, deepened with tshark or pcap-triage when needed.</td></tr><tr><td><a href="#skill-dns-exfil-hunt"><code>/dns-exfil-hunt</code></a></td><td>Network</td><td>subagent, read-only</td><td>Read-only hunt for DNS tunnelling, exfiltration, &amp; DNS-based C2 in a packet capture.</td></tr><tr><td><a href="#skill-linux-net-diag"><code>/linux-net-diag</code></a></td><td>Network</td><td>subagent, read-only</td><td>Systematic read-only diagnosis of Linux host networking &amp; connectivity, bottom-up from L2 to L7.</td></tr><tr><td><a href="#skill-net-review"><code>/net-review</code></a></td><td>Network</td><td>subagent, read-only</td><td>Read-only review of network configs, firewalls, ACLs, routing, &amp; Kubernetes NetworkPolicy for blast radius, lockouts, shadowed rules, &amp; weak crypto.</td></tr><tr><td><a href="#skill-web-scan"><code>/web-scan</code></a></td><td>Active</td><td>inline</td><td>Approval-gated Nuclei scan of one live target, from a quick pass to a written report.</td></tr><tr><td><a href="#skill-nmap-scan"><code>/nmap-scan</code></a></td><td>Active</td><td>inline, user-only</td><td>Approval-gated port &amp; service discovery of one live host with nmap_scan &amp; safe NSE scripts, ending in a written exposure report.</td></tr><tr><td><a href="#skill-pentest-report"><code>/pentest-report</code></a></td><td>Active</td><td>inline, user-only</td><td>Turn the session's testing into a pentest-style report as DOCX, PDF, ODT, or Markdown, checked against the engagement ledger.</td></tr><tr><td><a href="#skill-network-change-review"><code>/network-change-review</code></a></td><td>Active</td><td>inline</td><td>Plans, models, &amp; applies one device configuration change with Batfish &amp; Nornir, through to an approved, verified commit.</td></tr><tr><td><a href="#skill-reasonix-guide"><code>/reasonix-guide</code></a></td><td>General</td><td>inline</td><td>Inline self-diagnostics guide for configuring &amp; troubleshooting skills, commands, hooks, MCP servers, &amp; instruction files.</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Skill</th><th>Group</th><th>Runs as</th><th>What it does</th></tr></thead><tbody><tr><td><a href="#skill-sec-audit"><code>/sec-audit</code></a></td><td>Security triage</td><td>subagent, read-only</td><td>Read-only security audit of a codebase &amp; its configs for secrets, CI/MCP hygiene, auth/authz flaws, injection, &amp; unsafe defaults.</td></tr><tr><td><a href="#skill-incident-triage"><code>/incident-triage</code></a></td><td>Security triage</td><td>subagent, read-only</td><td>Read-only triage of incident artifacts (logs, auth bursts, captures, memory images, timelines) into a UTC timeline with defanged IOCs.</td></tr><tr><td><a href="#skill-container-image-audit"><code>/container-image-audit</code></a></td><td>Security triage</td><td>subagent, read-only</td><td>Read-only Trivy audit of Dockerfiles, Compose files, Helm charts, &amp; Kubernetes manifests for misconfiguration, baked-in secrets, &amp; vulnerable packages.</td></tr><tr><td><a href="#skill-k8s-audit"><code>/k8s-audit</code></a></td><td>Security triage</td><td>subagent, read-only</td><td>Read-only Kubernetes review combining the CIS benchmark on a node (kube_bench) with Trivy misconfiguration scans of manifests, Helm charts, &amp; Kustomize output.</td></tr><tr><td><a href="#skill-linux-host-triage"><code>/linux-host-triage</code></a></td><td>Security triage</td><td>subagent, read-only</td><td>Read-only hunt for persistence, privilege escalation, &amp; unexpected network exposure on a live Linux host using osquery &amp; its logs.</td></tr><tr><td><a href="#skill-mem-forensics"><code>/mem-forensics</code></a></td><td>Security triage</td><td>subagent, read-only</td><td>Read-only memory image triage with volatility_inspect in an isolated, networkless container.</td></tr><tr><td><a href="#skill-vuln-prioritise"><code>/vuln-prioritise</code></a></td><td>Security triage</td><td>subagent, read-only</td><td>Turns a dependency or image vulnerability scan into a short ordered fix list using KEV, EPSS, reachability, &amp; fix availability rather than CVSS alone.</td></tr><tr><td><a href="#skill-web-log-intrusion"><code>/web-log-intrusion</code></a></td><td>Security triage</td><td>subagent, read-only</td><td>Read-only investigation of web server &amp; WAF access logs for exploitation attempts, web shells, &amp; successful compromise.</td></tr><tr><td><a href="#skill-detection-rule"><code>/detection-rule</code></a></td><td>Security triage</td><td>subagent</td><td>Drafts a Sigma rule for an observed behaviour, validates it &amp; tests it against attack &amp; benign log samples with sigma_check.</td></tr><tr><td><a href="#skill-finding-methodology"><code>/finding-methodology</code></a></td><td>Security triage</td><td>inline</td><td>Evidence-discipline methodology for findings: counterevidence, confidence, severity anchors, chaining, &amp; fix verification.</td></tr><tr><td><a href="#skill-web-vuln-review"><code>/web-vuln-review</code></a></td><td>Security triage</td><td>subagent, read-only</td><td>Read-only web source-review playbook tracing sources to sinks across SSRF, SSTI, XXE, deserialization, injection, authz, &amp; request-smuggling classes.</td></tr><tr><td><a href="#skill-llm-redteam"><code>/llm-redteam</code></a></td><td>Security triage</td><td>inline</td><td>AI/LLM application red-team playbook mapping OWASP LLM Top 10 &amp; AATMF tactics to sift-code tools &amp; evidence reporting.</td></tr><tr><td><a href="#skill-ad-review"><code>/ad-review</code></a></td><td>Security triage</td><td>subagent, read-only</td><td>Read-only Active Directory review &amp; attack-path analysis from exported data (BloodHound/LDAP/GPO/ACL/ADCS).</td></tr><tr><td><a href="#skill-cloud-posture-review"><code>/cloud-posture-review</code></a></td><td>Security triage</td><td>subagent, read-only</td><td>Read-only cloud &amp; Kubernetes posture review routing prowler_scan, iam_policy_check, kube_bench, trivy, checkov, &amp; osv_scan into one prioritised list.</td></tr><tr><td><a href="#skill-firmware-iot-review"><code>/firmware-iot-review</code></a></td><td>Security triage</td><td>subagent, read-only</td><td>Read-only firmware &amp; IoT artifact triage: carving, strings/secrets, binary analysis, bootloader/credential clues, &amp; vulnerability explanation.</td></tr><tr><td><a href="#skill-interactive-session"><code>/interactive-session</code></a></td><td>Active</td><td>inline</td><td>Drives interactive consoles in a real PTY - msfconsole, gdb, radare2, nc, ssh, sqlmap - across turns, &amp; closes them safely.</td></tr><tr><td><a href="#skill-ctf"><code>/ctf</code></a></td><td>CTF &amp; reverse engineering</td><td>subagent</td><td>Routes a CTF challenge to the right static-analysis workflow (rev, pwn, crypto, forensics, web or OSINT) &amp; drives it to a flag.</td></tr><tr><td><a href="#skill-ctf-rev"><code>/ctf-rev</code></a></td><td>CTF &amp; reverse engineering</td><td>subagent, read-only</td><td>Static reverse engineering of a CTF or malware binary: triage, disassembly, logic recovery, &amp; memory-safety bug explanation.</td></tr><tr><td><a href="#skill-ctf-crypto"><code>/ctf-crypto</code></a></td><td>CTF &amp; reverse engineering</td><td>subagent, read-only</td><td>Analyses a cryptography CTF challenge: identifies the scheme from its source, names the weakness class, &amp; plans the recovery.</td></tr><tr><td><a href="#skill-ctf-forensics"><code>/ctf-forensics</code></a></td><td>CTF &amp; reverse engineering</td><td>subagent, read-only</td><td>Works a forensics CTF challenge by carving &amp; inspecting pcaps, disk images, memory dumps, documents, &amp; images for hidden data.</td></tr><tr><td><a href="#skill-ghidra"><code>/ghidra</code></a></td><td>CTF &amp; reverse engineering</td><td>subagent, read-only</td><td>Headless Ghidra analysis with ghidra_inspect: overview, function list, decompiled C, &amp; cross-references.</td></tr><tr><td><a href="#skill-pcap-hunt"><code>/pcap-hunt</code></a></td><td>Network</td><td>subagent, read-only</td><td>Read-only packet capture investigation with pure-Go pcap_inspect, deepened with tshark or pcap-triage when needed.</td></tr><tr><td><a href="#skill-dns-exfil-hunt"><code>/dns-exfil-hunt</code></a></td><td>Network</td><td>subagent, read-only</td><td>Read-only hunt for DNS tunnelling, exfiltration, &amp; DNS-based C2 in a packet capture.</td></tr><tr><td><a href="#skill-linux-net-diag"><code>/linux-net-diag</code></a></td><td>Network</td><td>subagent, read-only</td><td>Systematic read-only diagnosis of Linux host networking &amp; connectivity, bottom-up from L2 to L7.</td></tr><tr><td><a href="#skill-net-review"><code>/net-review</code></a></td><td>Network</td><td>subagent, read-only</td><td>Read-only review of network configs, firewalls, ACLs, routing, &amp; Kubernetes NetworkPolicy for blast radius, lockouts, shadowed rules, &amp; weak crypto.</td></tr><tr><td><a href="#skill-web-scan"><code>/web-scan</code></a></td><td>Active</td><td>inline</td><td>Approval-gated Nuclei scan of one live target, from a quick pass to a written report.</td></tr><tr><td><a href="#skill-nmap-scan"><code>/nmap-scan</code></a></td><td>Active</td><td>inline, user-only</td><td>Approval-gated port &amp; service discovery of one live host with nmap_scan &amp; safe NSE scripts, ending in a written exposure report.</td></tr><tr><td><a href="#skill-pentest-report"><code>/pentest-report</code></a></td><td>Active</td><td>inline, user-only</td><td>Turn the session's testing into a pentest-style report as DOCX, PDF, ODT, or Markdown, checked against the engagement ledger.</td></tr><tr><td><a href="#skill-network-change-review"><code>/network-change-review</code></a></td><td>Active</td><td>inline</td><td>Plans, models, &amp; applies one device configuration change with Batfish &amp; Nornir, through to an approved, verified commit.</td></tr><tr><td><a href="#skill-reasonix-guide"><code>/reasonix-guide</code></a></td><td>General</td><td>inline</td><td>Inline self-diagnostics guide for configuring &amp; troubleshooting skills, commands, hooks, MCP servers, &amp; instruction files.</td></tr></tbody></table></div>
 <h2 id="security-triage">Security triage<a class="anchor" href="#security-triage" aria-hidden="true" tabindex="-1">#</a></h2>
 <section class="ref-entry">
 <h3 id="skill-sec-audit"><code>/sec-audit</code> <span class="ref-badges"><span class="pill pill-teal">read-only</span><span class="badge-cat">subagent</span></span><a class="anchor" href="#skill-sec-audit" aria-hidden="true" tabindex="-1">#</a></h3>
@@ -247,6 +250,91 @@
 <h4>Report</h4><p>The rule file, what it matched in each sample, known false positives, &amp; the suggested backend (e.g. <code>sigma convert -t splunk</code>).</p>
 <h4>Example</h4><div class="code-block"><span class="code-label">prompt</span><button class="code-copy" type="button">COPY</button><pre><code>/detection-rule alert on certutil downloading to %TEMP% as seen in logs/sysmon.jsonl</code></pre></div>
 </section>
+<section class="ref-entry">
+<h3 id="skill-finding-methodology"><code>/finding-methodology</code> <span class="ref-badges"><span class="badge-cat">inline</span></span><a class="anchor" href="#skill-finding-methodology" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">Evidence-discipline methodology for findings: counterevidence, confidence calibration, severity anchors, attack chaining, &amp; fix verification.</p>
+<dl class="ref-meta">
+<dt>Use for</dt><dd>Before filing, scoring, chaining, or re-testing a finding.</dd>
+<dt>Not for</dt><dd>Replacing tool evidence; it adds the reasoning &amp; documentation checks around it.</dd>
+<dt>Best mode</dt><dd>builtin:web-pentest, builtin:sec-active, builtin:operator</dd>
+<dt>Drives</dt><dd>None; inline guidance for findings.</dd>
+<dt>Boundaries</dt><dd>Documentation &amp; scoring discipline only; no exploit generation.</dd>
+</dl>
+<h4>Workflow</h4>
+<ol><li>Write the strongest counterevidence &amp; a confidence level with rationale</li><li>Score with a CVSS vector &amp; compare against severity anchors</li><li>If chaining findings, verify each link &amp; score the end state</li><li>For fixes, re-test the original proof &amp; adjacent bypasses, then classify fix depth</li></ol>
+<h4>Report</h4><p>Counterevidence, confidence, severity-change conditions, chain links with evidence, &amp; fix-verification verdicts.</p>
+<h4>Example</h4><div class="code-block"><span class="code-label">prompt</span><button class="code-copy" type="button">COPY</button><pre><code>/finding-methodology review these three findings before the report</code></pre></div>
+</section>
+<section class="ref-entry">
+<h3 id="skill-web-vuln-review"><code>/web-vuln-review</code> <span class="ref-badges"><span class="pill pill-teal">read-only</span><span class="badge-cat">subagent</span></span><a class="anchor" href="#skill-web-vuln-review" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">Read-only web source-review playbook tracing untrusted input to dangerous sinks across common web vulnerability classes.</p>
+<dl class="ref-meta">
+<dt>Use for</dt><dd>Reviewing application source for SSRF, SSTI, XXE, deserialization, path traversal, command injection, SQLi, IDOR/authz, prototype pollution, ReDoS, &amp; request smuggling.</dd>
+<dt>Not for</dt><dd>Generating working exploit payloads or live testing outside an authorised mode.</dd>
+<dt>Best mode</dt><dd>builtin:sec-triage, builtin:web-pentest</dd>
+<dt>Drives</dt><dd><code>semgrep_scan</code>, grep/read, <code>finding-methodology</code></dd>
+<dt>Boundaries</dt><dd>Static review; names &amp; locates a weakness and explains reachability. Live confirmation belongs to <code>web_crawl</code> or <code>sqli_check</code> with scope &amp; approval.</dd>
+</dl>
+<h4>Workflow</h4>
+<ol><li>Map routes, auth, template, deserialization, file &amp; HTTP-client sinks</li><li>Run semgrep_scan for leads, then trace source → guard → sink with grep/read</li><li>Check whether the guard constrains the value the sink actually consumes</li><li>Report with counterevidence, confidence, severity, &amp; remediation</li></ol>
+<h4>Example</h4><div class="code-block"><span class="code-label">prompt</span><button class="code-copy" type="button">COPY</button><pre><code>/web-vuln-review src/api focus on SSRF and template rendering</code></pre></div>
+</section>
+<section class="ref-entry">
+<h3 id="skill-llm-redteam"><code>/llm-redteam</code> <span class="ref-badges"><span class="badge-cat">inline</span></span><a class="anchor" href="#skill-llm-redteam" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">AI/LLM application red-team playbook mapping OWASP LLM Top 10 &amp; AATMF tactics to inventory, reachability evidence, &amp; reporting.</p>
+<dl class="ref-meta">
+<dt>Use for</dt><dd>Assessing an LLM-backed app, agent, RAG pipeline, or AI endpoint the user owns or is authorised to test.</dd>
+<dt>Not for</dt><dd>Building or running working exploit payloads; live traffic outside scope-checked tools.</dd>
+<dt>Best mode</dt><dd>builtin:sec-triage, builtin:sec-active, builtin:web-pentest, builtin:operator</dd>
+<dt>Drives</dt><dd><code>config_audit</code>, <code>secret_scan</code> (AI provider keys), <code>semgrep_scan</code>, <code>jwt_inspect</code>, <code>web_crawl</code> (authorised)</dd>
+<dt>Boundaries</dt><dd>Names &amp; locates weaknesses and explains reachability; never pastes real secrets; live endpoints need scope &amp; approval.</dd>
+</dl>
+<h4>Workflow</h4>
+<ol><li>Map prompts, tools, retrieval, provider config, &amp; exposed AI endpoints</li><li>Match each candidate to OWASP LLM Top 10 / AATMF &amp; check reachability</li><li>Record exact locations &amp; benign evidence, then score with finding-methodology</li><li>Report tested, untested, &amp; concrete remediation</li></ol>
+<h4>Example</h4><div class="code-block"><span class="code-label">prompt</span><button class="code-copy" type="button">COPY</button><pre><code>/llm-redteam review our RAG service and agent tool permissions</code></pre></div>
+</section>
+<section class="ref-entry">
+<h3 id="skill-ad-review"><code>/ad-review</code> <span class="ref-badges"><span class="pill pill-teal">read-only</span><span class="badge-cat">subagent</span></span><a class="anchor" href="#skill-ad-review" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">Read-only Active Directory security review &amp; attack-path analysis from exported data (BloodHound/LDAP/GPO/ACL/ADCS).</p>
+<dl class="ref-meta">
+<dt>Use for</dt><dd>Reviewing exported AD data: ACL abuse, Kerberos/SPN/delegation risks, ADCS templates, GPO &amp; tiering issues.</dd>
+<dt>Not for</dt><dd>Generating exploit payloads or performing live LDAP/Kerberos attacks.</dd>
+<dt>Best mode</dt><dd>builtin:sec-triage</dd>
+<dt>Drives</dt><dd><code>read_file</code>/<code>grep</code>, <code>secret_scan</code>, <code>cert_inspect</code>, <code>finding-methodology</code></dd>
+<dt>Boundaries</dt><dd>Read-only analysis; treats dumps as untrusted data; marks missing evidence as hypotheses.</dd>
+</dl>
+<h4>Workflow</h4>
+<ol><li>Inventory exports, domains, trusts, GPOs, &amp; certificate templates</li><li>Map ACL/Kerberos/delegation/ADCS paths &amp; credential exposure</li><li>Verify chains from data, score with finding-methodology, &amp; report remediation</li></ol>
+<h4>Example</h4><div class="code-block"><span class="code-label">prompt</span><button class="code-copy" type="button">COPY</button><pre><code>/ad-review exports/bloodhound/ focus on ACL abuse and ADCS</code></pre></div>
+</section>
+<section class="ref-entry">
+<h3 id="skill-cloud-posture-review"><code>/cloud-posture-review</code> <span class="ref-badges"><span class="pill pill-teal">read-only</span><span class="badge-cat">subagent</span></span><a class="anchor" href="#skill-cloud-posture-review" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">Read-only cloud &amp; Kubernetes posture review that correlates existing tools into one prioritised finding list.</p>
+<dl class="ref-meta">
+<dt>Use for</dt><dd>AWS IAM/account posture, Terraform/CloudFormation/Kubernetes/IaC misconfiguration, dependency &amp; image vulnerabilities.</dd>
+<dt>Not for</dt><dd>Azure/GCP coverage through Prowler (AWS-only here), or cloud resource mutations.</dd>
+<dt>Best mode</dt><dd>builtin:sec-triage, builtin:sec-active, builtin:operator</dd>
+<dt>Drives</dt><dd><code>prowler_scan</code>, <code>iam_policy_check</code>, <code>trivy_scan</code>, <code>checkov_scan</code>, <code>osv_scan</code>, <code>kube_bench</code>, <code>vuln-prioritise</code></dd>
+<dt>Boundaries</dt><dd>Read-only; credentials stay in env vars; live provider audits need scope &amp; approval.</dd>
+</dl>
+<h4>Workflow</h4>
+<ol><li>Confirm account/project/region/cluster/IaC scope &amp; credentials</li><li>Run available checks, deduplicate findings, and rank reachable impact</li><li>Report resource ids, evidence, remediation, &amp; coverage gaps</li></ol>
+<h4>Example</h4><div class="code-block"><span class="code-label">prompt</span><button class="code-copy" type="button">COPY</button><pre><code>/cloud-posture-review infra/terraform and the AWS account in scope</code></pre></div>
+</section>
+<section class="ref-entry">
+<h3 id="skill-firmware-iot-review"><code>/firmware-iot-review</code> <span class="ref-badges"><span class="pill pill-teal">read-only</span><span class="badge-cat">subagent</span></span><a class="anchor" href="#skill-firmware-iot-review" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">Read-only firmware &amp; IoT artifact triage: structure maps, carving, secrets, binary analysis, &amp; vulnerability explanation.</p>
+<dl class="ref-meta">
+<dt>Use for</dt><dd>Firmware images, embedded filesystems, update packages, and IoT binaries in a CTF or audit.</dd>
+<dt>Not for</dt><dd>Live device flashing/probing or executing extracted firmware.</dd>
+<dt>Best mode</dt><dd>builtin:sec-triage</dd>
+<dt>Drives</dt><dd><code>file_carve</code>, <code>binary_triage</code>, <code>secret_scan</code>, <code>ioc_extract</code>, <code>crypto_decode</code>, <code>ghidra_inspect</code></dd>
+<dt>Boundaries</dt><dd>Static analysis only; no files executed on the host; name bug classes without generating exploit payloads.</dd>
+</dl>
+<h4>Workflow</h4>
+<ol><li>Map container &amp; embedded signatures with file_carve/binary_triage</li><li>Inspect filesystems, scripts, configs, secrets, &amp; certificates</li><li>Analyse binaries &amp; encoded blobs, then report evidence &amp; fixes</li></ol>
+<h4>Example</h4><div class="code-block"><span class="code-label">prompt</span><button class="code-copy" type="button">COPY</button><pre><code>/firmware-iot-review firmware/camera-1.4.bin</code></pre></div>
+</section>
 <h2 id="ctf">CTF &amp; reverse engineering<a class="anchor" href="#ctf" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Start with <code>/ctf</code>: it reads the challenge &amp; routes to <code>/ctf-rev</code>, <code>/ctf-crypto</code>, or <code>/ctf-forensics</code>, or handles web &amp; OSINT challenges itself. These skills do static analysis &amp; explain vulnerabilities; they do not generate exploits.</p><section class="ref-entry">
 <h3 id="skill-ctf"><code>/ctf</code> <span class="ref-badges"><span class="pill pill-sky">writes allowed</span><span class="badge-cat">subagent</span></span><a class="anchor" href="#skill-ctf" aria-hidden="true" tabindex="-1">#</a></h3>
@@ -307,6 +395,21 @@
 <ol><li>First pass: file_carve structure map, binary_triage strings, ioc_extract, exiftool</li><li>Captures: pcap_inspect then tshark_inspect (dns, http, tls_sni, conversations)</li><li>Images: file_carve, binwalk/foremost carving, steghide, bit-plane checks</li><li>Archives/documents: carve objects, crack provided .kdbx/ZIP hashes offline with john</li><li>Memory dumps: volatility_inspect or /mem-forensics</li></ol>
 <h4>Report</h4><p>Artifact type &amp; hiding method, recovered content or flag with the step that surfaced it, defanged indicators, what remains, &amp; which tool or wordlist is missing.</p>
 <h4>Example</h4><div class="code-block"><span class="code-label">prompt</span><button class="code-copy" type="button">COPY</button><pre><code>/ctf-forensics challenges/forensics-stego/cat.png</code></pre></div>
+</section>
+<section class="ref-entry">
+<h3 id="skill-ghidra"><code>/ghidra</code> <span class="ref-badges"><span class="pill pill-teal">read-only</span><span class="badge-cat">subagent</span></span><a class="anchor" href="#skill-ghidra" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">Headless Ghidra static analysis with ghidra_inspect: program overview, function list, decompiled C, &amp; cross-references on one workspace binary.</p>
+<dl class="ref-meta">
+<dt>Use for</dt><dd>Deeper static RE after binary_triage when Ghidra is installed.</dd>
+<dt>Not for</dt><dd>Packed binaries without unpacking, or exploit generation.</dd>
+<dt>Best mode</dt><dd>builtin:sec-triage, builtin:operator</dd>
+<dt>Drives</dt><dd><code>ghidra_inspect</code>, <code>binary_triage</code>, <code>analyzeHeadless</code> when installed</dd>
+<dt>Boundaries</dt><dd>Read-only &amp; offline; never executes the binary; Ghidra names/signatures are static guesses; no exploit payloads.</dd>
+</dl>
+<h4>Workflow</h4>
+<ol><li>Check <code>doctor sift</code> for the Ghidra path; if missing, say so &amp; fall back to objdump/radare2/gdb</li><li>Run <code>binary_triage</code>, then <code>ghidra_inspect</code> <code>overview</code></li><li>Filter <code>functions</code>, <code>decompile</code> key functions, &amp; trace callers with <code>xrefs</code></li><li>Explain reachability &amp; bug class; report static-analysis caveats</li></ol>
+<h4>Report</h4><p>Program metadata, functions &amp; decompiled logic at addresses, caller→callee path, &amp; uncertainty.</p>
+<h4>Example</h4><div class="code-block"><span class="code-label">prompt</span><button class="code-copy" type="button">COPY</button><pre><code>/ghidra decompile main in challenges/rev-200/chall</code></pre></div>
 </section>
 <h2 id="network">Network<a class="anchor" href="#network" aria-hidden="true" tabindex="-1">#</a></h2>
 <section class="ref-entry">
@@ -416,6 +519,20 @@
 <h4>Example</h4><div class="code-block"><span class="code-label">prompt</span><button class="code-copy" type="button">COPY</button><pre><code>/nmap-scan staging.example.com</code></pre></div>
 </section>
 <section class="ref-entry">
+<h3 id="skill-web-pentest"><code>/web-pentest</code> <span class="ref-badges"><span class="pill pill-amber">approval cards</span><span class="pill pill-sky">user-only</span><span class="badge-cat">inline</span></span><a class="anchor" href="#skill-web-pentest" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">OWASP Top 10 &amp; ASVS walkthrough of one live web application with web_crawl (ZAP or the built-in crawler), ending in a written pentest report.</p>
+<dl class="ref-meta">
+<dt>Use for</dt><dd>Testing one in-scope web application the user named &amp; is authorised to test, with a record of what was tested &amp; what was not.</dd>
+<dt>Best mode</dt><dd>builtin:web-pentest</dd>
+<dt>Drives</dt><dd><code>web_crawl</code>, <code>engagement_log</code>, <code>pentest_report</code></dd>
+<dt>Boundaries</dt><dd>Runs only when you type it; the model never sees or starts it. Reaches the target only through web_crawl &amp; never widens it to another host or subdomain; stops if you decline the scope; passes cookies &amp; <code>Authorization</code> headers only through a request file, never by typing a token; names &amp; locates a weakness but builds no working exploit; deeper nmap, Nuclei &amp; sqlmap testing is <a href="./modes.html#sec-active">sec-active</a>, so it tells you to restart there.</dd>
+</dl>
+<h4>Workflow</h4>
+<ol><li>Confirm the exact application &amp; scope; ask if none given</li><li>Crawl its entry point with web_crawl (an out-of-scope target prompts you)</li><li>Track coverage as you go, one line per OWASP Top 10 category: tested, not tested (&amp; why), or deferred to sec-active</li><li>Interpret findings: CWE id, ATT&amp;CK technique where it applies, severity, confidence &amp; exact evidence</li><li>Report</li><li>If web_crawl used the built-in crawler, say ZAP was unavailable or declined &amp; that only headers &amp; cookie flags were audited</li></ol>
+<h4>Report</h4><p>Findings by severity with evidence &amp; remediation, the coverage table, &amp; the saved path under <code>.sift/scans/</code>. On request, a written report through <code>engagement_log</code> &amp; <code>pentest_report</code>, where you supply the narrative &amp; the host adds scope, authorisation, activity &amp; evidence hashes from its own ledger.</p>
+<h4>Example</h4><div class="code-block"><span class="code-label">prompt</span><button class="code-copy" type="button">COPY</button><pre><code>/web-pentest https://staging.example.com/</code></pre></div>
+</section>
+<section class="ref-entry">
 <h3 id="skill-pentest-report"><code>/pentest-report</code> <span class="ref-badges"><span class="pill pill-amber">approval cards</span><span class="pill pill-sky">user-only</span><span class="badge-cat">inline</span></span><a class="anchor" href="#skill-pentest-report" aria-hidden="true" tabindex="-1">#</a></h3>
 <p class="ref-summary">Turn the session's testing into a pentest-style report as DOCX, PDF, ODT, or Markdown, checked against the engagement ledger.</p>
 <dl class="ref-meta">
@@ -429,6 +546,21 @@
 <ol><li>Ask, one question at a time, for any missing client, reference, authoriser, or testing window, the format, &amp; the template</li><li>Read the ledger with <code>engagement_log</code> &amp; re-read the saved scan files rather than trusting memory</li><li>Build each finding from evidence only, with a CVSS 3.1 vector when every metric can be justified</li><li>Write the executive summary, methodology, &amp; limitations</li><li>Generate with <code>pentest_report</code> &amp; hand over the paths &amp; warnings</li></ol>
 <h4>Report</h4><p>The report files, in DOCX &amp; PDF unless you chose otherwise, plus every warning the tool raised &amp; a reminder that the draft needs human review.</p>
 <h4>Example</h4><div class="code-block"><span class="code-label">prompt</span><button class="code-copy" type="button">COPY</button><pre><code>/pentest-report docx and odt, midnight template</code></pre></div>
+</section>
+<section class="ref-entry">
+<h3 id="skill-interactive-session"><code>/interactive-session</code> <span class="ref-badges"><span class="badge-cat">inline</span></span><a class="anchor" href="#skill-interactive-session" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">Drives interactive consoles in a real PTY - Metasploit's msfconsole, gdb, radare2, nc, ssh, sqlmap, python - across turns, &amp; closes them safely.</p>
+<dl class="ref-meta">
+<dt>Use for</dt><dd>Metasploit sessions, debugger/REPL work, &amp; network clients that need prompts, state between commands, or Ctrl-C.</dd>
+<dt>Not for</dt><dd>One-shot commands (use bash) or targets outside the user's authorisation.</dd>
+<dt>Best mode</dt><dd>builtin:sec-triage, builtin:sec-active, builtin:operator</dd>
+<dt>Drives</dt><dd><code>interactive_session</code>; msfconsole, msfvenom, gdb, radare2, nc, socat, ssh, sqlmap when installed</dd>
+<dt>Boundaries</dt><dd>Allowlisted programs only; same sandbox as bash; Linux &amp; macOS only; close sessions when done; no fabricated credentials.</dd>
+</dl>
+<h4>Workflow</h4>
+<ol><li>Check the program is on PATH (<code>doctor sift</code>); start it with <code>interactive_session</code></li><li>Wait for the prompt with <code>read</code> &amp; <code>wait_ms</code></li><li>Send commands with <code>send</code>, step carefully through msfconsole modules/sessions or debugger commands</li><li>Interrupt with <code>interrupt</code>, close with <code>close</code>, and quote the evidence in the report</li></ol>
+<h4>Report</h4><p>Program &amp; arguments, key output, whether a session was established, &amp; what was closed; confirm every target was authorised.</p>
+<h4>Example</h4><div class="code-block"><span class="code-label">prompt</span><button class="code-copy" type="button">COPY</button><pre><code>/interactive-session use msfconsole against the staging host in scope</code></pre></div>
 </section>
 <h2 id="general">General<a class="anchor" href="#general" aria-hidden="true" tabindex="-1">#</a></h2>
 <section class="ref-entry">
@@ -466,7 +598,7 @@ invocation: manual
       </article>
       <nav class="guide-pager" aria-label="Previous / Next">
         <a class="pager-prev" href="./engagement.html"><small>← Previous</small><strong>Engagement &amp; reporting</strong></a>
-        <a class="pager-next" href="./cli.html"><small>Next →</small><strong>CLI & commands</strong></a>
+        <a class="pager-next" href="./plugins.html"><small>Next →</small><strong>Plugins &amp; extensions</strong></a>
       </nav>
     </main>
 
@@ -485,11 +617,18 @@ invocation: manual
           <li><a class="toc-h3" href="#skill-vuln-prioritise">/vuln-prioritise</a></li>
           <li><a class="toc-h3" href="#skill-web-log-intrusion">/web-log-intrusion</a></li>
           <li><a class="toc-h3" href="#skill-detection-rule">/detection-rule</a></li>
+          <li><a class="toc-h3" href="#skill-finding-methodology">/finding-methodology</a></li>
+          <li><a class="toc-h3" href="#skill-web-vuln-review">/web-vuln-review</a></li>
+          <li><a class="toc-h3" href="#skill-llm-redteam">/llm-redteam</a></li>
+          <li><a class="toc-h3" href="#skill-ad-review">/ad-review</a></li>
+          <li><a class="toc-h3" href="#skill-cloud-posture-review">/cloud-posture-review</a></li>
+          <li><a class="toc-h3" href="#skill-firmware-iot-review">/firmware-iot-review</a></li>
           <li><a class="toc-h2" href="#ctf">CTF &amp; reverse engineering</a></li>
           <li><a class="toc-h3" href="#skill-ctf">/ctf</a></li>
           <li><a class="toc-h3" href="#skill-ctf-rev">/ctf-rev</a></li>
           <li><a class="toc-h3" href="#skill-ctf-crypto">/ctf-crypto</a></li>
           <li><a class="toc-h3" href="#skill-ctf-forensics">/ctf-forensics</a></li>
+          <li><a class="toc-h3" href="#skill-ghidra">/ghidra</a></li>
           <li><a class="toc-h2" href="#network">Network</a></li>
           <li><a class="toc-h3" href="#skill-pcap-hunt">/pcap-hunt</a></li>
           <li><a class="toc-h3" href="#skill-dns-exfil-hunt">/dns-exfil-hunt</a></li>
@@ -499,7 +638,10 @@ invocation: manual
           <li><a class="toc-h3" href="#skill-web-scan">/web-scan</a></li>
           <li><a class="toc-h3" href="#skill-network-change-review">/network-change-review</a></li>
           <li><a class="toc-h3" href="#skill-nmap-scan">/nmap-scan</a></li>
+          <li><a class="toc-h3" href="#skill-web-pentest">/web-pentest</a></li>
           <li><a class="toc-h3" href="#skill-pentest-report">/pentest-report</a></li>
+          <li><a class="toc-h2" href="#active">Active</a></li>
+          <li><a class="toc-h3" href="#skill-interactive-session">/interactive-session</a></li>
           <li><a class="toc-h2" href="#general">General</a></li>
           <li><a class="toc-h3" href="#skill-reasonix-guide">/reasonix-guide</a></li>
           <li><a class="toc-h2" href="#writing-your-own">Writing your own skills</a></li>

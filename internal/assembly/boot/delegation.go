@@ -50,7 +50,7 @@ func (w roleWiring) delegation(in delegationInputs) (*delegation.Runner, *skillS
 		RunOptions:    w.skillRunOptions(in),
 	})
 	if !in.opts.Ablation.Off(ablation.Subagent) {
-		addDelegationTools(w.reg, runner, in.store, in.root)
+		addDelegationTools(w.reg, runner, in.store, in.root, in.opts.Composition.SelectsTools())
 	}
 	return runner, &skillSubagents{
 		root:            in.root,
@@ -83,6 +83,7 @@ func (w roleWiring) skillRunOptions(in delegationInputs) func(context.Context, i
 			ContextWindow:       ctxWin,
 			CompactionBudgets:   compactionBudgets(w.cfg),
 			CompactRatio:        w.cfg.Agent.CompactRatio,
+			CompactAdaptive:     w.cfg.CompactModeAuto(),
 			ArchiveDir:          w.roots.ArchiveDir(),
 			ResponseLanguage:    langpref.ResponseLanguageFromContext(sctx),
 			ReasoningLanguage:   langpref.ReasoningLanguageFromContext(sctx),
@@ -94,6 +95,7 @@ func (w roleWiring) skillRunOptions(in delegationInputs) func(context.Context, i
 			WorkspaceLease:      in.session.lease,
 			ExtraWorkspaceRoots: in.extraRoots,
 			Hooks:               w.hooks.ForRole(skillSubagentRole(sctx)),
+			ToolCallObserver:    packageToolObserver(in.root),
 		}
 	}
 }

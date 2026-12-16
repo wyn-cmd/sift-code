@@ -22,6 +22,7 @@ func startOperator(f *tuiFlags, workspaceRoot string) int {
 		return tuiUsageError(fmt.Errorf("--self-owned starts %s and cannot be combined with --agent-composition %s", agentcomposition.BuiltinOperator, c))
 	}
 	*f.agentComposition = agentcomposition.BuiltinOperator
+	sift.UseLedgerKeyDir(workspaceRoot, config.EngagementDir())
 	if err := attestSelfOwned(config.UserConfigPath(), workspaceRoot, os.Stdin, os.Stdout); err != nil {
 		fmt.Fprintln(os.Stderr, i18n.M.ErrorPrefix, err)
 		return 1

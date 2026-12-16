@@ -20,9 +20,13 @@ type EngagementSettings struct {
 	WindowStart, WindowEnd                        string
 	// ReportTemplate is the visual template pentest_report uses when the call names none.
 	ReportTemplate string
+	// ReportColour, ReportFont, ReportLogo & ReportSections brand a report on top of its template; only the user sets them.
+	ReportColour, ReportFont, ReportLogo, ReportSections string
 	// SelfOwned attests the targets belong to the user; Scope is the target list every active scanner shares.
 	SelfOwned bool
 	Scope     []string
+	// MaxPerTarget caps active scans against one target at once; zero means the default.
+	MaxPerTarget int
 }
 
 // EngagementEndpoint reads the settings on every call so an edit applies at once.

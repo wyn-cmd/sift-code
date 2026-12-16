@@ -16,7 +16,9 @@ func TestSecretScanMasksRawValuesAndFindsPatterns(t *testing.T) {
 	sample := filepath.Join(dir, "app.env")
 	rawKey := "ghp_1234567890abcdefghijklmnopqrstuv"
 	rawHigh := "X9kL2mP8qR4tV7wZ1yB5nC3fH6jD0sA2"
-	content := "GITHUB_TOKEN=" + rawKey + "\nAPI_SECRET=" + rawHigh + "\nNORMAL=hello_world\n"
+	anthropicKey := "sk-ant-api03-abcdefghijklmnopqrstuvwxyz012345"
+	hfToken := "hf_abcdefghijklmnopqrstuvwxyz0123456789"
+	content := "GITHUB_TOKEN=" + rawKey + "\nANTHROPIC_KEY=" + anthropicKey + "\nHF_TOKEN=" + hfToken + "\nAPI_SECRET=" + rawHigh + "\nNORMAL=hello_world\n"
 	if err := os.WriteFile(sample, []byte(content), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -26,11 +28,15 @@ func TestSecretScanMasksRawValuesAndFindsPatterns(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if strings.Contains(out, rawKey) || strings.Contains(out, rawHigh) {
-		t.Fatalf("secret_scan leaked raw secret:\n%s", out)
+	for _, secret := range []string{rawKey, rawHigh, anthropicKey, hfToken} {
+		if strings.Contains(out, secret) {
+			t.Fatalf("secret_scan leaked raw secret %q:\n%s", secret, out)
+		}
 	}
-	if !strings.Contains(out, "github_token") || !strings.Contains(out, "high_entropy_credential") {
-		t.Fatalf("expected github_token and high_entropy_credential findings:\n%s", out)
+	for _, rule := range []string{"github_token", "anthropic_api_key", "huggingface_token", "high_entropy_credential"} {
+		if !strings.Contains(out, rule) {
+			t.Fatalf("expected %s finding:\n%s", rule, out)
+		}
 	}
 }
 

@@ -652,7 +652,7 @@ func TestConfigCompactRatioQueryReportsBuiltInDefault(t *testing.T) {
 			t.Fatalf("config compact-ratio query rc = %d, want 0", rc)
 		}
 	})
-	if out != "compact_ratio = 90% (built-in default)\n" {
+	if !strings.HasPrefix(out, "compact_ratio = 90% (built-in default)\n") || !strings.Contains(out, "context quality") || !strings.Contains(out, "50%") {
 		t.Fatalf("config compact-ratio query output = %q", out)
 	}
 }

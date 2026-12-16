@@ -47,6 +47,8 @@ func nucleiScope(args []string, stdout, stderr io.Writer) int {
 type scopeList struct {
 	usage, empty string
 	get          func(*config.Config) *[]string
+	// normalize checks one entry; nil means a host, address or CIDR.
+	normalize func(string) (string, error)
 }
 
 func editScope(args []string, stdout, stderr io.Writer, s scopeList) int {
@@ -68,7 +70,11 @@ func editScope(args []string, stdout, stderr io.Writer, s scopeList) int {
 	}
 	var entries []string
 	for _, raw := range args[1:] {
-		e, err := sift.NormalizeScopeEntry(raw)
+		norm := s.normalize
+		if norm == nil {
+			norm = sift.NormalizeScopeEntry
+		}
+		e, err := norm(raw)
 		if err != nil {
 			fmt.Fprintln(stderr, "scope:", err)
 			return 2

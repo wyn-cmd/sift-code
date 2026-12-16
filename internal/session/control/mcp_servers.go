@@ -2,6 +2,7 @@ package control
 
 import (
 	"fmt"
+	"reasonix/internal/contract/agentcomposition"
 	"strings"
 
 	"reasonix/internal/contract/config"
@@ -179,6 +180,17 @@ func (c *Controller) ConfiguredMCPNames() []string {
 	cfg, err := config.LoadForRootReadOnly(c.workspaceRoot)
 	if err != nil {
 		return nil
+	}
+	binding := c.CompositionBinding()
+	if binding != nil && agentcomposition.IsSiftBuiltin(binding.Version.Definition.ID) && binding.Resolved.Extensions.Mode == agentcomposition.Inherit {
+		names := make([]string, 0, len(cfg.Plugins))
+		for _, p := range cfg.Plugins {
+			if _, owned := cfg.PluginPackageOwner(p.Name); owned {
+				continue
+			}
+			names = append(names, p.Name)
+		}
+		return names
 	}
 	return configuredMCPNamesOf(cfg)
 }

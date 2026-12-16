@@ -181,7 +181,7 @@ func StartClient(ctx context.Context, opts ClientOptions) (*Client, error) {
 	if err := opts.validate(); err != nil {
 		return nil, err
 	}
-	p, err := startProcess(opts.Package, opts.Installed)
+	p, err := startProcess(opts.Package, opts.Installed, opts.Session.WorkspaceRoot)
 	if err != nil {
 		return nil, err
 	}

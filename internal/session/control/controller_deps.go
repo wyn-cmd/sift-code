@@ -56,9 +56,10 @@ type controllerDeps struct {
 	// observational token total. It wraps the public sink when the caller didn't provide one.
 	goalUsageTee *goalUsageTee
 	// extPrompts counts the prompts extensions queued since the user last wrote.
-	extPrompts extensionPrompts
-	sink       event.Sink
-	policy     permission.Policy
+	extPrompts  extensionPrompts
+	sink        event.Sink
+	policy      permission.Policy
+	compactMode string
 	// subagentGate is the shared gate every headless-only sub-agent surface
 	// reads from (see Options.SubagentGate). Nil when the caller didn't build
 	// one — sub-agents then keep whatever gate they were constructed with.
@@ -170,6 +171,7 @@ func newControllerDeps(opts Options, sink event.Sink, usageTee *goalUsageTee, ru
 		goalUsageTee:        usageTee,
 		sink:                sink,
 		policy:              opts.Policy,
+		compactMode:         opts.CompactMode,
 		observe:             cloneObserveRun(opts.Observe),
 		subagentGate:        opts.SubagentGate,
 		label:               opts.Label,

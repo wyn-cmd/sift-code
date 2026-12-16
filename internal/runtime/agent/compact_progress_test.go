@@ -4,9 +4,11 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"path/filepath"
 	"strings"
 	"testing"
 
+	"reasonix/internal/base/testenv"
 	"reasonix/internal/contract/event"
 	"reasonix/internal/contract/provider"
 	"reasonix/internal/contract/tool"
@@ -177,10 +179,11 @@ func TestFoldedProgressNamesChangedFilesAndPassedChecks(t *testing.T) {
 			t.Fatalf("progress record lacks %q:\n%s", want, got)
 		}
 	}
-	for _, not := range []string{"only_read.go", "go vet"} {
-		if strings.Contains(got, not) {
-			t.Fatalf("progress record lists %q, which is neither a change nor a pass:\n%s", not, got)
-		}
+	if strings.Contains(got, "only_read.go") {
+		t.Fatalf("progress record lists only_read.go, which is neither a change nor a check:\n%s", got)
+	}
+	if !strings.Contains(got, "Checks that failed and are still open:") || !strings.Contains(got, "- go vet ./... (changes after it ran)") {
+		t.Fatalf("progress record lacks the open failed check:\n%s", got)
 	}
 }
 
@@ -336,10 +339,20 @@ func TestFoldedProgressTrustsTheHostsVerificationVerdict(t *testing.T) {
 			t.Fatalf("progress record lacks %q:\n%s", want, got)
 		}
 	}
-	for _, not := range []string{"go test ./a", "go vet ./b", "go test ./failed"} {
+	for _, not := range []string{"go test ./a", "go vet ./b"} {
 		if strings.Contains(got, not) {
 			t.Fatalf("progress record tells the model %q passed against the host's verdict:\n%s", not, got)
 		}
+	}
+	passedPart, failedPart, ok := strings.Cut(got, "Checks that failed")
+	if !ok {
+		t.Fatalf("progress record does not carry the failed check:\n%s", got)
+	}
+	if strings.Contains(passedPart, "go test ./failed") {
+		t.Fatalf("progress record lists the failed check as passed:\n%s", got)
+	}
+	if !strings.Contains(failedPart, "- go test ./failed") {
+		t.Fatalf("progress record does not name the failed check as open:\n%s", got)
 	}
 }
 
@@ -399,15 +412,75 @@ func TestFoldedProgressBoundsTheTaskList(t *testing.T) {
 	a := foldedProgressAgent(t, withTail(msgs), len(msgs))
 
 	got := progressNote(t, a)
-	if n := strings.Count(got, "\n  - "); n != maxProgressTodos+1 {
-		t.Fatalf("%d task lines, want the cap %d plus the omission line", n, maxProgressTodos)
+	_, taskPart, ok := strings.Cut(got, "Task list:")
+	if !ok {
+		t.Fatalf("progress record lacks the task list:\n%s", got)
 	}
-	for _, want := range []string{"(10 more items not listed)", "item 39", "item 38", "(pending)"} {
+	taskPart, _, _ = strings.Cut(taskPart, "\n  - (10 more items not listed)")
+	if n := strings.Count(taskPart, "\n  - "); n != maxProgressTodos {
+		t.Fatalf("%d task lines, want the cap %d:\n%s", n, maxProgressTodos, got)
+	}
+	if !strings.Contains(got, "(10 more items not listed)") {
+		t.Fatalf("progress record lacks the task-list omission line:\n%s", got)
+	}
+	for _, want := range []string{"item 39", "item 38", "(pending)"} {
 		if !strings.Contains(got, want) {
 			t.Fatalf("progress record lacks %q:\n%s", want, got)
 		}
 	}
 	if strings.Contains(got, "item 00 ") || strings.Contains(got, strings.Repeat("x", 400)) {
 		t.Fatalf("oldest completed items must go first and each item is clipped:\n%s", got)
+	}
+}
+
+func TestFoldedProgressClearsAFailureOnceTheCheckPasses(t *testing.T) {
+	msgs := progressTranscript()
+	msgs = append(msgs, verdictStep("go test ./pkg", evidence.VerificationFailed, 1)...)
+	a := foldedProgressAgent(t, withTail(msgs), len(msgs))
+	if got := progressNote(t, a); !strings.Contains(got, "Checks that failed and are still open:") || !strings.Contains(got, "- go test ./pkg") {
+		t.Fatalf("an unresolved failure is missing from the record:\n%s", got)
+	}
+	msgs = append(msgs, verdictStep("go test ./pkg", evidence.VerificationPassed, 0)...)
+	b := foldedProgressAgent(t, withTail(msgs), len(msgs))
+	got := progressNote(t, b)
+	if strings.Contains(got, "Checks that failed") {
+		t.Fatalf("a passing re-run left the failure open in the record:\n%s", got)
+	}
+	if !strings.Contains(got, "- go test ./pkg") {
+		t.Fatalf("a passing re-run was not recorded:\n%s", got)
+	}
+}
+
+func TestFoldedProgressCarriesGoalAndLatestUserRequest(t *testing.T) {
+	msgs := progressTranscript(writeStep("internal/a.go"))
+	msgs = append(msgs, provider.Message{Role: provider.RoleUser, Content: "now add the regression tests"})
+	a := foldedProgressAgent(t, withTail(msgs), len(msgs))
+
+	got := progressNote(t, a)
+	for _, want := range []string{
+		"Goal from the original user request (quoted):",
+		"- do the whole job",
+		"Latest user request (quoted):",
+		"- now add the regression tests",
+	} {
+		if !strings.Contains(got, want) {
+			t.Fatalf("progress record lacks %q:\n%s", want, got)
+		}
+	}
+}
+
+func TestFoldedProgressRendersWorkspaceRelativePathsAndKeepsBasename(t *testing.T) {
+	root := testenv.TempDir(t)
+	abs := filepath.Join(root, "internal", strings.Repeat("deep_", 40), "main.go")
+	msgs := progressTranscript(writeStep(abs))
+	a := foldedProgressAgent(t, withTail(msgs), len(msgs))
+	a.writeWorkspaceRoot = root
+
+	got := progressNote(t, a)
+	if strings.Contains(got, root) {
+		t.Fatalf("progress record kept the absolute workspace root:\n%s", got)
+	}
+	if !strings.Contains(got, "  - internal/") || !strings.Contains(got, "…/main.go") {
+		t.Fatalf("progress record did not keep a relative, identifiable path:\n%s", got)
 	}
 }

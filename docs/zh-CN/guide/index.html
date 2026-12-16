@@ -72,6 +72,7 @@
             <li><a href="./tools-active.html">主动工具</a></li>
             <li><a href="./engagement.html">授权与报告</a></li>
             <li><a href="./skills.html">技能</a></li>
+            <li><a href="./plugins.html">插件包与扩展</a></li>
             <li><a href="./cli.html">命令行与命令</a></li>
           </ul>
         </div>
@@ -79,6 +80,8 @@
           <h4>指南</h4>
           <ul>
             <li><a href="./workflows.html">工作流程</a></li>
+            <li><a href="./goals.html">目标与任务合约</a></li>
+            <li><a href="./scheduling.html">计划运行</a></li>
             <li><a href="./safety.html">安全模型</a></li>
             <li><a href="./configuration.html">配置与集成</a></li>
           </ul>
@@ -98,25 +101,28 @@
 
 <h2 id="what-is-sift-code">sift-code 是什么<a class="anchor" href="#what-is-sift-code" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>sift-code 是一款终端优先的 AI 智能体，面向代码、网络安全和网络工程。它以单个静态 Go 二进制文件发布，提供全屏终端界面（TUI）、用于脚本的无头模式，以及供编辑器使用的 Agent Client Protocol（ACP）服务器。它是 DeepSeek-Reasonix 的分支，因此沿用 Reasonix 的配置目录（<code>~/.reasonix</code>）以及 <code>REASONIX.md</code>、<code>AGENTS.md</code> 和 <code>CLAUDE.md</code> 指令文件。</p>
-<p>在编码智能体之上，sift-code 新增了四种加固<a href="./modes.html">模式</a>，包含 30 个安全与网络工具，以及 22 个内置<a href="./skills.html">技能</a>（分步操作手册），由它们替你驱动这些工具。</p>
+<p>在编码智能体之上，sift-code 新增了五种加固<a href="./modes.html">模式</a>，包含 46 个安全与网络工具，以及 31 个内置<a href="./skills.html">技能</a>（分步操作手册），由它们替你驱动这些工具。</p>
 
 <h2 id="start-here">从这里开始<a class="anchor" href="#start-here" aria-hidden="true" tabindex="-1">#</a></h2>
 <div class="guide-cards">
   <a class="guide-card" href="./getting-started.html"><strong>快速入门</strong><span>安装、连接模型提供商，并运行你的第一个会话。</span></a>
-  <a class="guide-card" href="./modes.html"><strong>模式</strong><span>在日常编码与四种加固的安全和网络模式之间选择。</span></a>
+  <a class="guide-card" href="./modes.html"><strong>模式</strong><span>在日常编码与五种加固的安全和网络模式之间选择。</span></a>
   <a class="guide-card" href="./workflows.html"><strong>工作流</strong><span>端到端演练：代码审计、事件分诊、数据包排查、内存取证、扫描和设备变更。</span></a>
   <a class="guide-card" href="./safety.html"><strong>安全模型</strong><span>沙盒、脱敏、范围门控和审批卡片能保护什么，不能保护什么。</span></a>
 </div>
 
 <h2 id="reference">参考<a class="anchor" href="#reference" aria-hidden="true" tabindex="-1">#</a></h2>
 <div class="guide-cards">
-  <a class="guide-card" href="./tools-native.html"><strong>内置工具</strong><span>11 个无需安装任何依赖的原生 Go 工具：密钥、日志、配置、数据包、二进制文件、Sigma、IOC。</span></a>
+  <a class="guide-card" href="./tools-native.html"><strong>内置工具</strong><span>14 个无需安装任何依赖的原生 Go 工具：密钥、日志、配置、数据包、二进制文件、Sigma、IOC。</span></a>
   <a class="guide-card" href="./tools-scanners.html"><strong>扫描器工具</strong><span>为 Semgrep、Trivy、YARA、tshark、osquery、Gitleaks、kube-bench 及配套 CLI 提供的类型化、沙盒化适配器。</span></a>
-  <a class="guide-card" href="./tools-live.html"><strong>实时系统工具</strong><span>只读的 SuzieQ、Batfish、Volatility 3 和 NetBox，用于查看真实的网络与内存状态。</span></a>
+  <a class="guide-card" href="./tools-live.html"><strong>实时系统工具</strong><span>只读的 SuzieQ、Batfish、Volatility 3、Sleuth Kit、plaso 和 NetBox，用于查看真实的网络、内存与磁盘状态。</span></a>
   <a class="guide-card" href="./tools-active.html"><strong>主动工具</strong><span>需审批的 Nuclei 扫描，以及 Nornir 设备读取与变更。</span></a>
   <a class="guide-card" href="./engagement.html"><strong>授权与报告</strong><span>授权账本，以及 DOCX、PDF、ODT 或 Markdown 格式的渗透测试报告。</span></a>
-  <a class="guide-card" href="./skills.html"><strong>技能</strong><span>全部 22 个内置操作手册，从 <code>/sec-audit</code> 到 <code>/ctf</code> 以及 <code>/network-change-review</code>。</span></a>
+  <a class="guide-card" href="./skills.html"><strong>技能</strong><span>全部 31 个内置操作手册，从 <code>/sec-audit</code> 到 <code>/ctf</code> 以及 <code>/network-change-review</code>。</span></a>
   <a class="guide-card" href="./cli.html"><strong>CLI 与命令</strong><span>命令行参数、sift 子命令、斜杠命令和键盘快捷键。</span></a>
+  <a class="guide-card" href="./plugins.html"><strong>插件包与扩展</strong><span>按用户安装插件包：技能、代理、命令、MCP 服务器与 SDK 扩展，带确认卡片与沙盒。</span></a>
+  <a class="guide-card" href="./goals.html"><strong>目标与任务合约</strong><span>用 `/goal` 与书面任务合约把长期目标运行至完成。</span></a>
+  <a class="guide-card" href="./scheduling.html"><strong>计划运行</strong><span>按时间表运行只读任务，并把结果留给你查看。</span></a>
 </div>
 
 <h2 id="how-the-pieces-fit">各部分如何协同<a class="anchor" href="#how-the-pieces-fit" aria-hidden="true" tabindex="-1">#</a></h2>

@@ -103,10 +103,12 @@ type action struct {
 	Env                 map[string]string              `json:"env,omitempty"`
 	Headers             map[string]string              `json:"headers,omitempty"`
 	Skills              []string                       `json:"skills,omitempty"`
+	SkillNames          []string                       `json:"skillNames,omitempty"`
 	SkillCount          int                            `json:"skillCount,omitempty"`
 	Agents              []string                       `json:"agents,omitempty"`
 	AgentCount          int                            `json:"agentCount,omitempty"`
 	Commands            []string                       `json:"commands,omitempty"`
+	CommandNames        []string                       `json:"commandNames,omitempty"`
 	CommandCount        int                            `json:"commandCount,omitempty"`
 	Commit              string                         `json:"commit,omitempty"`        // resolved git snapshot the plan describes; apply pins to it
 	Layout              string                         `json:"layout,omitempty"`        // canonical_dir|flat_compat|registered_root
@@ -121,6 +123,10 @@ type action struct {
 	HookCount           int                            `json:"hookCount,omitempty"`
 	ManifestKind        string                         `json:"manifestKind,omitempty"`
 	Version             string                         `json:"version,omitempty"`
+	PackageDigest       string                         `json:"packageDigest,omitempty"`
+	PreviousVersion     string                         `json:"previousVersion,omitempty"`
+	PreviousDigest      string                         `json:"previousDigest,omitempty"`
+	MCPServers          []string                       `json:"mcpServers,omitempty"`
 	PromptCount         int                            `json:"promptCount,omitempty"`
 	ThemeCount          int                            `json:"themeCount,omitempty"`
 	// Runtime carries a plugin package's declared runtime process so

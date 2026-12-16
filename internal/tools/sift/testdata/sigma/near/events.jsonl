@@ -1,0 +1,8 @@
+{"@timestamp":"2026-12-15T10:00:00Z","message":"Failed password for root"}
+{"@timestamp":"2026-12-15T10:00:30Z","message":"sudo: root : COMMAND=/bin/sh"}
+{"@timestamp":"2026-12-15T10:30:00Z","message":"Failed password for root"}
+{"@timestamp":"2026-12-15T10:40:00Z","message":"Failed password for root"}
+{"@timestamp":"2026-12-15T10:40:30Z","message":"sudo: root : COMMAND=/bin/sh"}
+{"@timestamp":"2026-12-15T10:41:00Z","message":"mfa_ok for root"}
+{"@timestamp":"2026-12-15T11:00:00Z","message":"Failed password for root"}
+{"@timestamp":"2026-12-15T11:00:20Z","message":"sudo: root : COMMAND=/bin/sh"}

@@ -42,6 +42,10 @@ func renderAgentDelta(buf *strings.Builder, c, d *Config) bool {
 		fmt.Fprintf(buf, "compact_ratio = %s\n", formatFloat(c.Agent.CompactRatio))
 		wrote = true
 	}
+	if c.Agent.CompactMode != d.Agent.CompactMode && strings.TrimSpace(c.Agent.CompactMode) != "" {
+		fmt.Fprintf(buf, "compact_mode = %q\n", c.Agent.CompactMode)
+		wrote = true
+	}
 	if len(c.Agent.PlanModeReadOnlyCommands) > 0 && !reflect.DeepEqual(c.Agent.PlanModeReadOnlyCommands, d.Agent.PlanModeReadOnlyCommands) {
 		fmt.Fprintf(buf, "plan_mode_read_only_commands = %s\n", renderStringArray(c.Agent.PlanModeReadOnlyCommands))
 		wrote = true

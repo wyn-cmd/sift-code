@@ -55,8 +55,9 @@ func parseScanTarget(raw string) (scanTarget, error) {
 	return scanTarget{host: host, arg: arg}, nil
 }
 
-// resolveScanTarget returns the addresses host reaches. Unspecified, multicast,
-// loopback and link-local (cloud metadata) addresses are refused outright.
+// resolveScanTarget returns the addresses host reaches. Unspecified and
+// multicast addresses are refused; loopback, link-local, and metadata targets
+// are allowed only through the user's explicit scope or an approval card.
 func resolveScanTarget(ctx context.Context, host string) ([]net.IP, error) {
 	var ips []net.IP
 	if ip := net.ParseIP(host); ip != nil {
@@ -71,7 +72,7 @@ func resolveScanTarget(ctx context.Context, host string) ([]net.IP, error) {
 		ips = found
 	}
 	for _, ip := range ips {
-		if ip.IsUnspecified() || ip.IsMulticast() || ip.IsLoopback() || ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() {
+		if ip.IsUnspecified() || ip.IsMulticast() {
 			return nil, fmt.Errorf("%w: %s resolves to %s, which no scan may reach", ErrNucleiRejected, host, ip)
 		}
 	}

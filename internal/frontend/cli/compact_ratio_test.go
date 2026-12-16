@@ -133,3 +133,53 @@ func TestParseCLICompactRatioKeepsTheDecimalTyped(t *testing.T) {
 		}
 	}
 }
+
+func TestConfigCompactRatioAutoModeShowsGuidanceAndPersists(t *testing.T) {
+	isolateCLIConfigHome(t)
+
+	out := captureStdout(t, func() {
+		if rc := Run([]string{"config", "compact-ratio", "auto"}, "test-version"); rc != 0 {
+			t.Fatalf("config compact-ratio auto rc = %d", rc)
+		}
+	})
+	for _, want := range []string{"compact_ratio = auto", "70%", "900K", "50%", "context quality", "recommended"} {
+		if !strings.Contains(out, want) {
+			t.Fatalf("auto output = %q, want %q", out, want)
+		}
+	}
+	cfg := config.LoadForEdit(config.UserConfigPath())
+	if !cfg.CompactModeAuto() || cfg.Agent.CompactRatio != 0.90 {
+		t.Fatalf("saved auto mode = %q ratio %v", cfg.Agent.CompactMode, cfg.Agent.CompactRatio)
+	}
+	out = captureStdout(t, func() {
+		if rc := Run([]string{"config", "compact-ratio"}, "test-version"); rc != 0 {
+			t.Fatalf("query rc = %d", rc)
+		}
+	})
+	if !strings.Contains(out, "compact_ratio = auto") || !strings.Contains(out, "900K") {
+		t.Fatalf("auto query = %q", out)
+	}
+	if out := captureStdout(t, func() {
+		if rc := Run([]string{"config", "compact-ratio", "70"}, "test-version"); rc != 0 {
+			t.Fatalf("fixed rc = %d", rc)
+		}
+	}); strings.Contains(out, "compact_ratio = auto") || !strings.Contains(out, "70%") {
+		t.Fatalf("fixed output = %q", out)
+	}
+	cfg = config.LoadForEdit(config.UserConfigPath())
+	if cfg.CompactModeAuto() || cfg.Agent.CompactRatio != 0.70 {
+		t.Fatalf("switching to fixed left mode=%q ratio=%v", cfg.Agent.CompactMode, cfg.Agent.CompactRatio)
+	}
+
+	isolateCLIConfigHome(t)
+	if rc := Run([]string{"config", "compact-ratio", "--local", "auto"}, "test-version"); rc != 0 {
+		t.Fatalf("local auto rc = %d", rc)
+	}
+	body, err := os.ReadFile("reasonix.toml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(body), `compact_mode = "auto"`) {
+		t.Fatalf("local auto config:\n%s", body)
+	}
+}

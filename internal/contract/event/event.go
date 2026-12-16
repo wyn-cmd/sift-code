@@ -381,6 +381,9 @@ type Approval struct {
 	// Kind classifies the approval surface: "tool" (default), "plan", or
 	// "recovery". Empty means ordinary tool permission for backward compat.
 	Kind string
+	// Preview carries the tool's structured facts for this call, when it can
+	// describe them from the approved arguments.
+	Preview json.RawMessage
 	// Recovery carries Auto Guard card fields when Kind is "recovery".
 	// Old frontends ignore it and still render a one-shot fresh approval.
 	Recovery *RecoveryApproval

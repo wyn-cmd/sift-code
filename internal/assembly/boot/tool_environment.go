@@ -146,10 +146,26 @@ func closedLoopbackPorts(shellEnv map[string]string) []int {
 
 // listenEgressSocket puts the proxy's socket under the user's cache, which the
 // sandbox sees; bubblewrap mounts it read-only into each confined command.
-func listenEgressSocket(p *egress.Proxy) error {
+func egressSocketPath() (string, error) {
 	dir, err := os.UserCacheDir()
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(dir, "reasonix", "egress", egress.NewToken()+".sock"), nil
+}
+
+func listenEgressSocket(p *egress.Proxy) error {
+	path, err := egressSocketPath()
 	if err != nil {
 		return err
 	}
-	return p.ListenUnix(filepath.Join(dir, "reasonix", "egress", egress.NewToken()+".sock"))
+	return p.ListenUnix(path)
+}
+
+func listenSocks4EgressSocket(p *egress.Socks4Proxy) error {
+	path, err := egressSocketPath()
+	if err != nil {
+		return err
+	}
+	return p.ListenUnix(path)
 }

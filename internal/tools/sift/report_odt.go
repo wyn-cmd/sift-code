@@ -7,7 +7,7 @@ import (
 
 const odtWidthCm = 17.0
 
-const odfNS = `xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:meta="urn:oasis:names:tc:opendocument:xmlns:meta:1.0"`
+const odfNS = `xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:meta="urn:oasis:names:tc:opendocument:xmlns:meta:1.0"`
 
 // odtBuild collects the automatic styles a body needs as it is written.
 type odtBuild struct {
@@ -69,7 +69,7 @@ func (d *reportDoc) odt() ([]byte, error) {
 	stylesXML := xmlHeader + `<office:document-styles ` + odfNS + ` office:version="1.2">` + d.Theme.expandODT(odtStylesXML(d)) + `</office:document-styles>`
 	meta := xmlHeader + `<office:document-meta ` + odfNS + ` office:version="1.2"><office:meta><dc:title>` + xmlText(d.Title) +
 		`</dc:title><meta:initial-creator>sift-code</meta:initial-creator><meta:creation-date>` + d.Created.UTC().Format("2006-01-02T15:04:05") + `</meta:creation-date></office:meta></office:document-meta>`
-	manifest := xmlHeader + `<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.2"><manifest:file-entry manifest:full-path="/" manifest:version="1.2" manifest:media-type="application/vnd.oasis.opendocument.text"/><manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/><manifest:file-entry manifest:full-path="styles.xml" manifest:media-type="text/xml"/><manifest:file-entry manifest:full-path="meta.xml" manifest:media-type="text/xml"/></manifest:manifest>`
+	manifest := xmlHeader + `<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.2"><manifest:file-entry manifest:full-path="/" manifest:version="1.2" manifest:media-type="application/vnd.oasis.opendocument.text"/><manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/><manifest:file-entry manifest:full-path="styles.xml" manifest:media-type="text/xml"/><manifest:file-entry manifest:full-path="meta.xml" manifest:media-type="text/xml"/>` + d.logoManifest() + `</manifest:manifest>`
 	parts := [][2]string{
 		{"mimetype", "application/vnd.oasis.opendocument.text"},
 		{"META-INF/manifest.xml", manifest},
@@ -77,7 +77,17 @@ func (d *reportDoc) odt() ([]byte, error) {
 		{"styles.xml", stylesXML},
 		{"meta.xml", meta},
 	}
+	if d.Logo != nil {
+		parts = append(parts, [2]string{"Pictures/logo." + d.Logo.ext(), string(d.Logo.Data)})
+	}
 	return zipParts(parts, map[string]bool{"mimetype": true}, d.Created)
+}
+
+func (d *reportDoc) logoManifest() string {
+	if d.Logo == nil {
+		return ""
+	}
+	return `<manifest:file-entry manifest:full-path="Pictures/logo.` + d.Logo.ext() + `" manifest:media-type="` + d.Logo.mime() + `"/>`
 }
 
 func (t *reportTheme) expandODT(s string) string {
@@ -156,6 +166,12 @@ func (o *odtBuild) cover() {
 		height := "8.4cm"
 		if th.Cover == "block" {
 			height = "23.8cm"
+		} else if d.Logo != nil {
+			height = "10.8cm"
+		}
+		titleTop := map[bool]string{true: "3cm", false: "0cm"}[th.Cover == "block"]
+		if d.Logo != nil && th.Cover == "block" {
+			titleTop = "1.2cm"
 		}
 		o.tables++
 		name := fmt.Sprintf("Tbl%d", o.tables)
@@ -163,7 +179,10 @@ func (o *odtBuild) cover() {
 			name, name, name, height, name, th.Primary, map[bool]string{true: "top", false: "bottom"}[th.Cover == "block"])
 		fmt.Fprintf(&o.body, `<table:table table:name="%s" table:style-name="%s"><table:table-column table:style-name="%s.C0"/><table:table-row table:style-name="%s.R"><table:table-cell table:style-name="%s.A" office:value-type="string">`, name, name, name, name, name)
 		fmt.Fprintf(&o.tbl, `<style:style style:name="%sT" style:family="paragraph" style:parent-style-name="Title"><style:paragraph-properties fo:margin-top="%s"/><style:text-properties fo:color="#%s"/></style:style><style:style style:name="%sS" style:family="paragraph" style:parent-style-name="Subtitle"><style:text-properties fo:color="#%s"/></style:style><style:style style:name="%sC" style:family="paragraph" style:parent-style-name="Classification"><style:text-properties fo:color="#%s"/></style:style><style:style style:name="%sK" style:family="text"><style:text-properties fo:font-weight="bold" fo:color="#%s"/></style:style><style:style style:name="%sV" style:family="text"><style:text-properties fo:color="#%s"/></style:style>`,
-			name, map[bool]string{true: "3cm", false: "0cm"}[th.Cover == "block"], th.CoverText, name, th.CoverMuted, name, th.Accent, name, th.Accent, name, th.CoverText)
+			name, titleTop, th.CoverText, name, th.CoverMuted, name, th.Accent, name, th.Accent, name, th.CoverText)
+		if d.Logo != nil {
+			o.body.WriteString(d.Logo.odt())
+		}
 		fmt.Fprintf(&o.body, `<text:p text:style-name="%sT">%s</text:p>`, name, odtText(d.Title))
 		if d.Subtitle != "" {
 			fmt.Fprintf(&o.body, `<text:p text:style-name="%sS">%s</text:p>`, name, odtText(d.Subtitle))
@@ -182,6 +201,9 @@ func (o *odtBuild) cover() {
 			o.table(docBlock{Kind: bkTable, Widths: []int{1, 3}, Rows: d.coverRows()}, 0, false)
 		}
 	default:
+		if d.Logo != nil {
+			o.body.WriteString(d.Logo.odt())
+		}
 		fmt.Fprintf(&o.body, `<text:p text:style-name="CoverStart">%s</text:p><text:p text:style-name="Rule"/>`, odtText(d.Title))
 		if d.Subtitle != "" {
 			fmt.Fprintf(&o.body, `<text:p text:style-name="Subtitle">%s</text:p>`, odtText(d.Subtitle))

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plugin packages &amp; extensions | sift-code Guide</title>
+  <meta name="description" content="Install and run plugin packages under sift-code: skills, agents, commands, MCP servers, and Manifest v2 extensions, installed per user with a confirmation card and recorded in the engagement ledger.">
+  <meta property="og:title" content="Plugin packages &amp; extensions | sift-code Guide">
+  <meta property="og:type" content="article">
+  <link rel="alternate" hreflang="zh-CN" href="../zh-CN/guide/plugins.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f14'/%3E%3Cpath d='M6 8h20l-7.5 8.5V24l-5-2.5v-5L6 8z' fill='none' stroke='%232dd4bf' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="../guide.css">
+</head>
+<body data-guide-root="./">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="../index.html" aria-label="sift-code Home">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="#0e141b" stroke="rgba(45,212,191,0.35)" stroke-width="1.2"/>
+          <path d="M7 9h18l-6.8 7.6V23.5l-4.4-2.2v-4.7L7 9z" fill="none" stroke="#2dd4bf" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="16" cy="12" r="1.4" fill="#38bdf8"/>
+        </svg>
+        <span class="brand-name">sift-code</span>
+        <span class="brand-tag">Guide</span>
+      </a>
+
+      <nav class="nav" aria-label="Primary">
+        <a href="./index.html">Guide</a>
+        <a href="./modes.html">Modes</a>
+        <a href="./tools-native.html">Tools</a>
+        <a href="./skills.html">Skills</a>
+        <a href="./cli.html">CLI</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="lang-switch" role="group" aria-label="Language / 语言">
+          <a href="./plugins.html" hreflang="en" lang="en" aria-current="true">EN</a>
+          <a href="../zh-CN/guide/plugins.html" hreflang="zh-CN" lang="zh-CN">中文</a>
+        </div>
+        <a class="btn btn-primary" href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          GitHub
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <div class="guide-shell">
+    <aside class="guide-sidebar" aria-label="Guide">
+      <div class="guide-search">
+        <input id="guide-search-input" type="search" placeholder="Search the guide  ( / )" autocomplete="off" aria-label="Search the guide  ( / )">
+        <div id="guide-search-results" class="guide-search-results" role="listbox"></div>
+      </div>
+        <div class="guide-nav-group">
+          <h4>Start</h4>
+          <ul>
+            <li><a href="./index.html">Overview</a></li>
+            <li><a href="./getting-started.html">Getting started</a></li>
+            <li><a href="./modes.html">Modes</a></li>
+          </ul>
+        </div>
+        <div class="guide-nav-group">
+          <h4>Reference</h4>
+          <ul>
+            <li><a href="./tools-native.html">Built-in tools</a></li>
+            <li><a href="./tools-scanners.html">Scanner tools</a></li>
+            <li><a href="./tools-live.html">Live-system tools</a></li>
+            <li><a href="./tools-active.html">Active tools</a></li>
+            <li><a href="./engagement.html">Engagement &amp; reporting</a></li>
+            <li><a href="./skills.html">Skills</a></li>
+            <li><a href="./plugins.html" aria-current="page">Plugins &amp; extensions</a></li>
+            <li><a href="./cli.html">CLI & commands</a></li>
+          </ul>
+        </div>
+        <div class="guide-nav-group">
+          <h4>Guides</h4>
+          <ul>
+            <li><a href="./workflows.html">Workflows</a></li>
+            <li><a href="./goals.html">Goals &amp; task contracts</a></li>
+            <li><a href="./scheduling.html">Scheduled runs</a></li>
+            <li><a href="./safety.html">Safety model</a></li>
+            <li><a href="./configuration.html">Configuration</a></li>
+          </ul>
+        </div>
+    </aside>
+    <div class="guide-sidebar-backdrop"></div>
+
+        <main class="guide-main" id="top">
+      <button class="btn btn-secondary guide-menu-btn" type="button" aria-expanded="false">☰ Menu</button>
+      <div class="guide-breadcrumb"><a href="../index.html">sift-code</a> / <a href="./index.html">Guide</a> / Plugins &amp; extensions</div>
+      <article class="guide-article">
+        <header>
+          <p class="section-kicker">Reference</p>
+          <h1>Plugins &amp; extensions</h1>
+          <p class="guide-lead">Install &amp; run plugin packages under sift-code: skills, agents, commands, MCP servers, &amp; Manifest v2 extensions, installed per user with a confirmation card &amp; recorded in the engagement ledger.</p>
+        </header>
+
+<h2 id="what-a-package-is">What a package is<a class="anchor" href="#what-a-package-is" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>A plugin package is one folder or archive that bundles any mix of skills, agents, slash commands, prompts, hooks, MCP servers, &amp; Manifest v2 extensions. The manifest formats are Reasonix's <code>reasonix-plugin.json</code> (<code>apiVersion</code> <code>reasonix.io/plugin/v2</code>), <code>.codex-plugin/plugin.json</code>, &amp; <code>.claude-plugin/plugin.json</code>. A Reasonix package installs unchanged.</p>
+<h2 id="installing">Installing a package<a class="anchor" href="#installing" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Ask sift-code in chat to install a local folder, archive, or URL, or use the CLI. In chat the model calls <code>install_source</code>, whose first phase only resolves the source into a plan &amp; writes nothing; nothing is written until you confirm that plan.</p>
+<div class="code-block"><span class="code-label">CLI</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code plugin install &lt;source&gt; --dry-run
+sift-code plugin install &lt;source&gt; --yes
+sift-code plugin install &lt;source&gt; --yes --link       # link instead of copy
+sift-code plugin list
+sift-code plugin show &lt;name&gt;
+sift-code plugin enable &lt;name&gt; | disable &lt;name&gt;
+sift-code plugin remove &lt;name&gt; --yes
+sift-code plugin doctor &lt;name&gt;
+sift-code plugin migrate &lt;name&gt; --to-v2</code></pre></div>
+<p>Packages install <strong>per user</strong> into the sift-code user state directory (<code>~/.reasonix</code> by default). A workspace file cannot install or name a package, so a cloned repository cannot add one. A URL source must be pinned by digest or explicitly pinned once at install time; updates show the old &amp; new version &amp; digest.</p>
+<h2 id="confirmation">Confirmation card<a class="anchor" href="#confirmation" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Nothing is written before you confirm the plan in a pop-up or selector, never a line of chat text. The card shows the package name, version, source, content digest, inventory (skills, agents, commands, hooks, MCP servers, prompts, themes, &amp; any runtime), &amp; every high-risk action in full: a resident runtime process, lifecycle hooks, an external MCP server, or a credential it asks for. Updates show the old &amp; new version &amp; digest. Declining installs nothing; a changed source or plan asks again. High-risk self-extension stays a human decision under every approval mode, including YOLO.</p>
+<h2 id="sandbox-and-trust">Sandbox &amp; trust<a class="anchor" href="#sandbox-and-trust" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+  <li>A package's stdio MCP servers &amp; Manifest v2 runtime processes run under the same OS sandbox spec as the sift tool adapters: writes are confined to the workspace (plus configured write roots), network follows <code>[sandbox] network</code>, &amp; configured forbid-read roots are masked.</li>
+  <li>On Windows the OS does not confine writes to existing files; package processes there run as trusted host processes &amp; sift-code warns you.</li>
+  <li>Package tools never enter a hardened composition (<code>builtin:sec-triage</code>, <code>builtin:net-diag</code>, <code>builtin:sec-active</code>, <code>builtin:web-pentest</code>, <code>builtin:net-change</code>, <code>builtin:operator</code>) by inheritance. They load only in a composition the user opts into, such as the default session or a user composition that explicitly selects the extension.</li>
+  <li>Package output is redacted before LLM egress in the hardened &amp; operator modes like every other tool result.</li>
+</ul>
+<h2 id="ledger">Engagement ledger<a class="anchor" href="#ledger" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>An install, update, or removal of a package is recorded as a <code>package</code> entry in the workspace engagement ledger (<code>.sift/engagement/ledger.jsonl</code>), with the package name, version, source, &amp; digest. A tool call supplied by a package is recorded with the package that supplied it.</p>
+<h2 id="doctor">Diagnostics<a class="anchor" href="#doctor" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><code>sift-code doctor capabilities</code> lists every installed package, its version, compatibility status, &amp; what it contributes (including prompts, themes, &amp; runtime). <code>sift-code plugin doctor &lt;name&gt;</code> checks one package's manifests, roots, &amp; runtime.</p>
+<h2 id="sdk">SDK extensions<a class="anchor" href="#sdk" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Go SDK extensions under <code>sdk/go/examples</code> are packages with a <code>runtime</code> declaration. Build the example binary into the package, install the folder as a plugin package, &amp; its sidecar starts under the sandbox with its declared tools reachable through <code>use_capability</code>.</p>
+
+      </article>
+      <nav class="guide-pager" aria-label="Previous / Next">
+        <a class="pager-prev" href="./skills.html"><small>← Previous</small><strong>Skills</strong></a>
+        <a class="pager-next" href="./cli.html"><small>Next →</small><strong>CLI &amp; commands</strong></a>
+      </nav>
+      <aside class="guide-toc" aria-label="On this page">
+        <h3>On this page</h3>
+        <ul>
+          <li><a class="toc-h2" href="#what-a-package-is">What a package is</a></li>
+          <li><a class="toc-h2" href="#installing">Installing a package</a></li>
+          <li><a class="toc-h2" href="#confirmation">Confirmation card</a></li>
+          <li><a class="toc-h2" href="#sandbox-and-trust">Sandbox &amp; trust</a></li>
+          <li><a class="toc-h2" href="#ledger">Engagement ledger</a></li>
+          <li><a class="toc-h2" href="#doctor">Diagnostics</a></li>
+          <li><a class="toc-h2" href="#sdk">SDK extensions</a></li>
+        </ul>
+      </aside>
+    </main>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>sift-code</strong>
+        <span>MIT License &middot; Independent terminal-only continuation forked from <a href="https://github.com/esengine/DeepSeek-Reasonix" target="_blank" rel="noopener">esengine/DeepSeek-Reasonix</a> (<code>v2.61.0</code>).</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">Repository</a>
+        <a href="https://github.com/wyn-cmd/sift-code/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/wyn-cmd/sift-code/issues" target="_blank" rel="noopener">Found a mistake? Open an issue on GitHub.</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../site.js"></script>
+  <script src="./search-index.js"></script>
+  <script src="../guide.js"></script>
+</body>
+</html>

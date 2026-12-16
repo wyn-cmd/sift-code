@@ -53,6 +53,7 @@ var windowReset = map[string]bool{
 	"cacheState":      true,
 	"compaction":      true,
 	"coveredHash":     true,
+	"adaptive":        true,
 }
 
 var windowCarryOver = map[string]bool{

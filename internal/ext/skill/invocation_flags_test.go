@@ -39,7 +39,7 @@ func TestFrontmatterInvocationFlagsParse(t *testing.T) {
 
 func TestUserOnlyBuiltinsStayOutOfTheModelsReach(t *testing.T) {
 	store := New(Options{HomeDir: testenv.TempDir(t)})
-	for _, name := range []string{"pentest-report", "nmap-scan"} {
+	for _, name := range []string{"pentest-report", "nmap-scan", "web-pentest"} {
 		sk, ok := store.Read(name)
 		if !ok || !sk.DisableModelInvocation || sk.Scope != ScopeBuiltin {
 			t.Fatalf("%s = %+v, found %v", name, sk, ok)
@@ -54,6 +54,20 @@ func TestUserOnlyBuiltinsStayOutOfTheModelsReach(t *testing.T) {
 		}
 		if strings.Contains(IndexBlock(store.List()), name) {
 			t.Errorf("the skills listing names %s", name)
+		}
+	}
+}
+
+func TestEmbeddedManualSkillsParseInvocation(t *testing.T) {
+	store := New(Options{HomeDir: testenv.TempDir(t)})
+	index := IndexBlock(store.List())
+	for _, name := range []string{"ad-review", "ctf"} {
+		sk, ok := store.Read(name)
+		if !ok || sk.Invocation != "manual" || sk.Scope != ScopeBuiltin {
+			t.Fatalf("%s = %+v, found %v", name, sk, ok)
+		}
+		if strings.Contains(index, "- "+name) {
+			t.Errorf("manual embedded skill %s leaked into the model listing", name)
 		}
 	}
 }

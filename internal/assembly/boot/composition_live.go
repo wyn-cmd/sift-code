@@ -22,7 +22,7 @@ func (b *builder) prepareLiveComposition() error {
 		if !binding.Resolved.MCP.Allows(entry.Name) {
 			continue
 		}
-		if owner, owned := b.cfg.PluginPackageOwner(entry.Name); owned && !binding.Resolved.Extensions.Allows(owner) {
+		if owner, owned := b.cfg.PluginPackageOwner(entry.Name); owned && (!binding.Resolved.Extensions.Allows(owner) || !packageResourcesAllowed(binding)) {
 			continue
 		}
 		for _, m := range binding.Resolved.MCP.Members {
@@ -39,7 +39,7 @@ func (b *builder) prepareLiveComposition() error {
 	b.cfg.Plugins = entries
 	extra := []plugin.Spec{}
 	for _, spec := range b.opts.ExtraPlugins {
-		if binding.Resolved.MCP.Allows(spec.Name) && (spec.Package == "" || binding.Resolved.Extensions.Allows(spec.Package)) {
+		if binding.Resolved.MCP.Allows(spec.Name) && (spec.Package == "" || (binding.Resolved.Extensions.Allows(spec.Package) && packageResourcesAllowed(binding))) {
 			entry := compositionMCPEntry(spec)
 			for _, m := range binding.Resolved.MCP.Members {
 				if m.ID == spec.Name {
@@ -62,7 +62,7 @@ func (b *builder) prepareLiveComposition() error {
 func liveCompositionPackages(packages []pluginpkg.InstalledPackage, binding *agentcomposition.Binding) ([]pluginpkg.InstalledPackage, error) {
 	out := []pluginpkg.InstalledPackage{}
 	for _, p := range packages {
-		if !binding.Resolved.Extensions.Allows(p.Installed.Name) {
+		if !binding.Resolved.Extensions.Allows(p.Installed.Name) || !packageResourcesAllowed(binding) {
 			continue
 		}
 		if p.Package.Manifest.Runtime == nil {

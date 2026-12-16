@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>插件包与扩展 | sift-code Guide</title>
+  <meta name="description" content="在 sift-code 中安装与运行插件包：技能、代理、命令、MCP 服务器与 Manifest v2 扩展，按用户安装，带确认卡片并写入参与记录。">
+  <meta property="og:title" content="插件包与扩展 | sift-code Guide">
+  <meta property="og:type" content="article">
+  <link rel="alternate" hreflang="en" href="../../guide/plugins.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f14'/%3E%3Cpath d='M6 8h20l-7.5 8.5V24l-5-2.5v-5L6 8z' fill='none' stroke='%232dd4bf' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../site.css">
+  <link rel="stylesheet" href="../../guide.css">
+</head>
+<body data-guide-root="./">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="../index.html" aria-label="sift-code 首页">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="#0e141b" stroke="rgba(45,212,191,0.35)" stroke-width="1.2"/>
+          <path d="M7 9h18l-6.8 7.6V23.5l-4.4-2.2v-4.7L7 9z" fill="none" stroke="#2dd4bf" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="16" cy="12" r="1.4" fill="#38bdf8"/>
+        </svg>
+        <span class="brand-name">sift-code</span>
+        <span class="brand-tag">指南</span>
+      </a>
+
+      <nav class="nav" aria-label="Primary">
+        <a href="./index.html">指南</a>
+        <a href="./modes.html">模式</a>
+        <a href="./tools-native.html">工具</a>
+        <a href="./skills.html">技能</a>
+        <a href="./cli.html">命令行</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="lang-switch" role="group" aria-label="Language / 语言">
+          <a href="../../guide/plugins.html" hreflang="en" lang="en">EN</a>
+          <a href="./plugins.html" hreflang="zh-CN" lang="zh-CN" aria-current="true">中文</a>
+        </div>
+        <a class="btn btn-primary" href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          GitHub
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <div class="guide-shell">
+    <aside class="guide-sidebar" aria-label="指南">
+      <div class="guide-search">
+        <input id="guide-search-input" type="search" placeholder="搜索指南  ( / )" autocomplete="off" aria-label="搜索指南  ( / )">
+        <div id="guide-search-results" class="guide-search-results" role="listbox"></div>
+      </div>
+        <div class="guide-nav-group">
+          <h4>入门</h4>
+          <ul>
+            <li><a href="./index.html">概览</a></li>
+            <li><a href="./getting-started.html">快速开始</a></li>
+            <li><a href="./modes.html">工作模式</a></li>
+          </ul>
+        </div>
+        <div class="guide-nav-group">
+          <h4>参考</h4>
+          <ul>
+            <li><a href="./tools-native.html">内置工具</a></li>
+            <li><a href="./tools-scanners.html">扫描器工具</a></li>
+            <li><a href="./tools-live.html">在线系统工具</a></li>
+            <li><a href="./tools-active.html">主动工具</a></li>
+            <li><a href="./engagement.html">授权与报告</a></li>
+            <li><a href="./skills.html">技能</a></li>
+            <li><a href="./plugins.html" aria-current="page">插件包与扩展</a></li>
+            <li><a href="./cli.html">命令行与命令</a></li>
+          </ul>
+        </div>
+        <div class="guide-nav-group">
+          <h4>指南</h4>
+          <ul>
+            <li><a href="./workflows.html">工作流程</a></li>
+            <li><a href="./goals.html">目标与任务合约</a></li>
+            <li><a href="./scheduling.html">计划运行</a></li>
+            <li><a href="./safety.html">安全模型</a></li>
+            <li><a href="./configuration.html">配置与集成</a></li>
+          </ul>
+        </div>
+    </aside>
+    <div class="guide-sidebar-backdrop"></div>
+
+        <main class="guide-main" id="top">
+      <button class="btn btn-secondary guide-menu-btn" type="button" aria-expanded="false">☰ Menu</button>
+      <div class="guide-breadcrumb"><a href="../index.html">sift-code</a> / <a href="./index.html">Guide</a> / 插件包与扩展</div>
+      <article class="guide-article">
+        <header>
+          <p class="section-kicker">参考</p>
+          <h1>插件包与扩展</h1>
+          <p class="guide-lead">在 sift-code 中安装与运行插件包：技能、代理、命令、MCP 服务器与 Manifest v2 扩展，按用户安装，带确认卡片并写入参与记录。</p>
+        </header>
+
+<h2 id="what-a-package-is">插件包是什么<a class="anchor" href="#what-a-package-is" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>插件包是一个文件夹或压缩包，可包含技能、代理、斜杠命令、提示模板、钩子、MCP 服务器与 Manifest v2 扩展的任意组合。清单格式沿用 Reasonix：<code>reasonix-plugin.json</code>（<code>apiVersion</code> 为 <code>reasonix.io/plugin/v2</code>）、<code>.codex-plugin/plugin.json</code> 与 <code>.claude-plugin/plugin.json</code>。Reasonix 插件包无需修改即可安装。</p>
+<h2 id="installing">安装插件包<a class="anchor" href="#installing" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>可在对话中让 sift-code 安装本地文件夹、压缩包或 URL，或使用命令行。在对话中模型调用 <code>install_source</code>，其第一阶段只把来源解析成计划而不写入任何内容；只有你确认该计划后才会写入。</p>
+<div class="code-block"><span class="code-label">CLI</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code plugin install &lt;source&gt; --dry-run
+sift-code plugin install &lt;source&gt; --yes
+sift-code plugin install &lt;source&gt; --yes --link       # 链接而非复制
+sift-code plugin list
+sift-code plugin show &lt;name&gt;
+sift-code plugin enable &lt;name&gt; | disable &lt;name&gt;
+sift-code plugin remove &lt;name&gt; --yes
+sift-code plugin doctor &lt;name&gt;
+sift-code plugin migrate &lt;name&gt; --to-v2</code></pre></div>
+<p>插件包只按<strong>用户</strong>安装到 sift-code 用户状态目录（默认 <code>~/.reasonix</code>）。工作区文件不能安装或指定插件包，因此克隆的仓库不能自行添加。URL 来源必须由摘要固定，或在安装时明确固定一次；更新会显示新旧版本与摘要。</p>
+<h2 id="confirmation">确认卡片<a class="anchor" href="#confirmation" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>在弹出式确认或选择器中确认计划前不会写入任何内容，绝不使用聊天文字确认。卡片显示包名、版本、来源、内容摘要、清单（技能、代理、命令、钩子、MCP 服务器、提示、主题与运行时）以及每条高风险操作：常驻运行时进程、生命周期钩子、外部 MCP 服务器或它索取的凭据。更新会显示新旧版本与摘要。拒绝则不安装任何内容；来源或计划改变会重新询问。高风险自我扩展在任何审批模式（包括 YOLO）下都需由人决定。</p>
+<h2 id="sandbox-and-trust">沙盒与信任<a class="anchor" href="#sandbox-and-trust" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+  <li>插件包的 stdio MCP 服务器与 Manifest v2 运行时进程使用与 sift 工具适配器相同的操作系统沙盒规范：写入限于工作区（加配置的写入根），网络遵循 <code>[sandbox] network</code>，配置的禁止读取根会被遮蔽。</li>
+  <li>Windows 不限制对已有文件的写入；插件包进程在那里作为受信任宿主进程运行，sift-code 会发出警告。</li>
+  <li>插件包工具不会通过继承进入加固模式（<code>builtin:sec-triage</code>、<code>builtin:net-diag</code>、<code>builtin:sec-active</code>、<code>builtin:web-pentest</code>、<code>builtin:net-change</code>、<code>builtin:operator</code>）。它们只在用户选择的模式中加载，例如默认会话或显式选择该扩展的自定义模式。</li>
+  <li>加固模式与 operator 模式下，插件包输出与其他工具结果一样在发往模型前脱敏。</li>
+</ul>
+<h2 id="ledger">参与记录<a class="anchor" href="#ledger" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>插件包的安装、更新与移除会作为 <code>package</code> 条目写入工作区参与记录（<code>.sift/engagement/ledger.jsonl</code>），包含包名、版本、来源与摘要。由插件包提供的工具调用会记录供应它的插件包。</p>
+<h2 id="doctor">诊断<a class="anchor" href="#doctor" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><code>sift-code doctor capabilities</code> 列出每个已安装插件包、版本、兼容性状态与贡献内容（含提示、主题与运行时）。<code>sift-code plugin doctor &lt;name&gt;</code> 检查单个插件包的清单、根目录与运行时。</p>
+<h2 id="sdk">SDK 扩展<a class="anchor" href="#sdk" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><code>sdk/go/examples</code> 中的 Go SDK 扩展是声明了 <code>runtime</code> 的插件包。将示例二进制构建进插件包，以插件包方式安装该文件夹后，其 sidecar 会在沙盒中启动，声明的工具可通过 <code>use_capability</code> 使用。</p>
+
+      </article>
+      <nav class="guide-pager" aria-label="上一页 / 下一页">
+        <a class="pager-prev" href="./skills.html"><small>← 上一页</small><strong>技能</strong></a>
+        <a class="pager-next" href="./cli.html"><small>下一页 →</small><strong>命令行与命令</strong></a>
+      </nav>
+      <aside class="guide-toc" aria-label="On this page">
+        <h3>On this page</h3>
+        <ul>
+          <li><a class="toc-h2" href="#what-a-package-is">插件包是什么</a></li>
+          <li><a class="toc-h2" href="#installing">安装插件包</a></li>
+          <li><a class="toc-h2" href="#confirmation">确认卡片</a></li>
+          <li><a class="toc-h2" href="#sandbox-and-trust">沙盒与信任</a></li>
+          <li><a class="toc-h2" href="#ledger">参与记录</a></li>
+          <li><a class="toc-h2" href="#doctor">诊断</a></li>
+          <li><a class="toc-h2" href="#sdk">SDK 扩展</a></li>
+        </ul>
+      </aside>
+    </main>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>sift-code</strong>
+        <span>MIT 许可证 &middot; 从 <a href="https://github.com/esengine/DeepSeek-Reasonix" target="_blank" rel="noopener">esengine/DeepSeek-Reasonix</a>（<code>v2.61.0</code>）分叉、独立维护的纯终端版本。</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">代码仓库</a>
+        <a href="https://github.com/wyn-cmd/sift-code/releases" target="_blank" rel="noopener">版本发布</a>
+        <a href="https://github.com/wyn-cmd/sift-code/issues" target="_blank" rel="noopener">发现错误？请在 GitHub 上提交 issue。</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../site.js"></script>
+  <script src="./search-index.js"></script>
+  <script src="../../guide.js"></script>
+</body>
+</html>

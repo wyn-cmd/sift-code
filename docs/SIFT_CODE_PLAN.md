@@ -137,7 +137,7 @@ Read-only scanners over files already in the workspace. Registered only for hard
 - The folder must resolve inside the workspace after symlinks, & symlinks & dot-entries inside it are skipped rather than followed. Limits are 5000 files, 16MB per file, & 128MB total.
 - Runs one of 26 allow-listed analysis questions. Parameters may only set the variables the server's own template declares, so a call cannot reach a question's assertion, exclusions, or class.
 - Refuses bad input with `ErrBatfishRejected` or `ErrBatfishSnapshot` before anything is started.
-- Uses whatever Batfish already answers on `127.0.0.1:<port>`. When nothing answers, it asks for a fresh `container_start` approval. No approval mode answers it, no session grant is offered, & a session with no approver (headless or sub-agents) gets `ErrBatfishApprovalRequired`.
+- Uses whatever Batfish already answers on `127.0.0.1:<port>`. When nothing answers, it asks for a fresh `container_start` approval. No approval mode answers it, no session grant is offered, & a session with no approver (a headless run, say) gets `ErrBatfishApprovalRequired`.
 - Starts `batfish/batfish` 2026.08.27.3685 pinned by digest with podman (else docker), published only on `127.0.0.1`, with no host mounts, `--cap-drop ALL`, `no-new-privileges`, a memory limit, a pids limit, & the label `io.sift-code.managed=batfish`.
 - `sift-code batfish status` reports the service & container state, & `sift-code batfish stop` removes only containers carrying that label.
 - User-only `[sift.batfish]` holds `runtime`, `port` (default 9996), & `memory` (default `8g`), & `doctor sift` reports them.
@@ -247,7 +247,9 @@ Pure-Go additions, no subprocess & no network. Verified by unit tests; `binary_t
   - PE: ASLR (including stripped relocations), DEP, CFG, the `/GS` cookie read from the load config, force-integrity, AppContainer, Authenticode presence, & .NET.
   - PE: injection, execution, & persistence imports, section entropy, packer section names, W+X sections, & overlay size.
   - Mach-O (thin or universal): PIE, stack canary, executable-stack & heap flags, code signature, FairPlay encryption, RPATH, W+X segments, & memory-unsafe imports.
-- [x] **`sigma_check` tests legacy aggregations:** `count`, `min`, `max`, `avg`, & `sum`, with `by` & a `timeframe` sliding window. A rule whose events lack a parseable timestamp is reported as not tested instead of guessed. `near` is still refused.
+- [x] **`sigma_check` tests legacy aggregations:** `count`, `min`, `max`, `avg`, & `sum`, with `by` & a `timeframe` sliding window. A rule whose events lack a parseable timestamp is reported as not tested instead of guessed.
+- [x] **`sigma_check` tests legacy `near` & Sigma correlation rules:** `near a and not b` keeps events with the right neighbours inside the `timeframe`. `event_count`, `value_count`, `temporal`, & `temporal_ordered` use `group-by`, aliases, & `timespan`, & may sit in one file split by `---`.
+- [x] **Correlation limits are reported, never guessed:** missing timestamps, an unresolved rule name, & an aggregation, `near`, or correlation as an input all read "not tested". `value_sum` & `value_avg` are tested, & `action: global` & `reset` collections merge into the documents after them; `repeat` is refused.
 - [x] **`cert_inspect`** (`sec-triage`, `net-diag`) reads X.509 certificates from a PEM bundle or DER file, offline, & reports validity, SANs, key & signature strength, role, fingerprint, how the bundle chains, & findings. Private keys in the file are never decoded.
 - [x] **`report_export`** (`sec-active` only) writes SARIF 2.1.0 & Markdown under `.sift/reports/` from findings the model passes.
   - It validates CWE & ATT&CK ids, orders by severity, & SHA-256 hashes the cited evidence files.
@@ -281,7 +283,7 @@ This is what an active scanner (`nuclei_scan` & `nmap_scan` today, any later ada
 - **Recorded authorisation is a precondition:** an active adapter refuses to run, with a typed sentinel & before any scope or approval check, unless the engagement record holds `reference` & `authorised_by`, or the user has recorded `--self-owned`.
   - The refusal names what is missing & how to supply it, & is written to the ledger as `no-engagement`.
   - `--self-owned` is the user's attestation that the systems are theirs. It records "authorised by: the operator, own systems" on the ledger & the report. It does **not** widen scope: scope lists, the window, & per-target approval still apply.
-  - The record is host-wide user config, so a sub-agent inherits it. It adds no authority: a sub-agent still has no active-scan approver, so any out-of-scope target is refused, & it cannot edit the record.
+  - The record is host-wide user config, so a sub-agent inherits it. It adds no authority: a foreground sub-agent's call runs under its parent's context, so it reaches the parent's approvers & an out-of-scope target shows the user the same card, & it cannot edit the record.
   - A foreground sub-agent inherits its parent's prompt path, so it can show the user the form, which the user fills in. A sub-agent with no prompt path is refused.
 - **How the record is collected:** by a host-owned form, never by the model.
   - A tool the model can call takes no values from it; the host shows the user the fields (reference, authorised by, optionally client, name, window, or the self-owned choice).
@@ -295,9 +297,30 @@ This is what an active scanner (`nuclei_scan` & `nmap_scan` today, any later ada
 - **What is authorised:** a target the user listed in the scanner's scope, or one the user approves when asked (once, for the session, or added to that scanner's scope). A grant for one scanner never covers another. Resolved addresses are pinned, & the OS sandbox lets the scan reach only those.
 - **When:** if a window is set, only inside it. Outside it, or with a window that cannot be read, the scan is refused with no prompt.
 - **What is recorded:** each decision (in scope, approved, declined, no one to ask, outside the window, no authorisation recorded) with the target, its addresses, & the scope at that moment; each tool call; each saved file with its hash. A decision that cannot be recorded is a refusal.
-  - **(open)** A ledger entry does not say whether the root agent or a sub-agent made the call: the tool context carries no agent identity, so recording it needs plumbing in `runtime/agent`.
+  - **(done 2026-12-16)** A ledger entry now names the agent that made the call.
+    - The agent loop stamps each tool call with its depth (`tool.WithCaller`, in `internal/contract/tool`, so a tool never imports the agent package).
+    - Tool, authorisation & artifact entries carry `agent`: `root`, or `subagent:<depth>`. The label is inside the entry hash, so rewriting it breaks the chain.
+    - An entry with no label was written before this, or by a call made outside an agent (a CLI call or a bare test).
+    - Limits: sub-agents at the same depth are not told apart.
+    - `sqli_check` now writes its artifact entry through `artifactFor(ctx, ...)`, so its entries are labelled too.
+    - An older binary reads a labelled ledger as broken, since it drops the unknown key.
+  - **(done 2026-12-16)** Sub-agents of the sift compositions use the composition's tools.
+    - A plain session lends a sub-agent three tools (`read_file`, `write_file`, `bash`). A composition that selects its own tools now lends its own, & no more: `restrictChildComposition` still bounds the child.
+    - The six sift compositions list `spawn_agents` & `read_subagent_result`. The `spawn_agents` text names the mode's tools only for a composition that selects them, so every other session's cached prefix is byte-identical.
+    - A sub-agent never gets `spawn_agents`: the child hide-list spelled only the old `task` names, so with the mode's tools as the default a child could have started children up to `max_subagent_depth`.
+    - Asking a sub-agent for tools it cannot have is now an error. Before, a list that matched none of the three read downstream as "every tool".
+    - Approvals: a foreground sub-agent reaches its parent's approvers (tested), so scope, cards, the window & the ledger apply to it as to the root; its ledger entries read `subagent:<depth>`.
+    - Limits: up to eight sub-agents run at once per call; the per-target cap below is what stops them piling onto one target.
+    - Limits: a user composition that selects tools gets the same behaviour, & a background sub-agent's approvers were not tested.
+  - **(done 2026-12-16)** A per-target cap on concurrent active scans.
+    - `[sift.engagement] max_per_target`: 1 to 16, default 2, user-only like the rest of the record. Set with `sift-code engagement set max_per_target N`, cleared to the default with `clear`; a value outside 1 to 16 is refused.
+    - It counts across every scanner (`nuclei_scan`, `nmap_scan`, `sqli_check`, `web_crawl`, `net_probe`, `prowler_scan`) & every agent, per resolved address, so two names for one machine or overlapping address lists share it.
+    - `authoriseScan` takes the slot after the decision is granted & returns a release the scanner defers; a refusal is checked before anyone is asked, so a person is never prompted for a scan that cannot start.
+    - A refusal carries `ErrScanTargetBusy` with how to change the limit, & the ledger records `target-busy`. The user sees the limit in `engagement status` & `doctor sift`.
+    - Limits: it refuses rather than queues, so a model may have to retry; it counts scans inside one session, not a second sift-code process on the same machine.
 - **What it does not give you:**
-  - The ledger shows an entry edited, removed, or reordered. It is not keyed, so someone with write access to the workspace who recomputes every hash can rewrite it. A report prints the chain head so it can be kept elsewhere & checked with `sift-code engagement verify CHAIN-HEAD`.
+  - The ledger shows an entry edited, removed, or reordered. Each entry carries an HMAC made with a key held outside the workspace, & the host keeps a record of the last entry it wrote to each workspace, so a rewrite without the key, stripped MACs, & a truncated tail are all detected.
+  - The key does not stop someone who holds it or can write the user state directory. A report prints the chain head & the keying state so it can be kept elsewhere & checked with `sift-code engagement verify CHAIN-HEAD`.
   - A model with workspace write access can still write other files in the workspace. The ledger records what the host observed, not what a shell command did to the filesystem.
   - It does not decide whether the user is entitled to test a target. `reference` & `authorised_by` make the user name that authority; they cannot prove it exists.
 - **Shared scope:** `[sift.engagement] scope`, edited with `sift-code engagement scope list|add|remove`, is read by every active scanner (`nuclei_scan`, `nmap_scan`) beside its own list.
@@ -307,20 +330,159 @@ This is what an active scanner (`nuclei_scan` & `nmap_scan` today, any later ada
 
 ---
 
-### Future: Plugin packages & extensions (Planned)
+### Release plan: everything ships as `v1.0.0` (Decided by the owner 2026-12-15)
 
-- **Goal:** install & run plugin packages under sift-code's own branding, trust, & sandbox rules.
-- A package bundles skills, agents, commands, MCP servers, & Manifest v2 extensions as one unit.
-- Code extensions built with the Go SDK (`sdk/go`) are part of the same goal.
-- **Status:** the upstream plugin install path is still in the tree. Its guide (`PLUGIN_PACKAGES.md`) targeted the removed Studio market & is removed until this lands.
-- `EXTENSIONS.md`, `EXTENSION_PROTOCOL.md`, & `EXTENSION_RUNTIME_V2*.md` stay as developer reference, because the protocol generator, the SDK, & their tests read them.
-- The user guide does not present plugins or extensions as supported until this lands.
-- **Done when:** a package from a source sift-code controls installs, loads, & shows in `doctor capabilities`.
-- Also: an SDK extension from `sdk/go/examples` runs inside it, both have tests, & a new guide documents them.
+The per-group release cadence of Phases 5 to 7 stops here. The items below are built one PR at a time, merged to `main` as each is finished, & **nothing is tagged until the last one lands**. `v1.0.0` is the first release after that.
+
+**Rules for this stretch**
+- One item, one branch (`feat/v1-<item>`), one PR. No bundling, so the sandbox change in item 3 gets its own `review` & `security_review`.
+- An item is done only when it meets its own "Done when" line in the section it came from, `make check` is clean, & the Standard Verification Checklist passes.
+- No item raises the default tool schema budget. Each registers only for an opt-in composition or an on-demand skill.
+- Items run in the order below. The next one does not start until the previous PR is merged, except where marked independent.
+- No version tag, release notes, or `SIFT_RELEASE.md` entry before `v1.0.0`. Each PR adds its notes to the `v1.0.0` draft instead.
+
+**Bug & issue capture, along the way**
+- Every PR runs `/code-review` before it opens, & `/security-review` when it touches a `sensitive:` path or an active adapter.
+- A defect found in earlier work is logged in the table below the moment it is seen, with the PR that found it. Fix it in the finding PR only when the fix is small & on the same files; otherwise it gets its own `fix/v1-<n>` branch.
+- An item that is built, merged, & later shown wrong is reopened here, not silently patched.
+- A final bug review of the whole `v1.0.0` surface runs before the tag: every row below closed or deliberately deferred with a reason.
+
+| # | Found in | Where | What | Status |
+| --- | --- | --- | --- | --- |
+| 1 | item 2 (`builtin:web-pentest`) | `internal/contract/config/sift.go` `cloneSift` | `[sift.zap] scope` was not actually user-only: `cloneSift` deep-cloned every other scanner's scope slice but not Zap's, so the held user snapshot aliased the project-merged struct's backing array & a project file's wider scope silently won. Found by a new parity test before merge. | Fixed in the same PR |
+| 2 | item 2 (`builtin:web-pentest`) | `internal/contract/config/sift.go` `SiftConfig.ScanScope` | Missing a `"web_crawl"` case, so "always allow" on a `web_crawl` approval card would have failed with "web_crawl has no scan scope" instead of adding the target to `[sift.zap] scope`. Found by a new end-to-end approval test before merge. | Fixed in the same PR |
+| 3 | item 2 (`builtin:web-pentest`) | `internal/session/control/active_scan_approval.go` `rememberScanTarget` | Pre-existing, not introduced here. The human-readable "rule" text it builds (`"sift." + strings.TrimSuffix(scanner, "_scan") + ".scope += " + target`) renders `sift.sqli_check.scope` for `sqli_check` & `sift.web_crawl.scope` for `web_crawl`, neither of which is the real section (`sift.sqli`/`sift.zap`). Cosmetic only, since `ScanScope` itself resolves correctly, but worth a follow-up so the card shown to the user says the real key. | Fixed in the same PR. `config.ScanScopeKey` names the real section, so every active tool's card says the key a person edits (`sift.netprobe.scope` too) |
+| 4 | item 3 (kernel-level nmap confinement) | `internal/tools/sift/nmap_scan.go` | Initial `cloneSift`-style risk did not recur here, but the design had to be re-verified against the real `nmap` binary before coding: `--proxies` turned out to support only SOCKS4/HTTP, never raw port probes directly, & service/version detection fails silently (`PROXY ERROR`) rather than refuses cleanly when forced through one. Found during the real-binary verification pass before any sandbox code was written, not after. | Resolved: `service_version`/`scripts` now refuse up front (`ErrNmapVersionNeedsHostNetwork`) instead of returning an empty result |
+| 5 | item 12 (Sigma) | `internal/tools/sift/sigma_check.go` | `parseSigma` read only the first YAML document of a rule file, so a second rule or a correlation placed after `---` was silently ignored. Correlation rules need several documents, so every document is parsed now. | Fixed in the same PR |
+| 6 | item 6 (supply chain) | `checkov_scan` | Checkov exits 0 with an empty failed list for a file it cannot parse, so a broken Terraform file reads as a clean run. Found against the real binary. The result now carries a `WARNING` with the unparsed count. | Resolved in the adapter |
+| 7 | item 6 (supply chain) | `osv_scan` | osv-scanner runs Go call analysis (`govulncheck`) by default, which invokes the Go toolchain & writes a build cache inside the database folder. The adapter passes `--no-call-analysis go` & `--no-resolve`, so a scan only reads lockfiles. Found against the real binary. | Resolved in the adapter |
+| 8 | item 6 (supply chain) | `osv_scan` | An offline scan with no cached database exits 127 with an empty `results` list on stdout. The adapter decides by exit code, never by wording, & returns `ErrOSVNoDatabase` instead of rendering "0 vulnerabilities". | Resolved in the adapter |
+| 9 | item 4 (EVTX) | `internal/tools/sift/evtx_hunt.go` | Hayabusa 4.5.2 no longer has the `json-timeline` subcommand; it is `dfir-timeline`. The older name would have failed on every run, which only running the downloaded binary showed. The adapter uses `dfir-timeline` & the guide names the version it was checked against. | Resolved in the adapter |
+| 10 | item 4 (EVTX) | `internal/tools/sift/evtx_hunt.go` | The first cut ran Hayabusa with the host's default sandbox network setting although it reads files only. Found in review, not by a failure. `suricata_pcap` & `zeek_pcap` were written with `Network = false` from the start; `evtx_hunt` now matches. | Fixed in the same PR |
+| 11 | item 5 (IDS) | `internal/tools/sift/suricata_pcap.go` | Suricata exits 0 for a file that is not a capture, so the exit code cannot say the run failed. The adapter reads the packet count of the final `stats` event instead, & zero packets returns `ErrScannerOutput`. Found against Suricata 7.0.10. | Resolved in the adapter |
+| 12 | item 5 (IDS) | `internal/tools/sift/realbin_ids_test.go` | The shared `writePcap` fixture holds one mid-stream TCP packet with no handshake, so Suricata builds no HTTP session & an `alert http` rule never fires. The real-binary test uses a packet-level `content` rule. Not an adapter defect; recorded so no one changes the adapter to chase it. | Test fixture limit |
+| 13 | item 10 (keyed ledger) | `internal/tools/sift/engagement_key.go` | A MAC kept out of the entry hash (so old ledgers still verify) cannot show that MACs were stripped: with every MAC removed the chain & the witness head both still matched, & the ledger read as a legacy unkeyed one. Found by a test written for exactly that attack. The witness now records the last entry's MAC as well. | Fixed in the same PR |
+| 14 | item 10 (keyed ledger) | `internal/tools/sift/engagement_key.go` | The first design held the key directory in one process-wide variable, so a later session or test appended to a stale directory. It is now set per workspace root. | Fixed in the same PR |
+| 15 | item 11 (brand) | `internal/tools/sift/report_brand.go` | Setting the brand colour as both `Primary` & `Accent` made the classification line & the cover labels the same colour as the band or block behind them, so they vanished from the `modern` & `midnight` covers. No test failed; rendering the PDF covers to images showed it. `Accent` now takes a contrasting tint on those covers, & a test holds the contrast. | Fixed in the same PR |
+| 16 | item 11 (brand) | `internal/tools/sift/report_logo.go` | The PDF writer has no soft mask, so a transparent PNG is flattened onto white: on a coloured cover a logo with a transparent or white background shows as a white box. Documented, not fixed; the user picks `classic` or a logo made for a dark background. | Known limit, documented |
+| 17 | item 11 (signing) | `internal/tools/sift/report_sign.go` | A signature file carries its own public key, so checking against that key alone proves nothing: anyone can re-sign an edited report with a fresh key. `VerifyReport` trusts only a key the reader passes or this machine's own, & the CLI says NOT TRUSTED otherwise. | Resolved by design |
+| 18 | item 10 (keyed ledger) | `internal/assembly/boot/boot_test.go` | Putting the engagement directory on the sandbox deny-read list changed `RuntimeForbidReadRoots`, & a boot test that spells out the host secrets by hand failed. The targeted runs after item 10 skipped it; the wide suite caught it. The test now lists the directory. | Fixed in the same PR |
+| 19 | item 8 (`net_probe` TLS) | `internal/tools/sift/net_probe_tls.go` | The first run against real OpenSSL printed six `[high]` lines for suites Go only classes as insecure; the stub-server unit test had passed. Findings are now grouped per version & class: broken is high, no forward secrecy is medium, Go-insecure is low. | Fixed in the same PR |
+| 20 | item 8 (`net_probe` DNS) | `internal/tools/sift/net_probe_dns.go` | A null MX (`0 .`, meaning the domain accepts no mail) printed as an empty host. A real query for example.com showed it; the fake DNS server had not. It now reads as accepting no mail. | Fixed in the same PR |
+| 21 | item 8 (real-binary test) | `internal/tools/sift/realbin_netprobe_test.go` | I wrote the expected number of suites without forward secrecy from memory of an earlier run ("4"); the real run says 5. The test now pins the class line. The count belongs to OpenSSL 4.0.4's default suite list & may need updating when the binary changes. | Fixed, version-bound |
+| 22 | item 2 (docs) | `docs/guide/*`, `docs/zh-CN/guide/*` | `web_crawl`, `builtin:web-pentest` & `sift-code zap` had no user-guide page, though item 2 was recorded as done. Found while writing item 8's pages. Both languages now carry the tool entry, the mode section, the settings rows & search entries. | Fixed in the same PR |
+| 23 | guide pages | `docs/guide/index.html`, `modes.html`, `safety.html`, `skills.html`, `search-index.js` | Counts had outrun the modes: "four hardened modes", "30 tools" & "22 skills". Recounted from the code: five hardened compositions (`IsHardenedBuiltin`), 40 sift tools across them & `operator`, 23 skills. The page also said redaction was on in the hardened modes only; `operator` redacts too. `/web-pentest` was missing from the skills page, & `sqli_check` from the search index. | Fixed in the same PR |
+| 24 | item 8 (`net_probe` DNS) | `internal/tools/sift/net_probe_dns.go` | Against a real validating resolver, a zone whose DNSSEC is broken (`dnssec-failed.org`) came back SERVFAIL for every lookup, & the report read it as an empty zone: "NS (0): none" & "the zone has no DNSKEY". A refusal is not an empty answer. Lookups are now judged by response code: a zone refused at its SOA gets its own result, a failed DNSKEY or DS lookup reads "DNSSEC: unknown", & the cause is named only as far as the evidence goes. The fake server could not show it. | Fixed in the same PR |
+| 25 | guide pages (audit) | `README*.md`, `docs/guide/{safety,cli,configuration,workflows}.html` & zh-CN | After findings 22 & 23 I audited every page against the code. The README still called `sec-active` Nuclei-only & said `nmap_scan` always needs the host network; `safety` said the same of nmap; no page listed the `sqli`, `zap` or `netprobe` commands or their config sections; `configuration` (zh-CN) said "three groups" & named two; no workflow covered a web test. All now match, with a web-pentest workflow added. An earlier claim that the guide was updated for items 1 to 3 had not been checked against the pages. | Fixed in the same PR |
+| 26 | item 9 (evidence permissions) | `internal/tools/sift/forensic_container.go` | An evidence file with mode 0600 failed inside the container with "Permission denied": rootless podman, the default, maps the image's uid 1000 to an unrelated host uid. Found against the real Sleuth Kit image; `volatility_inspect` had the same defect. `withContainerUser` now passes the host uid:gid (plus `--userns keep-id` on podman) & all three container tools use it. Checked with a real 0600 file. | Fixed; rootless Docker still open |
+| 27 | item 9 (plaso log path) | `internal/tools/sift/plaso_timeline.go` | `log2timeline` logs a "Terminating process" warning at the end of a run, & with the root file system read-only it tried to open its default log under `/home/ubuntu` & aborted the whole run. It did so intermittently: the first run passed & the second failed. Both stages now take `--logfile` under the tmpfs. | Fixed |
+| 28 | item 9 (plaso output) | `internal/tools/sift/plaso_timeline.go` | `psort` refuses to write to an existing path, so `-w /dev/stdout` fails with "Output file already exists". The script now writes `/tmp/out.csv` & prints it, in the compact `dynamic` CSV format: JSON lines would reach the 16 MiB output cap on a large disk. | Fixed |
+| 29 | item 9 (duplicated container code) | `internal/tools/sift/forensic_container.go` | Volatility, Batfish & the web crawler each carried their own runtime lookup, evidence-path confinement, container runner & image build, & the new tools needed them again. The shared parts now live in `forensic_container.go` & `volatility_inspect.go` calls them (75 lines shorter, its tests unchanged). `batfish_container.go` & `web_crawl_container.go` still keep their own copies. | Partly fixed; remainder deliberately deferred (a standing Batfish service & a one-shot `--rm` ZAP scan have distinct lifecycles; runtime lookup, label & memory validation are now shared) |
+| 30 | item 7 (egress proxy token) | `internal/tools/sift/prowler_run.py` | `botocore` drops a proxy user name that has no password, so the egress token never reached the proxy & every refusal was recorded under an empty token: the "scope proxy refused: <host>" hint in a failure would have been empty. The allow-list itself never depended on the token, so confinement was not affected. Found by the real-image confinement test, which saw the refusal under no token. The token now travels as `user:x`. |
+| 31 | item 7 (approval card) | `internal/session/control/active_scan_approval.go`, `internal/base/i18n` | The card for a scan that names no address & no rate read "at up to 0 requests per second" & "()", which misleads a security decision. The wording is now chosen from the request's shape, with an account-audit text in all three languages. |
+| 32 | item 7 (pinned image) | `internal/tools/sift/prowler_container.go` | The first digest I pinned was the amd64 manifest, so an arm64 host would have failed to pull. It is now the multi-arch index digest, checked against the registry's own index & by pulling it. |
+| 33 | item 7 (own tests) | `internal/tools/sift/prowler_scan_test.go` | Eight error cases failed first run because the test wanted the sentinel text &, for the proxy refusal, an exact message. The error type now keeps its identity (`errors.Is`) while showing scrubbed text, & the test reads types, not wording. |
+| 34 | ledger agent identity | `internal/tools/sift/*_scan.go`, `report_export.go`, `pentest_report.go` | Five `save` helpers wrote artifact entries with no context to read the agent from. Each now takes the call's context & uses `artifactFor`; the old `artifact()` stays for `sqli_check`, whose files belong to another agent's in-flight work. |
+| 35 | sub-agent tools | `runtime/agent/child_registry.go` | The child hide-list named only `task`-era tools, so `spawn_agents` was not hidden; found by an effect test once a composition's tools became the child default. Added, & pinned to the real constant. |
+| 36 | sub-agent tools | `runtime/delegation/runner.go` | A `tools` list matching none of the three read downstream as an empty allowlist, which means every parent tool. It is now an error. |
+| 37 | plan | `docs/SIFT_CODE_PLAN.md` | Two lines said a sub-agent has no active-scan or container-start approver. A probe agent run showed it inherits its parent's; the lines are corrected. |
+| 38 | cleanup | `internal/tools/sift/*_scan.go`, `boot`, `cli` | Six scanners repeated the scope lookup & five the rate clamp; boot & the CLI each built `EngagementSettings` by hand, & the CLI copy had dropped the scope clone. Now `scopeOf`, `clampRate` & `boot.EngagementSettingsFrom`. |
+| 39 | final bug review | `internal/ext/skill/builtin_embed.go` | Embedded built-in skills parsed `disable-model-invocation` & `user-invocable` but never `invocation:`, so the user-only slash playbooks counted as auto: they leaked into every model listing & pushed the 37-skill index past the 4,000-character cap, which replaced every description with names only. Found by `TestEffectGatedSkill*` in `internal/assembly/boot`. `skillFromEmbedded` now parses `invocation`, & a direct test holds the manual built-ins out of the listing. | Fixed in the same pass |
+
+**Order of work**
+
+*A. Planned active-testing tools*
+1. `sqli_check`: see Future: Active testing.
+2. `builtin:web-pentest`: depends on 1. Design settled 2026-12-15, see Future: Active testing.
+3. Kernel-level nmap confinement for the port scan itself: done 2026-12-15, Linux only (macOS/Windows deferred, documented gap). See Future: Active testing.
+
+*B. Unscheduled ideas, promoted to committed for `v1.0.0`*
+4. Windows event-log forensics (EVTX, Hayabusa or Chainsaw). `evtx_hunt` (Hayabusa v4.5.2) done 2026-12-16 & checked against the real binary; Chainsaw not built.
+5. Offline network IDS (Suricata or Zeek over a pcap). `suricata_pcap` (Suricata 7.0.10) & `zeek_pcap` (Zeek 9.0.2) done 2026-12-16, both checked against the real binaries under the real bwrap sandbox with the network denied.
+6. Supply chain & IaC scanners (`osv-scanner`, `grype` or `syft`, `checkov`). `osv_scan` & `checkov_scan` done 2026-12-15, both read-only members of `sec-triage` & `operator`; `grype`/`syft` not built, since `osv_scan` & `trivy_scan` already cover dependency CVEs & `trivy_scan mode=sbom` the inventory.
+7. Cloud posture, read-only (Prowler or ScoutSuite, IAM policy analysis). Done 2026-12-16: `iam_policy_check` (pure Go, no credentials) & `prowler_scan` (Prowler 5.55.0, AWS only), a member of `sec-active` & `operator`. ScoutSuite not built.
+  - Design: the Prowler image (pinned by multi-arch index digest) runs with `--network none`, `--read-only`, no capabilities & the host user mapped in. Its only route out is a bind-mounted unix socket to a host `egress.Proxy` that admits `*.amazonaws.com` & `*.api.aws`; a script inside relays loopback to the socket.
+  - Credentials come from the environment (`SIFT_AWS_ACCESS_KEY_ID`, `SIFT_AWS_SECRET_ACCESS_KEY`, optional `SIFT_AWS_SESSION_TOKEN`; names changeable in `[sift.cloud]`).
+  - They reach the container only through the runtime client's environment & are scrubbed from every error. The model never types or sees them, as decided for `sqli_check`.
+  - Before auditing, the script calls STS `GetCallerIdentity` & refuses a different account than the approved one (exit 10) or root credentials (exit 12). Exit codes 10 to 14 are read structurally by the host; a test holds the Go & Python constants equal.
+  - Scope & approval: the entry is `aws:<12-digit account>`, so an account id never matches a host. It goes through `authoriseScan` like the other active tools, with `sift-code cloud scope add|list|remove`.
+  - Never passed: `--push-to-cloud`, `--fixer`, `--security-hub`, `--output-bucket*`, `--slack`, `--shodan`, `--checks-folder`, `--profile`, `--role`, `--scan-secrets-validate`. Regions, services, severities & check ids are allow-listed; China, GovCloud & ISO partitions are refused.
+  - The raw OCSF record & each resource's data never leave the container: only check id, severity, service, title, ARN, region & detail are projected, & compliance maps are dropped. The projected result is saved to `.sift/scans/prowler-<time>.json` (0600) & recorded as ledger evidence.
+  - Limits: AWS only (Azure, GCP & Kubernetes not built, since none can be checked without credentials); Linux only (the socket mount needs a shared kernel); the image is about 3.4 GB; the proxy admits every AWS API domain, not only the approved account's.
+  - Verification: no live AWS account was available, so a first audit against a real account is still owed. What ran instead:
+    - A real audit against a mock AWS (moto) under the production hardening: 45 findings from a seeded wildcard-admin policy, an MFA-less console user & a bucket.
+    - The confinement, against AWS's real sign-in service with fake keys: AWS answered `InvalidClientTokenId`, & a non-AWS host & a direct connection were refused.
+  - Budget: `builtin:operator` is 19,843 tokens against the 25,000 ceiling (the tool costs about 400, the two sub-agent tools about 590). `web-pentest` is 8,620 of its 9,000.
+8. Live network diagnostics (TLS, DNS & DNSSEC, ping, traceroute & mtr, RPKI or BGP). `net_probe` (`check=tls|dns|tcp_ping`) done 2026-12-16 in pure Go, under the same scope & approval as the other active tools, checked against real OpenSSL & a real resolver.
+   - Extended 2026-12-16: `check=icmp|traceroute|mtr` run installed binaries under the OS sandbox after the user-only `[sift.netprobe] host_network` opt-in (`sift-code netprobe network on`).
+   - `check=dnssec` validates the chain with `delv`; `check=axfr` attempts a zone transfer only after a fresh user approval; `check=rpki|bgp` query RIPE Stat with fresh acknowledgement that the queried prefix leaves the machine.
+   - Private LAN ranges, loopback, link-local & metadata targets work when explicitly scoped by the user or approved on the card; only unspecified and multicast addresses stay refused.
+9. Disk forensics (Sleuth Kit & plaso in networkless containers). Done 2026-12-16: `disk_inspect` (`img_stat`, `mmls`, `fsstat`, `fls`, `istat`, `icat`) & `plaso_timeline`, both read-only members of `sec-triage` & `operator`, checked against the real images with real disk images.
+10. Keyed engagement ledger. Done 2026-12-16: an HMAC key in the user state directory (`engagement/ledger.key`, 0600) outside every workspace, with `sift-code engagement key status|export|import|forget`. Key custody was your decision (file, not OS keychain).
+11. Custom report templates & signing. Done 2026-12-16: user-only brand settings (`report_colour`, `report_font`, `report_logo`, `report_sections`) over any built-in template, & detached Ed25519 report signing (`engagement sign`, `verify-report`, `key public`).
+12. Sigma `near` & correlation rules. Done 2026-12-15.
+
+*C. Plugin packages & extensions* (see Future: Plugin packages; built 2026-12-16). Reasonix packages install unchanged, per user, with confirmation, sandboxing, and ledger records.
+
+*D. Release*
+13. Final bug review, user guide pages for every new tool, migration notes, then tag `v1.0.0`. Done through the review & notes (2026-12-17): finding #39 fixed; guide pages, search indexes, `SIFT_RELEASE.md` v1.0.0 notes, & bilingual upgrade notes are ready. Commit/PR/tag are left to the maintainer's release prompt.
+
+**Open before work starts on each item:** every item still needs the design questions its section lists answered by the owner (for example, how `sqli_check` keeps captured request data out of model history). Those are asked at the start of the item, one at a time, & the answer is recorded in the item's section.
 
 ---
 
-### Future: Active testing & offensive-security tools (Planned, not started)
+### Future: Plugin packages & extensions (Built for `v1.0.0`, item C; 2026-12-16)
+
+- **Goal:** install & run plugin packages under sift-code's own branding, trust, & sandbox rules, with Reasonix packages working unchanged, so that the existing Reasonix plugin ecosystem is available here.
+- **Owner decisions (2026-12-16):**
+  - Packages install **per user** in the state directory only; a workspace file cannot name or add one.
+  - A package's MCP servers and extensions run under the same OS-sandbox spec as sift tool adapters; on Windows they run as trusted host processes with a clear warning and no write-confinement claim.
+  - Updates show the change plan with old/new version and digest and require confirmation; URL sources must be pinned by digest or explicitly pinned once at install; removals show the package plan and require confirmation.
+
+**What a package is**
+- One folder or archive that bundles any mix of skills, agents, commands, MCP servers, & Manifest v2 extensions. One kind or all of them is valid.
+- Code extensions built with the Go SDK (`sdk/go`) are part of the same goal.
+- The manifest formats are the ones already parsed in `internal/ext/pluginpkg`: `reasonix-plugin.json` (`apiVersion` `reasonix.io/plugin/v2`), `.codex-plugin/plugin.json`, & `.claude-plugin/plugin.json`.
+- sift-code adds no manifest of its own. Anything sift-specific is an optional field, & a package without it must still install.
+
+**Reasonix compatibility (the main requirement)**
+- A package written for Reasonix installs & loads in sift-code with no edits. The parser, the plan/apply installer (`internal/ext/installsource`), & the `install_source` tool are inherited from the fork, so the work is to prove it, not to rewrite it.
+- Acceptance: a corpus of real Reasonix packages (skills only, MCP only, agents, a Manifest v2 extension, & a Claude- or Codex-style one) as test fixtures, each installed through the real assembly. A manifest field sift-code cannot honour is reported by name in the plan, never dropped silently.
+- Where sift-code must differ (a trust rule, a sandbox, a removed market), the difference is shown in the install plan so that a Reasonix author can see why.
+
+**Installing from a package on the machine**
+- The user can hand sift-code a path or archive, or ask it in chat ("install the package at ~/Downloads/foo"). The model calls `install_source`, whose first phase only resolves the source into a plan & writes nothing.
+- The user must confirm before anything is written. The confirmation is a pop-up or selector, never a line of chat text, & it shows what the user needs to judge that it is the right package:
+  - The package name, version, & where it came from (the resolved local path, or the URL).
+  - A content digest, so that what is approved is the exact plan & never only the text shown (`installsource` already derives `planId` from the full plan).
+  - An inventory: the counts & names of its skills, agents, commands, MCP servers, & extensions.
+  - Every high-risk action in full: a resident process, a lifecycle hook, an external server, a credential it asks for, a network endpoint.
+- Declining installs nothing. Approving installs only the plan that was shown; a changed source or a changed plan asks again.
+- High-risk self-extension stays a human decision under every approval mode, including YOLO (`internal/safety/permission/install_source.go` already holds this line; the work is to confirm it & to test it).
+
+**Trust, sandbox, & the ledger**
+- A package's MCP servers & extensions run under the OS sandbox where the platform has one, & their output is redacted before LLM egress, like every other sift tool.
+- Package tools never enter a hardened composition (`sec-triage`, `sec-active`, `web-pentest`, `net-diag`, `net-change`, `operator`) on their own. They load only in a composition the user opts into, so the schema budgets & the read-only guarantees stay true.
+- An install, update, or removal is an engagement-ledger event. A package tool call is recorded with the package that supplied it.
+- No online marketplace ships in `v1.0.0`. The upstream Studio market is removed; sources are a local path, an archive, or a URL the user gives.
+
+**Decisions recorded (2026-12-16):** per-user state-directory installs only; OS-sandbox spec shared with sift adapters (Windows trusted-host warning); updates/removals confirmed with change plan and old/new digest, URL source digest pinning required or explicitly confirmed once.
+
+**Status & done when**
+- **Status (2026-12-16):** built.
+  - Reasonix and Claude/Codex-style manifests install unchanged per user through `install_source`, the CLI, and `serve`.
+  - The confirmation card (TUI approval panel, `serve` plan JSON, ACP permission content/`_meta`) shows name, version, source, digest, inventory, and high-risk actions.
+  - Updates show previous/new version and digest; package removals are two-phase for the model.
+- Package stdio MCP servers and Manifest v2 runtime sidecars run under the OS sandbox spec; a Windows warning is emitted because Windows confines no existing-file writes.
+- Package skills, commands, hooks, MCP servers and extensions are excluded from inherited resources in the six sift compositions, while the default and explicitly selecting user compositions load them.
+- Install, update and removal are `package` ledger entries; package-supplied tool calls carry the supplying package. `doctor capabilities` lists installed packages, and `docs/guide/plugins.html` / `docs/zh-CN/guide/plugins.html` document them.
+- Tested by `TestEffectPluginCompatibilityCorpusAndCompositionIsolation`, `TestPackageToolCallRecordedWithPackage`, the install-source preview/update/removal tests, the TUI/ACP preview tests, and the existing SDK/SDK-tool effect tests.
+- Limits: a package link-mode install relies on its source staying in place; the Windows runtime/MCP path has no OS write confinement; a background sub-agent's package tool calls are attributed by the same package callback where wired.
+- `EXTENSIONS.md`, `EXTENSION_PROTOCOL.md`, & `EXTENSION_RUNTIME_V2*.md` stay as developer reference, because the protocol generator, the SDK, & their tests read them.
+
+---
+
+### Future: Active testing & offensive-security tools (Built for `v1.0.0`, items 1 to 3)
 
 Three candidates for authorised testing. Each follows the Nuclei precedent in Phase 5 Group 4.
 - A user-only scope list, & a fresh approval for any target outside it.
@@ -330,22 +492,62 @@ Three candidates for authorised testing. Each follows the Nuclei precedent in Ph
 - **Nmap scripts** (`nmap_scan`, `sec-active`, shipped in `v0.9.0`)
   - A TCP connect scan with typed ports, an allow-list of NSE scripts, & XML parsing; the full XML is saved under `.sift/scans/`. Verified against the real binary with `make realbin`: open port, service version, `http-title` output, & a closed port.
   - It allows the `safe`, `default`, `discovery`, & `version` categories & refuses `dos`, `brute`, `exploit`, `intrusive`, `fuzzer`, `malware`, `external`, & `broadcast`. Script names are checked against `script.db`; script arguments are never accepted.
-  - It reuses the Nuclei scope pattern (`[sift.nmap] scope`), per-scanner approval, the testing window, the ledger, rate limits, & a bounded timeout. Targets are single hosts resolved by the host; loopback & link-local addresses are refused.
-  - **It runs on the host network.** `nmap --proxies` relays only version detection & NSE traffic, never the `-sT` port probes, so under the egress proxy every port read `filtered`. The filesystem stays confined, but the OS no longer stops a script reaching other hosts.
-  - Because of that, host-network use is a separate user-only opt-in: `sift-code nmap network on` (`[sift.nmap] host_network`). Without it the tool refuses to run & asks nobody.
-  - What still limits off-target traffic: the script categories above, no script arguments, `-n` (no name lookups), & nmap's default HTTP redirect rule, which follows only the same host or domain, port, & scheme.
-  - Not done: a sandbox primitive that forwards TCP to the approved addresses would restore kernel-level confinement (it touches `internal/safety/sandbox`, a sensitive path). A native Go connect scanner would also confine it but drops NSE.
+  - It reuses the Nuclei scope pattern (`[sift.nmap] scope`), per-scanner approval, the testing window, the ledger, rate limits, & a bounded timeout. Targets are single hosts resolved by the host; loopback, link-local & metadata addresses are allowed only when the user scopes or approves them.
+  - **Kernel-level confinement for the port scan itself: done, 2026-12-15, Linux only.** `nmap --proxies` relays only HTTP/SOCKS4; `-sT`'s own port probes carry a raw IP & port in-band over SOCKS4, which an HTTP-layer proxy cannot speak, so the earlier egress proxy left every port reading `filtered`.
+  - Verified against the real binary (`nmap 7.92`, not a mock): a SOCKS4 relay on loopback correctly surfaced open, closed, & filtered exactly as a direct scan would, for real listening & non-listening ports & an unroutable address.
+  - `egress.Socks4Proxy` (`internal/safety/egress/socks4.go`) is that relay: it decides by literal IP, since SOCKS4 carries no name, & satisfies `sandbox.EgressRoute` as-is.
+  - So no sandbox-package change was needed at all. The existing bwrap network-namespace bridge, built for Nuclei's HTTP proxy, already relays arbitrary bytes.
+  - `nmap_scan` now runs every plain port scan this way by default: `spec.Network, spec.Egress = true, socks4Proxy`, `--proxies socks4://127.0.0.1:<port>`, the namespace otherwise shut. No user opt-in is needed for a port scan alone.
+  - **Verified gap, Linux only: service/version detection & scripts do not work through `--proxies`.** Confirmed against the real binary: `nmap -sV` through a real SOCKS4 relay logs `Got nsock CONNECT response with status PROXY ERROR - aborting this service` & silently returns an empty/`tcpwrapped` result.
+  - This is nmap's own documented proxy support ("only TCP connect scan supports proxying"), not a defect in the relay.
+  - `nmap_scan` refuses `service_version` & `scripts` up front with `ErrNmapVersionNeedsHostNetwork` when host-network is off, rather than return a misleading empty result; the host-network opt-in (`sift-code nmap network on`, `[sift.nmap] host_network`) still exists for those, unchanged from before.
+  - **Not done, documented gap, deferred to future work:** macOS & Windows. Linux's bwrap network namespace is what made this possible without touching `internal/safety/sandbox`.
+  - macOS Seatbelt's `(deny network*)` is all-or-nothing (REASONIX.md's Trust domain section already names this), & Windows enforces no network confinement today.
+  - On those platforms `nmap_scan` still needs the host-network opt-in for every scan, port-only included. This gap is also recorded in the user guide (`docs/guide/tools-active.html`, `docs/zh-CN/guide/tools-active.html`).
   - The `/nmap-scan` playbook is embedded & reserved for the user (`disable-model-invocation`).
-- **SQL injection testing** (`sqli_check`, planned)
-  - Wraps an established scanner such as `sqlmap` rather than implementing payloads natively, & only against targets inside a user-only scope.
-  - Restricts runs to detection & read-only fingerprinting: the DBMS, injectable parameters, & injection class. Refuses data extraction, OS shells, file read & write, & any stacked-query or out-of-band technique that changes state.
-  - Needs a conservative default (low risk & level), request-rate limits, & a hard stop on the first confirmed finding unless the user widens it.
-  - Open question: how to keep captured request data (cookies, tokens, & bodies) out of model history, since the redactor works on tool output, not on the request a scanner replays.
-- **Web application penetration testing** (`builtin:web-pentest` composition, planned)
-  - Groups the web-facing tools (Nuclei, the nmap & SQL injection tools above, & an HTTP-proxy or spider adapter such as ZAP) into one opt-in composition with its own approval wording & report skill (`/web-pentest`).
-  - Walks the OWASP Top 10 & ASVS checks against an in-scope target, records what was tested & what was not, & maps findings to CWE & ATT&CK.
+- **SQL injection testing** (`sqli_check`, built on `feat/v1-sqli`; PR pending)
+  - Wraps `sqlmap` rather than implementing payloads natively, in `builtin:sec-active` & `builtin:operator`.
+  - User-only `[sift.sqli]` holds the scope list & rate limit (default 5 requests/s, max 100); the shared engagement scope, authorisation record, testing window, ledger, & per-scanner approval all apply.
+  - **Owner decision (2026-12-15): full SQLi attack mode.** Detection & read-only fingerprinting remain the default (`action: detect`), while enumeration, dump, SQL query, OS command, & remote file read/write actions are also available.
+  - Every attack action requires a fresh person approval even when the target is in scope; approval modes cannot answer it.
+  - Traffic is confined to the approved target through the egress proxy with one thread, a rate limit, & workspace-confined local files; results are saved under `.sift/scans/`.
+  - **Owner decision (2026-12-15): captured request data uses a workspace request file.** The model may pass `request_file` (workspace-relative), and the host reads it to derive the scope host & replay it with `-r`.
+  - Sensitive header, cookie, & body values from the file are replaced before output is returned or saved, so they do not enter model history; the file itself remains readable through workspace tools as accepted by the owner.
+  - Managed with `sift-code sqli status|scope list|scope add|scope remove`; `doctor sift` reports the scope, rate limit, & confinement availability.
+- **Web application penetration testing** (`builtin:web-pentest` composition; design settled by the owner 2026-12-15, item 2 of the `v1.0.0` release plan below)
+  - Groups a new `web_crawl` tool with the read-only triage tools into one opt-in composition, distinct from `sec-active`.
+  - Its own persona walks the OWASP Top 10 & ASVS checks against an in-scope target, records what was tested & what was not (not only findings), & maps each finding to CWE & ATT&CK through `report_export`/`pentest_report` as the other active tools already do.
+  - It does **not** also carry `nuclei_scan`, `nmap_scan`, or `sqli_check`: `TestActiveToolsStayInTheirOwnComposition` (added in `v0.9.1`) holds each active tool to exactly one composition besides `operator`.
+  - So `web-pentest`'s own persona tells the user to restart in `builtin:sec-active` for those, the same cross-reference `sec-triage` & `net-diag` already give.
+  - `web_crawl` is its own tool in its own composition (plus `operator`), the same shape as `nornir_change`'s relationship to `net-change`.
+  - `/web-pentest` is embedded & reserved for the user (`disable-model-invocation`), same as `/pentest-report` & `/nmap-scan`: the model never sees it in its listing, only a typed `/web-pentest` starts it.
   - Exploit generation stays out of scope, as in Phase 5 Group 6: the skill names & locates a weakness & explains why it is reachable, & stops short of a working payload.
-  - Open question: authenticated testing, because it means handing session credentials to a tool, which needs the same environment-only, scrubbed-output treatment as Nornir.
+  - **Authenticated testing is resolved, not open:** it reuses `sqli_check`'s own answer rather than Nornir's.
+  - `web_crawl` takes the same `request_file` argument `sqli_check` does: a workspace-relative raw HTTP request the user prepares, holding the `Host`, any headers, & a body.
+  - The host alone parses it, pulls every sensitive value (cookie values, `Authorization`/`Proxy-Authorization` & anything named `token`/`key`/`secret`/`session`/`pass`, body field values) into a redaction set.
+  - It replaces each one with `[REQUEST DATA REDACTED]` in everything the tool returns, before the model ever sees it. The model drives target, scope, & what to crawl; it never sees the credential bytes themselves.
+  - **This parser is shared, not duplicated:** `sqli_check`'s `sqli_request.go` is lifted into a composition-agnostic helper (`internal/tools/sift/request_file.go`) once `sqli_check`'s own PR lands, & `web_crawl` calls that helper rather than carrying a second copy.
+  - Until that PR merges, `web_crawl`'s first pass carries its own copy of the same logic so this item is not blocked on another agent's in-flight file, & the unification is a named follow-up, not a thing quietly left to drift.
+  - **`web_crawl`'s backend is chosen by the host, never the model**, in this order, so the tool is one tool with one schema regardless of what the host finds.
+  - Every backend runs once per call, the same shape as every other scanner adapter here (`nuclei_scan`, `trivy_scan`): no persistent daemon the host has to manage across calls.
+    1. A ZAP command on `PATH` (`zap.sh`, `zap-baseline.py`, `owasp-zap`) is detected, then its `--version`/`-h` output is read before anything runs, never executed blind, & run once as a baseline scan under the same OS sandbox spec every scanner adapter uses.
+    2. Not on `PATH`: the host checks for a usable container runtime (podman, else docker) & asks the same `tool.ContainerStartApprover` gate Batfish uses, naming the pinned ZAP image, before pulling or running anything.
+       - No approval mode answers it; a session with no approver gets `ErrZapApprovalRequired`, mirroring `ErrBatfishApprovalRequired`.
+       - Approved, it runs the same one-shot baseline scan inside that container, `--rm` after.
+    3. Declined, no runtime, or the run fails: the tool falls back to a pure-Go crawler built here, automatically, same call, same schema.
+       - The crawler covers endpoint inventory & a security-header/cookie-flag audit; it is not a claim of OWASP Top 10 coverage, only ZAP's baseline scan is.
+       - The tool result states which backend answered, never asks the model to pick.
+  - **The ZAP container** follows the Batfish shape where it can: an official ZAP image pinned by digest, `--rm`, `--cap-drop ALL`, `no-new-privileges`, a memory limit, & the label `io.sift-code.managed=zap`.
+  - It still needs one read-write mount for the single report file the baseline script writes (a fresh per-run temp directory outside the workspace, removed after); that is the one narrow exception to "no host mounts" in this section, & is named here rather than left implicit.
+  - `sift-code zap status` reports what `doctor sift` already shows: the `PATH` binary if any, the container runtime if any, & the configured scope. There is no running container to stop between calls, so there is no `zap stop`.
+  - User-only `[sift.zap]` holds `runtime` & `memory`.
+  - **Network confinement carries the same open gap as the nmap container case (item 3):** the container backend runs on the container's own network, not through the sift egress proxy the host-binary path still can be wrapped in. Closing it is the same primitive item 3 is asking for, not a second one.
+  - **Scope & authorisation** reuse the shared engagement model exactly: `web_crawl` reads `[sift.engagement] scope` plus its own per-tool scope list, asks fresh approval for anything outside it, refuses outside the testing window.
+  - It is refused before any of that with no recorded engagement authorisation. Those are the same checks `nuclei_scan` & `nmap_scan` already apply, not a new approval path.
+  - **Schema budget, measured:** `builtin:web-pentest`'s own tool schemas (the read-only triage tools plus `web_crawl`, without `nuclei_scan`, `nmap_scan` or `sqli_check` per the one-owner rule above) run 7,650 tokens.
+  - That is against a 9,000-token ceiling in `internal/assembly/boot/sift_webpentest_effect_test.go`, the same `boot.Build` effect-test pattern as `sift_operator_effect_test.go`.
+  - The earlier character-count estimate in this section (2,000 to 2,700 tokens) undercounted badly, because it priced only the new tools & ignored the read-only triage tools web-pentest also carries; the measured number replaces it.
+  - `builtin:operator` itself moved to 15,773 tokens (from 14,694) once `sqli_check` & `web_crawl` were added to it, still comfortably under its own 20,000-token ceiling.
 - **Operator mode** (`builtin:operator`, launched as `sift-code --self-owned`; built in `v0.9.1`)
   - One composition holding the `sec-triage`, `net-diag`, `sec-active`, & `net-change` tools together with the general tools (shell & file edits), for an owner who needs everything in one session.
   - `--self-owned` asks the user once at the terminal, before the session opens, for a name & a typed `yes`; the model never sees it.
@@ -360,22 +562,60 @@ Three candidates for authorised testing. Each follows the Nuclei precedent in Ph
 - **Prerequisite:** the authorisation & scope model above, approved 2026-12-15 & built in `v0.9.1`, before the first new adapter.
 - **Decided:** the shared engagement scope shipped in `v0.9.1` (Nornir excepted, as above).
 
-### Future: Potential updates (Ideas, not committed)
+### Future: Potential updates (Built for `v1.0.0`, items 4 to 12)
 
-Candidates only: none has a design review, an owner, or a release.
+Committed for `v1.0.0` (see the release plan above); none has a design review yet, & each gets its design questions answered by the owner when its item starts.
 - Each must keep the default tool schema budget at zero, & register only for an opt-in composition or an on-demand skill.
 - Each must keep the single static binary. Adapters follow the Phase 5 rules (typed arguments, workspace-confined paths, sandbox, sentinel errors).
 - Nothing here sends data off the machine: the project carries no telemetry.
 
-- **Windows event-log forensics:** EVTX parsing, with a Hayabusa or Chainsaw adapter run against Sigma rules. Pairs with `sigma_check` & `volatility_inspect`.
-- **Offline network IDS:** Suricata or Zeek run over a pcap in the sandbox, then alert & log triage. Extends `pcap_inspect` & `tshark_inspect`.
-- **Supply chain & IaC:** `osv-scanner`, `grype` or `syft`, & Terraform plan analysis (`checkov`) as a pre-change model for cloud, as Batfish is for networks.
-- **Cloud posture, read-only:** Prowler or ScoutSuite adapters & IAM policy analysis over exported documents.
-- **Live network diagnostics:** a TLS handshake checker, a DNS & DNSSEC checker, bounded ping, traceroute & mtr, & RPKI or BGP lookups, in pure Go. These send traffic, so each needs the active-scan scope & approval of Phase 5 Group 4. Offline certificate inspection already shipped as `cert_inspect`.
-- **Disk forensics:** Sleuth Kit or plaso in a networkless container, following the Volatility pattern.
-- **Keyed engagement ledger:** an HMAC key held outside the workspace so a rewritten ledger is detectable by more than a printed chain head. Needs a decision on where the key lives & how it is backed up.
-- **Custom report templates & signing:** a user-supplied cover logo, brand colours & fonts, a custom section order, & a signed PDF. The four built-in templates (`classic`, `modern`, `midnight`, `mono`) already ship.
-- **Sigma correlation rules & `near`:** `sigma_check` tests legacy `count`, `min`, `max`, `avg`, & `sum` aggregations but not `near` or the newer correlation rule format.
+- **Windows event-log forensics (done, see item 4):** `evtx_hunt` runs Hayabusa over `.evtx` files. A Chainsaw adapter is not built.
+- **Offline network IDS (done, see item 5):** `suricata_pcap` & `zeek_pcap` run the engines over a pcap in the sandbox with no network & no operator scripts. They extend `pcap_inspect` & `tshark_inspect`.
+- **Supply chain & IaC:** `osv_scan` & `checkov_scan` are built (Terraform plan JSON goes through `checkov_scan framework=terraform_plan`). Still open: `grype`/`syft` only if a gap shows against `osv_scan` & `trivy_scan`, & a reachability layer (which vulnerable function the code calls) that is off by design today.
+- **Real-binary image (done):** `scripts/realbin/Containerfile` now pins `osv-scanner` 2.7.1, Hayabusa 4.5.2 & a public sample log by SHA-256, Checkov 3.4.15 in its own venv, & Suricata from apt.
+  - Each hash was checked against the publisher's own (the osv-scanner checksum file, the GitHub release digest for Hayabusa); the sample log is pinned to a commit of its repository.
+  - Hayabusa, Suricata, osv-scanner, Checkov & the OpenSSL TLS test all passed inside the built image under the real bwrap sandbox.
+  - Not pinned: Zeek 9.0.2, because it is not in Debian. `TestRealBinZeek` skips in the image & was last run by hand against the `zeek/zeek` image.
+- **Cloud posture, read-only (done, see item 7):** `prowler_scan` (AWS) & `iam_policy_check`. Not built: ScoutSuite, & Azure, GCP or Kubernetes through Prowler.
+- **Live network diagnostics (done, see item 8; extended 2026-12-16):** `net_probe` covers TLS handshakes, DNS & DNSSEC records, TCP-connect timing, `delv` DNSSEC chain validation, fresh-approved AXFR attempts, and RPKI/BGP lookups against RIPE Stat with fresh acknowledgement.
+  - `check=icmp|traceroute|mtr` run installed binaries under the OS sandbox on the host network only after `sift-code netprobe network on`; only resolved/approved addresses are passed. Offline certificate inspection is `cert_inspect`.
+  - The in-process probes (`tls`, `dns`, `tcp_ping`, `rpki`, `bgp`) still run outside the OS sandbox; scope & the pinned resolved address are their network limits.
+  - External binaries (`icmp`, `traceroute`, `mtr`, `dnssec`/`delv`, `axfr`/`dig`) run under the sandbox and fixed argv.
+  - Loopback, link-local and cloud metadata targets work when explicitly scoped by the user or approved on the approval card; only unspecified and multicast addresses stay refused. The egress proxy admits those local destinations only for explicitly authorized active-scanner targets.
+  - RPKI/BGP query RIPE Stat, so they require a fresh approval even for an in-scope prefix.
+  - DNS was checked against systemd-resolved & public resolvers, and the extended checks against a Cloudflare quick-tunnel host & 1.1.1.0/24 on 2026-12-16.
+- **Disk forensics (done, see item 9):** `disk_inspect` runs a fixed allow-list of Sleuth Kit commands, & `plaso_timeline` runs `log2timeline` then `psort`, both in one `[sift.disk]` container host that follows the Volatility pattern.
+  - Images: the Sleuth Kit image is built by `sift-code disk pull` from an embedded recipe (Debian base by digest, Sleuth Kit 4.12.1 from a dated archive snapshot). plaso is `log2timeline/plaso` 20261027, pulled by digest.
+  - Isolation, each verified inside a real container: no network device but loopback, evidence & root file system unwritable, the process running as the host user. Neither tool takes approval, as with `volatility_inspect`.
+  - Checked with real ext4 & FAT images: partition table, file listing, a deleted FAT file read back with `icat`, a 0600 evidence file, & plaso timelines with and without a time window.
+  - Limits: single-file images only (raw, or one-segment E01, VMDK or VHD); no multi-segment E01, LVM or encrypted volumes. plaso is slow on large images, defaults to `filestat`, & skips Volume Shadow Copies unless asked.
+  - Not built: `tsk_recover` & `mactime` (the first writes files), `ifind`, `ffind` & `ils`, & a plaso hashing or analysis-plugin pass. `disk_inspect` cannot yet cross-check a file against the timeline.
+  - The Sleuth Kit build needs `snapshot.debian.org` to be reachable, once. Rootless Docker still needs a world-readable image: it maps uids like rootless podman, & `--userns keep-id` does not exist there.
+  - Budget: `builtin:operator` was 18,846 tokens after item 9 (the two tools cost about 975). The ceiling was raised from 20,000 to 25,000 on 2026-12-16, by decision, to leave about 6,150 tokens for the tools still to come.
+  - Cost of that headroom if fully used: about 6,150 more cached tokens a turn, roughly $0.002 (flash) to $0.014 (v4-pro) per 100 turns. The real cost is context & tool-selection quality, so add a tool only when it needs the room.
+- **Keyed engagement ledger (done, see item 10):** HMAC key in the state directory, a witness record of what the host last wrote, & `engagement key` commands. Windows has no sandbox deny-read, so the state directory is protected there by file permissions only.
+- **Custom report templates & signing (done, see item 11):** brand colour, font, a PNG or JPEG logo, & chapter order are user-only settings applied over any built-in template. `engagement sign` writes a detached Ed25519 signature that the reader checks with `engagement verify-report`.
+  - Not built: a signature embedded in the PDF or Word file (PAdES or CMS needs X.509 handling the standard library lacks), SVG logos, & a font choice in PDF output, which uses its embedded fonts.
+  - The signing key sits beside the ledger key, so on Windows file permissions alone protect it.
+  - `engagement key status` now reports whether the report signing key exists (2026-12-16).
+- **Sigma correlation depth:** nested correlations, `value_median` & `value_percentile`, & `action: repeat` are not tested; the `near` reading (events on either side inside the timeframe) is this tool's, since Sigma no longer defines it.
+
+---
+
+## Post-v1.0.0 additions
+
+- `binary_triage` now reports whole-file entropy, known packer signatures, x86/x86-64 RET-terminated ROP candidate windows with file offsets, and WebAssembly magic.
+- `jwt_inspect` (`sec-triage`, `web-pentest`, `operator`) decodes JWTs offline, flags alg=none, key headers, suspicious kid, and expiry anomalies, and verifies an HS256/384/512 HMAC when a secret is supplied.
+- `/finding-methodology` embeds evidence-discipline guidance adapted from Decepticon (counterevidence, confidence calibration, severity anchors, attack chaining, fix verification).
+- `/web-vuln-review` & `/llm-redteam` add manual, read-only source-review & AI/LLM red-team playbooks adapted from Decepticon's analyst & LLM red-team taxonomies, routed through existing tools; `/ctf` hands web challenges to `/web-vuln-review`.
+- `secret_scan` names AI provider tokens (OpenAI project, Anthropic, Hugging Face, Groq, xAI, Perplexity, Replicate) before the generic API-key rule.
+- `/ad-review`, `/cloud-posture-review`, & `/firmware-iot-review` add manual read-only playbooks adapted from Decepticon's AD, cloud, & IoT lanes, using existing tools & naming coverage limits (`prowler_scan` is AWS-only; no exploit payloads or live device actions).
+- The active web tools share one HTTP request-file parser & output redactor, & the managed containers share one name/label/resource-constraint helper set.
+- Auto compaction (`[agent] compact_mode = "auto"`, or `compact-ratio auto`) estimates a long session from host-side token growth/context without a model prompt.
+  - At 70% of the window it folds early when the turn has tool work, multiple user turns, a prior fold, or growth crossing the base threshold.
+  - It stays opt-in; permission-mode auto enables it for the executor, while YOLO and other modes require the setting. The CLI guidance recommends 50% for further savings when earlier context loss is acceptable.
+- `interactive_session` runs allowlisted interactive consoles (msfconsole, gdb, radare2, nc, ssh, sqlmap, python, shells) in a native PTY under the bash sandbox & session job manager, with `/interactive-session` guidance; no tmux dependency.
+- `ghidra_inspect` runs headless Ghidra (`analyzeHeadless`) offline under the OS sandbox in a fresh temporary project for overview/functions/decompile/xrefs, with `/ghidra` guidance; doctor reports Ghidra detection.
 
 ---
 

@@ -8,6 +8,11 @@ import (
 const LiveBindingVersion = 2
 const LiveResources = "live"
 
+// SelectsTools reports whether the composition names its own tools instead of inheriting the session's.
+func (b *Binding) SelectsTools() bool {
+	return b != nil && b.Version.Definition.Tools.Mode == Select
+}
+
 func (b *Binding) Live() bool {
 	return b != nil && b.FormatVersion == LiveBindingVersion && b.ResourceMode == LiveResources
 }

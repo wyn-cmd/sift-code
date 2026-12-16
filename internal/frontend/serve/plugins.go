@@ -16,6 +16,7 @@ import (
 	"reasonix/internal/ext/pluginpkg"
 	"reasonix/internal/ext/skill"
 	"reasonix/internal/ext/theme"
+	"reasonix/internal/tools/sift"
 )
 
 // A package's capabilities are assembled at boot, so every write here ends
@@ -346,11 +347,15 @@ func (s *Server) answerInstallSource(ctx context.Context, w http.ResponseWriter,
 		saveFailed(w, http.StatusInternalServerError, "install.request_unreadable", err)
 		return
 	}
+	root := s.ctl().WorkspaceRoot()
 	tool := installsource.NewTool(installsource.Options{
-		ProjectRoot: s.ctl().WorkspaceRoot(),
+		ProjectRoot: root,
 		// Uninstall drops the package's MCP servers out of the live session
 		// too; without this they keep answering until something rebuilds.
 		OnDisconnect: s.ctl().DisconnectMCPServer,
+		Audit: func(ctx context.Context, ev installsource.AuditEvent) {
+			_ = sift.AppendLedgerEvent(root, sift.PackageChangeEntry(ctx, ev.Action, ev.Name, ev.Version, ev.Source, ev.Digest, ev.Outcome, ev.Detail))
+		},
 	})
 	out, err := tool.Execute(ctx, raw)
 	if err != nil {

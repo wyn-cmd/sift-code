@@ -21,18 +21,43 @@ const (
 	spawnReadToolRef = "read_subagent_result"
 )
 
-type Spawner struct{ runner *Runner }
+type Spawner struct {
+	runner *Runner
+	// sessionTools says a child gets the composition's tools rather than the three a plain session lends.
+	sessionTools bool
+}
 
 func NewSpawner(runner *Runner) *Spawner { return &Spawner{runner: runner} }
 
-func (*Spawner) Name() string { return SpawnToolName }
-
-func (*Spawner) Description() string {
-	return "Run independent tasks in parallel, each in its own fresh session that does not see this conversation. A sub-agent has three tools: read_file, write_file and bash. In plan mode it can only read. Give each task a short title and a self-contained task. Every sub-agent's full answer is archived; you get back its title, a reference, and the opening of its answer. When an answer is cut off, read the rest with " + spawnReadToolRef + " using the reference. Each result also lists the files the sub-agent read and wrote, so you can open the exact ones yourself. Do not delegate reading a file you are about to edit: read it yourself. Use sub-agents for broad searches, for questions that need only a conclusion, and for independent work that can run in parallel. Sub-agents cannot start sub-agents."
+// WithSessionTools words the tool for a composition whose sub-agents use its own tools.
+func (s *Spawner) WithSessionTools() *Spawner {
+	s.sessionTools = true
+	return s
 }
 
-func (*Spawner) Schema() json.RawMessage {
-	return json.RawMessage(`{
+func (*Spawner) Name() string { return SpawnToolName }
+
+const (
+	spawnPlainTools   = "A sub-agent has three tools: read_file, write_file and bash."
+	spawnSessionTools = "A sub-agent has this session's tools, except those that start sub-agents or manage the session."
+	spawnPlainNarrow  = "any of read_file, write_file, bash."
+	spawnSessionNarr  = "any tool name this session has."
+)
+
+func (s *Spawner) Description() string {
+	return s.wording("Run independent tasks in parallel, each in its own fresh session that does not see this conversation. A sub-agent has three tools: read_file, write_file and bash. In plan mode it can only read. Give each task a short title and a self-contained task. Every sub-agent's full answer is archived; you get back its title, a reference, and the opening of its answer. When an answer is cut off, read the rest with " + spawnReadToolRef + " using the reference. Each result also lists the files the sub-agent read and wrote, so you can open the exact ones yourself. Do not delegate reading a file you are about to edit: read it yourself. Use sub-agents for broad searches, for questions that need only a conclusion, and for independent work that can run in parallel. Sub-agents cannot start sub-agents.")
+}
+
+func (s *Spawner) wording(text string) string {
+	if s != nil && s.sessionTools {
+		text = strings.Replace(text, spawnPlainTools, spawnSessionTools, 1)
+		text = strings.Replace(text, spawnPlainNarrow, spawnSessionNarr, 1)
+	}
+	return text
+}
+
+func (s *Spawner) Schema() json.RawMessage {
+	return json.RawMessage(s.wording(`{
 "type":"object",
 "properties":{
   "tasks":{
@@ -54,7 +79,7 @@ func (*Spawner) Schema() json.RawMessage {
 },
 "required":["tasks"],
 "additionalProperties":false
-}`)
+}`))
 }
 
 func (*Spawner) ReadOnly() bool { return false }

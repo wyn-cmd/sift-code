@@ -3,9 +3,7 @@ package sift
 import (
 	"bytes"
 	"context"
-	"crypto/rand"
 	_ "embed"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -18,8 +16,6 @@ import (
 	"strconv"
 	"strings"
 	"time"
-
-	"reasonix/internal/base/proc"
 )
 
 //go:embed volatility.Containerfile
@@ -45,7 +41,6 @@ var (
 const (
 	// VolatilityDefaultImage is used when [sift.volatility] image is unset; pull builds it from volatilityRecipe.
 	VolatilityDefaultImage = "localhost/sift-code-volatility3:2.28.2"
-	volatilityLabelKey     = "io.sift-code.managed"
 	volatilityLabelValue   = "volatility"
 	volatilityNamePrefix   = "sift-code-vol-"
 	volatilityDefaultRows  = 200
@@ -56,8 +51,7 @@ const (
 )
 
 var (
-	volatilityCPUsRe = regexp.MustCompile(`^[0-9]+(\.[0-9]+)?$`)
-	volatilityKeyRe  = regexp.MustCompile(`^[A-Za-z0-9_\\.\-\s/]+$`)
+	volatilityKeyRe = regexp.MustCompile(`^[A-Za-z0-9_\\.\-\s/]+$`)
 )
 
 // VolatilityEndpoint holds the user-only [sift.volatility] runtime and resource limits.
@@ -156,14 +150,8 @@ func newVolatilityHost(root string, ep VolatilityEndpoint) *volatilityHost {
 		lookPath: exec.LookPath,
 		run:      runVolatilityContainer,
 		inspect:  runContainerCLI,
-		nextName: newVolatilityContainerName,
+		nextName: func() string { return managedContainerName(volatilityNamePrefix) },
 	}
-}
-
-func newVolatilityContainerName() string {
-	var b [6]byte
-	_, _ = rand.Read(b[:])
-	return volatilityNamePrefix + hex.EncodeToString(b[:])
 }
 
 func (h *volatilityHost) normalized() VolatilityEndpoint {
@@ -195,10 +183,10 @@ func (h *volatilityHost) validate() (VolatilityEndpoint, error) {
 	if strings.HasPrefix(ep.Image, "-") || strings.ContainsAny(ep.Image, " \t\r\n") {
 		return ep, fmt.Errorf("%w: image %q", ErrVolatilityConfig, ep.Image)
 	}
-	if !batfishMemory.MatchString(ep.Memory) {
+	if !containerMemoryRe.MatchString(ep.Memory) {
 		return ep, fmt.Errorf("%w: memory %q (use a size such as 4g)", ErrVolatilityConfig, ep.Memory)
 	}
-	if !volatilityCPUsRe.MatchString(ep.CPUs) {
+	if !containerCPUsRe.MatchString(ep.CPUs) {
 		return ep, fmt.Errorf("%w: cpus %q (use a number such as 2 or 1.5)", ErrVolatilityConfig, ep.CPUs)
 	}
 	if n, err := strconv.ParseFloat(ep.CPUs, 64); err != nil || n < 0.25 || n > 64 {
@@ -217,45 +205,11 @@ func (h *volatilityHost) validate() (VolatilityEndpoint, error) {
 }
 
 func (h *volatilityHost) runtime(ep VolatilityEndpoint) (name, path string, err error) {
-	candidates := []string{"podman", "docker"}
-	if ep.Runtime != "" {
-		candidates = []string{ep.Runtime}
-	}
-	for _, c := range candidates {
-		if p, lookErr := h.lookPath(c); lookErr == nil {
-			return c, p, nil
-		}
-	}
-	return "", "", ErrVolatilityNoRuntime
+	return findContainerRuntime(h.lookPath, ep.Runtime, ErrVolatilityNoRuntime)
 }
 
 func (h *volatilityHost) resolveImageFile(rel string) (string, error) {
-	if strings.TrimSpace(rel) == "" {
-		return "", fmt.Errorf("%w: image path is required", ErrVolatilityImageFile)
-	}
-	abs, ok := resolveConfinedPath(h.root, rel)
-	if !ok {
-		return "", fmt.Errorf("%q: %w", rel, ErrPathOutsideWorkspace)
-	}
-	rootReal, err := filepath.EvalSymlinks(h.root)
-	if err != nil {
-		rootReal = h.root
-	}
-	realPath, err := filepath.EvalSymlinks(abs)
-	if err != nil {
-		return "", fmt.Errorf("%q: %w", rel, ErrVolatilityImageFile)
-	}
-	if _, ok := resolveConfinedPath(rootReal, realPath); !ok {
-		return "", fmt.Errorf("%q: %w", rel, ErrPathOutsideWorkspace)
-	}
-	if strings.ContainsAny(realPath, ",\r\n") {
-		return "", fmt.Errorf("%q: %w (path cannot contain commas or newlines)", rel, ErrVolatilityImageFile)
-	}
-	info, err := os.Stat(realPath)
-	if err != nil || !info.Mode().IsRegular() || info.Size() == 0 {
-		return "", fmt.Errorf("%q: %w", rel, ErrVolatilityImageFile)
-	}
-	return realPath, nil
+	return resolveEvidenceFile(h.root, rel, ErrVolatilityImageFile)
 }
 
 func validateVolatilityPlugin(plugin string, pid int, key string) (string, []string, error) {
@@ -305,7 +259,7 @@ func (h *volatilityHost) runArgs(ep VolatilityEndpoint, containerName, imageFile
 		"--security-opt", "no-new-privileges",
 		// SELinux denies an unlabelled bind mount, & relabelling would rewrite the evidence's xattrs.
 		"--security-opt", "label=disable",
-		"--label", volatilityLabelKey + "=" + volatilityLabelValue,
+		"--label", managedContainerLabelKey + "=" + volatilityLabelValue,
 		"--mount", "type=bind,src=" + imageFile + ",dst=/evidence/image,readonly",
 	}
 	if ep.SymbolsDir != "" {
@@ -321,7 +275,7 @@ func (h *volatilityHost) runArgs(ep VolatilityEndpoint, containerName, imageFile
 }
 
 func (h *volatilityHost) managed(ctx context.Context, bin string) ([]string, error) {
-	out, err := h.inspect(ctx, bin, "ps", "--all", "--quiet", "--filter", "label="+volatilityLabelKey+"="+volatilityLabelValue)
+	out, err := h.inspect(ctx, bin, "ps", "--all", "--quiet", "--filter", "label="+managedContainerLabelKey+"="+volatilityLabelValue)
 	if err != nil {
 		return nil, fmt.Errorf("listing volatility containers: %w", err)
 	}
@@ -396,54 +350,15 @@ func PullVolatility(ctx context.Context, ep VolatilityEndpoint, stdout, stderr i
 	if err != nil {
 		return "", err
 	}
-	args := []string{"pull", valid.Image}
+	var recipe []byte
 	if valid.Image == VolatilityDefaultImage {
-		dir, err := os.MkdirTemp("", "sift-volatility-build-")
-		if err != nil {
-			return valid.Image, err
-		}
-		defer os.RemoveAll(dir)
-		recipe := filepath.Join(dir, "Containerfile")
-		if err := os.WriteFile(recipe, volatilityRecipe, 0o644); err != nil {
-			return valid.Image, err
-		}
-		args = []string{"build", "-t", valid.Image, "-f", recipe, dir}
+		recipe = volatilityRecipe
 	}
-	cmd := exec.CommandContext(ctx, path, args...)
-	proc.HideWindow(cmd)
-	cmd.Stdout, cmd.Stderr = stdout, stderr
-	if err := cmd.Run(); err != nil {
-		return valid.Image, err
-	}
-	return valid.Image, nil
+	return valid.Image, buildOrPullImage(ctx, path, valid.Image, recipe, stdout, stderr)
 }
 
 func runVolatilityContainer(ctx context.Context, bin string, args []string, timeout time.Duration) (scannerResult, error) {
-	runCtx, cancel := context.WithTimeout(ctx, timeout)
-	defer cancel()
-	cmd := exec.CommandContext(runCtx, bin, args...)
-	proc.HideWindow(cmd)
-	stdout := &capBuffer{max: scannerMaxStdout}
-	stderr := &capBuffer{max: scannerMaxStderr}
-	cmd.Stdout, cmd.Stderr = stdout, stderr
-	runErr := cmd.Run()
-	if errors.Is(runCtx.Err(), context.DeadlineExceeded) {
-		return scannerResult{}, fmt.Errorf("%s: %w after %s", bin, ErrVolatilityTimeout, timeout)
-	}
-	res := scannerResult{
-		stdout:    stdout.buf.Bytes(),
-		stderr:    strings.TrimSpace(stderr.buf.String()),
-		truncated: stdout.cut,
-	}
-	var exitErr *exec.ExitError
-	switch {
-	case runErr == nil:
-	case errors.As(runErr, &exitErr):
-		res.exitCode = exitErr.ExitCode()
-	default:
-		return scannerResult{}, fmt.Errorf("%s: %w", bin, runErr)
-	}
-	return res, nil
+	return runContainer(ctx, bin, args, timeout, ErrVolatilityTimeout)
 }
 
 // parseVolatilityJSON parses Volatility 3 -r json output, flattening __children
@@ -653,7 +568,7 @@ func (t *volatilityInspectTool) Execute(ctx context.Context, raw json.RawMessage
 	}
 
 	name := t.host.nextName()
-	args := t.host.runArgs(ep, name, imageFile, plugin, pluginArgs)
+	args := withContainerUser(bin, t.host.runArgs(ep, name, imageFile, plugin, pluginArgs))
 	res, err := t.host.run(ctx, bin, args, timeout)
 	if err != nil {
 		if errors.Is(err, ErrVolatilityTimeout) || ctx.Err() != nil {

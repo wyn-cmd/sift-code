@@ -23,11 +23,11 @@ Current areas:
 
 | Area | Paths | Primary | Backup |
 | --- | --- | --- | --- |
-| Kernel, Studio shell, tooling, standing instructions | `*` | @esengine | @SivanCola |
-| User guides & references | `docs/`, `sdk/`, `README*`, `SECURITY.md` | @SivanCola | @esengine |
-| Studio contracts & processes | `docs/STUDIO_*.md`, `docs/DOCS_STANDARD.md`, `docs/*_CONTRACT.md`, `docs/TOOL_APPROVAL_MODES.md`, `docs/CAPABILITY_DIAGNOSTICS.md`, `docs/CHECKPOINTS.md`, `docs/EXTENSION_*.md`, `docs/SUBAGENT_*.md`, `docs/SESSION_MEMORY_RETRIEVAL.md` | @esengine | @SivanCola |
-| Moving between release lines | `docs/MIGRATING.md` | @esengine | @SivanCola |
-| Kernel design proposals | `docs/design/` | @esengine | @SivanCola |
+| Kernel, Studio shell, tooling, standing instructions | `*` | @esengine | @wyn-cmd |
+| User guides & references | `docs/`, `sdk/`, `README*`, `SECURITY.md` | @wyn-cmd | @esengine |
+| Studio contracts & processes | `docs/STUDIO_*.md`, `docs/DOCS_STANDARD.md`, `docs/*_CONTRACT.md`, `docs/TOOL_APPROVAL_MODES.md`, `docs/CAPABILITY_DIAGNOSTICS.md`, `docs/CHECKPOINTS.md`, `docs/EXTENSION_*.md`, `docs/SUBAGENT_*.md`, `docs/SESSION_MEMORY_RETRIEVAL.md` | @esengine | @wyn-cmd |
+| Moving between release lines | `docs/MIGRATING.md` | @esengine | @wyn-cmd |
+| Kernel design proposals | `docs/design/` | @esengine | @wyn-cmd |
 
 ## 2. Document classes
 

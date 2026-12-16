@@ -100,9 +100,12 @@ func ApplyIsolation(spec *plugin.Spec, workspaceRoot string, opts Options) {
 		return
 	}
 	ApplySessionPackageRoot(spec, opts.SessionPackageRoots)
-	// Authorized user MCP defaults to trusted host process mode. Confined mode
-	// is opt-in for internal managed deployments/tests and is never selected by
-	// ordinary install paths.
+	// Plugin-package MCP servers run confined under the same OS sandbox spec
+	// as the sift tool adapters. Other authorized user servers keep the trusted
+	// host process mode so local app integrations keep working.
+	if strings.TrimSpace(spec.Package) != "" || spec.ConfigSource == string(config.MCPSourcePluginPackage) {
+		spec.ProcessMode = plugin.MCPProcessConfined
+	}
 	if spec.ProcessMode == "" {
 		spec.ProcessMode = plugin.MCPProcessHost
 	}

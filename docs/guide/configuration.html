@@ -72,6 +72,7 @@
             <li><a href="./tools-active.html">Active tools</a></li>
             <li><a href="./engagement.html">Engagement &amp; reporting</a></li>
             <li><a href="./skills.html">Skills</a></li>
+            <li><a href="./plugins.html">Plugins &amp; extensions</a></li>
             <li><a href="./cli.html">CLI & commands</a></li>
           </ul>
         </div>
@@ -79,6 +80,8 @@
           <h4>Guides</h4>
           <ul>
             <li><a href="./workflows.html">Workflows</a></li>
+            <li><a href="./goals.html">Goals &amp; task contracts</a></li>
+            <li><a href="./scheduling.html">Scheduled runs</a></li>
             <li><a href="./safety.html">Safety model</a></li>
             <li><a href="./configuration.html" aria-current="page">Configuration</a></li>
           </ul>
@@ -150,9 +153,27 @@ call_timeout_seconds = 600</code></pre></div>
   <li>Checkpoints are stored with the session &amp; survive restarts &amp; resumes.</li>
 </ul>
 
+<h2 id="context-compaction">Context &amp; compaction<a class="anchor" href="#context-compaction" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>The context window decides when a long session folds earlier messages out of view. <code>context_window</code> sets the model's budget; <code>0</code> turns automatic compaction off. <code>compact_ratio</code> is the share of that window at which a fold fires. <code>0.90</code> (90%) remains the built-in default for legacy compatibility, but <strong>50% &amp; 70% are recommended</strong>: 50% saves the most on long sessions, &amp; 70% balances context retention with savings.</p>
+<div class="code-block"><span class="code-label">config.toml</span><button class="code-copy" type="button">COPY</button><pre><code>[agent]
+compact_ratio = 0.90            # legacy default; 0.70 balanced; 0.50 recommended for saving
+# compact_mode = &quot;auto&quot;         # estimate an early fold at 70% for long sessions</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>Setting</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>context_window</code></td><td>Token budget for the model; <code>0</code> disables automatic compaction.</td></tr>
+<tr><td><code>compact_ratio</code></td><td>Fraction of the window (greater than 0 &amp; less than 1) at which a fold fires. The CLI accepts a percentage from 1 to 99.</td></tr>
+<tr><td><code>compact_mode</code></td><td><code>fixed</code> (default) or <code>auto</code>. Auto estimates a long session from host-side growth without a model prompt &amp; folds early at 70% when the turn has tool work, multiple user turns, a prior fold, or growth about to cross the base threshold. Permission-mode <code>auto</code> enables it for the executor; other modes need this setting or <code>compact-ratio auto</code>.</td></tr>
+</tbody></table></div>
+<div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code config compact-ratio              # show the effective percentage &amp; its source
+sift-code config compact-ratio 70           # set the user-wide default to a balanced ratio
+sift-code config compact-ratio --local 50   # override in ./reasonix.toml
+sift-code config compact-ratio auto         # enable the early-fold estimator</code></pre></div>
+<p>Changes apply to new sessions; a running session keeps the threshold it loaded at startup. Inside the TUI, <code>/context</code> shows usage &amp; thresholds, &amp; <code>/compact</code> asks for a fold now.</p>
+<p><strong>Why 50% &amp; 70% are efficient now.</strong> A fold archives the removed span verbatim to <code>fold-&lt;hash&gt;.md</code> beside the transcript, writes one line per fold to <code>archive-index.md</code>, &amp; leaves a short pointer with direct links to the index &amp; previous archive. The model can reach any older fold in two lookups instead of walking one pointer per fold, so earlier folds no longer carry a growing retrieval cost. Once a fold is installed, the host also appends a derived <strong>Host progress record</strong> at the request tail with the original user goal, the latest user request, the task list, workspace-relative changed files (with basenames preserved when clipped), passed checks, &amp; open failed checks. The record is small, bounded, &amp; authoritative, so the next turn can recover state from it before consulting the archive. The canonical transcript stays whole for resume &amp; rewind.</p>
+<p>90% remains the compatibility default for existing configs &amp; short sessions that never fold; for long working sessions, prefer <code>50%</code> or <code>70%</code> (or <code>compact-ratio auto</code>, which folds at 70% when a long session is estimated to pass 90%, i.e. 900K on a 1M window).</p>
+
 <h2 id="sift-settings">sift settings<a class="anchor" href="#sift-settings" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>All <code>[sift.*]</code> keys are read only from your user <code>config.toml</code>. They are listed with their defaults on the <a href="./tools-live.html#settings">live-system</a> &amp; <a href="./tools-active.html#settings">active tools</a> pages. Most are written for you by <code>sift-code intel update</code>, <code>nornir setup</code>, &amp; the <code>scope</code> subcommands.</p>
-<p>The active tools add two more groups of user-only settings: <code>[sift.nmap]</code> (<code>scope</code>, <code>rate_limit</code>, <code>host_network</code>), covered on the <a href="./tools-active.html#port-scanning">Active tools</a> page, &amp; <code>[sift.engagement]</code> (engagement details, <code>self_owned</code>, the shared <code>scope</code> list, testing window, & <code>report_template</code>), covered on <a href="./engagement.html#engagement-settings">Engagement &amp; reporting</a>. Both can be set only in your user configuration.</p>
+<p>The active tools add more groups of user-only settings: <code>[sift.nmap]</code> (<code>scope</code>, <code>rate_limit</code>, <code>host_network</code>), <code>[sift.sqli]</code> (<code>scope</code>, <code>rate_limit</code>), <code>[sift.zap]</code> (<code>scope</code>, <code>rate_limit</code>, <code>runtime</code>, <code>memory</code>), <code>[sift.netprobe]</code> (<code>scope</code>, <code>rate_limit</code>, <code>resolver</code>, <code>host_network</code>) &amp; <code>[sift.cloud]</code> (<code>scope</code> of AWS account ids, <code>runtime</code>, <code>image</code>, <code>memory</code>, <code>cpus</code>, <code>region</code>, &amp; three credential variable names), covered on the <a href="./tools-active.html#settings">Active tools</a> page, &amp; <code>[sift.engagement]</code> (engagement details, <code>self_owned</code>, the shared <code>scope</code> list, <code>max_per_target</code>, testing window, <code>report_template</code>, &amp; the report branding keys <code>report_colour</code>, <code>report_font</code>, <code>report_logo</code>, <code>report_sections</code>), covered on <a href="./engagement.html#engagement-settings">Engagement &amp; reporting</a>. All of these can be set only in your user configuration.</p>
 
       </article>
       <nav class="guide-pager" aria-label="Previous / Next">
@@ -171,7 +192,8 @@ call_timeout_seconds = 600</code></pre></div>
           <li><a class="toc-h2" href="#instructions-memory">Standing instructions &amp; memory</a></li>
           <li><a class="toc-h2" href="#hooks">Hooks</a></li>
           <li><a class="toc-h2" href="#checkpoints">Checkpoints &amp; rewind</a></li>
-          <li><a class="toc-h2" href="#sift-settings">sift settings</a></li>
+                    <li><a class="toc-h2" href="#context-compaction">Context &amp; compaction</a></li>
+<li><a class="toc-h2" href="#sift-settings">sift settings</a></li>
         </ul>
     </aside>
   </div>

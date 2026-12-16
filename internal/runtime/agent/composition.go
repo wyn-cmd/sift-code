@@ -21,6 +21,21 @@ func (a *Agent) compositionContext(ctx context.Context) context.Context {
 	return ctx
 }
 
+// CompositionChildTools is what a sub-agent starts with under a composition that names its own
+// tools: those tools & no more, since restrictChildComposition still bounds the child. It is nil
+// when the composition inherits the session's tools.
+func CompositionChildTools(ctx context.Context) []string {
+	b, _ := ctx.Value(compositionContextKey{}).(*agentcomposition.Binding)
+	if !b.SelectsTools() {
+		return nil
+	}
+	ids := make([]string, 0, len(b.Resolved.Tools.Members))
+	for _, m := range b.Resolved.Tools.Members {
+		ids = append(ids, m.ID)
+	}
+	return ids
+}
+
 func restrictChildComposition(ctx context.Context, reg *tool.Registry) {
 	b, _ := ctx.Value(compositionContextKey{}).(*agentcomposition.Binding)
 	if b == nil || reg == nil {

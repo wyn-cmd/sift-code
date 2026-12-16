@@ -124,28 +124,49 @@ Pick a mode with `--agent-composition <id>` at launch, or from the `/agent` menu
 |---|---|---|
 | `builtin:sec-triage` | Code, config, log, & incident-artifact triage | No |
 | `builtin:net-diag` | Network diagnostics, packet captures, & pre-change modelling | Reads only |
-| `builtin:sec-active` | Authorised web scanning with Nuclei | Yes, approval-gated |
+| `builtin:sec-active` | Authorised web, port, & SQL-injection testing, plus TLS, DNS, & reachability probes | Yes, approval-gated |
+| `builtin:web-pentest` | OWASP Top 10 & ASVS testing of one web application, with a coverage report | Yes, approval-gated |
 | `builtin:net-change` | Device configuration changes through Nornir & NAPALM | Yes, approval-gated |
+
+`builtin:operator`, started with `sift-code --self-owned`, puts all of these tools & the file-editing tools in one session. It is for systems you own or are authorised to test, & it keeps no edit-tool restriction.
 
 ### Tools
 
 - **Built-in triage:** `secret_scan`, `log_triage`, `config_audit`, `net_calc`, `net_config_lint`, & `pcap_inspect`.
 - **Scanners you install,** each run inside the same OS sandbox as the shell tool:
-  - Semgrep (`semgrep_scan`), Trivy (`trivy_scan`), Gitleaks (`gitleaks_scan`, including git history), osquery (`osquery_query`), & kube-bench (`kube_bench`).
+  - Semgrep (`semgrep_scan`), Trivy (`trivy_scan`), OSV-Scanner (`osv_scan`), Checkov (`checkov_scan`), Hayabusa (`evtx_hunt`), Suricata (`suricata_pcap`), Zeek (`zeek_pcap`), Gitleaks (`gitleaks_scan`, including git history), osquery (`osquery_query`), & kube-bench (`kube_bench`).
   - YARA or YARA-X (`yara_scan`, `engine: auto | yara | yara-x`).
   - tshark (`tshark_inspect`), which never loads your personal Wireshark Lua plugins or profiles.
   - `sift_tool`, the bridge to companion `wyn-cmd` CLIs.
-- **Detection & intelligence:** `sigma_check` validates Sigma rules & tests them against sample logs; `ioc_extract` pulls defanged indicators out of reports & logs. Run `sift-code intel update` once to cache the CISA KEV catalogue & EPSS scores, & `trivy_scan` will list known-exploited vulnerabilities first.
-- **Static binary analysis:** `binary_triage` parses an ELF, Windows PE, or Mach-O binary natively, never running it, & reports its architecture, mitigations, memory-unsafe imports, sections, strings, & the vulnerability classes its structure suggests. Read-only RE triage for CTF rev/pwn, firmware, & malware.
-- **Crypto & forensics helpers:** `crypto_decode` decodes common encodings, brute-forces Caesar & single-byte XOR, & reports entropy & likely hash types. `file_carve` maps embedded files, finds data appended after a container ends, & hexdumps a region. Both are offline & read-only.
+  - `web_crawl` crawls one web application & runs an OWASP-style baseline audit. Manage it with `sift-code zap status` & `sift-code zap scope add|list|remove`.
+    - It uses ZAP from `PATH`, or a pinned ZAP container you approve.
+    - Without either, a built-in crawler runs, which only audits headers & cookie flags.
+- **Ghidra reverse engineering:** `ghidra_inspect` runs headless Ghidra (`analyzeHeadless`) offline in a temporary project for an overview, function list, decompiled C, & cross-references on a workspace binary. Set `GHIDRA_INSTALL_DIR` or put `analyzeHeadless` on `PATH`; see `/ghidra`.
+- **Interactive sessions:** `interactive_session` drives Metasploit's `msfconsole`, `gdb`, `radare2`, `nc`, `ssh`, `sqlmap`, `python`, or a shell in a real pseudo-terminal under the same OS sandbox as bash, across turns; no `tmux` is required. See `/interactive-session`.
+- **Static binary analysis:** `binary_triage` parses an ELF, Windows PE, or Mach-O binary natively, never running it, & reports its architecture, mitigations, memory-unsafe imports, sections, strings, & the vulnerability classes its structure suggests.
+  - Also reports whole-file entropy, known packer signatures (UPX, ASPack, VMProtect, & others), x86/x86-64 ROP gadget candidates, & WebAssembly magic. Read-only RE triage for CTF rev/pwn, firmware, & malware.
+- **Crypto & forensics helpers:** `crypto_decode` decodes common encodings, brute-forces Caesar & single-byte XOR, & reports entropy & likely hash types.
+  - `jwt_inspect` decodes a JWT's header & claims offline, flags alg=none, key headers, suspicious kid, & expiry anomalies, & checks an HMAC secret when given.
+  - `file_carve` maps embedded files, finds data appended after a container ends, & hexdumps a region. All three are offline & read-only.
 - **Memory forensics:** `volatility_inspect` runs an allow-list of read-only Volatility 3 plugins inside an isolated, networkless container with a read-only image mount & CPU/memory limits.
   - Run `sift-code volatility pull` once: it builds a pinned local image (Volatility 3 2.28.2, base image & wheels pinned by hash), so analysis itself never touches the network.
   - Check it with `sift-code volatility status`.
+- **Disk forensics:** `disk_inspect` runs a fixed set of read-only Sleuth Kit commands (`mmls`, `fsstat`, `fls`, `istat`, `icat`) on a disk image, & `plaso_timeline` builds a super-timeline of it with plaso.
+  - Both run in isolated, networkless containers with a read-only image mount & CPU/memory limits. Neither can write to the evidence or recover files to disk.
+  - Run `sift-code disk pull` once: it builds the Sleuth Kit image from a pinned recipe & pulls the plaso image by digest, so analysis itself never touches the network.
+  - Check it with `sift-code disk status`.
 - **Live network state:** SuzieQ (`suzieq_query`), a read-only NetBox MCP preset (`sift-code mcp add --preset netbox`, or press `p` in the TUI's `/mcp` panel), & Batfish (`batfish_query`), whose local container starts only after you approve it.
 - **Certificates:** `cert_inspect` reads X.509 certificates from a PEM bundle or DER file offline & reports expiry, key & signature strength, SANs, & how the bundle chains. It never decodes a private key.
 - **Active scanning:** `nuclei_scan` reaches only targets in your scan scope or ones you approve, runs HTTP templates only, & never runs DoS, fuzz, brute-force, or intrusive templates. Manage it with `sift-code nuclei status`, `sift-code nuclei scope add|list|remove`, & `sift-code nuclei update-templates`.
-  - `nmap_scan` is a TCP connect scan with vetted NSE scripts (`safe`, `default`, `discovery`, `version`) against one approved host. It needs the host network, so it refuses to run until you allow it with `sift-code nmap network on`.
+  - `nmap_scan` is a TCP connect scan against one approved host. On Linux a plain port scan runs sandboxed & confined to the approved addresses; service-version detection & the vetted NSE scripts (`safe`, `default`, `discovery`, `version`) need `sift-code nmap network on`.
   - Manage it with `sift-code nmap status` & `sift-code nmap scope add|list|remove`.
+  - `sqli_check` wraps sqlmap against one approved target: detection by default, with every attack action (dump, SQL query, OS command, file read or write) asking a person again. Manage it with `sift-code sqli status` & `sift-code sqli scope add|list|remove`.
+  - `web_crawl` crawls one web application & runs an OWASP-style baseline audit with ZAP from `PATH` or a pinned container you approve, or a built-in crawler that only audits headers & cookie flags. Manage it with `sift-code zap status` & `sift-code zap scope add|list|remove`.
+  - `net_probe` checks one host's TLS versions & cipher suites, DNS records & DNSSEC, or TCP reachability. Manage it with `sift-code netprobe status`, `sift-code netprobe scope add|list|remove`, & `sift-code netprobe resolver`.
+  - `prowler_scan` audits one AWS account's configuration with Prowler, read-only, in a container whose only route out is a proxy for AWS API domains.
+    - Run `sift-code cloud pull` once (about 3.4 GB), then pre-authorise accounts with `sift-code cloud scope add`.
+    - Export `SIFT_AWS_ACCESS_KEY_ID` & `SIFT_AWS_SECRET_ACCESS_KEY` for an IAM identity with the SecurityAudit & ViewOnlyAccess policies. Root credentials are refused.
+    - It works on Linux & AWS only.
 - **Engagement record & reports:**
   - The host keeps a hash-chained ledger in `.sift/engagement/` of every sift tool call, scan approval, & saved file.
   - `sift-code engagement set|status|note|log|verify` manages the engagement: client, reference, who authorised it, & a testing window. With a window set, active scans outside it are refused.
@@ -164,10 +185,11 @@ Every adapter is tested against fake binaries in CI &, before a release, against
 
 Built-in playbooks you invoke by name:
 
-- **Security triage:** `/sec-audit`, `/incident-triage`, `/mem-forensics`, `/linux-host-triage`, `/web-log-intrusion`, `/container-image-audit`, `/vuln-prioritise`, `/k8s-audit`, & `/detection-rule`.
+- **Security triage:** `/sec-audit`, `/web-vuln-review`, `/llm-redteam`, `/ad-review`, `/cloud-posture-review`, `/firmware-iot-review`, `/incident-triage`, `/mem-forensics`, `/linux-host-triage`, & `/web-log-intrusion`.
+- **More triage:** `/container-image-audit`, `/vuln-prioritise`, `/k8s-audit`, `/detection-rule`, `/finding-methodology`, `/interactive-session`, & `/ghidra`.
 - **CTF & reverse engineering:** `/ctf` routes a challenge to `/ctf-rev`, `/ctf-crypto`, or `/ctf-forensics`. These do static analysis & vulnerability explanation; they do not generate exploits.
 - **Network:** `/net-review`, `/linux-net-diag`, `/pcap-hunt`, `/dns-exfil-hunt`, & `/network-change-review`.
-- **Active:** `/web-scan`.
+- **Active:** `/web-scan`, `/web-pentest`, `/nmap-scan`, & `/pentest-report`.
 
 Reports map findings to MITRE ATT&CK techniques where they fit. See [Skills](./docs/SKILLS.md) for how to add your own.
 
