@@ -149,6 +149,29 @@ gh release create v0.8.0 --title "sift-code v0.8.0" --notes-file <file holding t
 | Neighbouring behaviours tested | Config defaults, theme selection, TUI slash commands, serve stats route, controller timing and currency tests, cloud tool schema tests, i18n catalog tests, and the standard PR checklist. |
 | Why this layer | Timing lives in the controller sink, currency adoption sits in the turn orchestrator, and schema changes stay inside each adapter so every frontend inherits the same behavior. |
 
+## v1.0.2 release notes
+
+`v1.0.2` is a polish and hardening release on top of `v1.0.1`.
+
+**Changes**
+
+- Redesigned the prompt as a rounded box that resizes with the terminal. The top edge shows the model, the repository, branch and diff counts, and the clock. The bottom edge shows cache, context, compaction, balance, and cost telemetry.
+- Reduced the status footer to a single line with the mode and state on the left and the effort setting on the right.
+- `/exit` now works exactly like `/quit` and appears in the slash menu whenever the host declares a quit command.
+- `web_crawl` now quotes the authentication header it hands to ZAP, so spaces, quotes, and shell characters in a token can no longer split or expand the argument.
+- `crypto_decode` rejects out of range read limits before opening a file.
+- Documented why each subprocess launch is safe for CodeQL, including the bash tool, grep, video reading, scanners, interactive sessions, and plugin sidecars.
+- Updated the install examples in both READMEs to `v1.0.2`.
+
+### v1.0.2 pull request body
+
+| Section | Content |
+| --- | --- |
+| Cause | The prompt wasted rows and hid the model and clock, `/exit` was not offered as a quit command, and code scanning flagged unquoted ZAP arguments and unbounded reads. |
+| Blast radius | TUI composer and footer layout, slash completion, the `web_crawl` ZAP arguments, the `crypto_decode` file reader, and README install examples. |
+| Neighbouring behaviours tested | TUI layout at narrow widths, mouse and scrollbar handling, slash menu and quit aliases, ZAP quoting, and the full `internal/frontend/tui` suite. |
+| Why this layer | The box is drawn in the composer view so every mode shares one layout. Quoting lives in a single helper used by both ZAP paths. |
+
 ## Verification
 
 1. `gh release view v0.8.0` MUST list the seven assets: four `.tar.gz`, two `.zip`, & `SHA256SUMS`.

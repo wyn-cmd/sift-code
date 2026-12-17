@@ -50,15 +50,15 @@ func statuslineModel(t *testing.T, line string) (*model, func() string) {
 
 func TestStatuslineCommandReplacesTheTelemetryRowAfterATurn(t *testing.T) {
 	m, stdin := statuslineModel(t, "custom-row main*")
-	if got := strings.Join(m.statusBlock(), "\n"); !strings.Contains(got, i18n.M.ChatStatusCacheLabel) {
+	if got := strings.Join(m.composerLines(), "\n"); !strings.Contains(got, i18n.M.ChatStatusCacheLabel) {
 		t.Fatalf("before any turn the built-in telemetry shows:\n%s", got)
 	}
 	_, cmd := m.Update(updateMsg{us: []Update{{Event: eventwire.Event{Kind: "turn_done"}}}, ok: true})
 	run(m, cmd)
 
-	got := strings.Join(m.statusBlock(), "\n")
+	got := strings.Join(m.composerLines(), "\n")
 	if !strings.Contains(got, "custom-row main*") {
-		t.Fatalf("status block lacks the command's line:\n%s", got)
+		t.Fatalf("composer bottom border lacks the command's line:\n%s", got)
 	}
 	if strings.Contains(got, i18n.M.ChatStatusCacheLabel) {
 		t.Fatalf("the command's line should replace the telemetry row:\n%s", got)
@@ -79,7 +79,7 @@ func TestEmptyStatuslineOutputKeepsTheBuiltInRow(t *testing.T) {
 	m, _ := statuslineModel(t, "")
 	_, cmd := m.Update(updateMsg{us: []Update{{Event: eventwire.Event{Kind: "turn_done"}}}, ok: true})
 	run(m, cmd)
-	if got := strings.Join(m.statusBlock(), "\n"); !strings.Contains(got, i18n.M.ChatStatusCacheLabel) {
+	if got := strings.Join(m.composerLines(), "\n"); !strings.Contains(got, i18n.M.ChatStatusCacheLabel) {
 		t.Fatalf("an empty line should leave the built-in telemetry:\n%s", got)
 	}
 }

@@ -270,6 +270,7 @@ func (t *interactiveSessionTool) runSession(ctx context.Context, out io.Writer, 
 		handle.signalStart(err)
 		return "", err
 	}
+	// codeql[go/command-injection] bin is resolved from the fixed interactivePrograms allowlist via exec.LookPath; prepared.Argv[0] is either that binary or the OS sandbox wrapper, executed directly without a shell under ApprovalPreview and sandbox enforcement.
 	cmd := exec.Command(prepared.Argv[0], prepared.Argv[1:]...)
 	cmd.Dir = t.h.root
 	env := append([]string(nil), prepared.EnvOverrides...)

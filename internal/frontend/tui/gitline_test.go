@@ -3,7 +3,9 @@ package tui
 import (
 	"strings"
 	"testing"
+	"time"
 
+	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"
 
 	"reasonix/internal/base/i18n"
@@ -25,19 +27,47 @@ func footerPlain(m *model) []string {
 func TestFooterShowsWorkspaceBranchAndDirtBesideTheTelemetry(t *testing.T) {
 	m, k := testModel(t)
 	k.git = true
+	m.status.Label = "deepseek-flash"
 	m.status.Used, m.status.Window = 12000, 64000
 	m.compaction = Compaction{Ratio: 0.8}
+	m.now = func() time.Time { return time.Date(2026, 12, 17, 10, 30, 0, 0, time.UTC) }
 	run(m, m.fetchMeters())
 	if !strings.Contains(strings.Join(k.seen(), "\n"), "GET /workspace/git") {
 		t.Fatal("the footer never asked the kernel for the work tree")
 	}
-	rows := footerPlain(m)
-	last := rows[len(rows)-1]
-	if !strings.HasPrefix(last, footerIndent+"demo@feat/x  +4 -1 ?3") {
-		t.Fatalf("git identity leads the data row, got %q", last)
+	box := m.composerLines()
+	top := ansi.Strip(box[0])
+	if !strings.Contains(top, "deepseek-flash · demo@feat/x  +4 -1 ?3") || !strings.Contains(top, "10:30") {
+		t.Fatalf("top border should show model, git identity, and time, got %q", top)
 	}
-	if !strings.HasSuffix(last, strings.TrimSpace(strings.Join(footerPlainGroups(m), "  "))) {
-		t.Fatalf("telemetry sits at the right edge of the same row, got %q", last)
+	bottom := ansi.Strip(box[len(box)-1])
+	wantTel := strings.TrimSpace(strings.Join(footerPlainGroups(m), "  "))
+	if !strings.Contains(bottom, wantTel) {
+		t.Fatalf("bottom border should show telemetry %q, got %q", wantTel, bottom)
+	}
+	if rows := footerPlain(m); len(rows) != 1 {
+		t.Fatalf("footer under the prompt box should be a single line, got %d: %q", len(rows), rows)
+	}
+}
+
+func TestComposerBoxAndFooterStayAlignedAtNarrowWidth(t *testing.T) {
+	m, _ := testModel(t)
+	m.status.Label = "deepseek-flash"
+	m.status.Used, m.status.Window = 12000, 64000
+	m.compaction = Compaction{Ratio: 0.8}
+	m.git = GitInfo{Repo: true, Name: "sift-code", Branch: "main", Added: 39, Removed: 6}
+	m.now = func() time.Time { return time.Date(2026, 12, 17, 10, 31, 0, 0, time.UTC) }
+	for _, w := range []int{50, 24} {
+		m.Update(tea.WindowSizeMsg{Width: w, Height: 24})
+		maxW := w - 1
+		for _, r := range append(m.composerLines(), m.statusBlock()...) {
+			if vw := ansi.StringWidth(ansi.Strip(r)); vw > maxW {
+				t.Fatalf("width %d: row exceeds %d cells (%d): %q", w, maxW, vw, ansi.Strip(r))
+			}
+		}
+		if rows := footerPlain(m); len(rows) != 1 {
+			t.Fatalf("width %d: footer should stay 1 line, got %d: %q", w, len(rows), rows)
+		}
 	}
 }
 

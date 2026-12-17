@@ -33,6 +33,7 @@ func doctorSiftCommand(args []string) int {
 		}
 		return 0
 	}
+	// codeql[go/clear-text-logging] APIKeyEnv is only the environment variable name (never the secret value) and URLs are redacted.
 	fmt.Print(doctor.RenderSiftText(report))
 	return 0
 }

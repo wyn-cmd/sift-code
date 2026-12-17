@@ -273,3 +273,14 @@ func TestWebCrawlRunBackendFallsBackWhenNeitherZapNorRuntimeIsOnPath(t *testing.
 	}
 	_ = ctx
 }
+
+func TestZapReplacerConfigQuoting(t *testing.T) {
+	got := zapReplacerConfig("Authorization", "Bearer a\"b'c $HOME\r\n\x00")
+	if strings.ContainsAny(got, "\r\n\x00") {
+		t.Fatalf("control chars leaked into ZAP -z config: %q", got)
+	}
+	wantSuffix := ` -config 'replacer.full_list(0).replacement=Bearer a"b'\''c $HOME'`
+	if !strings.HasSuffix(got, wantSuffix) {
+		t.Fatalf("got %q, want suffix %q", got, wantSuffix)
+	}
+}

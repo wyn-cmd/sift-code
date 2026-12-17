@@ -363,6 +363,7 @@ func (r readVideo) exec(ctx context.Context, argv []string, limit int64) ([]byte
 		return r.run(ctx, argv)
 	}
 	prepared := sandbox.PrepareArgs(r.sb, argv, "")
+	// codeql[go/command-injection] argv[0] is only ffmpeg or ffprobe resolved via exec.LookPath, and prepared.Argv[0] is that binary or the OS sandbox wrapper, executed directly without a shell.
 	cmd := exec.CommandContext(ctx, prepared.Argv[0], prepared.Argv[1:]...)
 	cmd.Env = applyEnvOverrides(secrets.ProcessEnv(), prepared.EnvOverrides)
 	proc.HideWindow(cmd)

@@ -183,6 +183,22 @@ func webCrawlAuthHeader(req webCrawlRequest) (string, string) {
 	return "", ""
 }
 
+func zapReplacerConfig(name, value string) string {
+	// Strip control characters that cannot appear in HTTP headers or ZAP -z args.
+	clean := strings.Map(func(r rune) rune {
+		if r == 0 || r == '\r' || r == '\n' {
+			return -1
+		}
+		return r
+	}, value)
+	// ZAP's zap-baseline.py parses -z via shlex.split; single-quoting with '\''
+	// prevents spaces, quotes, backslashes, or $ from splitting or expanding.
+	quoted := "'" + strings.ReplaceAll("replacer.full_list(0).replacement="+clean, "'", `'\''`) + "'"
+	return "-config replacer.full_list(0).description=auth -config replacer.full_list(0).enabled=true " +
+		"-config replacer.full_list(0).matchtype=REQ_HEADER -config replacer.full_list(0).matchstr=" + name +
+		" -config replacer.full_list(0).regex=false -config " + quoted
+}
+
 func renderNativePages(pages []string) string {
 	return "pages visited:\n" + strings.Join(pages, "\n")
 }
@@ -240,9 +256,7 @@ func (t *webCrawlTool) runZapPath(ctx context.Context, bin string, target scanTa
 	reportPath := filepath.Join(state, "zap-report.json")
 	args := []string{"-t", target.arg, "-J", reportPath, "-m", "2", "-I"}
 	if name, value := webCrawlAuthHeader(req); name != "" {
-		args = append(args, "-z", "-config replacer.full_list(0).description=auth -config replacer.full_list(0).enabled=true "+
-			"-config replacer.full_list(0).matchtype=REQ_HEADER -config replacer.full_list(0).matchstr="+name+
-			" -config replacer.full_list(0).regex=false -config \"replacer.full_list(0).replacement="+value+"\"")
+		args = append(args, "-z", zapReplacerConfig(name, value))
 	}
 	res, err := t.h.runUnder(ctx, spec, bin, args, env, timeout)
 	refused := p.Refusals(token)

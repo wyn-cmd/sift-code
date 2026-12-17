@@ -143,8 +143,8 @@ func (m *model) localCommands(line string) []CompletionItem {
 		CompletionItem{Label: "/verbose", Insert: "/verbose", Hint: i18n.M.CmdVerbose},
 		CompletionItem{Label: "/diff-fold", Insert: "/diff-fold", Hint: i18n.M.CmdDiffFold},
 		CompletionItem{Label: "/theme", Insert: "/theme ", Hint: i18n.M.CmdTheme, Descend: true})
-	if slices.Contains(m.opts.QuitCommands, "/quit") {
-		cmds = append(cmds, CompletionItem{Label: "/quit", Insert: "/quit", Hint: i18n.M.CmdQuit})
+	for _, q := range m.opts.QuitCommands {
+		cmds = append(cmds, CompletionItem{Label: q, Insert: q, Hint: i18n.M.CmdQuit})
 	}
 	if m.scr != nil {
 		cmds = append(cmds, CompletionItem{Label: "/mouse", Insert: "/mouse", Hint: i18n.M.CmdMouse})

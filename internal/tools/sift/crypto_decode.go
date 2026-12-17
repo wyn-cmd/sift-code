@@ -488,6 +488,9 @@ func parseInt(s string) (int, bool) {
 
 // readFileLimited reads at most limit+1 bytes of a confined workspace file.
 func readFileLimited(root, rel string, limit int) ([]byte, error) {
+	if limit < 0 || limit > 512<<20 {
+		return nil, fmt.Errorf("read limit %d out of range", limit)
+	}
 	abs := filepath.Join(root, rel)
 	info, err := os.Stat(abs)
 	if err != nil {
