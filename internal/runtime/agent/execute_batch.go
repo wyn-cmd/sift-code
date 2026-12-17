@@ -526,7 +526,7 @@ func parallelisable(ctx context.Context, r *tool.Registry, call provider.ToolCal
 }
 
 func runParallel(ctx context.Context, start, end int, run func(int)) int {
-	const maxParallel = 8
+	const maxParallel = 16
 	sem := make(chan struct{}, maxParallel)
 	var wg sync.WaitGroup
 	ranUntil := start

@@ -213,7 +213,7 @@ func RateModelFor(provider, model string) string {
 	model = strings.TrimSpace(model)
 	switch strings.ToLower(strings.TrimSpace(provider)) {
 	case "deepseek":
-		if slices.Contains(retiredDeepSeekFlashModels, model) {
+		if slices.Contains(retiredDeepSeekFlashModels, model) || strings.EqualFold(model, "deepseek-v4.1-flash-1214") {
 			return "deepseek-flash"
 		}
 	case "mimo":

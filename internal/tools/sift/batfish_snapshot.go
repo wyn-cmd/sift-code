@@ -37,20 +37,12 @@ type batfishSnapshot struct {
 
 // buildBatfishSnapshot zips the regular files under dir, which must resolve inside root. Symlinks and dot-entries are skipped, never followed.
 func buildBatfishSnapshot(root, dir string) (batfishSnapshot, error) {
-	abs, ok := resolveConfinedPath(root, dir)
-	if !ok || strings.TrimSpace(dir) == "" {
+	if strings.TrimSpace(dir) == "" {
 		return batfishSnapshot{}, fmt.Errorf("%w: %q: %w", ErrBatfishSnapshot, dir, ErrPathOutsideWorkspace)
 	}
-	real, err := filepath.EvalSymlinks(abs)
+	_, real, err := resolveRealConfinedPath(root, dir)
 	if err != nil {
-		return batfishSnapshot{}, fmt.Errorf("%w: %q: %w", ErrBatfishSnapshot, dir, err)
-	}
-	realRoot, err := filepath.EvalSymlinks(root)
-	if err != nil {
-		return batfishSnapshot{}, fmt.Errorf("%w: workspace: %w", ErrBatfishSnapshot, err)
-	}
-	if _, inside := resolveConfinedPath(realRoot, real); !inside {
-		return batfishSnapshot{}, fmt.Errorf("%w: %q: %w", ErrBatfishSnapshot, dir, ErrPathOutsideWorkspace)
+		return batfishSnapshot{}, fmt.Errorf("%w: %w", ErrBatfishSnapshot, err)
 	}
 	if info, err := os.Stat(real); err != nil || !info.IsDir() {
 		return batfishSnapshot{}, fmt.Errorf("%w: %q is not a directory", ErrBatfishSnapshot, dir)

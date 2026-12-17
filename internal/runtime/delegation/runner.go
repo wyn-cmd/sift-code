@@ -77,7 +77,17 @@ func (r *Runner) steps(own int) int {
 
 func (r *Runner) runtimeFor(ctx context.Context, spec RunSpec) (provider.Provider, *provider.Pricing, int, string, string, error) {
 	modelRef, effortRef := agent.VisionRefFor(ctx, spec.Model), agent.VisionEffortFor(ctx, spec.Model, spec.Effort)
-	if modelRef == "" && effortRef == "" || r.Resolve == nil {
+	if modelRef == "" && effortRef == "" {
+		// Read-only exploration subagents default to low effort when the
+		// endpoint supports it, saving reasoning tokens and latency on Flash.
+		if spec.ReadOnly && r.Resolve != nil {
+			if prov, price, window, err := r.Resolve("", "low"); err == nil && prov != nil {
+				return prov, price, window, "", "low", nil
+			}
+		}
+		return r.Provider, r.Price, r.ContextWindow, modelRef, effortRef, nil
+	}
+	if r.Resolve == nil {
 		return r.Provider, r.Price, r.ContextWindow, modelRef, effortRef, nil
 	}
 	prov, price, window, err := r.Resolve(modelRef, effortRef)

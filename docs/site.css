@@ -704,15 +704,59 @@ span code {
   background: rgba(245, 158, 11, 0.2);
 }
 
-.tui-composer {
+.tui-composer-box {
+  position: relative;
+  border: 1px solid rgba(45, 212, 191, 0.45);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.02);
+  padding: 14px 14px 12px;
+  margin: 14px 0 8px;
+}
+
+.tui-composer-top,
+.tui-composer-bottom {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.72rem;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.tui-composer-top {
+  top: -0.55em;
+}
+
+.tui-composer-bottom {
+  bottom: -0.55em;
+  justify-content: flex-start;
+}
+
+.tui-composer-chip {
+  background: #090d14;
+  padding: 0 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tui-composer-body {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 12px;
-  border-top: 1px solid var(--border-strong);
-  border-bottom: 1px solid var(--border-strong);
-  background: rgba(255, 255, 255, 0.02);
-  margin-bottom: 10px;
+}
+
+.tui-model {
+  color: var(--sky);
+  font-weight: 600;
+}
+
+.tui-red {
+  color: #f87171;
 }
 
 .tui-prompt-char {
@@ -738,8 +782,9 @@ span code {
 .tui-footer {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   font-size: 0.75rem;
+  padding: 0 4px;
 }
 
 .tui-footer-row {

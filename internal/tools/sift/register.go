@@ -1,6 +1,7 @@
 package sift
 
 import (
+	"fmt"
 	"path/filepath"
 	"strings"
 
@@ -109,4 +110,25 @@ func resolveConfinedPath(root, target string) (string, bool) {
 		return "", false
 	}
 	return abs, true
+}
+
+// resolveRealConfinedPath resolves target inside root, evaluates symlinks on
+// both root and target, and verifies the real path remains confined to root.
+func resolveRealConfinedPath(root, target string) (abs, realTarget string, err error) {
+	abs, ok := resolveConfinedPath(root, target)
+	if !ok {
+		return "", "", fmt.Errorf("%q: %w", target, ErrPathOutsideWorkspace)
+	}
+	realRoot, err := filepath.EvalSymlinks(root)
+	if err != nil {
+		return "", "", fmt.Errorf("workspace: %w", err)
+	}
+	realTarget, err = filepath.EvalSymlinks(abs)
+	if err != nil {
+		return "", "", fmt.Errorf("%q: %w", target, err)
+	}
+	if _, inside := resolveConfinedPath(realRoot, realTarget); !inside {
+		return "", "", fmt.Errorf("%q: %w", target, ErrPathOutsideWorkspace)
+	}
+	return abs, realTarget, nil
 }
