@@ -38,8 +38,8 @@ jobs:
       - name: Test
         run: make test
 
-  # Worktree and mutation isolation lean on OS file semantics, so they run on
-  # Windows and under the race detector as well as in the Linux suite above.
+  # Worktree isolation leans on OS file semantics, so it runs on Windows and
+  # under the race detector as well as in the Linux suite above.
   test:
     runs-on: windows-latest
     timeout-minutes: 25
@@ -52,7 +52,7 @@ jobs:
           go-version-file: go.mod
           cache: true
       - name: Test isolation owners
-        run: go test -count=1 ./internal/platform/worktree ./internal/state/mutation
+        run: go test -count=1 ./internal/platform/worktree
 
   race:
     runs-on: ubuntu-latest
@@ -66,4 +66,4 @@ jobs:
           go-version-file: go.mod
           cache: true
       - name: Race isolation owners
-        run: go test -race -count=1 ./internal/platform/worktree ./internal/state/mutation
+        run: go test -race -count=1 ./internal/platform/worktree

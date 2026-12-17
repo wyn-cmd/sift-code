@@ -134,16 +134,6 @@ func (g *userConfigGen) provider(b *strings.Builder, name string) {
 	g.owner = ""
 }
 
-func (g *userConfigGen) host(b *strings.Builder, i int) {
-	g.used = map[string]bool{}
-	name := fmt.Sprintf("h%d", i)
-	b.WriteString("[[remote.hosts]]" + g.eol() + "name = \"" + name + "\"" + g.eol())
-	b.WriteString(fmt.Sprintf("host = \"10.0.0.%d\"", i+1) + g.eol())
-	g.owner = "h:" + name
-	g.unknownKeys(b, 1)
-	g.owner = ""
-}
-
 func (g *userConfigGen) doc() string {
 	var b strings.Builder
 	if g.chance(0.1) {
@@ -191,11 +181,8 @@ func (g *userConfigGen) doc() string {
 	for range g.r.Intn(4) {
 		slots = append(slots, slot{1, 0})
 	}
-	for range g.r.Intn(3) {
-		slots = append(slots, slot{2, 0})
-	}
 	g.r.Shuffle(len(slots), func(i, j int) { slots[i], slots[j] = slots[j], slots[i] })
-	np, nh := 0, 0
+	np := 0
 	for _, s := range slots {
 		switch s.kind {
 		case 0:
@@ -203,9 +190,6 @@ func (g *userConfigGen) doc() string {
 		case 1:
 			g.provider(&b, fmt.Sprintf("p%d", np))
 			np++
-		default:
-			g.host(&b, nh)
-			nh++
 		}
 	}
 	if out := b.String(); !g.chance(0.15) {
@@ -223,7 +207,7 @@ func (g *userConfigGen) edits(c *Config) []configEdit {
 	th, cr, pm := g.pick("auto", "dark", "light"), []float64{0.6, 0.75, 0.85}[g.r.Intn(3)], g.pick("auto", "env", "off")
 	bt, dl, am := 30+g.r.Intn(3)*30, g.pick("", "zh", "en"), g.pick("ask", "auto", "yolo")
 	sbi, sp, rl := g.pick("model", "cost", "balance"), g.pick("", "Be terse.", "Line1\n[desktop]\ntheme = 'z'", `C:\dir "quoted"""`), g.pick("", "zh", "en")
-	np, nh := fmt.Sprintf("new%d", g.r.Intn(3)), fmt.Sprintf("nh%d", g.r.Intn(1000))
+	np := fmt.Sprintf("new%d", g.r.Intn(3))
 	all := []configEdit{
 		{"desktop.theme", func(c *Config) error { return c.SetDesktopAppearance(th, "") }},
 		{"compact_ratio", func(c *Config) error { return c.SetCompactRatio(cr) }},
@@ -237,10 +221,6 @@ func (g *userConfigGen) edits(c *Config) []configEdit {
 		{"root.language", func(c *Config) error { c.Language = rl; return nil }},
 		{"add provider", func(c *Config) error {
 			return c.UpsertProvider(ProviderEntry{Name: np, Kind: "openai", BaseURL: "http://n.example/v1", Model: "nm"})
-		}},
-		{"add host", func(c *Config) error {
-			c.Remote.Hosts = append(c.Remote.Hosts, RemoteHostEntry{Name: nh, Host: "10.9.9.9"})
-			return nil
 		}},
 	}
 	var named []string
@@ -267,13 +247,6 @@ func (g *userConfigGen) edits(c *Config) []configEdit {
 				}
 				return nil
 			}})
-	}
-	if n := len(c.Remote.Hosts); n > 0 {
-		i := g.r.Intn(n)
-		all = append(all, configEdit{"remove host", func(c *Config) error {
-			c.Remote.Hosts = slices.Delete(c.Remote.Hosts, i, i+1)
-			return nil
-		}})
 	}
 	var out []configEdit
 	for _, i := range g.r.Perm(len(all))[:1+g.r.Intn(3)] {
@@ -321,17 +294,6 @@ func dropGone(want any, got *Config) any {
 			delete(m, "providers")
 		}
 	}
-	remote, _ := m["remote"].(map[string]any)
-	if hs, ok := remote["hosts"].(map[string]any); ok {
-		for name := range hs {
-			if !slices.ContainsFunc(got.Remote.Hosts, func(h RemoteHostEntry) bool { return h.Name == name }) {
-				delete(hs, name)
-			}
-		}
-		if len(hs) == 0 {
-			delete(m, "remote")
-		}
-	}
 	if len(m) == 0 {
 		return nil
 	}
@@ -344,8 +306,6 @@ func ownerKept(owner string, got *Config) bool {
 	case "p":
 		_, ok := got.Provider(name)
 		return ok
-	case "h":
-		return slices.ContainsFunc(got.Remote.Hosts, func(h RemoteHostEntry) bool { return h.Name == name })
 	}
 	return true
 }

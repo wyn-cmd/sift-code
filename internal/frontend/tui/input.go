@@ -205,13 +205,54 @@ func (m *model) steerRunning() tea.Cmd {
 	return m.send(true)
 }
 
-// recallAtEdge recalls history only when the cursor sits on the composer's
-// first line (older) or last line (newer), so multi-line editing keeps the arrows.
+// cursorPos is a remembered caret in the composer. Only multi-line prompts
+// keep one across a history walk.
+type cursorPos struct {
+	row, col int
+	valid    bool
+}
+
+// composerAtTop reports whether the caret is on the first visual row, including
+// rows created by wrapping a long logical line.
+func (m *model) composerAtTop() bool {
+	return m.composer.Line() == 0 && m.composer.LineInfo().RowOffset == 0
+}
+
+// composerAtBottom reports whether the caret is on the last visual row.
+func (m *model) composerAtBottom() bool {
+	info := m.composer.LineInfo()
+	return m.composer.Line() == m.composer.LineCount()-1 && (info.Height <= 1 || info.RowOffset == info.Height-1)
+}
+
+func (m *model) composerMultiline() bool {
+	return m.composer.LineCount() > 1 || m.composer.LineInfo().Height > 1
+}
+
+func (m *model) captureCursor() cursorPos {
+	if !m.composerMultiline() {
+		return cursorPos{}
+	}
+	return cursorPos{row: m.composer.Line(), col: m.composer.Column(), valid: true}
+}
+
+func (m *model) restoreCursor(pos cursorPos) {
+	if !pos.valid {
+		return
+	}
+	m.composer.MoveToBegin()
+	for m.composer.Line() < pos.row && m.composer.Line() < m.composer.LineCount()-1 {
+		m.composer.CursorDown()
+	}
+	m.composer.SetCursorColumn(pos.col)
+}
+
+// recallAtEdge recalls history only when the caret sits on the composer's
+// first or last visual row, so multi-line and wrapped prompts keep their arrows.
 func (m *model) recallAtEdge(older bool) bool {
 	if older {
-		return m.composer.Line() == 0 && m.recall(true)
+		return m.composerAtTop() && m.recall(true)
 	}
-	return m.composer.Line() == m.composer.LineCount()-1 && m.recall(false)
+	return m.composerAtBottom() && m.recall(false)
 }
 
 // shortcutKey takes the keys that act without touching the composer: the
@@ -448,17 +489,30 @@ func (m *model) recall(back bool) bool {
 	}
 	if live {
 		m.draft = m.composer.Value()
+		m.draftCursor = m.captureCursor()
+	} else if m.histAt >= 0 && m.histAt < len(m.history) {
+		if m.historyCursors == nil {
+			m.historyCursors = map[int]cursorPos{}
+		}
+		m.historyCursors[m.histAt] = m.captureCursor()
 	}
 	if back {
 		m.histAt = max(m.histAt-1, 0)
 	} else {
-		m.histAt++
+		m.histAt = min(m.histAt+1, len(m.history))
 	}
 	if m.histAt == len(m.history) {
 		m.composer.SetValue(m.draft)
+		m.restoreCursor(m.draftCursor)
 		m.draft = ""
+		m.draftCursor = cursorPos{}
 	} else {
 		m.composer.SetValue(m.history[m.histAt])
+		pos := cursorPos{}
+		if m.historyCursors != nil {
+			pos = m.historyCursors[m.histAt]
+		}
+		m.restoreCursor(pos)
 	}
 	return true
 }

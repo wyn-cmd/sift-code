@@ -198,11 +198,3 @@ func firstConfigured(values map[string]string, profile string) string {
 	}
 	return ""
 }
-
-// SubagentModelOverride is a subagent_models entry. It outranks the global
-// subagent_model for the profile it names, so a surface that shows the global
-// value has to name these beside it.
-type SubagentModelOverride struct {
-	Key   string
-	Model string
-}

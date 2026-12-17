@@ -24,8 +24,8 @@ import (
 // Without the lock, two editors load the same base config, each append their
 // own host, and the second save silently erases the first one's entry.
 func TestLockUserConfigEditsSerializesRMW(t *testing.T) {
-	// Point the user config at a temp home: SaveTo renders remote hosts only
-	// for user-scope paths (project configs save incrementally without them).
+	// Point the user config at a temp home: SaveTo renders user-global entries
+	// only for user-scope paths (project configs save incrementally without them).
 	home := testenv.TempDir(t)
 	t.Setenv("REASONIX_HOME", home)
 	path := UserConfigPath()
@@ -42,9 +42,8 @@ func TestLockUserConfigEditsSerializesRMW(t *testing.T) {
 			unlock := LockUserConfigEdits()
 			defer unlock()
 			cfg := LoadForEdit(path)
-			cfg.Remote.Hosts = append(cfg.Remote.Hosts, RemoteHostEntry{
-				Name: fmt.Sprintf("host-%d", n),
-				Host: fmt.Sprintf("host-%d.example", n),
+			cfg.Providers = append(cfg.Providers, ProviderEntry{
+				Name: fmt.Sprintf("provider-%d", n), Kind: "openai", BaseURL: "http://example/v1", Model: "m",
 			})
 			if err := cfg.SaveTo(path); err != nil {
 				t.Errorf("save: %v", err)
@@ -54,13 +53,15 @@ func TestLockUserConfigEditsSerializesRMW(t *testing.T) {
 	wg.Wait()
 
 	cfg := LoadForEdit(path)
-	if got := len(cfg.Remote.Hosts); got != writers {
-		t.Fatalf("hosts = %d, want %d (concurrent read-modify-write dropped updates)", got, writers)
+	for i := range writers {
+		if _, ok := cfg.Provider(fmt.Sprintf("provider-%d", i)); !ok {
+			t.Fatalf("provider-%d missing: concurrent read-modify-write dropped updates", i)
+		}
 	}
 }
 
-// TestConcurrentHostAndSettingsWritersKeepBothFields races a remote-host writer
-// and a settings writer on the user config. Both hold LockUserConfigEdits around their
+// TestConcurrentHostAndSettingsWritersKeepBothFields races a settings writer
+// and another settings writer on the user config. Both hold LockUserConfigEdits around their
 // load-modify-save cycle, so neither may ever overwrite the other's field
 // with a stale copy. Each writer also checks, under the lock, that its own
 // previous round survived — any single lost update fails the test, not just
@@ -80,7 +81,7 @@ func TestConcurrentHostAndSettingsWritersKeepBothFields(t *testing.T) {
 	var wg sync.WaitGroup
 	wg.Add(2)
 
-	// Host writer: rewrites Remote.Hosts like a remote-settings save.
+	// First writer: rewrites a user-global string setting like a settings save.
 	go func() {
 		defer wg.Done()
 		<-start
@@ -88,17 +89,14 @@ func TestConcurrentHostAndSettingsWritersKeepBothFields(t *testing.T) {
 			unlock := LockUserConfigEdits()
 			cfg := LoadForEdit(path)
 			if i > 1 {
-				wantName := fmt.Sprintf("host-%d", i-1)
-				if len(cfg.Remote.Hosts) != 1 || cfg.Remote.Hosts[0].Name != wantName {
+				wantPrompt := fmt.Sprintf("prompt-%d", i-1)
+				if cfg.Agent.SystemPrompt != wantPrompt {
 					unlock()
-					t.Errorf("round %d: previous host update lost: got %+v, want single host %q", i, cfg.Remote.Hosts, wantName)
+					t.Errorf("round %d: previous prompt update lost: got %q, want %q", i, cfg.Agent.SystemPrompt, wantPrompt)
 					return
 				}
 			}
-			cfg.Remote.Hosts = []RemoteHostEntry{{
-				Name: fmt.Sprintf("host-%d", i),
-				Host: "remote.example",
-			}}
+			cfg.Agent.SystemPrompt = fmt.Sprintf("prompt-%d", i)
 			err := cfg.SaveTo(path)
 			unlock()
 			if err != nil {
@@ -137,9 +135,9 @@ func TestConcurrentHostAndSettingsWritersKeepBothFields(t *testing.T) {
 	}
 
 	final := LoadForEdit(path)
-	wantName := fmt.Sprintf("host-%d", rounds)
-	if len(final.Remote.Hosts) != 1 || final.Remote.Hosts[0].Name != wantName {
-		t.Fatalf("host writer's last update lost: got %+v, want single host %q", final.Remote.Hosts, wantName)
+	wantName := fmt.Sprintf("prompt-%d", rounds)
+	if final.Agent.SystemPrompt != wantName {
+		t.Fatalf("first writer's last update lost: got %q, want %q", final.Agent.SystemPrompt, wantName)
 	}
 	if final.Agent.Temperature != rounds {
 		t.Fatalf("settings writer's last update lost: Temperature = %v, want %d", final.Agent.Temperature, rounds)
@@ -257,8 +255,8 @@ func assertUserConfigLockSerializesAcrossProcesses(t *testing.T, firstHome, seco
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(final.Remote.Hosts) != 1 || final.Remote.Hosts[0].Name != "cross-process" {
-		t.Fatalf("host update was lost: %+v", final.Remote.Hosts)
+	if final.Agent.SystemPrompt != "cross-process" {
+		t.Fatalf("cross-process update was lost: %q", final.Agent.SystemPrompt)
 	}
 	if got := final.CLIUpdateChannel(); got != "stable" {
 		t.Fatalf("CLI channel migration was lost: %q", got)
@@ -358,10 +356,7 @@ func TestLockUserConfigEditsHelperProcess(t *testing.T) {
 	}
 	switch os.Getenv("REASONIX_CONFIG_LOCK_MODE") {
 	case "host":
-		cfg.Remote.Hosts = []RemoteHostEntry{{
-			Name: "cross-process",
-			Host: "remote.example",
-		}}
+		cfg.Agent.SystemPrompt = "cross-process"
 	case "cli":
 		if err := cfg.SetCLIUpdateChannel("preview"); err != nil {
 			t.Fatal(err)

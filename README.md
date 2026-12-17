@@ -29,6 +29,21 @@
 - **The full BubbleTea TUI:** full-screen & `--inline` modes, mouse wheel & drag-select copy, in-flight steering & message queuing, plan mode, per-turn checkpoint rewind, & the `-r` session picker.
 - **Drop-in compatibility:** it still reads `~/.reasonix` configs, `REASONIX.md`, `AGENTS.md`, & `CLAUDE.md`, skills, hooks, MCP servers, & **editor ACP** (`sift-code acp`).
 
+## Efficiency benchmark
+
+**Tested with DeepSeek V4.1 Flash 1214 on 17 December 2026** (`sift-code 1.0.4` vs `Reasonix v2.61.0` on the same 24-prompt Go ledger feature and cleanup workload)
+
+| Metric | sift-code 1.0.4 | Reasonix v2.61.0 | Saving |
+|---|---:|---:|---:|
+| Prompt tokens | 41,457,825 | 46,232,936 | **−10.3%** |
+| Total tokens | 42,305,736 | 47,078,617 | **−10.1%** |
+| Cache-hit rate | 94.92% | 95.42% | −0.50 pp |
+| Total cost | **$0.936831** | **$0.957222** | **−2.1%** |
+
+sift-code is not only more token-efficient than Reasonix, it is **cheaper to run even with a slightly lower cache-hit rate**. Better token optimisations send 10% fewer tokens for the same work, more than offsetting the 0.50 pp cache-hit difference.
+
+See [docs/guide/benchmarks.html](./docs/guide/benchmarks.html) for the full methodology and results.
+
 ## Install
 
 Prebuilt static binaries (`darwin`, `linux`, & unsigned `windows` CLI builds for `amd64` & `arm64`) are published on [GitHub Releases](https://github.com/wyn-cmd/sift-code/releases) with `SHA256SUMS`.

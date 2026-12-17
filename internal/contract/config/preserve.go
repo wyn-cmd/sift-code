@@ -100,6 +100,7 @@ var retiredUserConfigKeys = []func(string) (string, bool){
 	func(raw string) (string, bool) {
 		return stripTOMLKeyLines(raw, "agent", "auto_plan", "auto_plan_classifier")
 	},
+	stripRemoteConfigLines,
 }
 
 func loadUserConfigBytes(path, text string) (*Config, error) {

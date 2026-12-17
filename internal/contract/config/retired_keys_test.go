@@ -213,3 +213,14 @@ func TestDeepSeekProtocolMigrationLeavesAnUpToDateConfigUnlocked(t *testing.T) {
 		t.Fatal("a config with nothing to upgrade waited for the edit lock")
 	}
 }
+
+func TestRetiredRemoteHostSectionIsStripped(t *testing.T) {
+	raw := "default_model = \"x\"\n\n[remote]\nimport_ssh_config = true\n\n[[remote.hosts]]\nname = \"box\"\nhost = \"10.0.0.1\"\n\n[agent]\ntemperature = 0.7\n"
+	got, changed := stripRemoteConfigLines(raw)
+	if !changed {
+		t.Fatal("stripRemoteConfigLines reported no change")
+	}
+	if strings.Contains(got, "remote") || !strings.Contains(got, "default_model = \"x\"") || !strings.Contains(got, "[agent]") {
+		t.Fatalf("stripped config = %q", got)
+	}
+}

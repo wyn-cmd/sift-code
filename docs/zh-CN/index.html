@@ -31,6 +31,7 @@
       <nav class="nav" aria-label="主导航">
         <a href="./guide/index.html">指南</a>
         <a href="#invariants">架构</a>
+        <a href="#benchmark">基准测试</a>
         <a href="#modes">模式</a>
         <a href="#toolset">工具集</a>
         <a href="#security">安全</a>
@@ -239,6 +240,46 @@
               MCP 服务器、技能与 hooks。支持标准 <strong>ACP v1</strong>（<code>sift-code acp</code>），可接入 VS Code、Zed 与 Neovim。
             </p>
             <div class="card-meta">DeepSeek 及任何兼容 OpenAI/Anthropic 的 API</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="benchmark">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker">效率基准测试 · DeepSeek V4.1 Flash 1214 · 2026 年 12 月 17 日</p>
+          <h2>少 10% tokens，成本更低，完成相同工作。</h2>
+          <p class="section-sub">
+            sift-code 1.0.4 对比 Reasonix v2.61.0，运行同一套 24 个 Go 记账项目功能与清理提示词。
+            即使缓存命中率低 0.50 个百分点（94.92% 对 95.42%），sift-code 的 token 优化仍让提示词 tokens 减少 10.3%、总成本降低 2.1%。
+            <a href="./guide/benchmarks.html">查看完整基准测试 -&gt;</a>
+          </p>
+        </div>
+        <div class="pillars-grid">
+          <article class="card pillar-card">
+            <div class="card-icon icon-teal" aria-hidden="true">−10.1%</div>
+            <h3>总 Tokens</h3>
+            <p>相同 24 个提示词工作负载下 42.31M 对 47.08M，节省 4.77M tokens。</p>
+            <div class="card-meta">sift-code 1.0.4 对比 Reasonix v2.61.0</div>
+          </article>
+          <article class="card pillar-card">
+            <div class="card-icon icon-sky" aria-hidden="true">−10.3%</div>
+            <h3>提示词 Tokens</h3>
+            <p>41.46M 对 46.23M，更精简的提示词与工具面，每一轮都更省。</p>
+            <div class="card-meta">更优的 token 优化，相同任务集</div>
+          </article>
+          <article class="card pillar-card">
+            <div class="card-icon icon-rose" aria-hidden="true">−2.1%</div>
+            <h3>总成本</h3>
+            <p>$0.936831 对 $0.957222，即使缓存命中率略低（94.92% 对 95.42%）仍更便宜。</p>
+            <div class="card-meta">节省的成本超过 0.50 个百分点的缓存差距</div>
+          </article>
+          <article class="card pillar-card">
+            <div class="card-icon icon-amber" aria-hidden="true">V4.1</div>
+            <h3>DeepSeek V4.1 Flash 1214</h3>
+            <p>2026 年 12 月 17 日测试，两个版本使用相同 API key 与隔离项目目录。</p>
+            <div class="card-meta">续测阶段两个版本均 26/26 次通过测试</div>
           </article>
         </div>
       </div>
@@ -656,6 +697,10 @@ sift-code upgrade                                        # self-update from GitH
           <a class="doc-link" href="./guide/workflows.html">
             <strong>工作流</strong>
             <span>代码审计、事件分诊、数据包排查、扫描与设备变更</span>
+          </a>
+          <a class="doc-link" href="./guide/benchmarks.html">
+            <strong>基准测试与效率</strong>
+            <span>对比 Reasonix v2.61.0 减少 10.1% tokens、成本降低 2.1%</span>
           </a>
           <a class="doc-link" href="./guide/safety.html">
             <strong>安全模型</strong>

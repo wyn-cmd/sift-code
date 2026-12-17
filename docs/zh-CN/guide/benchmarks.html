@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>基准测试与效率 | sift-code 指南</title>
+  <meta name="description" content="sift-code 1.0.4 对比 Reasonix v2.61.0：在相同 Go 编程工作负载下减少 10.1% tokens、成本降低 2.1%，使用 DeepSeek V4.1 Flash 1214 于 2026 年 12 月 17 日测试。">
+  <meta property="og:title" content="基准测试与效率 | sift-code 指南">
+  <meta property="og:type" content="article">
+  <link rel="alternate" hreflang="en" href="../../guide/benchmarks.html">
+  <link rel="alternate" hreflang="zh-CN" href="./benchmarks.html">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f14'/%3E%3Cpath d='M6 8h20l-7.5 8.5V24l-5-2.5v-5L6 8z' fill='none' stroke='%232dd4bf' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../site.css">
+  <link rel="stylesheet" href="../../guide.css">
+</head>
+<body data-guide-root="./">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="../index.html" aria-label="sift-code Home">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="#0e141b" stroke="rgba(45,212,191,0.35)" stroke-width="1.2"/>
+          <path d="M7 9h18l-6.8 7.6V23.5l-4.4-2.2v-4.7L7 9z" fill="none" stroke="#2dd4bf" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="16" cy="12" r="1.4" fill="#38bdf8"/>
+        </svg>
+        <span class="brand-name">sift-code</span>
+        <span class="brand-tag">指南</span>
+      </a>
+
+      <nav class="nav" aria-label="Primary">
+        <a href="./index.html">指南</a>
+        <a href="./modes.html">模式</a>
+        <a href="./tools-native.html">工具</a>
+        <a href="./skills.html">技能</a>
+        <a href="./cli.html">命令行</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="lang-switch" role="group" aria-label="Language / 语言">
+          <a href="../../guide/benchmarks.html" hreflang="en" lang="en">EN</a>
+          <a href="./benchmarks.html" hreflang="zh-CN" lang="zh-CN" aria-current="true">中文</a>
+        </div>
+        <a class="btn btn-primary" href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+          GitHub
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <div class="guide-shell">
+    <aside class="guide-sidebar" aria-label="Guide">
+      <div class="guide-search">
+        <input id="guide-search-input" type="search" placeholder="搜索指南  ( / )" autocomplete="off" aria-label="搜索指南  ( / )">
+        <div id="guide-search-results" class="guide-search-results" role="listbox"></div>
+      </div>
+        <div class="guide-nav-group">
+          <h4>入门</h4>
+          <ul>
+            <li><a href="./index.html">概览</a></li>
+            <li><a href="./getting-started.html">快速开始</a></li>
+            <li><a href="./modes.html">工作模式</a></li>
+          </ul>
+        </div>
+        <div class="guide-nav-group">
+          <h4>参考</h4>
+          <ul>
+            <li><a href="./tools-native.html">内置工具</a></li>
+            <li><a href="./tools-scanners.html">扫描器工具</a></li>
+            <li><a href="./tools-live.html">在线系统工具</a></li>
+            <li><a href="./tools-active.html">主动工具</a></li>
+            <li><a href="./engagement.html">授权与报告</a></li>
+            <li><a href="./skills.html">技能</a></li>
+            <li><a href="./plugins.html">插件包与扩展</a></li>
+            <li><a href="./cli.html">命令行与命令</a></li>
+          </ul>
+        </div>
+        <div class="guide-nav-group">
+          <h4>指南</h4>
+          <ul>
+            <li><a href="./workflows.html">工作流程</a></li>
+            <li><a href="./goals.html">目标与任务合约</a></li>
+            <li><a href="./scheduling.html">计划运行</a></li>
+            <li><a href="./safety.html">安全模型</a></li>
+            <li><a href="./configuration.html">配置与集成</a></li>
+            <li><a href="./benchmarks.html" aria-current="page">基准测试与效率</a></li>
+          </ul>
+        </div>
+    </aside>
+    <div class="guide-sidebar-backdrop"></div>
+
+    <main class="guide-main" id="top">
+      <button class="btn btn-secondary guide-menu-btn" type="button" aria-expanded="false">☰ 搜索指南</button>
+      <div class="guide-breadcrumb"><a href="../index.html">sift-code</a> / <a href="./index.html">指南</a> / 基准测试与效率</div>
+      <article class="guide-article">
+        <header>
+          <p class="section-kicker">基准测试</p>
+          <h1>效率与成本基准测试</h1>
+          <p class="guide-lead">sift-code 1.0.4 与 Reasonix v2.61.0 在相同 Go 编程工作负载上的对比：使用 DeepSeek V4.1 Flash 1214 于 2026 年 12 月 17 日测试，<strong>减少 10.1% tokens</strong>、<strong>成本降低 2.1%</strong>。</p>
+        </header>
+<h2 id="at-a-glance">概览：sift-code 1.0.4 对比 Reasonix v2.61.0<a class="anchor" href="#at-a-glance" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="callout callout-tip"><span class="callout-title">测试配置</span><p>使用 <strong>DeepSeek V4.1 Flash 1214</strong> 于 <strong>2026 年 12 月 17 日</strong>测试。sift-code 1.0.4 与上游最新 Reasonix 版本 <code>v2.61.0</code> 在相同编程工作负载、相同 API key 下进行对比。</p></div>
+<div class="table-wrap"><table><thead><tr><th>指标</th><th>sift-code 1.0.4</th><th>Reasonix v2.61.0</th><th>sift-code 差异</th></tr></thead><tbody>
+<tr><td>提示词 tokens</td><td>41,457,825</td><td>46,232,936</td><td><strong>−4,775,111（−10.3%）</strong></td></tr>
+<tr><td>补全 tokens</td><td>847,911</td><td>845,681</td><td>+2,230（+0.3%）</td></tr>
+<tr><td><strong>总 tokens</strong></td><td><strong>42,305,736</strong></td><td><strong>47,078,617</strong></td><td><strong>−4,772,881（−10.1%）</strong></td></tr>
+<tr><td>缓存命中 tokens</td><td>39,351,936</td><td>44,115,712</td><td>-</td></tr>
+<tr><td>缓存命中率</td><td>94.92%</td><td>95.42%</td><td>−0.50 个百分点</td></tr>
+<tr><td>缓存未命中 tokens</td><td>2,105,889</td><td>2,117,224</td><td>−11,335（−0.5%）</td></tr>
+<tr><td>步骤数</td><td>675</td><td>712</td><td>−37</td></tr>
+<tr><td><strong>总成本（USD）</strong></td><td><strong>$0.936831</strong></td><td><strong>$0.957222</strong></td><td><strong>−$0.020391（−2.1%）</strong></td></tr>
+</tbody></table></div>
+<p>两个版本合计记录 89,384,353 tokens（提示词 87,690,761 + 补全 1,693,592），缓存命中 83,467,648 tokens（95.18%），总成本 $1.894052。以上包含两个阶段的全部已记录 token 用量；第一阶段因服务商支出上限中断，解除上限后继续完成。</p>
+
+<h2 id="why-cheaper">为什么缓存命中率略低，sift-code 仍然更省钱<a class="anchor" href="#why-cheaper" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>sift-code 的缓存命中率比 Reasonix 低 0.50 个百分点（94.92% 对 95.42%）。但 sift-code 的 token 优化让相同工作负载发送了 <strong>少 10.3% 的提示词 tokens</strong> 与 <strong>少 10.1% 的总 tokens</strong>。更小的 token 体积足以抵消略低的缓存命中率，使总成本降低 <strong>2.1%</strong>，缓存未命中 tokens 总量也更少（2,105,889 对 2,117,224）。</p>
+
+<h2 id="setup">基准测试设置<a class="anchor" href="#setup" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>项目</th><th>说明</th></tr></thead><tbody>
+<tr><td>模型</td><td>DeepSeek V4.1 Flash 1214</td></tr>
+<tr><td>测试日期</td><td>2026 年 12 月 17 日</td></tr>
+<tr><td>对比版本</td><td><code>sift-code 1.0.4</code> 对比 <code>Reasonix v2.61.0</code>（上游最新版本）</td></tr>
+<tr><td>基础项目</td><td>Go 记账项目，11 个包（智能体修改前约 1,860 行 Go 代码），包含日期、文本、统计、标签与货币目录工具</td></tr>
+<tr><td>提示词套件</td><td>24 个功能与清理提示词：预算、周期条目、CSV 导入导出、筛选、储蓄目标、月度趋势、转账、搜索、预算提醒、备份恢复、多币种、对账、预测、结构化查询、安全审计、文档示例、支出规则、审计日志撤销与反复代码库清理</td></tr>
+<tr><td>测试方式</td><td>每个版本 2 个独立项目（共 4 个），<code>--preset balanced</code>、<code>--yolo</code>、每个提示词最多 50 步，独立 <code>REASONIX_HOME</code>，共用同一个 DeepSeek API key</td></tr>
+<tr><td>验证结果</td><td>续测阶段每个版本 26/26 次运行均通过 <code>go test ./...</code>；0 次失败尝试</td></tr>
+</tbody></table></div>
+
+<h2 id="methodology">方法与数据定义<a class="anchor" href="#methodology" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+  <li><strong>提示词 tokens</strong> = 缓存命中 tokens + 缓存未命中 tokens；<strong>补全 tokens</strong> = 模型输出 tokens。<strong>总 tokens</strong> = 提示词 + 补全。</li>
+  <li><strong>缓存命中率</strong> = 缓存命中 tokens / 提示词 tokens。</li>
+  <li><strong>总成本</strong>为 CLI <code>--metrics</code> 输出中按 DeepSeek 公开定价计算的美元成本。</li>
+  <li>每个版本的数据汇总其两个独立项目及两个阶段的全部记录，包含中断但产生 token 的尝试。</li>
+  <li>基准测试对两个版本使用完全相同的基础项目与提示词序列；结果仅代表此配置与模型版本下的快照，不保证其他工作负载。</li>
+</ul>
+
+      </article>
+      <nav class="guide-pager" aria-label="上一页 / 下一页">
+        <a class="pager-prev" href="./index.html"><small>&lt;- 上一页</small><strong>概览</strong></a>
+        <a class="pager-next" href="./cli.html"><small>下一页 -&gt;</small><strong>命令行与命令</strong></a>
+      </nav>
+    </main>
+
+    <aside class="guide-toc" aria-label="本页内容">
+        <h4>本页内容</h4>
+        <ul>
+          <li><a class="toc-h2" href="#at-a-glance">概览</a></li>
+          <li><a class="toc-h2" href="#why-cheaper">为什么更省钱</a></li>
+          <li><a class="toc-h2" href="#setup">基准测试设置</a></li>
+          <li><a class="toc-h2" href="#methodology">方法与数据定义</a></li>
+        </ul>
+    </aside>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>sift-code</strong>
+        <span>MIT 许可证 &middot; 从 <a href="https://github.com/esengine/DeepSeek-Reasonix" target="_blank" rel="noopener">esengine/DeepSeek-Reasonix</a>（<code>v2.61.0</code>）分叉、独立维护的纯终端版本。</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">代码仓库</a>
+        <a href="https://github.com/wyn-cmd/sift-code/releases" target="_blank" rel="noopener">版本发布</a>
+        <a href="https://github.com/wyn-cmd/sift-code/issues" target="_blank" rel="noopener">发现错误？请在 GitHub 上提交 issue。</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../site.js"></script>
+  <script src="./search-index.js"></script>
+  <script src="../../guide.js"></script>
+</body>
+</html>

@@ -31,6 +31,7 @@
       <nav class="nav" aria-label="Primary">
         <a href="./guide/index.html">Guide</a>
         <a href="#invariants">Architecture</a>
+        <a href="#benchmark">Benchmarks</a>
         <a href="#modes">Modes</a>
         <a href="#toolset">Toolset</a>
         <a href="#security">Security</a>
@@ -239,6 +240,46 @@
               MCP servers, skills, &amp; hooks. Speaks standard <strong>ACP v1</strong> (<code>sift-code acp</code>) for VS Code, Zed, &amp; Neovim.
             </p>
             <div class="card-meta">DeepSeek &amp; any OpenAI/Anthropic-compatible API</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="benchmark">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker">Efficiency Benchmark · DeepSeek V4.1 Flash 1214 · 17 December 2026</p>
+          <h2>10% fewer tokens. Lower total cost. Same workload.</h2>
+          <p class="section-sub">
+            sift-code 1.0.4 vs Reasonix v2.61.0 across a 24-prompt Go ledger feature and cleanup suite.
+            Even with a 0.50 pp lower cache-hit rate (94.92% vs 95.42%), sift-code&#39;s token optimisations cut prompt tokens by 10.3%
+            and total cost by 2.1%. <a href="./guide/benchmarks.html">Read the full benchmark -&gt;</a>
+          </p>
+        </div>
+        <div class="pillars-grid">
+          <article class="card pillar-card">
+            <div class="card-icon icon-teal" aria-hidden="true">−10.1%</div>
+            <h3>Total Tokens</h3>
+            <p>42.31M total tokens vs 47.08M on the identical 24-prompt workload, saving 4.77M tokens.</p>
+            <div class="card-meta">sift-code 1.0.4 vs Reasonix v2.61.0</div>
+          </article>
+          <article class="card pillar-card">
+            <div class="card-icon icon-sky" aria-hidden="true">−10.3%</div>
+            <h3>Prompt Tokens</h3>
+            <p>41.46M prompt tokens vs 46.23M. A leaner prompt and tool surface costs less on every turn.</p>
+            <div class="card-meta">Better token optimisations, same task suite</div>
+          </article>
+          <article class="card pillar-card">
+            <div class="card-icon icon-rose" aria-hidden="true">−2.1%</div>
+            <h3>Total Cost</h3>
+            <p>$0.936831 vs $0.957222, cheaper even with a slightly lower cache-hit rate (94.92% vs 95.42%).</p>
+            <div class="card-meta">Cost savings outweigh the 0.50 pp cache-hit difference</div>
+          </article>
+          <article class="card pillar-card">
+            <div class="card-icon icon-amber" aria-hidden="true">V4.1</div>
+            <h3>DeepSeek V4.1 Flash 1214</h3>
+            <p>Tested on 17 December 2026 with the same API key and isolated project homes for both variants.</p>
+            <div class="card-meta">26/26 resumed runs passed tests for both variants</div>
           </article>
         </div>
       </div>
@@ -656,6 +697,10 @@ sift-code upgrade                                        # self-update from GitH
           <a class="doc-link" href="./guide/workflows.html">
             <strong>Workflows</strong>
             <span>Code audits, incident triage, packet hunts, scans, &amp; device changes</span>
+          </a>
+          <a class="doc-link" href="./guide/benchmarks.html">
+            <strong>Benchmarks and Efficiency</strong>
+            <span>10.1% fewer tokens and 2.1% lower cost vs Reasonix v2.61.0</span>
           </a>
           <a class="doc-link" href="./guide/safety.html">
             <strong>Safety Model</strong>

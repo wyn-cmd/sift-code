@@ -185,21 +185,6 @@ func resolveParentSymlinkPath(path string) string {
 	}
 }
 
-// LockRepairMutations is the exported form of lockRepairMutations for desktop
-// handoff helpers that replace release-unit paths outside ApplyRepairPlan.
-func LockRepairMutations(paths ...string) (func(), error) {
-	return lockRepairMutations(paths...)
-}
-
-// LockRepairMutationsTimeout is like LockRepairMutations but waits up to
-// timeout for competing repair or update holders.
-func LockRepairMutationsTimeout(timeout time.Duration, paths ...string) (func(), error) {
-	if timeout <= 0 {
-		timeout = repairMutationLockTimeout
-	}
-	return lockRepairMutationsTimeout(timeout, paths...)
-}
-
 // repairPlanTargetIdentity is a non-reversible identity for a filesystem
 // target. It is embedded in preview state IDs so confirmation cannot be
 // reused against a different real path that happens to have the same content.

@@ -4,11 +4,11 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"testing"
 
 	"reasonix/internal/base/testenv"
-	"reasonix/internal/runtime/completion"
 	"reasonix/internal/runtime/taskmonitor"
 	"reasonix/internal/safety/evidence"
 )
@@ -62,17 +62,37 @@ func (f receiptFixture) record(paths ...string) {
 	f.ledger.Record(rec)
 }
 
-func (f receiptFixture) report() completion.Report {
-	return completion.Build(nil, f.ledger, f.a.pathInWorkspace)
+type receiptReport struct {
+	Mutations int
+	Changes   []string
 }
 
-func changedPaths(rep completion.Report) []string {
-	var out []string
-	for _, ch := range rep.Changes {
-		out = append(out, ch.Path)
+func (f receiptFixture) report() receiptReport {
+	var out receiptReport
+	seen := map[string]bool{}
+	for _, r := range f.ledger.Receipts() {
+		if !r.Success || !(r.Mutation || r.Write) {
+			continue
+		}
+		kept := len(r.Paths) == 0
+		for _, p := range r.Paths {
+			if p == "" || slices.Contains(r.HostOwned, p) || !f.a.pathInWorkspace(p) {
+				continue
+			}
+			kept = true
+			if !seen[p] {
+				seen[p] = true
+				out.Changes = append(out.Changes, p)
+			}
+		}
+		if kept {
+			out.Mutations++
+		}
 	}
 	return out
 }
+
+func changedPaths(rep receiptReport) []string { return rep.Changes }
 
 func requirePaths(t *testing.T, got []string, want ...string) {
 	t.Helper()
