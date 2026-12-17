@@ -15,11 +15,8 @@ const spinEvery = 100 * time.Millisecond
 
 var spinFrames = []string{"⣾", "⣽", "⣻", "⢿", "⡿", "⣟", "⣯", "⣷"}
 
-// Mode tag colors, fixed across themes so a mode reads the same everywhere.
+// Mode tag colors that do not follow the theme: Shell and the vi tags.
 var (
-	tagAskColor   = termrender.NewColor("#f59e0b", 214)
-	tagPlanColor  = termrender.NewColor("#2563eb", 27)
-	tagYoloColor  = termrender.NewColor("#e5484d", 167)
 	tagShellColor = termrender.NewColor("#16a34a", 71)
 	tagViNormal   = termrender.NewColor("#475569", 240)
 	tagViInsert   = termrender.NewColor("#0d9488", 30)

@@ -172,6 +172,32 @@ gh release create v0.8.0 --title "sift-code v0.8.0" --notes-file <file holding t
 | Neighbouring behaviours tested | TUI layout at narrow widths, mouse and scrollbar handling, slash menu and quit aliases, ZAP quoting, and the full `internal/frontend/tui` suite. |
 | Why this layer | The box is drawn in the composer view so every mode shares one layout. Quoting lives in a single helper used by both ZAP paths. |
 
+## v1.0.3 release notes
+
+`v1.0.3` adds an opt-in startup update prompt and theme-aware mode badges on top of `v1.0.2`.
+
+**Changes**
+
+- Added `[cli] auto_update`, off by default and settable only in the user config. When on, startup checks the latest stable release in the background with a 1.5 second limit, and asks whether to install it before input opens.
+- Installing from the prompt uses the same checksum verification as `sift-code upgrade`. Declining is remembered, so the same release is not offered again.
+- The check never runs for dev builds, package-managed installs, or non-interactive sessions, and it fails silently when GitHub is unreachable.
+- The Auto, Plan, and YOLO mode badges now follow the active theme. Under `ssepiol`, Auto matches the repository name color, Plan matches the model name color, and YOLO uses the theme's danger color.
+- Added `docs/STYLE.md` covering prose, release notes, Python docstrings, and commit rules.
+- Updated `SECURITY.md` for the `1.x` series.
+
+**Upgrade notes**
+
+- Nothing changes unless you set `auto_update = true` under `[cli]` in your user `config.toml`.
+
+### v1.0.3 pull request body
+
+| Section | Content |
+| --- | --- |
+| Cause | Users had to run `sift-code upgrade` by hand to learn about releases, and the mode badges ignored the theme. |
+| Blast radius | CLI startup in `runTUI`, the `[cli]` config section and settings registry, the TUI mode badge, and docs. The default path makes no network call. |
+| Neighbouring behaviours tested | Off by default, project files cannot enable it, ETag reuse, 1.5 second budget, decline memory, install success and failure, managed installs, theme badge colors, and the config and settings suites. |
+| Why this layer | The check reuses the verified install path in `upgrade.go`, and the badge colors come from the shared palette so every theme inherits them. |
+
 ## Verification
 
 1. `gh release view v0.8.0` MUST list the seven assets: four `.tar.gz`, two `.zip`, & `SHA256SUMS`.

@@ -14,7 +14,7 @@ func renderCLIConfig(b *strings.Builder, c *Config, scope RenderScope) {
 		return
 	}
 	cmd := strings.TrimSpace(c.CLI.DiffFormatter)
-	if cmd == "" && !c.CLI.DiffFences {
+	if cmd == "" && !c.CLI.DiffFences && !c.CLI.AutoUpdate {
 		return
 	}
 	b.WriteString("[cli]\n")
@@ -23,6 +23,9 @@ func renderCLIConfig(b *strings.Builder, c *Config, scope RenderScope) {
 	}
 	if c.CLI.DiffFences {
 		b.WriteString("diff_fences = true   # render a fenced ```diff/```patch block through the colourised diff renderer instead of the plain code rail; default false; user-global only\n")
+	}
+	if c.CLI.AutoUpdate {
+		b.WriteString("auto_update = true   # at startup, check for a newer release and ask before installing it; default false; user-global only\n")
 	}
 	b.WriteString("\n")
 }

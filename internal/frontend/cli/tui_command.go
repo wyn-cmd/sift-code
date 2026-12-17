@@ -44,6 +44,7 @@ func runTUI(args []string, version string) int {
 		fmt.Fprintln(os.Stderr, i18n.M.ErrorPrefix, "sift-code tui needs an interactive terminal; use `sift-code run` for scripts")
 		return 2
 	}
+	updateOffer := startStartupUpdateCheck(version)
 	profile, err := f.runtimeProfile()
 	if err != nil {
 		return tuiUsageError(err)
@@ -125,6 +126,7 @@ func runTUI(args []string, version string) int {
 	adoptFirstPane(hub, ctrl, bc, bc, leases)
 	hub.EnableProviderSetupInProcess()
 
+	offerStartupUpdate(updateOffer, os.Stdin, os.Stdout)
 	err = tui.Run(ctx, tui.Options{
 		Client:        &tui.Client{HTTP: hub.InProcessClient(), Base: tuiBase},
 		Version:       version,
