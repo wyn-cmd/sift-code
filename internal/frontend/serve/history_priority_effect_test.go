@@ -14,7 +14,7 @@ import (
 	"reasonix/internal/state/sessionstore"
 )
 
-func TestResumePreemptsProjectionButTreeRefreshDoesNot(t *testing.T) {
+func TestResumeAndHistoryReadsPreemptBackgroundProjection(t *testing.T) {
 	f := newUnreadHarness(t, "plain")
 	path := filepath.Join(SessionDirFor(f.root), "history.jsonl")
 	session := sessionstore.NewSession("system")
@@ -39,9 +39,8 @@ func TestResumePreemptsProjectionButTreeRefreshDoesNot(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer release()
-	h.tree(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "/tree?progressive=1", nil))
 	if job.Err() != nil {
-		t.Fatal("tree refresh preempted its producer")
+		t.Fatal("an idle projection was preempted before anything asked for history")
 	}
 	if _, err := rt.Server.resumeInto(path); err != nil {
 		t.Fatal(err)

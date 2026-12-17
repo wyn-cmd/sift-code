@@ -28,34 +28,57 @@ var ErrLedgerUnavailable = errors.New("engagement ledger cannot be written")
 // LedgerEntry is one host-recorded fact. Hash chains it to the entry before it,
 // so an edit or a deletion in the middle of the file is detectable.
 type LedgerEntry struct {
-	Seq        int      `json:"seq"`
-	Time       string   `json:"time"`
-	Kind       string   `json:"kind"`
-	Tool       string   `json:"tool"`
-	Subject    string   `json:"subject,omitempty"`
-	ArgsSHA256 string   `json:"args_sha256,omitempty"`
-	Outcome    string   `json:"outcome,omitempty"`
-	Detail     string   `json:"detail,omitempty"`
-	Auth       string   `json:"authorisation,omitempty"`
-	Scope      []string `json:"scope,omitempty"`
-	Addresses  []string `json:"addresses,omitempty"`
-	Artifact   string   `json:"artifact,omitempty"`
-	SHA256     string   `json:"sha256,omitempty"`
-	Engagement string   `json:"engagement,omitempty"`
-	Package    string   `json:"package,omitempty"`
-	Agent      string   `json:"agent,omitempty"`
-	DurationMS int64    `json:"duration_ms,omitempty"`
-	Prev       string   `json:"prev"`
-	Hash       string   `json:"hash"`
-	MAC        string   `json:"mac,omitempty"`
+	Seq           int      `json:"seq"`
+	Time          string   `json:"time"`
+	Kind          string   `json:"kind"`
+	Tool          string   `json:"tool"`
+	Subject       string   `json:"subject,omitempty"`
+	ArgsSHA256    string   `json:"args_sha256,omitempty"`
+	Outcome       string   `json:"outcome,omitempty"`
+	Detail        string   `json:"detail,omitempty"`
+	Auth          string   `json:"authorisation,omitempty"`
+	Scope         []string `json:"scope,omitempty"`
+	Addresses     []string `json:"addresses,omitempty"`
+	Artifact      string   `json:"artifact,omitempty"`
+	SHA256        string   `json:"sha256,omitempty"`
+	Engagement    string   `json:"engagement,omitempty"`
+	Package       string   `json:"package,omitempty"`
+	Agent         string   `json:"agent,omitempty"`
+	DurationMS    int64    `json:"duration_ms,omitempty"`
+	RunID         string   `json:"run_id,omitempty"`
+	AckName       string   `json:"acknowledged_by,omitempty"`
+	Step          int      `json:"step,omitempty"`
+	Args          string   `json:"args,omitempty"`
+	Result        string   `json:"result,omitempty"`
+	Output        string   `json:"output,omitempty"`
+	OutputSHA256  string   `json:"output_sha256,omitempty"`
+	ScopeDecision string   `json:"scope_decision,omitempty"`
+	Model         string   `json:"model,omitempty"`
+	Effort        string   `json:"effort,omitempty"`
+	Provenance    string   `json:"provenance,omitempty"`
+	Data          string   `json:"data,omitempty"`
+	Prev          string   `json:"prev"`
+	Hash          string   `json:"hash"`
+	MAC           string   `json:"mac,omitempty"`
 }
 
 // Ledger entry kinds.
 const (
-	LedgerTool     = "tool"
-	LedgerAuth     = "auth"
-	LedgerArtifact = "artifact"
-	LedgerNote     = "note"
+	LedgerTool                = "tool"
+	LedgerAuth                = "auth"
+	LedgerArtifact            = "artifact"
+	LedgerNote                = "note"
+	LedgerAutomated           = "automated"
+	LedgerStep                = "step"
+	LedgerAttempt             = "attempt"
+	LedgerHypothesis          = "hypothesis"
+	LedgerAsset               = "asset"
+	LedgerFact                = "fact"
+	LedgerObservationNegative = "observation_negative"
+	LedgerCoverage            = "coverage"
+	LedgerEvidence            = "evidence"
+	LedgerFinding             = "finding"
+	LedgerRetest              = "retest"
 )
 
 const ledgerNoteMax = 500
@@ -102,22 +125,27 @@ const ledgerLockWait = 5 * time.Second
 // append stamps & chains e, then writes it as one line. The two locks make the
 // read of the last entry & the write one step across threads & across processes.
 func (l *ledger) append(e LedgerEntry) error {
+	_, err := l.appendSeq(e)
+	return err
+}
+
+func (l *ledger) appendSeq(e LedgerEntry) (int, error) {
 	mu, _ := ledgerLocks.LoadOrStore(l.path(), &sync.Mutex{})
 	mu.(*sync.Mutex).Lock()
 	defer mu.(*sync.Mutex).Unlock()
 	if err := os.MkdirAll(filepath.Dir(l.path()), 0o755); err != nil {
-		return fmt.Errorf("%w: %w", ErrLedgerUnavailable, err)
+		return 0, fmt.Errorf("%w: %w", ErrLedgerUnavailable, err)
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), ledgerLockWait)
 	defer cancel()
 	release, err := filelock.Acquire(ctx, l.path()+".lock")
 	if err != nil {
-		return fmt.Errorf("%w: %w", ErrLedgerUnavailable, err)
+		return 0, fmt.Errorf("%w: %w", ErrLedgerUnavailable, err)
 	}
 	defer release()
 	last, err := lastLedgerEntry(l.path())
 	if err != nil {
-		return fmt.Errorf("%w: %w", ErrLedgerUnavailable, err)
+		return 0, fmt.Errorf("%w: %w", ErrLedgerUnavailable, err)
 	}
 	e.Seq, e.Prev = last.Seq+1, ledgerGenesis
 	if last.Hash != "" {
@@ -132,27 +160,27 @@ func (l *ledger) append(e LedgerEntry) error {
 	dir := keyDirFor(l.root)
 	key, err := ledgerKey(dir, true)
 	if err != nil {
-		return fmt.Errorf("%w: ledger key: %w", ErrLedgerUnavailable, err)
+		return 0, fmt.Errorf("%w: ledger key: %w", ErrLedgerUnavailable, err)
 	}
 	if key != nil {
 		e.MAC = ledgerMAC(key, e.Hash)
 	}
 	line, err := json.Marshal(e)
 	if err != nil {
-		return fmt.Errorf("%w: %w", ErrLedgerUnavailable, err)
+		return 0, fmt.Errorf("%w: %w", ErrLedgerUnavailable, err)
 	}
 	f, err := os.OpenFile(l.path(), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)
 	if err != nil {
-		return fmt.Errorf("%w: %w", ErrLedgerUnavailable, err)
+		return 0, fmt.Errorf("%w: %w", ErrLedgerUnavailable, err)
 	}
 	defer f.Close()
 	if _, err := f.Write(append(line, '\n')); err != nil {
-		return fmt.Errorf("%w: %w", ErrLedgerUnavailable, err)
+		return 0, fmt.Errorf("%w: %w", ErrLedgerUnavailable, err)
 	}
 	if dir != "" {
 		_ = writeWitness(dir, l.root, e.Seq, e.Hash, e.MAC)
 	}
-	return nil
+	return e.Seq, nil
 }
 
 const ledgerTailBytes = 64 << 10
@@ -210,7 +238,9 @@ func AppendLedgerNote(root, text string) error {
 // that made the call under ctx.
 func (l *ledger) artifactFor(ctx context.Context, tool, subject, rel string, content []byte) {
 	sum := sha256.Sum256(content)
-	_ = l.append(LedgerEntry{Kind: LedgerArtifact, Tool: tool, Subject: subject, Artifact: filepath.ToSlash(rel), SHA256: hex.EncodeToString(sum[:]), Agent: callerLabel(ctx)})
+	e := LedgerEntry{Kind: LedgerArtifact, Tool: tool, Subject: subject, Artifact: filepath.ToSlash(rel), SHA256: hex.EncodeToString(sum[:]), Agent: callerLabel(ctx)}
+	applyAutomatedIdentity(ctx, &e)
+	_ = l.append(e)
 }
 
 // ReadLedger returns every entry in the workspace's ledger & whether the chain holds.

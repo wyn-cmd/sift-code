@@ -32,7 +32,7 @@ func TestLiveCompositionStorageAndArchiveBoundary(t *testing.T) {
 	if summary := loaded.CompositionSummary(); summary == nil || summary.ResourceMode != "live" || summary.Digest != b.Digest {
 		t.Fatalf("binding summary changed: %+v", summary)
 	}
-	archive, err := ExportNativeArchive(path)
+	archive, err := exportNativeArchive(path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -40,13 +40,13 @@ func TestLiveCompositionStorageAndArchiveBoundary(t *testing.T) {
 	if err := json.Unmarshal(archive, &envelope); err != nil || envelope.Version != 3 {
 		t.Fatalf("archive version: %d %v", envelope.Version, err)
 	}
-	imported, err := DecodeNativeArchive(archive)
+	imported, err := decodeNativeArchive(archive)
 	if err != nil || imported.CompositionSummary().Digest != b.Digest {
 		t.Fatalf("archive round trip: %v", err)
 	}
 	envelope.Version = 2
 	downgraded, _ := json.Marshal(envelope)
-	if _, err := DecodeNativeArchive(downgraded); err == nil {
+	if _, err := decodeNativeArchive(downgraded); err == nil {
 		t.Fatal("live binding accepted inside a legacy archive")
 	}
 }

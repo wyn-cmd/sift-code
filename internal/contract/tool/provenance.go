@@ -17,6 +17,7 @@ type ProvenanceKind string
 const (
 	ProvenanceWorkspace ProvenanceKind = "workspace"
 	ProvenanceWeb       ProvenanceKind = "web"
+	ProvenanceTarget    ProvenanceKind = "target"
 	ProvenanceBrowser   ProvenanceKind = "browser"
 	ProvenanceDesktop   ProvenanceKind = "desktop"
 	ProvenanceMCP       ProvenanceKind = "mcp"

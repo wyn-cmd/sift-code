@@ -88,7 +88,7 @@ func TestSetSessionLineageArchivedLeavesAnotherLineageUntouched(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := SetSessionLineageArchived(paths[0], true); err != nil {
+	if err := setSessionLineageArchived(paths[0], true); err != nil {
 		t.Fatal(err)
 	}
 	meta, ok, err := LoadBranchMeta(info.Path)

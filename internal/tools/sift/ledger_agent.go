@@ -15,6 +15,12 @@ const (
 )
 
 // callerLabel names the agent a call runs for: "root", or "subagent:<depth>" for a sub-agent.
+func applyAutomatedIdentity(ctx context.Context, e *LedgerEntry) {
+	if a, ok := tool.AutomatedCallFrom(ctx); ok {
+		e.RunID, e.AckName, e.Model, e.Effort = a.RunID, a.AckName, a.Model, a.Effort
+	}
+}
+
 func callerLabel(ctx context.Context) string {
 	c, ok := tool.CallerFrom(ctx)
 	switch {

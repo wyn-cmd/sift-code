@@ -12,12 +12,12 @@ import (
 
 const maxRecoveryArchiveLineageWalk = 16
 
-// SetSessionLineageArchived changes the catalog state of a conversation and
+// setSessionLineageArchived changes the catalog state of a conversation and
 // every recovery sibling that folds into the same sidebar row. Archiving only
 // the visible lead lets a sibling surface as a new active row when recovery GC
 // later reclaims the lead. Paths in except, normally sessions with a live pane,
 // keep their current state.
-func SetSessionLineageArchived(sessionPath string, archived bool, except ...string) error {
+func setSessionLineageArchived(sessionPath string, archived bool, except ...string) error {
 	paths, err := recoveryArchiveLineage(sessionPath, except)
 	if err != nil {
 		return err
@@ -28,10 +28,10 @@ func SetSessionLineageArchived(sessionPath string, archived bool, except ...stri
 	return setSessionPathsArchivedWith(paths, archived, saveBranchMeta)
 }
 
-// RecoveryLineagePaths lists sessionPath together with the recovery copies of
+// recoveryLineagePaths lists sessionPath together with the recovery copies of
 // the same conversation, minus the paths in except. It is what a row folded in
 // the sidebar stands for when the whole row is acted on.
-func RecoveryLineagePaths(sessionPath string, except ...string) ([]string, error) {
+func recoveryLineagePaths(sessionPath string, except ...string) ([]string, error) {
 	return recoveryArchiveLineage(sessionPath, except)
 }
 

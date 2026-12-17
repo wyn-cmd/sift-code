@@ -1,6 +1,7 @@
 package agent
 
 import (
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
@@ -34,18 +35,45 @@ func (a *contextWindow) outputsDir() string {
 // in for it. The file is named by its content, so folding the same span twice
 // finds the same file.
 func (a *contextWindow) foldToArchive(fold []provider.Message, instructions string) (foldSummary, error) {
-	res := foldSummary{Mode: CompactionModeArchived, Spans: 1, FoldTokens: a.summaryInputTokens(fold)}
-	clean, previous := archiveFoldMessages(fold)
+	res, _, _, _, _, err := a.writeFoldArchive(fold, instructions)
+	return res, err
+}
+
+// foldArchiveWithSummary writes the verbatim archive first, then optionally
+// invokes the configured compaction summarizer to generate a natural-language
+// handoff summary alongside the archive pointer. Any summary failure is
+// fail-open and leaves the archive-only pointer intact.
+func (a *contextWindow) foldArchiveWithSummary(ctx context.Context, fold []provider.Message, instructions string) (foldSummary, error) {
+	res, clean, path, indexPath, previous, err := a.writeFoldArchive(fold, instructions)
+	if err != nil {
+		return res, err
+	}
+	if a.svc.compactSummarizer == nil || a.svc.compactSummarizer.Provider == nil {
+		return res, nil
+	}
+	priorSummary := archivePriorSummary(fold)
+	summary, usage, ok := a.summarizeFold(ctx, fold, clean, priorSummary, instructions)
+	res.Usage = usage
+	res.RequestCount = 1
+	if ok && summary != "" {
+		res.Mode = CompactionModeSummarized
+		res.Text = archivePointerWithSummary(path, len(fold), indexPath, previous, summary, instructions)
+	}
+	return res, nil
+}
+
+func (a *contextWindow) writeFoldArchive(fold []provider.Message, instructions string) (res foldSummary, clean []provider.Message, path, indexPath, previous string, err error) {
+	res = foldSummary{Mode: CompactionModeArchived, Spans: 1, FoldTokens: a.summaryInputTokens(fold)}
+	clean, previous = archiveFoldMessages(fold)
 	body := renderTranscriptVerbatim(clean)
 	if previous != "" {
 		body = "Prior Archive: " + previous + "\n\n" + body
 	}
 	if strings.TrimSpace(body) == "" {
-		return res, fmt.Errorf("archive: nothing to archive")
+		return res, clean, "", "", previous, fmt.Errorf("archive: nothing to archive")
 	}
 	sum := sha256.Sum256([]byte(body))
 	name := "fold-" + hex.EncodeToString(sum[:6]) + ".md"
-	var path string
 	var werr error
 	for _, dir := range []string{a.outputsDir(), sessionstore.ScratchOutputsDir()} {
 		if dir == "" {
@@ -63,11 +91,23 @@ func (a *contextWindow) foldToArchive(fold []provider.Message, instructions stri
 		if werr == nil {
 			werr = fmt.Errorf("nowhere to write")
 		}
-		return res, fmt.Errorf("archive: %w", werr)
+		return res, clean, "", "", previous, fmt.Errorf("archive: %w", werr)
 	}
-	indexPath := writeArchiveIndex(filepath.Dir(path), path, len(fold))
+	indexPath = writeArchiveIndex(filepath.Dir(path), path, len(fold))
 	res.Text = archivePointer(path, len(fold), indexPath, previous, instructions)
-	return res, nil
+	return res, clean, path, indexPath, previous, nil
+}
+
+func archivePriorSummary(fold []provider.Message) string {
+	prior := ""
+	for _, m := range fold {
+		if isCompactionSummary(m) {
+			if s := extractPriorSummary(m.Content); s != "" {
+				prior = s
+			}
+		}
+	}
+	return prior
 }
 
 // archiveFoldMessages drops prior pointer boilerplate from the archived body,
@@ -139,6 +179,26 @@ func archivePointer(path string, n int, indexPath, previous, instructions string
 		fmt.Fprintf(&b, "Prior Archive: %s\n", previous)
 	}
 	b.WriteString("\nStart with the Host progress record; only recover missing details from the archive. Search with grep for a name, path or keyword, call recall with a query, or read a targeted window with read_file rather than the whole file. Before you act, recover any missing goal, decisions, files touched and next step. Do not guess what it contains.")
+	if focus := strings.TrimSpace(instructions); focus != "" {
+		b.WriteString("\n\nWhat the user asked you to keep in focus: " + focus)
+	}
+	return b.String()
+}
+
+func archivePointerWithSummary(path string, n int, indexPath, previous, summary, instructions string) string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "%d earlier message(s) were moved out of this conversation to free context. The full verbatim record is archived below.\n\n", n)
+	b.WriteString(compactSummaryHeading + "\n")
+	b.WriteString(strings.TrimSpace(summary))
+	b.WriteString("\n\n")
+	fmt.Fprintf(&b, "Archive: %s\n", path)
+	if indexPath != "" {
+		fmt.Fprintf(&b, "Archive index: %s\n", indexPath)
+	}
+	if previous != "" {
+		fmt.Fprintf(&b, "Prior Archive: %s\n", previous)
+	}
+	b.WriteString("\nStart with the summary above and the Host progress record; only recover missing exact details from the archive. Search with grep for a name, path or keyword, call recall with a query, or read a targeted window with read_file rather than the whole file. Do not guess details not shown here.")
 	if focus := strings.TrimSpace(instructions); focus != "" {
 		b.WriteString("\n\nWhat the user asked you to keep in focus: " + focus)
 	}

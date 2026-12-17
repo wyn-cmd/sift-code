@@ -59,19 +59,3 @@ func (g hostGrants) at(r *http.Request) hostGrants {
 	}
 	return g
 }
-
-// hostOnly serves the routes a window registers for itself and refuses them to
-// a paired device; everything else goes to rest.
-func hostOnly(host *http.ServeMux, rest http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if _, pattern := host.Handler(r); pattern == "" {
-			rest.ServeHTTP(w, r)
-			return
-		}
-		if !hostReach(r) {
-			refuse(w, http.StatusNotFound, codeDeviceHostOnly, "a paired device cannot use this", nil)
-			return
-		}
-		host.ServeHTTP(w, r)
-	})
-}

@@ -169,7 +169,13 @@ sift-code config compact-ratio 70           # 将用户级默认值设为平衡�
 sift-code config compact-ratio --local 50   # 在 ./reasonix.toml 中覆盖
 sift-code config compact-ratio auto         # 启用提前折叠估算</code></pre></div>
 <p>更改对新会话生效；正在运行的会话保持启动时加载的阈值。在 TUI 中，<code>/context</code> 显示用量与阈值，<code>/compact</code> 立即请求一次折叠。</p>
-<p><strong>为什么现在 50% 与 70% 更高效。</strong>折叠会把移除的内容原样归档到会话记录旁的 <code>fold-&lt;hash&gt;.md</code>，将每次折叠的一行索引写入 <code>archive-index.md</code>，并在上下文中留下一个带有索引与前一归档直接链接的简短指针。模型只需两次查找即可访问任意旧折叠，而不必每次折叠都顺着指针链逐级回溯，因此更早的折叠不再承担不断增长的检索成本。安装折叠后，宿主还会在请求尾部追加派生的 <strong>Host progress record</strong>，包含原始用户目标、最新用户请求、任务清单、工作区相对路径的已修改文件（裁剪时保留文件名）、通过的检查与仍开放的失败检查。该记录紧凑、有界且具有权威性，下一轮可以先依据它恢复状态，再按需查询归档。原始会话记录保持完整，可供恢复与回溯。</p>
+<p><strong>混合归档 + 自然语言压缩（v1.1.0 新增）。</strong>折叠会先将移除的对话原样归档到会话记录旁的 <code>fold-&lt;hash&gt;.md</code>，将每次折叠的一行索引写入 <code>archive-index.md</code>，随后发起一次有界模型调用，生成简明的自然语言交接摘要（目标与约束、关键发现、决策与已排除路径、当前进度与下一步）并嵌入到归档指针上方。后续再次折叠时会自动延续上一次摘要，避免早期脉络丢失。除摘要与归档链接外，宿主仍会在请求尾部追加派生的 <strong>Host progress record</strong>，记录原始用户目标、最新用户请求、任务清单、工作区相对路径的已修改文件、通过的检查与仍开放的失败检查。原始会话记录保持完整，可供恢复与回溯。</p>
+<div class="table-wrap"><table><thead><tr><th>会话模型提供商</th><th>v1.1.0 压缩摘要行为</th></tr></thead><tbody>
+<tr><td><strong>DeepSeek</strong></td><td>配置可用时优先使用 <code>deepseek-flash</code>（否则使用会话主模型）。可读取完整对话历史；当使用同一模型时直接复用实时缓存前缀（系统提示词、工具 schema 与折叠边界前的完整消息），摘要调用本身即可获得 97%+ KV 缓存命中。仅对该次压缩调用将推理深度设为 <code>low</code>；若用户已关闭 DeepSeek 推理，则保持 <code>disabled</code>。</td></tr>
+<tr><td><strong>Claude</strong></td><td>配置可用时优先尝试 <strong>Claude Haiku 5.5</strong>（否则回退至会话主模型），采用有界截断转录输入与 2,048 token 输出上限。</td></tr>
+<tr><td><strong>其他提供商</strong></td><td>使用当前会话主模型，采用有界截断转录输入与 2,048 token 输出上限。</td></tr>
+</tbody></table></div>
+<p><strong>故障开路（Fail-Open）保障。</strong>由于归档文件在发起模型调用前已写入磁盘，超时（45 秒上限）、上游错误或空响应绝不会阻塞对话：压缩会自动回退为纯归档指针与 Host progress record。折叠后的第一轮请求中，系统提示词与工具 schema 仍保持缓存命中，只有紧凑的摘要、进度记录与新用户消息为未缓存输入。</p>
 <p>90% 仍作为兼容默认值保留给现有配置与不会触发折叠的短会话；对于长工作会话，建议使用 <code>50%</code> 或 <code>70%</code>（或使用 <code>compact-ratio auto</code>，在估计长会话会超过 90% 即 1M 窗口上的 900K 时于 70% 提前折叠）。</p>
 
 <h2 id="sift-settings">sift 设置<a class="anchor" href="#sift-settings" aria-hidden="true" tabindex="-1">#</a></h2>

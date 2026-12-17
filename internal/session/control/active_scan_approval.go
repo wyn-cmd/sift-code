@@ -27,12 +27,21 @@ type activeScanApprover struct{ c *Controller }
 func (p activeScanApprover) ApproveActiveScan(ctx context.Context, req tool.ActiveScanRequest) (bool, error) {
 	target := strings.ToLower(strings.TrimSpace(req.Target))
 	subject := req.Scanner + ":" + target
+	if p.c.automatedActive() && !p.c.automatedTargetInScope(req.Scanner, target, req.Addresses) {
+		return false, p.c.automatedStopOutOfScope(req.Scanner, target)
+	}
+	if p.c.automatedActive() {
+		p.c.automation.setScopeDecision(req.Scanner, target, "in-scope-fresh-approval")
+	}
 	if p.c.approval.preApprovedForDecision(ActiveScanApprovalTool, subject, nil, true) {
 		return true, nil
 	}
 	args, _ := json.Marshal(req)
 	reply, err := p.c.requestApprovalDecision(ctx, approvalRequest{tool: ActiveScanApprovalTool, subject: subject, args: args, reason: scanReason(req, target), fresh: true})
 	if err != nil || !reply.allow {
+		if p.c.automatedActive() {
+			p.c.automation.setScopeDecision(req.Scanner, target, "denied")
+		}
 		return false, err
 	}
 	if reply.session || reply.persist {
@@ -40,6 +49,9 @@ func (p activeScanApprover) ApproveActiveScan(ctx context.Context, req tool.Acti
 	}
 	if reply.persist {
 		p.c.emitRememberResult(rememberScanTarget(req.Scanner, target))
+	}
+	if p.c.automatedActive() {
+		p.c.automation.setScopeDecision(req.Scanner, target, "approved")
 	}
 	return true, nil
 }

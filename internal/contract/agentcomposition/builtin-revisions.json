@@ -1,10 +1,10 @@
 {
   "builtin:general": "90d6a645648f1767371fedc2c01a487428dc847417c77bddd82a365520a65dfb",
   "builtin:minimal": "b25962a98543abdb021332dcb2216d66a59ad90a3395c3d2f7d9cc30186a7a5b",
-  "builtin:sec-triage": "f4a67e61bdf2c13fd5f73e2fc92f3f3179be559646e5756a7c67c9b3d2e5d629",
-  "builtin:net-diag": "4a7dbd2502047e3363cfef5a2535ca5ccb01ba478fb7253080e1615b22b75990",
-  "builtin:sec-active": "ee3f3b5e55857af1dc829f7f05d9cb4db746ff70943704e475434f8a74f25759",
-  "builtin:net-change": "c85eafbbbec56e71cfa00a6f433e6ab0a23f4033b75827cd8ed9bc8ab7b9a3a4",
-  "builtin:operator": "f98a537dfd8cc9f7d3eab0325e45f7cf21ee2c6357ccd261019935f0bc114983",
-  "builtin:web-pentest": "12d9b3125913f14069573c842b23e720248af7e05d96409b646fc609e384b6d9"
+  "builtin:sec-triage": "5a758e8720c17242231fc0adcc8be36034a00745180e59f8384bd7cb816f738c",
+  "builtin:net-diag": "767e1b2bc9afbb5bce6636865664566fdbc00f87a013fb521dcb3aa705bba6b6",
+  "builtin:sec-active": "bbb046a085f41a7410af72d160f2818e07ab6300f86cabccb74e1828651e313c",
+  "builtin:net-change": "f8baf025434c1d77140c33b0416f40832131163372502e7e27bb59959d10905d",
+  "builtin:operator": "cd6a4b3fa792ed048d390b5fc2855c64c07c30ff9b73acea951bb4b9a920c41a",
+  "builtin:web-pentest": "271d20d3a8e2dbec3deaaff3ee50f547c5cf2e4a3b51390f7803ef55fd00621f"
 }

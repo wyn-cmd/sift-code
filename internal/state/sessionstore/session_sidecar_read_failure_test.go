@@ -15,7 +15,7 @@ import (
 
 func TestAuditUnreadableSiblingMetaIsNotAnAbsentSibling(t *testing.T) {
 	paths := seedRecoveryArchiveLineage(t)
-	control, err := RecoveryLineagePaths(paths[0])
+	control, err := recoveryLineagePaths(paths[0])
 	if err != nil || len(control) != 3 {
 		t.Fatalf("control: intact lineage = %v (err=%v), want all three copies", control, err)
 	}
@@ -29,7 +29,7 @@ func TestAuditUnreadableSiblingMetaIsNotAnAbsentSibling(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	sibs, err := RecoveryLineagePaths(paths[0])
+	sibs, err := recoveryLineagePaths(paths[0])
 	if err != nil {
 		return // reporting the unreadable sibling is an acceptable contract
 	}
@@ -51,10 +51,10 @@ func TestAuditUnreadableSiblingMetaDoesNotReportArchiveSuccess(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := SetSessionLineageArchived(paths[0], true); err != nil {
+	if err := setSessionLineageArchived(paths[0], true); err != nil {
 		return // reporting the unreadable sibling is an acceptable contract
 	}
-	t.Fatalf("SetSessionLineageArchived reported success while %s could not be read; the copy is still active",
+	t.Fatalf("setSessionLineageArchived reported success while %s could not be read; the copy is still active",
 		filepath.Base(paths[1]))
 }
 
@@ -62,7 +62,7 @@ func TestAuditUnreadableSiblingMetaDoesNotReportArchiveSuccess(t *testing.T) {
 // the read-failure discipline cannot be satisfied by refusing every archive.
 func TestSetSessionLineageArchivedStillArchivesAnIntactLineage(t *testing.T) {
 	paths := seedRecoveryArchiveLineage(t)
-	if err := SetSessionLineageArchived(paths[0], true); err != nil {
+	if err := setSessionLineageArchived(paths[0], true); err != nil {
 		t.Fatalf("intact lineage archive = %v, want success", err)
 	}
 	for _, path := range paths {
@@ -169,7 +169,7 @@ func TestNULFilledSiblingMetaReadsAsAbsent(t *testing.T) {
 	if _, ok, err := LoadBranchMeta(paths[1]); err != nil || ok {
 		t.Fatalf("LoadBranchMeta(NUL-filled) ok=%v err=%v, want absent", ok, err)
 	}
-	if err := SetSessionLineageArchived(paths[0], true); err != nil {
+	if err := setSessionLineageArchived(paths[0], true); err != nil {
 		t.Fatalf("archive beside a NUL-filled sidecar = %v, want success", err)
 	}
 	if err := SetSessionArchived(paths[1], true); err != nil {

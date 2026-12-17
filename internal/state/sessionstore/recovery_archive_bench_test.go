@@ -25,7 +25,7 @@ func BenchmarkSetSessionLineageArchived(b *testing.B) {
 	b.ReportAllocs()
 	b.ResetTimer()
 	for i := range b.N {
-		if err := SetSessionLineageArchived(paths[i%n], i%2 == 0); err != nil {
+		if err := setSessionLineageArchived(paths[i%n], i%2 == 0); err != nil {
 			b.Fatal(err)
 		}
 	}

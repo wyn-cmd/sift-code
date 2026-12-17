@@ -15,7 +15,6 @@ import (
 
 type workspaceList = workspacelist.List
 
-var errWorkspaceNotRemembered = errors.New("workspace is not remembered")
 var errWorkspaceListFull = errors.New("the project list is at the limit you set (desktop.max_workspaces); remove one before adding another")
 
 // workspaceListFull says whether the user's own limit leaves no room for another
@@ -144,48 +143,4 @@ func forgetWorkspace(dir string) {
 	if err != nil {
 		slog.Warn("serve: forget workspace", "err", err)
 	}
-}
-
-func moveWorkspace(ctx context.Context, dir string, direction int) error {
-	return updateWorkspaceList(ctx, false, func(list *workspaceList) error {
-		roots := workspaceProjectOrder(list.Paths)
-		at := slices.Index(roots, projectIdentity(dir))
-		if at < 0 {
-			return errWorkspaceNotRemembered
-		}
-		to := at + direction
-		if to >= 0 && to < len(roots) {
-			roots[at], roots[to] = roots[to], roots[at]
-			list.Paths = orderWorkspaceMembers(list.Paths, roots)
-		}
-		return nil
-	})
-}
-
-// placeWorkspace drops dir where a drag left it: before the remembered project
-// named by before, or at the end when before is empty. The launch project stays.
-func placeWorkspace(ctx context.Context, dir, before string) error {
-	return updateWorkspaceList(ctx, false, func(list *workspaceList) error {
-		roots := workspaceProjectOrder(list.Paths)
-		dir = projectIdentity(dir)
-		if before != "" {
-			before = projectIdentity(before)
-		}
-		if !slices.Contains(roots, dir) {
-			return errWorkspaceNotRemembered
-		}
-		if before != "" && !slices.Contains(roots, before) {
-			return errWorkspaceNotRemembered
-		}
-		if dir == before {
-			return nil
-		}
-		rest := slices.DeleteFunc(roots, func(path string) bool { return path == dir })
-		at := len(rest)
-		if before != "" {
-			at = slices.Index(rest, before)
-		}
-		list.Paths = orderWorkspaceMembers(list.Paths, slices.Insert(rest, at, dir))
-		return nil
-	})
 }

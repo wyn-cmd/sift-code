@@ -212,6 +212,9 @@ func (c *Controller) submit(input, display, editedOriginal string) {
 	if c.applyGoalCommand(trimmed, display) {
 		return
 	}
+	if c.applyAutomatedCommand(trimmed, display) {
+		return
+	}
 	if strings.HasPrefix(trimmed, "!") {
 		c.RunShell(trimmed[1:])
 		return
@@ -234,6 +237,9 @@ func (c *Controller) submitHTTPWithFormat(input, display string, tags turnTags) 
 		return turnNoTurn
 	}
 	if c.applyGoalCommand(trimmed, display) {
+		return turnNoTurn
+	}
+	if c.applyAutomatedCommand(trimmed, display) {
 		return turnNoTurn
 	}
 	if strings.HasPrefix(trimmed, "!") {

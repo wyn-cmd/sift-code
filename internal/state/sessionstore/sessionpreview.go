@@ -70,8 +70,8 @@ func TruncatePreview(s string) string {
 	return s
 }
 
-// UserMessagesTitleSource returns the last 300 runes of all human-authored turns joined in order.
-func UserMessagesTitleSource(path string) (string, error) {
+// userMessagesTitleSource returns the last 300 runes of all human-authored turns joined in order.
+func userMessagesTitleSource(path string) (string, error) {
 	msgs, _, _, err := loadSessionMessages(path)
 	if err != nil {
 		return "", err

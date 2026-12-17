@@ -43,6 +43,9 @@ const (
 	CodeBatchCheckAfterStoppedCall    = "batch.check_after_stopped_call"
 )
 
+// parallelBatchLimit caps how many read-only calls in one reply run at once.
+const parallelBatchLimit = 16
+
 func (l barrierLevel) refusalCode() string {
 	if l == barrierVerificationOnly {
 		return CodeBatchCheckAfterStoppedCall
@@ -526,8 +529,7 @@ func parallelisable(ctx context.Context, r *tool.Registry, call provider.ToolCal
 }
 
 func runParallel(ctx context.Context, start, end int, run func(int)) int {
-	const maxParallel = 16
-	sem := make(chan struct{}, maxParallel)
+	sem := make(chan struct{}, parallelBatchLimit)
 	var wg sync.WaitGroup
 	ranUntil := start
 launch:

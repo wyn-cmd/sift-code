@@ -406,9 +406,9 @@ func SetSessionArchived(sessionPath string, archived bool) error {
 	})
 }
 
-// SetSessionRank records where the user put a conversation in its project's list;
+// setSessionRank records where the user put a conversation in its project's list;
 // 0 returns it to the activity order. A rank below zero means nothing and is refused.
-func SetSessionRank(sessionPath string, rank float64) error {
+func setSessionRank(sessionPath string, rank float64) error {
 	if rank < 0 || math.IsNaN(rank) || math.IsInf(rank, 0) {
 		return fmt.Errorf("a session rank is a finite number from 0, not %v", rank)
 	}

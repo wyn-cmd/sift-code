@@ -31,11 +31,11 @@ func ContentDigestForMessages(msgs []provider.Message) (string, error) {
 	return digestString(digest), nil
 }
 
-// SessionsShareContent reports whether two saved sessions decode to the same
+// sessionsShareContent reports whether two saved sessions decode to the same
 // transcript. It replaces byte-comparing the .jsonl checkpoints, which stopped
 // implying transcript equality once the event log became authoritative: two
 // identical checkpoints can hide diverged event logs.
-func SessionsShareContent(pathA, pathB string) (bool, error) {
+func sessionsShareContent(pathA, pathB string) (bool, error) {
 	msgsA, _, _, err := loadSessionMessages(pathA)
 	if err != nil {
 		return false, err

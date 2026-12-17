@@ -11,10 +11,10 @@ import (
 func TestClaimAttemptAndProbeDoNotRetainPartialClaims(t *testing.T) {
 	root, locks := testenv.TempDir(t), testenv.TempDir(t)
 	paths := []string{filepath.Join(root, "a")}
-	if _, err := ProbeClaimPaths(root, locks, paths); err != nil {
+	if _, err := probeClaimPaths(root, locks, paths); err != nil {
 		t.Fatal(err)
 	}
-	first, _, err := TryClaimPaths(root, locks, "first", paths)
+	first, _, err := tryClaimPaths(root, locks, "first", paths)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -22,25 +22,25 @@ func TestClaimAttemptAndProbeDoNotRetainPartialClaims(t *testing.T) {
 	for _, probe := range []bool{false, true} {
 		var conflict *ConflictError
 		if probe {
-			conflict, err = ProbeClaimPaths(root, locks, paths)
+			conflict, err = probeClaimPaths(root, locks, paths)
 		} else {
-			_, conflict, err = TryClaimPaths(root, locks, "second", paths)
+			_, conflict, err = tryClaimPaths(root, locks, "second", paths)
 		}
 		if !errors.Is(err, ErrClaimBusy) || conflict == nil || conflict.SessionID != "first" {
 			t.Fatalf("missing immediate conflict: %+v %v", conflict, err)
 		}
 	}
 	first()
-	second, _, err := TryClaimPaths(root, locks, "second", paths)
+	second, _, err := tryClaimPaths(root, locks, "second", paths)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer second()
 	first()
-	if conflict, err := ProbeClaimPaths(root, locks, paths); !errors.Is(err, ErrClaimBusy) || conflict.SessionID != "second" {
+	if conflict, err := probeClaimPaths(root, locks, paths); !errors.Is(err, ErrClaimBusy) || conflict.SessionID != "second" {
 		t.Fatalf("old release cleared a new claim: %+v %v", conflict, err)
 	}
-	if _, _, err := TryClaimPaths(root, locks, "invalid", nil); !errors.Is(err, ErrInvalidClaim) {
+	if _, _, err := tryClaimPaths(root, locks, "invalid", nil); !errors.Is(err, ErrInvalidClaim) {
 		t.Fatal(err)
 	}
 }
@@ -56,7 +56,7 @@ func TestClaimAttemptHonorsLegacyWholeWorkspaceLock(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer release()
-	if _, _, err := TryClaimPaths(root, locks, "new", []string{filepath.Join(root, "file")}); !errors.Is(err, ErrClaimBusy) {
+	if _, _, err := tryClaimPaths(root, locks, "new", []string{filepath.Join(root, "file")}); !errors.Is(err, ErrClaimBusy) {
 		t.Fatalf("bypassed old exclusive lock: %v", err)
 	}
 }

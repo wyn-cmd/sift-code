@@ -32,6 +32,7 @@ func SubmitSlashCommands(m i18n.Messages) []SlashItem {
 		{Label: "/provider", Insert: "/provider ", Hint: m.CmdProvider, Descend: true},
 		{Label: "/effort", Insert: "/effort ", Hint: m.CmdEffort, Descend: true},
 		{Label: "/goal", Insert: "/goal ", Hint: m.CmdGoal, Descend: true},
+		{Label: "/automated", Insert: "/automated ", Hint: "acknowledged autonomous run within scope", Descend: true},
 		{Label: "/memory", Insert: "/memory ", Hint: m.CmdMemory, Descend: true},
 		{Label: "/remember", Insert: "/remember ", Hint: m.CmdRemember},
 		{Label: "/skills", Insert: "/skills ", Hint: m.CmdSkill, Descend: true},

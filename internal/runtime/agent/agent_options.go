@@ -63,6 +63,10 @@ type Options struct {
 	// on rather than the turn's.
 	TriageModelRef string
 	TriagePricing  *provider.Pricing
+	// CompactSummarizer configures the optional model call that generates a
+	// natural-language handoff summary alongside the verbatim archive pointer.
+	// Nil keeps archive-only compaction.
+	CompactSummarizer *CompactSummarizerConfig
 	// ScreenExternalContent sends external tool results past TriageProvider for
 	// an advisory prompt-injection verdict. Without a triage provider it is off.
 	ScreenExternalContent bool

@@ -47,7 +47,7 @@ func requireDeniableReads(t *testing.T) {
 func waitIndexed(t *testing.T, ctx context.Context, query string, want int) {
 	t.Helper()
 	for {
-		if got, err := SearchSessions(ctx, query, 10); err == nil && len(got) == want {
+		if got, err := searchSessions(ctx, query, 10); err == nil && len(got) == want {
 			return
 		}
 		if ctx.Err() != nil {

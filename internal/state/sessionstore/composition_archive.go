@@ -26,7 +26,7 @@ const MaxNativeArchiveBytes = 192 << 20
 var ErrNativeArchiveInvalid = errors.New("invalid native session archive")
 var ErrNativeArchiveUnsupported = errors.New("unsupported native session archive version")
 
-func ExportNativeArchive(path string) ([]byte, error) {
+func exportNativeArchive(path string) ([]byte, error) {
 	s, err := LoadSession(path)
 	if err != nil {
 		return nil, err
@@ -48,7 +48,7 @@ func ExportNativeArchive(path string) ([]byte, error) {
 	return data, err
 }
 
-func DecodeNativeArchive(data []byte) (*Session, error) {
+func decodeNativeArchive(data []byte) (*Session, error) {
 	if len(data) > MaxNativeArchiveBytes {
 		return nil, ErrSessionReplayLimitExceeded
 	}

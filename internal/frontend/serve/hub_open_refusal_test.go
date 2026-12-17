@@ -1,9 +1,7 @@
 package serve
 
 import (
-	"bytes"
 	"encoding/json"
-	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -13,6 +11,7 @@ import (
 
 	"reasonix/internal/base/testenv"
 	"reasonix/internal/contract/config"
+	"reasonix/internal/contract/provider"
 )
 
 // A pane the hub builds itself goes through boot, which needs a provider it can
@@ -40,16 +39,28 @@ api_key = "k"
 	}
 }
 
-func openPane(t *testing.T, srv *httptest.Server, root, sessionPath string) (int, string) {
+func openPane(t *testing.T, h *Hub, root, sessionPath string) (int, string) {
 	t.Helper()
-	buf, _ := json.Marshal(map[string]string{"root": root, "sessionPath": sessionPath})
-	resp, err := http.Post(srv.URL+"/runtimes", "application/json", bytes.NewReader(buf))
+	w := httptest.NewRecorder()
+	rt, err := h.Open(t.Context(), OpenRequest{Root: root, SessionPath: sessionPath})
 	if err != nil {
-		t.Fatal(err)
+		writeErr(w, http.StatusInternalServerError, err)
+	} else {
+		writeJSON(w, rt.view())
 	}
-	defer resp.Body.Close()
-	body, _ := io.ReadAll(resp.Body)
-	return resp.StatusCode, string(body)
+	return w.Code, w.Body.String()
+}
+
+func writeSessionAt(t *testing.T, path string) {
+	t.Helper()
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatalf("mkdir session dir: %v", err)
+	}
+	s := sessionstore.NewSession("sys")
+	s.Add(provider.Message{Role: provider.RoleUser, Content: "hello"})
+	if err := s.SaveSnapshot(path); err != nil {
+		t.Fatalf("SaveSnapshot: %v", err)
+	}
 }
 
 func refusalCodeOf(t *testing.T, body string) string {
@@ -73,7 +84,7 @@ func TestOpenPaneOnADeletedSessionSaysItIsGoneNotHeld(t *testing.T) {
 	defer srv.Close()
 
 	gone := filepath.Join(SessionDirFor(root), "deleted.jsonl")
-	status, body := openPane(t, srv, root, gone)
+	status, body := openPane(t, h, root, gone)
 	if status == http.StatusConflict {
 		t.Errorf("a deleted session opens as 409 Conflict, which reads as in-use: %s", body)
 	}
@@ -102,7 +113,7 @@ func TestOpenPaneReadsASessionAnotherRuntimeHolds(t *testing.T) {
 	}
 	defer lease.Release()
 
-	status, body := openPane(t, srv, root, held)
+	status, body := openPane(t, h, root, held)
 	if status != http.StatusOK {
 		t.Fatalf("opening a session held elsewhere = %d, want 200 (body %s)", status, body)
 	}

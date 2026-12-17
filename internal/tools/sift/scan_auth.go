@@ -40,8 +40,10 @@ func authoriseScan(ctx context.Context, a scanAuth, scope []string, rate int, ho
 	noop := func() {}
 	led := a.h.ledger()
 	record := func(auth, outcome, detail string) error {
-		return led.append(LedgerEntry{Kind: LedgerAuth, Tool: a.scanner, Subject: host, Outcome: outcome, Auth: auth, Detail: detail,
-			Scope: capStrings(scope, ledgerScopeCap), Addresses: addressList(ips), Agent: callerLabel(ctx)})
+		e := LedgerEntry{Kind: LedgerAuth, Tool: a.scanner, Subject: host, Outcome: outcome, Auth: auth, Detail: detail,
+			Scope: capStrings(scope, ledgerScopeCap), Addresses: addressList(ips), Agent: callerLabel(ctx)}
+		applyAutomatedIdentity(ctx, &e)
+		return led.append(e)
 	}
 	refuse := func(auth, detail string, err error) (func(), error) {
 		if rerr := record(auth, "refused", detail); rerr != nil {

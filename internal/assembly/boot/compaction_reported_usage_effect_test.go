@@ -51,7 +51,7 @@ func (p *promptSizeProvider) counts() (folded, mains int) {
 // conversation was moved to a file and a pointer stands in for it.
 func carriesArchivePointer(req provider.Request) bool {
 	for _, m := range req.Messages {
-		if strings.Contains(m.Content, "archived, not summarized") {
+		if strings.Contains(m.Content, "Archive: ") {
 			return true
 		}
 	}

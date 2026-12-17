@@ -53,7 +53,7 @@ func TestSearchSessionsFindsWordsInAnyIndexedWorkspaceOncePerSession(t *testing.
 	var hits []SessionHit
 	for {
 		var err error
-		if hits, err = SearchSessions(ctx, "zebra credentials", 10); err != nil {
+		if hits, err = searchSessions(ctx, "zebra credentials", 10); err != nil {
 			t.Fatal(err)
 		}
 		if len(hits) == 2 {
@@ -77,7 +77,7 @@ func TestSearchSessionsFindsWordsInAnyIndexedWorkspaceOncePerSession(t *testing.
 	if hits[0].Path != first {
 		t.Fatalf("the session matching both words should rank first, got %s", hits[0].Path)
 	}
-	if _, err := SearchSessions(ctx, "  ", 10); err == nil {
+	if _, err := searchSessions(ctx, "  ", 10); err == nil {
 		t.Fatal("an empty query must be refused")
 	}
 }

@@ -322,8 +322,10 @@ chat requests directly to that URL & does not append `/chat/completions`. The
 preview under the field shows the exact request URL that will be used.
 
 Model discovery uses the API address to try likely model-list URLs such as
-`/models` & `/v1/models`. If the gateway requires a separate model-list
-endpoint, open **Compatibility settings** & set `models_url`, for example
+`/models` & `/v1/models`.
+
+If the gateway requires a separate model-list endpoint, open **Compatibility
+settings** & set `models_url`, for example
 `https://gateway.example.com/v1/models`. If discovery is not available, fill the
 model list manually.
 

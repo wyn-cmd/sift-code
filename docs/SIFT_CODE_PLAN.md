@@ -1,7 +1,7 @@
 ---
 owner: "@wyn-cmd"
 status: active
-reviewed: 2026-12-15
+reviewed: 2026-12-17
 ---
 
 # `sift-code` Architecture & Development Plan
@@ -601,6 +601,122 @@ Committed for `v1.0.0` (see the release plan above); none has a design review ye
 - **Sigma correlation depth:** nested correlations, `value_median` & `value_percentile`, & `action: repeat` are not tested; the `near` reading (events on either side inside the timeframe) is this tool's, since Sigma no longer defines it.
 
 ---
+
+### Future: DeepSeek V4.1 Flash 1214 quality plan (audited and first measured 2026-12-17)
+
+DeepSeek's 1214 release note says the API is unchanged. Its one functional claim is parallel tool calls that cut end-to-end task time at comparable output length. The scores sit in images that were not read.
+
+The measured results below are small pilots (see the caveats); anything not listed under **Measured** is still a hypothesis.
+
+- **1. Parallel tool calls (audited, nothing to change now).**
+  - `internal/contract/config/policies.go` `ToolBatchPolicy` already tells the model to put independent calls in one reply, including edits to different files.
+  - `partitionToolCalls` in `internal/runtime/agent/execute_batch.go` runs contiguous read-only calls together, up to 16 at once. A writer, a bash call that is not read-only, and a tool that needs its own place each run alone, in provider order.
+  - The gap is writers: edits to disjoint files in one reply still run one after another. Local edits are fast against model latency, so the expected win is small. Do not build disjoint-path parallel writers until a trace shows time spent there. The barrier and checkpoint rules would have to stay intact.
+- **2. Compaction threshold (hypothesis).**
+  - Defaults: `compact_ratio = 0.90` of a 1,000,000-token window, `compact_mode = "fixed"`. `compact_mode = "auto"` folds early at 70%, which is still about 700,000 tokens.
+  - Hypothesis: coding accuracy on long tasks drops well before that, and a lower fold point is a quality gain as well as a saving. A fold costs one cache miss, so measure cost beside accuracy.
+  - Arms: control 0.90, `auto`, 0.50, 0.25. Tasks: `context-pressure`, `context-pressure-forced`, `compaction`, `longh-*`, and `benchmarks/realrepo`. The `benchmarks/compaction` CompactionBench measures what repeated folding loses.
+- **3. Effort by phase (hypothesis).**
+  - The flash entry defaults to `low`. Its ladder is disabled, low, high, max. The one effort comparison in DeepSeek's note puts 1214 at low against the previous version at max, so low may already be enough for edits.
+  - Nothing switches effort inside the main loop. The no-code experiment is `planner_model = "deepseek-flash"` with `role_efforts = { planner = "high" }`: `internal/assembly/boot/roles.go` builds a separate planner when the model matches but a planner effort is set.
+  - Arms: control (low), `-effort high`, planner at high with `-force-planner`.
+- **Measured (2026-12-17, `deepseek-flash` = 1214, peak hours, binary built from the prune branch).** Total spend CNY 5.13 (about US$0.7).
+  - Candidate 3, effort: 8 tasks x 2 trials per arm. Control (low) and `-effort high` both solved 14/14. High cost USD 0.0316 against 0.0246 (+28%) and made 83 tool calls against 72. The suite is saturated at this difficulty, so there is no accuracy signal. Keep `low` as the default; do not adopt `high` globally.
+  - Candidate 2, compaction: a 40,000-token simulated window (a full `[[providers]]` entry in config.toml with `context_window = 40000`; a partial entry fails with "kind is required"). On the `compaction` task, 6 trials per arm: ratio 0.90, 0.70 and 0.50 all solved 6/6.
+  - Their total costs were USD 0.156, 0.127 and 0.143, with 20, 16 and 26 folds. One trial's cost ranged from USD 0.004 to 0.079 within a single arm, so the arms cannot be told apart. No change to the default is justified.
+  - The 0.30 arm (a fold point of about 12,000 tokens) never finished and was killed. Its one surviving session shows 399 reads of the same chapter.
+    - The fixed prefix (about 7,000 tokens) plus one chapter (about 5,000) already reaches the fold point, so every read folds and the model restarts.
+    - Folds themselves are lossless: the model is shown an archive index, and it read it.
+    - This is a degenerate setting, not a defect at a 1M window. A warning when the fold point is under roughly twice the prefix plus the largest tool output would stop a small-window provider hitting it.
+- **Caveats on those results.**
+  - Permission-mode auto already folds early at 70% whatever the ratio, so the 0.90 arm is not a pure 0.90.
+  - The `compaction` task needs two chapters out of six and does not measure loss of needed context.
+  - `e2ebench` caps total tokens (`-budget`) and then skips the remaining trials without failing, so check the skipped count; two early arms lost one trial that way.
+  - The 8 to 59 step spread on identical `compaction` runs is explained below (trace, 2026-12-17).
+  - The SWE-bench Verified subset (needs Docker) and planner-at-high were not run.
+- **Trace of the step spread (2026-12-17, 4 trials at ratio 0.90 on the 40,000-token window, CNY under 1).**
+  - Trials 1 and 2 never folded and took 9 steps. Trials 3 and 4 folded 9 and 5 times and took 45 and 28 steps.
+  - The tool-call order shows why: `R1 R4 R2 R5 |fold| R1 R4 R2 R5 |fold| ...`. After every fold the model restarted the chapter trail from chapter 1.
+  - A fold archives the dropped messages verbatim and points the model at the archive. The Host progress record (`compact_progress.go`) then carries the goal, task list, files changed and checks run. It carries nothing about files only read.
+  - Built and measured below: the Host progress record now lists the files read before a fold.
+- **Built 2026-12-17, small and advisory.**
+  - `internal/runtime/agent/compact_thrash.go` warns once per session when 3 automatic folds land within 12 model requests, and names the fold point and the two settings to change. It was verified live against a 0.30 ratio on the 40,000-token window.
+  - `cmd/e2ebench` now puts a warning at the top of the report when the token budget skipped runs, so a short arm is not read as a full sample.
+- **Built 2026-12-17: files read go in the Host progress record (`compact_progress.go`).**
+  - What it does: after a fold the record lists up to 20 files read earlier, oldest first, with the count left out. A re-read file moves to its latest place and is listed once. Reads of a fold archive (`.outputs/`) and failed reads are left out.
+  - The label says the text is in the archive, not in view, and tells the model to carry on from the last file rather than start over.
+  - It reverses an earlier decision. `TestFoldedProgressNamesChangedFilesAndPassedChecks` used to assert that a file only read must not appear.
+    - That test now asserts it appears under the files read and never as a change.
+    - Three new tests cover order, archive and failed reads, and the bound.
+    - The reason for the old rule is not recorded anywhere I could find, so the owner should confirm the reversal.
+- **Measured effect (the `compaction` task, 30,000-token simulated window, ratio 0.90, same peak-hour conditions, both binaries run side by side).**
+  - Everything solved in both arms (before 12 of 12, after 18 of 18).
+  - Among trials where a fold happened, before: 12 of 12 trials folded, 61 folds, and 61 of those 61 were followed by a restart of the trail at chapter 1. Tool calls per trial were 12, 51, 58, 18, 38, 36, 88, 90, 19, 18, 20 and 18.
+  - After: 9 of 18 trials folded, 15 folds, 2 restarts. Tool calls per folded trial were 12 to 26.
+  - Total cost for the batches: before USD 0.137 and 0.181 for 6 trials each, after USD 0.036 for 6 and 0.121 for 12.
+- **Caveats on that result (for whoever picks this up).**
+  - One synthetic task: a trail of 6 chapter files whose answer needs reading them in order. It is the kind of task the change targets and says nothing yet about edit-heavy or test-fix tasks.
+  - Only 9 of 18 after trials folded at all. In the others the model chose a short tail read on its third request, before any fold, so the headline totals favour the new binary partly by model variance. The folded-trials comparison above is the fair one. Restarts are my count of a fold followed by a re-read of chapter 1.
+  - Not measured: whether a longer record costs a normal post-fold request cache or tokens on a large session. The record rides the request tail and only appears after a fold, which already breaks the cache, but check it on a real 1M-window session.
+  - Not run: the SWE-bench subset, and the repo's own `benchmarks/compaction` and `realrepo` suites. Run those before shipping this.
+- **Open items for the next agent.**
+  - Run `benchmarks/compaction` and `realrepo` with and without this change before opening a PR, and confirm the record stays within its token budget on a large session.
+  - Decide whether the 20-file bound and the wording are right. A larger task may want the list grouped by directory.
+  - Automated mode is now implemented (see below); its author's sentence is still cut off at "along with", so the runbook fields the owner meant to add remain open.
+  - `golangci-lint` v2.12.2 crashes on this repo, so only `go vet`, `gofmt` and `repolint` were run.
+  - The pilots used a binary built from the `chore/prune-hub-gui-routes` branch, not from `main`.
+- **Protocol.**
+  - Harness: `go run ./cmd/e2ebench -mode suite -bin <sift-code binary> -model deepseek-flash -trials 3 -checkpoints -json <arm>.json -out <arm>.md -task <ids>`, one `REASONIX_HOME` per arm so each arm's `config.toml` stays separate.
+  - Report pass@1 and pass^3, tokens, cost, cache-hit rate, and `first_correct_ms`. Run a 5-task pilot first and read its cost before the full set.
+  - Gate: accuracy no worse than control beyond noise. Three trials over a few dozen tasks detect only large effects, so treat a small difference as no result.
+  - Order: 3 first (config only), then 2, then SWE-bench Verified subset (`-mode swebench`) for the arms that survive.
+- **Not before measurement:** system-prompt or tool-schema edits, which risk the byte-stable cache prefix.
+
+### Automated mode (implemented 2026-12-17; proposed 2026-12-17)
+
+The owner's request: the user sends a prompt or a general target and goal, and the agent keeps working on its own, trying other paths and pipelines, until it reaches the goal or runs out of road. The points below are the owner's, plus the constraints that keep it inside the authorisation model above.
+
+**Implementation status (2026-12-17).**
+
+- `/automated [--steps N] [--tokens N] [--cost USD] [--minutes N | --seconds N] <goal>` starts an acknowledged run on every frontend through `control.Controller`; `/automated status` and `/automated stop` report and stop it.
+- Defaults are mandatory when no flag is given: 40 steps, 200,000 tokens, USD 5, and 30 minutes; each cap can be lowered or raised within a safe range.
+- The run reuses the Goal loop and its continuation/evidence rules, sets its own `progress_watch` pause and stop-on-stall, and cancels on any cap, on `/stop`, or on an out-of-scope target.
+- The acknowledgement form goes through the controller's `Elicitor` with the run's limits and scope shown; an unobserved/headless session is refused, and YOLO, the model, or a sub-agent cannot answer it.
+- Each run writes `automated` start/stop entries, one `step` entry per tool call (redacted args, bounded output plus SHA-256, scope decision, model/effort), and `attempt` entries, and inherits the run id and acknowledging name onto sift `tool`/`auth` entries.
+- `engagement_log` reads a run with `run_id` and projects its structured working memory with `view="automated_state"`.
+- `automated_record` is an automated-only contextual tool that writes validated `hypothesis`, `asset`, `fact`, `observation_negative`, `coverage`, `evidence`, `finding`, and `attempt` entries to the same ledger.
+- Its host validation blocks duplicate/closed hypotheses, requires new evidence and reason to reopen, requires resolvable evidence hashes on findings, and requires all five discovery fields on coverage records.
+- Deterministic guards derived from the same ledger flag/block constant-gate sweeps, stagnation without new evidence, over-broad negative observations, and environmental failures with one operator command.
+- Target-facing sift tools declare target provenance; completion requires an intact ledger chain, findings backed by a verified artifact hash or recorded verified tool-output step, and refusal of target-origin-only proof.
+- A step/token/cost/wall boundary requests one read-only write-back turn (with a `wrap-up` ledger summary) before stopping; out-of-scope stops stay hard stops.
+- Automated runs use a read-only planner handoff (1-3 diverse hypotheses and todos, no target execution or completion) followed by worker turns, and an adversarial host review rejects version-only findings, missing evidence, open coverage, and closed-hypothesis retries.
+- A contextual `taxonomy_lookup` offers stable WSTG/ATT&CK/CWE ids only during automated runs, existing playbooks (`finding-methodology`, plus `web-pentest`/`web-vuln-review` for web-shaped targets) are projected into the automated tail without changing the default listing.
+- `retest` records accept `reproduced`, `fixed`, or `inconclusive` verdicts and require request, response, and negative-control citations.
+- Each automated turn tail projects the embedded `automated-pentest` playbook (manual, hidden from normal listings) with route, adversarial-gate, evidence, negative-scope, discovery, and wrap-up rules; see `PLAN.md` for the ARTEX-informed roadmap.
+- The open question below is resolved as: in-scope ordinary scans stay scope-authorised without a card, while fresh attack actions still show their required person card; any target outside configured scope stops the run without widening scope.
+
+- **Acknowledgement gate.**
+  - Starting the mode shows a strict host-owned prompt, collected like `engagement_request` through the controller's `Elicitor`. The model cannot supply or answer it.
+  - The user must type their own name to acknowledge it. No approval mode, YOLO, or sub-agent can answer it, and a session with no approver is refused.
+  - Every run is logged under that name. Acknowledge again each session.
+- **Scope is a hard limit, not a hint.**
+  - "Any path possible" means any path to the goal against targets the user has already authorised. The mode adds no authority: the engagement record, scope lists, window, and per-target approval all still apply.
+  - A path that needs an out-of-scope target stops the run and tells the user. It never widens scope or edits the user's config.
+  - **(resolved 2026-12-17)** In-scope ordinary active calls run under the existing scope authorisation without an extra card; fresh attack actions (for example `sqli_check` attack actions) still show their required person approval card. Out-of-scope targets stop the run even if a card would otherwise be offered.
+- **The stall watch does not stop a run today.** `progress_watch` only reports a stall by default (`pause = false`, a user-only setting), and the loop above ran past its 20-round limit with nothing to end it. An Automated run must switch pause on for itself and set its own token and cost cap.
+- **Mandatory limits.** A run sets a maximum of steps, tokens, cost, and wall-clock time. It also stops on the goal reached with evidence, on no progress after repeated attempts, and on the user's kill switch (`/stop`). The engagement's rate limits apply throughout.
+- **Exploring paths.** The run keeps an attempt tree of hypothesis, attempt, and outcome, so dead ends are not repeated. It may switch between the tools and skills the active composition allows.
+- **Logging and reproducibility.**
+  - Extend the existing ledger. It already records decisions, tool calls, and saved files with hashes. Do not build a second log.
+  - Each entry carries the run id, the acknowledging name, the time, the step, the tool and its arguments (redacted by the egress redactor), the result, the output (bounded, with the full output stored by hash), the scope decision it ran under, and the model and effort.
+  - Entries chain by hash, so a gap or edit shows.
+  - When asked, the model reads the run log through a read-only tool and writes a runbook: ordered commands, prerequisites, tool versions, scope, expected outputs, and which steps were dead ends. It gives instructions and does not replay anything by itself.
+- **Owner's sentence was cut off:** the request ended at "along with". The owner should complete what the runbook or log must also include.
+- **Tests required before it ships.**
+  - The gate cannot be answered by the model, YOLO, or a sub-agent.
+  - An out-of-scope target stops a running run.
+  - A budget limit stops the run.
+  - The log is complete, and a tampered entry is detected.
 
 ## Post-v1.0.0 additions
 

@@ -194,7 +194,7 @@ func (a *contextWindow) compressVisibleRange(
 		return result, nil
 	}
 
-	res, err := a.foldToArchive(prepared.fold, prepared.instructions)
+	res, err := a.foldArchiveWithSummary(ctx, prepared.fold, prepared.instructions)
 	summary := res.Text
 	tele := compactionTelemetryFromSummary(trigger, a.cacheState(), result.SourceTokens, res)
 	if err != nil {
@@ -360,11 +360,23 @@ func buildVisibleCompressionProjection(visible []provider.Message, plan visibleC
 // improved nothing, failed, or was discarded was charged all the same, and the
 // answer that got kept is not the question "what did this cost" is asking.
 func compactionTelemetryFromSummary(trigger, cacheState string, sourceTokens int, res foldSummary) CompactionTelemetry {
-	return CompactionTelemetry{
-		Trigger: trigger, CacheState: cacheState, Mode: res.Mode,
+	tele := CompactionTelemetry{
+		Trigger:      trigger,
+		CacheState:   cacheState,
+		Mode:         res.Mode,
 		SourceTokens: sourceTokens,
 		FoldTokens:   res.FoldTokens,
+		Spans:        res.Spans,
+		RequestCount: res.RequestCount,
 	}
+	if res.Usage != nil {
+		tele.InputTokens = res.Usage.PromptTokens
+		tele.OutputTokens = res.Usage.CompletionTokens
+		tele.CacheHitTokens = res.Usage.CacheHitTokens
+		tele.CacheMissTokens = res.Usage.CacheMissTokens
+		tele.CacheWriteTokens = res.Usage.CacheWriteTokens
+	}
+	return tele
 }
 
 // compact writes a context projection; trigger stays "auto"/"manual" for UI cards.

@@ -179,11 +179,67 @@ func TestFoldedProgressNamesChangedFilesAndPassedChecks(t *testing.T) {
 			t.Fatalf("progress record lacks %q:\n%s", want, got)
 		}
 	}
-	if strings.Contains(got, "only_read.go") {
-		t.Fatalf("progress record lists only_read.go, which is neither a change nor a check:\n%s", got)
+	readAt := strings.Index(got, "Files read earlier")
+	if readAt < 0 || !strings.Contains(got[readAt:], "- internal/only_read.go") {
+		t.Fatalf("progress record does not list only_read.go under the files read:\n%s", got)
+	}
+	if changed := got[:readAt]; strings.Contains(changed, "only_read.go") {
+		t.Fatalf("progress record lists only_read.go as a change:\n%s", got)
 	}
 	if !strings.Contains(got, "Checks that failed and are still open:") || !strings.Contains(got, "- go vet ./... (changes after it ran)") {
 		t.Fatalf("progress record lacks the open failed check:\n%s", got)
+	}
+}
+
+func readStep(path string) progressStep {
+	return progressStep{"read_file", fmt.Sprintf(`{"path":%q}`, path), "contents"}
+}
+
+func TestFoldedProgressListsFilesReadInTheOrderTheyWereRead(t *testing.T) {
+	msgs := progressTranscript(readStep("story/c1.md"), readStep("story/c4.md"), readStep("story/c2.md"), readStep("story/c1.md"))
+	a := foldedProgressAgent(t, withTail(msgs), len(msgs))
+
+	got := progressNote(t, a)
+	want := "\n  - story/c4.md\n  - story/c2.md\n  - story/c1.md"
+	if !strings.Contains(got, want) {
+		t.Fatalf("a re-read file must move to its latest position, once; want %q in:\n%s", want, got)
+	}
+	if strings.Count(got, "story/c1.md") != 1 {
+		t.Fatalf("story/c1.md is listed more than once:\n%s", got)
+	}
+}
+
+func TestFoldedProgressLeavesOutArchiveReadsAndFailedReads(t *testing.T) {
+	msgs := progressTranscript(
+		readStep("/home/u/.cache/x/sessions/s.outputs/fold-1.md"),
+		progressStep{"read_file", `{"path":"missing.go"}`, "Error: no such file"},
+		readStep("real.go"),
+	)
+	a := foldedProgressAgent(t, withTail(msgs), len(msgs))
+
+	got := progressNote(t, a)
+	if strings.Contains(got, "fold-1.md") || strings.Contains(got, "missing.go") {
+		t.Fatalf("progress record lists an archive read or a failed read:\n%s", got)
+	}
+	if !strings.Contains(got, "- real.go") {
+		t.Fatalf("progress record lacks real.go:\n%s", got)
+	}
+}
+
+func TestFoldedProgressBoundsTheFilesReadAndSaysHowManyWereOmitted(t *testing.T) {
+	var steps []progressStep
+	for i := 0; i < maxProgressReads+5; i++ {
+		steps = append(steps, readStep(fmt.Sprintf("f%02d.go", i)))
+	}
+	msgs := progressTranscript(steps...)
+	a := foldedProgressAgent(t, withTail(msgs), len(msgs))
+
+	got := progressNote(t, a)
+	if strings.Contains(got, "f00.go") || !strings.Contains(got, fmt.Sprintf("f%02d.go", maxProgressReads+4)) {
+		t.Fatalf("progress record keeps the wrong end of the reads:\n%s", got)
+	}
+	if !strings.Contains(got, "(5 earlier reads not listed)") {
+		t.Fatalf("progress record does not say how many reads it left out:\n%s", got)
 	}
 }
 

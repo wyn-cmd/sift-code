@@ -23,6 +23,7 @@ const (
 	maxProgressChecks = 15
 	maxProgressTodos  = 30
 	maxProgressItem   = 160
+	maxProgressReads  = 20
 )
 
 // foldProgress is what the folded prefix proved: files changed, checks that
@@ -33,10 +34,15 @@ type foldProgress struct {
 	LatestUser     string
 	Changed        []string
 	ChangedOmitted int
-	Passed         []passedCheck
-	PassedOmitted  int
-	Failed         []passedCheck
-	FailedOmitted  int
+	// Read is the files read before the fold, in the order they were last read:
+	// their text is in the archive, not in view, so a task that walks a trail of
+	// files does not start the walk again.
+	Read          []string
+	ReadOmitted   int
+	Passed        []passedCheck
+	PassedOmitted int
+	Failed        []passedCheck
+	FailedOmitted int
 }
 
 // passedCheck is a verification whose latest outcome was a pass, by the host's
@@ -48,7 +54,7 @@ type passedCheck struct {
 }
 
 func (p foldProgress) empty() bool {
-	return len(p.Changed) == 0 && len(p.Passed) == 0 && len(p.Failed) == 0
+	return len(p.Changed) == 0 && len(p.Read) == 0 && len(p.Passed) == 0 && len(p.Failed) == 0
 }
 
 // deriveFoldProgress reads the receipts of region through the same pure
@@ -61,6 +67,7 @@ func deriveFoldProgress(region []provider.Message, facts func(string) evidence.T
 	}
 	calls := map[string]provider.ToolCall{}
 	changedAt := map[string]int{}
+	readAt := map[string]int{}
 	checks := map[string]*check{}
 	lastMutation := -1
 	var out foldProgress
@@ -90,6 +97,11 @@ func deriveFoldProgress(region []provider.Message, facts func(string) evidence.T
 			rec.ExitCode = ex.ExitCode
 			rec.Verification = ex.Verification
 		}
+		if !failed && !rec.Mutation && call.Name == "read_file" {
+			if p := readPath(root, call); p != "" {
+				readAt[p] = i
+			}
+		}
 		if !failed && rec.Mutation {
 			lastMutation = i
 			for _, p := range rec.Paths {
@@ -117,6 +129,17 @@ func deriveFoldProgress(region []provider.Message, facts func(string) evidence.T
 		return strings.Compare(x, y)
 	})
 	out.Changed, out.ChangedOmitted = lastN(paths, maxProgressFiles)
+	reads := make([]string, 0, len(readAt))
+	for p := range readAt {
+		reads = append(reads, p)
+	}
+	slices.SortFunc(reads, func(x, y string) int {
+		if readAt[x] != readAt[y] {
+			return readAt[x] - readAt[y]
+		}
+		return strings.Compare(x, y)
+	})
+	out.Read, out.ReadOmitted = lastN(reads, maxProgressReads)
 	var passed, failed []*check
 	for _, c := range checks {
 		if c.passed {
@@ -141,6 +164,22 @@ func deriveFoldProgress(region []provider.Message, facts func(string) evidence.T
 		out.Failed = append(out.Failed, passedCheck{Command: c.command, Stale: c.at < lastMutation})
 	}
 	return out
+}
+
+// readPath is the file a read_file call named. A read of a fold archive is the
+// model recovering what a fold took, not progress through the task, so it is left out.
+func readPath(root string, call provider.ToolCall) string {
+	var args struct {
+		Path string `json:"path"`
+	}
+	if json.Unmarshal([]byte(call.ExecutionArguments()), &args) != nil {
+		return ""
+	}
+	p := progressPath(root, args.Path)
+	if p == "" || strings.Contains(filepath.ToSlash(p), ".outputs/") {
+		return ""
+	}
+	return p
 }
 
 func lastN[T any](items []T, n int) ([]T, int) {
@@ -270,6 +309,16 @@ func foldProgressNote(todos []evidence.TodoItem, p foldProgress) string {
 		}
 		if p.ChangedOmitted > 0 {
 			fmt.Fprintf(&b, "\n  - (%d earlier files not listed)", p.ChangedOmitted)
+		}
+	}
+	if len(p.Read) > 0 {
+		b.WriteString("\nFiles read earlier in this session, oldest first (their text is in the archive, not in view; " +
+			"read one again only if you need it, and carry on from the last one rather than starting over):")
+		for _, f := range p.Read {
+			b.WriteString("\n  - " + clipProgressPath(f))
+		}
+		if p.ReadOmitted > 0 {
+			fmt.Fprintf(&b, "\n  - (%d earlier reads not listed)", p.ReadOmitted)
 		}
 	}
 	if len(p.Passed) > 0 {

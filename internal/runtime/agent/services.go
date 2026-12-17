@@ -37,6 +37,9 @@ type agentServices struct {
 	// attributed to the model that answered it and priced at its tier.
 	triageRef     string
 	triagePricing *provider.Pricing
+	// compactSummarizer optionally runs one bounded model call during
+	// compaction to produce a natural-language summary beside the archive.
+	compactSummarizer *CompactSummarizerConfig
 	// screenExternal asks triage about every external result; see injection_screen.go.
 	screenExternal bool
 	// pricing turns provider usage into money for the task budget.
@@ -122,6 +125,7 @@ func newAgentServices(
 		triage:            opts.TriageProvider,
 		triageRef:         opts.TriageModelRef,
 		triagePricing:     opts.TriagePricing,
+		compactSummarizer: opts.CompactSummarizer,
 		screenExternal:    opts.ScreenExternalContent,
 		tools:             tools,
 		pricing:           opts.Pricing,

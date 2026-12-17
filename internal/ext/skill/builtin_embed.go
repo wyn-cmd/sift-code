@@ -36,15 +36,22 @@ func loadEmbeddedBuiltins() []Skill {
 }
 
 func skillFromEmbedded(item builtincontent.SkillMarkdown) Skill {
+	fm := item.Frontmatter
 	return Skill{
-		Name:        item.Name,
-		Description: item.Description,
-		Body:        item.Body,
-		Scope:       ScopeBuiltin,
-		Path:        "(builtin:" + item.Path + ")",
-		RunAs:       parseRunAs(item.RunAs, item.Context, item.Agent),
-		Invocation:  parseInvocation(item.Frontmatter[skillFrontmatterInvocation]),
-
-		InvocationFlags: parseInvocationFlags(item.Frontmatter),
+		Name:             item.Name,
+		Description:      item.Description,
+		Body:             item.Body,
+		Scope:            ScopeBuiltin,
+		Path:             "(builtin:" + item.Path + ")",
+		AllowedTools:     parseAllowedTools(firstNonEmptySkillValue(fm[skillFrontmatterAllowedTools], fm["tools"])),
+		RunAs:            parseRunAs(item.RunAs, item.Context, item.Agent),
+		ReadOnly:         parseBoolFrontmatter(fm[skillFrontmatterReadOnly]),
+		Triggers:         parseCSVFrontmatter(fm[skillFrontmatterTriggers]),
+		NegativeTriggers: parseCSVFrontmatter(fm[skillFrontmatterNegativeTriggers]),
+		AutoUse:          parseAutoUse(fm[skillFrontmatterAutoUse]),
+		Cost:             parseCost(fm[skillFrontmatterCost]),
+		Invocation:       parseInvocation(fm[skillFrontmatterInvocation]),
+		InvocationFlags:  parseInvocationFlags(fm),
+		Requires:         parseCSVFrontmatter(fm[skillFrontmatterRequires]),
 	}
 }

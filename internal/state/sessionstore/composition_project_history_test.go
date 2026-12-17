@@ -30,11 +30,11 @@ func TestLegacyProjectLaunchOverrideRemainsReadableAsHistory(t *testing.T) {
 	if got := loaded.Composition(); got == nil || got.Digest != session.Composition().Digest || !errors.Is(got.ValidateForExecution(), agentcomposition.ErrInvalid) {
 		t.Fatalf("history binding lost or made executable: %+v", got)
 	}
-	archive, err := ExportNativeArchive(path)
+	archive, err := exportNativeArchive(path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	imported, err := DecodeNativeArchive(archive)
+	imported, err := decodeNativeArchive(archive)
 	if err != nil {
 		t.Fatal(err)
 	}

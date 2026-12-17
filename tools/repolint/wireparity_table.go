@@ -55,7 +55,6 @@ var mirroredWireTypesTail = []wireMirror{
 	// hub
 	{"internal/frontend/serve/hub_contract.go", "RuntimeView", tsHubFile, "RuntimeView"},
 	{"internal/platform/openwith/openwith.go", "Status", tsHubFile, "OpenWithTarget"},
-	{"internal/frontend/serve/history_search.go", "historySearchHit", tsHubFile, "HistoryHit"},
 	// look
 	// mcp
 	// McpDraft is absent: /mcp/parse assembles a map of servers and risks.

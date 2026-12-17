@@ -1116,3 +1116,23 @@ func TestNewNativeEffortEngagesExtendedThinking(t *testing.T) {
 		t.Fatalf("effort auto = %+v / %+v, want no thinking fields", r.Thinking, r.OutputConfig)
 	}
 }
+
+func TestDeepSeekAnthropicEffortOverride(t *testing.T) {
+	enabled := &client{model: "deepseek-flash", deepseek: true, thinking: "enabled", effort: "high"}
+	r := enabled.buildRequest(context.Background(), provider.Request{EffortOverride: "low"})
+	if r.Thinking == nil || r.Thinking.Type != "enabled" || r.OutputConfig == nil || r.OutputConfig.Effort != "low" {
+		t.Fatalf("low override = %+v / %+v, want enabled/low", r.Thinking, r.OutputConfig)
+	}
+
+	offOverride := enabled.buildRequest(context.Background(), provider.Request{EffortOverride: "disabled"})
+	if offOverride.Thinking == nil || offOverride.Thinking.Type != "disabled" || offOverride.OutputConfig != nil {
+		t.Fatalf("disabled override = %+v / %+v, want disabled/nil", offOverride.Thinking, offOverride.OutputConfig)
+	}
+
+	// When the user already disabled reasoning, a "low" override must not re-enable it.
+	disabled := &client{model: "deepseek-flash", deepseek: true, thinking: "disabled", effort: "disabled"}
+	r = disabled.buildRequest(context.Background(), provider.Request{EffortOverride: "low"})
+	if r.Thinking == nil || r.Thinking.Type != "disabled" || r.OutputConfig != nil {
+		t.Fatalf("low override on disabled client = %+v / %+v, want disabled/nil", r.Thinking, r.OutputConfig)
+	}
+}

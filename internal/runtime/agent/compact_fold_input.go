@@ -10,10 +10,12 @@ import (
 // It is populated even when the call fails, so telemetry still records how
 // large the attempt was and what its bounded retries cost.
 type foldSummary struct {
-	Text       string
-	Mode       string
-	FoldTokens int
-	Spans      int
+	Text         string
+	Mode         string
+	FoldTokens   int
+	Spans        int
+	Usage        *provider.Usage
+	RequestCount int
 }
 
 // summaryInputTokens sizes messages as summarizer input in the real tokens
@@ -30,10 +32,11 @@ func (a *contextWindow) summaryInputTokens(msgs []provider.Message) int {
 	}})
 }
 
-// foldArchived writes the fold to its archive file. A failure to write it is
-// the fold's failure: nothing else stands in for the archive.
+// foldArchived writes the fold to its archive file and optionally attaches a
+// natural-language summary. A failure to write the archive is the fold's
+// failure; summary call failures are fail-open.
 func (a *contextWindow) foldArchived(ctx context.Context, trigger string, fold []provider.Message, instructions string, sourceTokens int) (foldSummary, CompactionTelemetry, error) {
-	res, err := a.foldToArchive(fold, instructions)
+	res, err := a.foldArchiveWithSummary(ctx, fold, instructions)
 	tele := compactionTelemetryFromSummary(trigger, a.cacheState(), sourceTokens, res)
 	if err != nil {
 		tele.Error = err.Error()

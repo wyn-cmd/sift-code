@@ -4,17 +4,14 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
-	"reasonix/internal/state/sessionstore"
 	"testing"
 
 	"reasonix/internal/base/testenv"
 	"reasonix/internal/contract/config"
-	"reasonix/internal/contract/provider"
 	"reasonix/internal/contract/surface"
 	"reasonix/internal/session/control"
 )
@@ -94,48 +91,6 @@ func TestHubOpenFocusesTheRuntimeAlreadyDrivingTheSession(t *testing.T) {
 	}
 	if len(h.List()) != 1 {
 		t.Fatalf("hub holds %d runtimes, want the one", len(h.List()))
-	}
-}
-
-// The sidebar is one request: every workspace, its saved conversations, and
-// which of them a pane already has open.
-func TestHubTreeListsWorkspaceSessionsAndMarksOpenOnes(t *testing.T) {
-	t.Setenv("REASONIX_HOME", testenv.TempDir(t))
-	root := testenv.TempDir(t)
-	h := NewHub(HubOptions{})
-	rt := hubRuntime(t, h, root)
-
-	dir := SessionDirFor(root)
-	open := filepath.Join(dir, "20260815-161507-deepseek-v4-flash.jsonl")
-	idle := filepath.Join(dir, "20260815-090000-deepseek-v4-flash.jsonl")
-	for _, path := range []string{open, idle} {
-		s := sessionstore.NewSession("sys")
-		s.Add(provider.Message{Role: provider.RoleUser, Content: "今日热点"})
-		s.Add(provider.Message{Role: provider.RoleAssistant, Content: "好的"})
-		if err := s.Save(path); err != nil {
-			t.Fatal(err)
-		}
-	}
-	rt.Server.Controller().SetSessionPath(open)
-
-	srv := httptest.NewServer(operatorHandler(h))
-	defer srv.Close()
-	tree := hubGet[[]treeWorkspace](t, srv, "/tree")
-	if len(tree) != 1 || tree[0].Root != root {
-		t.Fatalf("/tree = %+v, want the one workspace", tree)
-	}
-	if !tree[0].Open {
-		t.Fatalf("workspace %q must report a pane driving it", tree[0].Root)
-	}
-	byPath := map[string]treeSession{}
-	for _, s := range tree[0].Sessions {
-		byPath[s.Path] = s
-	}
-	if got := byPath[open]; got.RuntimeID != rt.ID {
-		t.Fatalf("open session runtimeId = %q, want %q", got.RuntimeID, rt.ID)
-	}
-	if got, ok := byPath[idle]; !ok || got.RuntimeID != "" {
-		t.Fatalf("idle session = %+v, want it listed with no runtime", got)
 	}
 }
 
@@ -248,86 +203,6 @@ func TestHubRefusalNamesTheMissingFolder(t *testing.T) {
 	var c *coded
 	if !errors.As(err, &c) || c.reason.Code != "workspace.none" || c.status != http.StatusConflict {
 		t.Fatalf("err = %v, want a 409 workspace.none refusal", err)
-	}
-}
-
-// A save that keeps conflicting leaves one copy per turn, every one of them
-// carrying the first message as its title. They fold into the conversation they
-// came from, or the sidebar fills with rows the user never made.
-func TestHubTreeFoldsRecoveryCopiesIntoTheirConversation(t *testing.T) {
-	t.Setenv("REASONIX_HOME", testenv.TempDir(t))
-	root := testenv.TempDir(t)
-	h := NewHub(HubOptions{})
-	hubRuntime(t, h, root)
-	dir := SessionDirFor(root)
-
-	origin := filepath.Join(dir, "20260817-090000-deepseek-v4-flash.jsonl")
-	live := sessionstore.NewSession("sys")
-	live.Add(provider.Message{Role: provider.RoleUser, Content: `"C:\Users\FuChen\report.txt"`})
-	live.Add(provider.Message{Role: provider.RoleAssistant, Content: "好的"})
-	if err := live.Save(origin); err != nil {
-		t.Fatal(err)
-	}
-	// The origin moves on to content no runtime had, so no copy is covered by
-	// its parent and none of them is hidden.
-	outside, err := sessionstore.LoadSession(origin)
-	if err != nil {
-		t.Fatal(err)
-	}
-	outside.Add(provider.Message{Role: provider.RoleUser, Content: "外部写入"})
-	if err := outside.Save(origin); err != nil {
-		t.Fatal(err)
-	}
-
-	// Three panes that resumed the same conversation and each took it somewhere
-	// else. A branch is taken over only by a save that keeps every turn already
-	// in it, so transcripts that diverge cannot share one — the pile to fold.
-	base := live.Snapshot()
-	parent := origin
-	var copies []string
-	for turn := range 3 {
-		conflicted := sessionstore.NewSession("sys")
-		for _, m := range base {
-			if m.Role != provider.RoleSystem {
-				conflicted.Add(m)
-			}
-		}
-		conflicted.Add(provider.Message{Role: provider.RoleUser, Content: fmt.Sprintf("第 %d 轮", turn)})
-		conflicted.Add(provider.Message{Role: provider.RoleAssistant, Content: "好"})
-		info, err := conflicted.SaveRecoveryBranch(sessionstore.RecoveryBranchOptions{OriginalPath: parent})
-		if err != nil {
-			t.Fatal(err)
-		}
-		copies = append(copies, info.Path)
-		parent = info.Path
-	}
-
-	srv := httptest.NewServer(operatorHandler(h))
-	defer srv.Close()
-	tree := hubGet[[]treeWorkspace](t, srv, "/tree")
-	if len(tree) != 1 {
-		t.Fatalf("/tree = %+v, want the one workspace", tree)
-	}
-	rows := tree[0].Sessions
-	if len(rows) != 2 {
-		t.Fatalf("sidebar shows %d rows (%+v), want the conversation and one folded copy row", len(rows), rows)
-	}
-	var folded treeSession
-	for _, row := range rows {
-		if len(row.Copies) > 0 {
-			folded = row
-		}
-	}
-	if folded.Path != copies[len(copies)-1] {
-		t.Fatalf("folded row is %q, want the newest copy %q", folded.Path, copies[len(copies)-1])
-	}
-	if len(folded.Copies) != len(copies)-1 {
-		t.Fatalf("row carries %d copies, want %d", len(folded.Copies), len(copies)-1)
-	}
-	for _, copy := range folded.Copies {
-		if copy.Turns == 0 || copy.Path == "" {
-			t.Fatalf("folded copy %+v needs a path and turn count to be openable", copy)
-		}
 	}
 }
 

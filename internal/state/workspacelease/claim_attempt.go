@@ -8,14 +8,14 @@ import (
 var ErrClaimBusy = errors.New("workspace claim cannot be acquired immediately")
 var ErrInvalidClaim = errors.New("workspace claim requires explicit resolvable paths")
 
-// TryClaimPaths makes one non-blocking, independent compatibility claim.
+// tryClaimPaths makes one non-blocking, independent compatibility claim.
 // A successful caller owns the idempotent release, without an Owner run lifetime.
-func TryClaimPaths(root, lockDir, sessionID string, paths []string) (func(), *ConflictError, error) {
+func tryClaimPaths(root, lockDir, sessionID string, paths []string) (func(), *ConflictError, error) {
 	return claimAttempt(root, lockDir, sessionID, paths, true)
 }
 
-// ProbeClaimPaths checks current compatibility contention without retaining claims.
-func ProbeClaimPaths(root, lockDir string, paths []string) (*ConflictError, error) {
+// probeClaimPaths checks current compatibility contention without retaining claims.
+func probeClaimPaths(root, lockDir string, paths []string) (*ConflictError, error) {
 	_, conflict, err := claimAttempt(root, lockDir, "", paths, false)
 	return conflict, err
 }

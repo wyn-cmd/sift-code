@@ -5,12 +5,14 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"reasonix/internal/base/testenv"
 )
 
 func TestAutoUpdateIsOffByDefaultAndUserGlobalOnly(t *testing.T) {
-	home := t.TempDir()
+	home := testenv.TempDir(t)
 	t.Setenv("REASONIX_HOME", home)
-	root := t.TempDir()
+	root := testenv.TempDir(t)
 	t.Chdir(root)
 	cfg, err := Load()
 	if err != nil {
