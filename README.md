@@ -41,10 +41,10 @@ Installs the latest release to `~/.local/bin/sift-code`, verifies it against `SH
 curl -fsSL https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.sh | bash
 ```
 
-Install a specific release (e.g. `v1.0.2`) or into another directory:
+Install a specific release (e.g. `v1.0.3`) or into another directory:
 
 ```sh
-VERSION=v1.0.2 INSTALL_DIR=/usr/local/bin \
+VERSION=v1.0.3 INSTALL_DIR=/usr/local/bin \
   curl -fsSL https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.sh | bash
 ```
 
@@ -52,7 +52,7 @@ Or install manually from [GitHub Releases](https://github.com/wyn-cmd/sift-code/
 
 ```sh
 # Example: Linux amd64 (swap linux/amd64 for darwin/arm64, darwin/amd64, or linux/arm64)
-curl -fsSLO https://github.com/wyn-cmd/sift-code/releases/download/v1.0.2/sift-code-linux-amd64.tar.gz
+curl -fsSLO https://github.com/wyn-cmd/sift-code/releases/download/v1.0.3/sift-code-linux-amd64.tar.gz
 tar -xzf sift-code-linux-amd64.tar.gz sift-code
 install -m 0755 sift-code ~/.local/bin/sift-code
 ```
@@ -65,10 +65,10 @@ Installs `sift-code.exe` to `%LOCALAPPDATA%\sift-code`, verifies `SHA256SUMS`, &
 irm https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.ps1 | iex
 ```
 
-Install a specific release (e.g. `v1.0.2`):
+Install a specific release (e.g. `v1.0.3`):
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.ps1))) -Version v1.0.2
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.ps1))) -Version v1.0.3
 ```
 
 > [!NOTE]

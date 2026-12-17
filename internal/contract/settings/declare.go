@@ -21,6 +21,7 @@ var table = []Entry{
 	{ID: "ui.commandmode", Class: Preference, Effect: OnOpen},
 	{ID: "cli.update_channel", Class: Guarded, Effect: OnOpen},
 	{ID: "cli.diff_formatter", Class: Guarded, Effect: OnOpen},
+	{ID: "cli.auto_update", Class: Guarded, Effect: OnOpen},
 	{ID: "cli.diff_fences", Class: Preference, Effect: OnOpen},
 	{ID: "desktop.language", Class: Preference, Effect: Restart},
 	{ID: "desktop.currency", Class: Preference, Effect: OnOpen},

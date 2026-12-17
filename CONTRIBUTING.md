@@ -141,6 +141,8 @@ config-edit locks in the real `.reasonix/locks` directory.
 - Only `cli/` & `main/` decide exit codes & user-facing messages
 - Exported identifiers must have doc comments
 
+The prose, release note, Python docstring, and commit rules are in [docs/STYLE.md](docs/STYLE.md).
+
 ### Commit messages
 
 Follow [Conventional Commits](https://www.conventionalcommits.org/):

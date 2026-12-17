@@ -106,21 +106,25 @@ func statuslinePayload(s Status) string {
 
 func (m *model) modeTag() string {
 	s := m.status
+	t := termrender.ActiveTheme()
+	badge := func(bg termrender.Color, label string) string {
+		return termrender.Badge(bg, termrender.ReadableOn(bg, tagDark, tagLight), label)
+	}
 	switch {
 	case m.shell:
 		return termrender.Badge(tagShellColor, tagLight, "Shell")
 	case s.ToolApprovalMode == "yolo":
-		return termrender.Badge(tagYoloColor, tagLight, "YOLO")
+		return badge(t.Danger, "YOLO")
 	case s.Plan:
-		return termrender.Badge(tagPlanColor, tagLight, "Plan")
-	case s.ToolApprovalMode == "auto":
-		return termrender.Badge(tagAskColor, tagDark, "Auto")
+		return badge(t.Info, "Plan")
 	case s.ToolApprovalMode == "readOnly":
-		return termrender.Badge(tagAskColor, tagDark, "Read only")
+		return badge(t.Warn, "Read only")
 	case s.ToolApprovalMode == "dontAsk":
-		return termrender.Badge(tagAskColor, tagDark, "Don't ask")
+		return badge(t.Warn, "Don't ask")
+	case s.ToolApprovalMode == "auto":
+		return badge(t.Warn, "Auto")
 	}
-	return termrender.Badge(tagAskColor, tagDark, "Ask")
+	return badge(t.Warn, "Ask")
 }
 
 func (m *model) stateText() string {

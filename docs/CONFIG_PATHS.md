@@ -89,6 +89,7 @@ cursor_shape = "bar"         # CLI/TUI text cursor: underline|block|bar
 show_turn_usage = false       # hide per-request token/cost receipts in the TUI; default true
 
 [cli]
+auto_update = true                                    # at startup, offer to install a newer release; default false; user/global only
 diff_fences = true                                     # render a fenced diff/patch block through the colourised diff renderer; default false; user/global only
 diff_formatter = "delta --color-only --paging=never"   # external formatter for a fenced diff block, a writer diff card, and a whole-diff shell result; user/global only
 

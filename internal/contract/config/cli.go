@@ -17,4 +17,8 @@ type CLIConfig struct {
 	// colourised diff renderer instead of the plain code rail. Default false;
 	// user-global only, so ./reasonix.toml cannot set it.
 	DiffFences bool `toml:"diff_fences"`
+	// AutoUpdate makes startup look for a newer release and ask before
+	// installing it. Default false; user-global only, so ./reasonix.toml cannot
+	// switch it on.
+	AutoUpdate bool `toml:"auto_update"`
 }

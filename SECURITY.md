@@ -2,12 +2,13 @@
 
 ## Supported Versions
 
-`sift-code` security fixes are prioritized for `main` & the latest `0.x` release.
+`sift-code` security fixes are prioritized for `main` and the latest `1.x` release.
 
 | Version or branch | Security support |
 | --- | --- |
-| `main` / latest `0.x` release (`v0.8.0`) | Supported |
-| Previous `0.x` releases | Critical fixes only, where practical |
+| `main` / latest `1.x` release (`v1.0.3`) | Supported |
+| Previous `1.x` releases | Critical fixes only, where practical |
+| `0.x` releases | No longer supported. Upgrade to the latest `1.x` release |
 | Older releases, forks, or modified builds | Not covered unless reproducible on `main` |
 
 If you are unsure whether a version is affected, report against the newest released version & include the exact version or commit you tested.

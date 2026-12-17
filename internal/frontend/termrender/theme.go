@@ -373,6 +373,18 @@ func ThemeFg(c Color, s string) string {
 // NewColor is a color outside the palette, with its 256-color fallback.
 func NewColor(hex string, xterm int) Color { return Color{hex, xterm} }
 
+// ReadableOn picks the dark or light ink that reads better on bg.
+func ReadableOn(bg Color, dark, light Color) Color {
+	r, g, b, ok := parseHexColor(bg.hex)
+	if !ok {
+		return light
+	}
+	if (299*r+587*g+114*b)/1000 >= 140 {
+		return dark
+	}
+	return light
+}
+
 // Badge is s in bold on a solid background, padded one cell each side.
 func Badge(bg, fg Color, s string) string {
 	return sgr(bgSGR(bg)+fgSGR(fg)+ansiBold, " "+s+" ")
