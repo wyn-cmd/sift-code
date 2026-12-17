@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"reasonix/internal/base/fileutil"
 	fileencoding "reasonix/internal/base/fileutil/encoding"
@@ -23,6 +24,7 @@ var (
 	retiredMemoryCompiler   = retiredKey{"deprecated memory_compiler", stripLegacyMemoryCompilerLines}
 	retiredMultiThreshold   = retiredKey{"deprecated multi-threshold compaction keys", stripLegacyMultiThresholdCompactionLines}
 	retiredTaskBudget       = retiredKey{"deprecated task budget keys", stripLegacyTaskBudgetLines}
+	retiredRemoteHosts      = retiredKey{"deprecated remote host settings", stripRemoteConfigLines}
 )
 
 // RetiredKeyResult is what one retired-key migration did: whether it removed
@@ -39,6 +41,7 @@ type RetiredKeyMigrations struct {
 	MemoryCompiler   RetiredKeyResult
 	MultiThreshold   RetiredKeyResult
 	TaskBudget       RetiredKeyResult
+	RemoteHosts      RetiredKeyResult
 }
 
 // MigrateRetiredKeysForRoot removes the retired agent step-limit, redact_tool_output,
@@ -54,8 +57,8 @@ func (r Roots) MigrateRetiredKeysForRoot(root string) RetiredKeyMigrations {
 // config already read: a file with no retired key is neither locked nor read
 // again, and one that has any is read once more under its lock to be rewritten.
 func (r Roots) MigrateRetiredKeysForRootFrom(root string, user *ConfigSnapshot) RetiredKeyMigrations {
-	res := r.migrateRetiredKeys(root, fileencoding.ReadFileUTF8, user, []retiredKey{retiredStepLimits, retiredRedactToolOutput, retiredMemoryCompiler, retiredMultiThreshold, retiredTaskBudget})
-	return RetiredKeyMigrations{StepLimits: res[0], RedactToolOutput: res[1], MemoryCompiler: res[2], MultiThreshold: res[3], TaskBudget: res[4]}
+	res := r.migrateRetiredKeys(root, fileencoding.ReadFileUTF8, user, []retiredKey{retiredStepLimits, retiredRedactToolOutput, retiredMemoryCompiler, retiredMultiThreshold, retiredTaskBudget, retiredRemoteHosts})
+	return RetiredKeyMigrations{StepLimits: res[0], RedactToolOutput: res[1], MemoryCompiler: res[2], MultiThreshold: res[3], TaskBudget: res[4], RemoteHosts: res[5]}
 }
 
 // migrateRetiredKeys runs migs over the user and project config. A migration
@@ -185,4 +188,32 @@ func stripLegacyMultiThresholdCompactionLines(raw string) (string, bool) {
 		"context_editing",
 		"context_soft_limit_tokens",
 	)
+}
+
+// stripRemoteConfigLines removes the retired [remote] table and every nested
+// remote.* table, leaving the rest of the file untouched.
+func stripRemoteConfigLines(raw string) (string, bool) {
+	var b strings.Builder
+	changed, inRemote := false, false
+	for _, span := range tomlLineSpans(raw) {
+		if name, _, ok := tomlEditSectionHeader(span.text); ok {
+			inRemote = name == "remote" || strings.HasPrefix(name, "remote.")
+			if inRemote {
+				changed = true
+				continue
+			}
+		}
+		if inRemote {
+			continue
+		}
+		b.WriteString(span.text)
+	}
+	if !changed {
+		return raw, false
+	}
+	out := b.String()
+	for strings.Contains(out, "\n\n\n") {
+		out = strings.ReplaceAll(out, "\n\n\n", "\n\n")
+	}
+	return out, true
 }

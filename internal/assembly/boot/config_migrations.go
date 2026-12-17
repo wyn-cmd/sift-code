@@ -23,6 +23,8 @@ type configMigrations struct {
 	multiThresholdErr   error
 	taskBudget          bool
 	taskBudgetErr       error
+	remoteHosts         bool
+	remoteHostsErr      error
 }
 
 func runConfigMigrations(roots config.Roots, root string) configMigrations {
@@ -37,6 +39,7 @@ func runConfigMigrations(roots config.Roots, root string) configMigrations {
 	m.memoryCompiler, m.memoryCompilerErr = retired.MemoryCompiler.Changed, retired.MemoryCompiler.Err
 	m.multiThreshold, m.multiThresholdErr = retired.MultiThreshold.Changed, retired.MultiThreshold.Err
 	m.taskBudget, m.taskBudgetErr = retired.TaskBudget.Changed, retired.TaskBudget.Err
+	m.remoteHosts, m.remoteHostsErr = retired.RemoteHosts.Changed, retired.RemoteHosts.Err
 	return m
 }
 
@@ -82,6 +85,11 @@ func (m configMigrations) report(sink event.Sink, cfg *config.Config) {
 		"Deprecated task budget keys were ignored.",
 		"task_cost_budget, task_time_budget_minutes and task_token_budget no longer stop a task: Reasonix does not cap what a task may spend. They were removed from config.",
 		" The old keys could not be removed: ")
+	reportRetiredKey(sink, m.remoteHosts, m.remoteHostsErr,
+		"Deprecated remote host settings were removed.",
+		"Deprecated remote host settings were ignored.",
+		"[remote] SSH and WSL hosts were retired with the remote frontends; saved hosts were removed from config.",
+		" The old [remote] section could not be removed: ")
 }
 
 func (m configMigrations) reportStepLimits(sink event.Sink, cfg *config.Config) {

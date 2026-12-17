@@ -6,7 +6,6 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
-	"strings"
 	"testing"
 
 	"reasonix/internal/base/testenv"
@@ -14,7 +13,6 @@ import (
 	"reasonix/internal/contract/provider"
 	"reasonix/internal/contract/tool"
 	"reasonix/internal/runtime/agent/testutil"
-	"reasonix/internal/runtime/completion"
 	"reasonix/internal/safety/evidence"
 	"reasonix/internal/state/sessionstore"
 	"reasonix/internal/state/sessiontemp"
@@ -60,18 +58,6 @@ func TestAnOutOfSightWriteDoesNotHoldTheTurn(t *testing.T) {
 	}
 	if prov.CallCount() != 2 {
 		t.Fatalf("provider calls = %d, want 2: the receipt reports, it does not continue the turn", prov.CallCount())
-	}
-}
-
-// The cap on named files holds: a turn that touched many out-of-sight paths
-// names three and counts the rest, so the card stays readable.
-func TestOutsideWriteDetailIsBounded(t *testing.T) {
-	got := completion.OutsideWriteDetail([]string{"a.desktop", "b.desktop", "c.desktop", "d.desktop", "e.desktop"})
-	if !strings.Contains(got, "and 2 more") {
-		t.Fatalf("detail = %q, want the count tail", got)
-	}
-	if strings.Contains(got, "d.desktop") {
-		t.Fatalf("detail = %q, want only the first three named", got)
 	}
 }
 
@@ -147,9 +133,5 @@ func TestAGrantedRootIsNotReportedAsOutOfSight(t *testing.T) {
 	f.a.extraRoots = []string{granted}
 	if got := f.a.outsideObservedWrites(); len(got) != 0 {
 		t.Fatalf("outside writes = %v, want none: a granted root is observed", got)
-	}
-	rep := f.report().WithOutsideObservedWrites(f.a.outsideObservedWrites())
-	if slices.ContainsFunc(rep.Gaps, func(g completion.Gap) bool { return g.Kind == completion.GapOutsideObservedRoot }) {
-		t.Fatalf("gaps = %+v, want no out-of-sight gap under a granted root", rep.Gaps)
 	}
 }

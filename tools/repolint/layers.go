@@ -51,7 +51,6 @@ var leaves = []string{
 	"internal/base/neterr",
 	"internal/base/nilutil",
 	"internal/platform/openwith",
-	"internal/platform/packagegrant",
 	"internal/contract/planmode",
 	"internal/contract/process",
 	"internal/base/proc",

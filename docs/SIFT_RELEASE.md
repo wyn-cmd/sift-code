@@ -198,6 +198,26 @@ gh release create v0.8.0 --title "sift-code v0.8.0" --notes-file <file holding t
 | Neighbouring behaviours tested | Off by default, project files cannot enable it, ETag reuse, 1.5 second budget, decline memory, install success and failure, managed installs, theme badge colors, and the config and settings suites. |
 | Why this layer | The check reuses the verified install path in `upgrade.go`, and the badge colors come from the shared palette so every theme inherits them. |
 
+## v1.0.4 release notes
+
+`v1.0.4` preserves multi-line cursor positions in TUI history recall, removes unused legacy packages, and adds the DeepSeek V4.1 Flash 1214 efficiency benchmark.
+
+**Changes**
+
+- Preserved the composer caret position when stepping through multi-line prompt history in the TUI, and checked visual wrap boundaries so wrapped single-line prompts keep up and down arrow navigation.
+- Removed unused `internal/state/mutation`, `internal/runtime/completion`, `internal/platform/packagegrant`, remote host config, and theme install code, along with unused i18n strings and mutation security docs.
+- Updated `.github/workflows/ci.yml` to drop the removed `internal/state/mutation` package from the Windows and race jobs.
+- Added the `sift-code 1.0.4` vs `Reasonix v2.61.0` efficiency benchmark to the READMEs and guide (`docs/guide/benchmarks.html`).
+
+### v1.0.4 pull request body
+
+| Section | Content |
+| --- | --- |
+| Cause | History recall reset the caret on multi-line prompts, dead packages from the upstream fork added maintenance overhead, and users needed published token and cost numbers against upstream Reasonix. |
+| Blast radius | TUI composer input and history recall, i18n catalog, config retired keys, CI workflow, READMEs, and the HTML user guide. |
+| Neighbouring behaviours tested | Multi-line recall cursor tests, i18n catalog parity, config preservation and retired-key tests, `gofmt`, `go vet`, and `make test`. |
+| Why this layer | Caret capture and restore live in the TUI `model` beside `recall`, and dead packages were removed at package boundaries rather than stubbed. |
+
 ## Verification
 
 1. `gh release view v0.8.0` MUST list the seven assets: four `.tar.gz`, two `.zip`, & `SHA256SUMS`.

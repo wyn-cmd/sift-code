@@ -786,22 +786,3 @@ var curatedProviderPresets = slices.Concat([]ProviderPreset{
 		}},
 	},
 }, globalProviderPresets)
-
-func providerPresetDisplayRank(id string) int {
-	switch {
-	case id == "deepseek-responses":
-		return -2
-	case id == "glm-cn" || id == "zai-global" || strings.HasPrefix(id, "glm-coding-plan-") || strings.HasPrefix(id, "zai-coding-plan-"):
-		return 0
-	case strings.HasPrefix(id, "longcat-"):
-		return 1
-	case id == "token-rhythm":
-		return 1
-	case strings.HasPrefix(id, "kimi-"):
-		return 2
-	case strings.HasPrefix(id, "minimax-"):
-		return 3
-	default:
-		return 4
-	}
-}

@@ -32,6 +32,19 @@
 - **完整的 BubbleTea TUI：** 全屏与 `--inline` 模式、鼠标滚轮与拖选复制、运行中引导与消息排队、计划模式、按轮次的检查点回退，以及 `-r` 会话选择器。
 - **无缝兼容：** 仍然读取 `~/.reasonix` 配置、`REASONIX.md`、`AGENTS.md` 与 `CLAUDE.md`、技能（skills）、钩子（hooks）、MCP 服务器，以及**编辑器 ACP**（`sift-code acp`）。
 
+## 效率基准测试
+
+**使用 DeepSeek V4.1 Flash 1214 于 2026 年 12 月 17 日测试**（`sift-code 1.0.4` 对比 `Reasonix v2.61.0`，相同 24 个 Go 记账项目功能与清理提示词工作负载）
+
+| 指标 | sift-code 1.0.4 | Reasonix v2.61.0 | 节省 |
+|---|---:|---:|---:|
+| 提示词 tokens | 41,457,825 | 46,232,936 | **−10.3%** |
+| 总 tokens | 42,305,736 | 47,078,617 | **−10.1%** |
+| 缓存命中率 | 94.92% | 95.42% | −0.50 个百分点 |
+| 总成本 | **$0.936831** | **$0.957222** | **−2.1%** |
+
+sift-code 不仅比 Reasonix 更节省 tokens，即使缓存命中率略低，实际使用成本也更便宜。更好的 token 优化让相同工作减少约 10% 的 tokens，足以抵消 0.50 个百分点的缓存命中差距。完整方法与结果见 [docs/guide/benchmarks.html](./docs/guide/benchmarks.html)。
+
 ## 安装
 
 预编译的静态二进制文件（`darwin`、`linux`，以及未签名的 `windows` CLI 版本，均提供 `amd64` 与 `arm64`）连同 `SHA256SUMS` 发布在 [GitHub Releases](https://github.com/wyn-cmd/sift-code/releases)。

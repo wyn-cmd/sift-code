@@ -46,7 +46,6 @@ type Config struct {
 	Attachments      AttachmentsConfig   `toml:"attachments,omitempty"`
 	Secrets          SecretsConfig       `toml:"secrets"`
 	Sift             SiftConfig          `toml:"sift"`
-	Remote           RemoteConfig        `toml:"remote"`
 	// AutoSubmit commits a multi-question ask once its last question is answered,
 	// instead of showing the Submit tab. User/global only; a repo cannot set it.
 	AutoSubmit bool `toml:"auto_submit"`

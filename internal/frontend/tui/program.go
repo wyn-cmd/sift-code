@@ -97,39 +97,41 @@ type model struct {
 	// terminal's scrollback.
 	sayShown map[int]int
 
-	width, height int
-	composer      textarea.Model
-	queue         queueView
-	shell         bool
-	history       []string
-	histAt        int
-	draft         string // what the composer held when a history walk began
-	viCmd         bool   // idle composer is in vi command (normal) mode, not insert
-	pastes        pasteStore
-	status        Status
-	quitArmedAt   time.Time
-	ask           *askState
-	menu          *menu
-	todos         []TodoItem
-	runSince      time.Time
-	spinning      bool
-	cancelling    bool
-	apSel         approvalSel
-	balance       string
-	statusline    string
-	compaction    Compaction
-	git           GitInfo
-	now           func() time.Time
-	scr           *screen
-	picker        *sessionPicker
-	rewind        *rewindPicker
-	copying       *copyPicker
-	clearing      *clearConfirm
-	setup         *connectionSetup
-	skills        *skillPicker
-	quick         *quickPicker
-	mcp           *mcpPanel
-	lastEsc       time.Time // an idle Esc on an empty composer, arming the second
+	width, height  int
+	composer       textarea.Model
+	queue          queueView
+	shell          bool
+	history        []string
+	histAt         int
+	historyCursors map[int]cursorPos // remembered multi-line caret per history entry
+	draft          string            // what the composer held when a history walk began
+	draftCursor    cursorPos         // remembered multi-line caret of that draft
+	viCmd          bool              // idle composer is in vi command (normal) mode, not insert
+	pastes         pasteStore
+	status         Status
+	quitArmedAt    time.Time
+	ask            *askState
+	menu           *menu
+	todos          []TodoItem
+	runSince       time.Time
+	spinning       bool
+	cancelling     bool
+	apSel          approvalSel
+	balance        string
+	statusline     string
+	compaction     Compaction
+	git            GitInfo
+	now            func() time.Time
+	scr            *screen
+	picker         *sessionPicker
+	rewind         *rewindPicker
+	copying        *copyPicker
+	clearing       *clearConfirm
+	setup          *connectionSetup
+	skills         *skillPicker
+	quick          *quickPicker
+	mcp            *mcpPanel
+	lastEsc        time.Time // an idle Esc on an empty composer, arming the second
 	// frameRows is how tall the last inline frame was: a print has only the
 	// rows above it to land in.
 	frameRows int

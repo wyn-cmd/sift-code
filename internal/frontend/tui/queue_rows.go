@@ -250,7 +250,7 @@ func (m *model) queueKey(k string) (tea.Cmd, bool) {
 // typing over it.
 func (m *model) queueCanBrowseUp(selected bool) bool {
 	return len(m.queuePending()) > 0 && (m.tr.Running || m.queue.paused) &&
-		(selected || m.composer.Line() == 0)
+		(selected || m.composerAtTop())
 }
 
 // queueReadonlyKey answers the keys whose mutation a newer schema refuses with

@@ -163,10 +163,6 @@ func credentialEnvNamesFromConfig(cfg *Config) []string {
 	for _, name := range passthroughCredentialEnvNames(cfg.Bot) {
 		add(name)
 	}
-	for _, h := range cfg.Remote.Hosts {
-		add(h.PassphraseEnv)
-		add(h.PasswordEnv)
-	}
 	slices.Sort(out)
 	return out
 }

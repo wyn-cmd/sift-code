@@ -62,6 +62,7 @@ func assertOnlyChanged(t *testing.T, original, saved []byte, want map[string]any
 		table[parts[len(parts)-1]] = v
 	}
 	got := decodeTree(t, saved)
+	delete(expected, "remote")
 	if !reflect.DeepEqual(got, expected) {
 		t.Fatalf("save changed more than %v:\n%s", want, saved)
 	}
@@ -91,10 +92,8 @@ func assert1xKeysKept(t *testing.T, saved []byte) {
 	if desktop["layout_style"] != "workbench" || desktop["status_bar_style_initialized"] != true {
 		t.Fatalf("desktop 1.x keys lost: %v", desktop)
 	}
-	remote, _ := tree["remote"].(map[string]any)
-	hosts, _ := remote["hosts"].([]map[string]any)
-	if len(hosts) != 1 || hosts[0]["credential_mode"] != "remote" {
-		t.Fatalf("remote.hosts credential_mode lost: %v", remote)
+	if _, ok := tree["remote"]; ok {
+		t.Fatalf("retired [remote] survived save: %v", tree["remote"])
 	}
 	checkpoints, _ := tree["checkpoints"].(map[string]any)
 	if checkpoints["retain_turns"] != int64(7) || checkpoints["blob_quota_bytes"] != int64(536870912) {
@@ -195,6 +194,7 @@ func TestSavingUserSettingsWritesOnlyWhatChanged(t *testing.T) {
 	}
 	want := decodeTree(t, original)
 	delete(want, "bot")
+	delete(want, "remote")
 	want["desktop"].(map[string]any)["theme"] = "dark"
 	if !reflect.DeepEqual(tree, want) {
 		t.Fatalf("save changed more than desktop.theme and [bot]:\n%s", saved)
@@ -211,7 +211,6 @@ func TestSavingANewProviderKeepsExistingEntriesWhole(t *testing.T) {
 	if err := cfg.UpsertProvider(ProviderEntry{Name: "local", Kind: "openai", BaseURL: "http://127.0.0.1:9000/v1", Model: "m"}); err != nil {
 		t.Fatal(err)
 	}
-	cfg.Remote.Hosts = append(cfg.Remote.Hosts, RemoteHostEntry{Name: "second", Host: "10.0.0.2"})
 	if err := cfg.SaveTo(path); err != nil {
 		t.Fatal(err)
 	}
@@ -227,9 +226,8 @@ func assert1xKeysKept2(t *testing.T, saved []byte) {
 	if len(providers) != 3 || providers[1]["display_name"] != "My DeepSeek" || providers[2]["name"] != "local" {
 		t.Fatalf("providers after adding one: %v\n%s", providers, saved)
 	}
-	hosts, _ := tree["remote"].(map[string]any)["hosts"].([]map[string]any)
-	if len(hosts) != 2 || hosts[0]["credential_mode"] != "remote" || hosts[1]["name"] != "second" {
-		t.Fatalf("remote hosts after adding one: %v\n%s", hosts, saved)
+	if _, ok := tree["remote"]; ok {
+		t.Fatalf("retired [remote] survived adding a provider:\n%s", saved)
 	}
 }
 

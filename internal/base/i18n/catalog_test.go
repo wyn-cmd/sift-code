@@ -8,17 +8,17 @@ import "testing"
 func TestCatalogDoesNotInstall(t *testing.T) {
 	DetectLanguage("en")
 	before := CurrentLanguage()
-	if got := Catalog("zh").PickWorkspaceTitle; got == English.PickWorkspaceTitle {
+	if got := Catalog("zh").WelcomeTitleFmt; got == English.WelcomeTitleFmt {
 		t.Errorf("Catalog(zh) returned the English text: %q", got)
 	}
 	if CurrentLanguage() != before {
 		t.Errorf("reading a catalogue changed the active language: %q → %q", before, CurrentLanguage())
 	}
-	if M.PickWorkspaceTitle != English.PickWorkspaceTitle {
+	if M.WelcomeTitleFmt != English.WelcomeTitleFmt {
 		t.Error("reading a catalogue swapped M")
 	}
 	// An unset or unknown tag falls back to whatever is active, not to a guess.
-	if Catalog("").PickWorkspaceTitle != M.PickWorkspaceTitle {
+	if Catalog("").WelcomeTitleFmt != M.WelcomeTitleFmt {
 		t.Error("empty tag should follow the active catalogue")
 	}
 }

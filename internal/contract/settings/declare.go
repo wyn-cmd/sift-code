@@ -301,8 +301,6 @@ var table = []Entry{
 	{ID: "sift.cloud.access_key_env", Class: Guarded, Effect: OnOpen},
 	{ID: "sift.cloud.secret_key_env", Class: Guarded, Effect: OnOpen},
 	{ID: "sift.cloud.session_token_env", Class: Guarded, Effect: OnOpen},
-	{ID: "remote.import_ssh_config", Class: Guarded, Effect: OnOpen},
-	{ID: "remote.hosts", Class: Guarded, Effect: OnOpen},
 	{ID: "auto_submit", Class: Preference, Effect: OnOpen},
 	{ID: "observability.otlp.enabled", Class: Elevated, Effect: OnOpen},
 	{ID: "observability.otlp.endpoint", Class: Elevated, Effect: OnOpen},

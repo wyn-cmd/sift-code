@@ -324,10 +324,6 @@ func RenderTOMLForScope(c *Config, scope RenderScope) string {
 		}
 		b.WriteString("\n")
 
-		// [remote] is user/global only like [secrets]: LoadForRoot discards project
-		// values so a cloned repo can never inject SSH hosts. Rendered so saved hosts
-		// survive full-file config rewrites.
-		renderRemoteSection(&b, c.Remote)
 		renderSift(&b, c.Sift)
 	}
 

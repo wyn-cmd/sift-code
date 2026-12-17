@@ -229,10 +229,11 @@ func TestEditingAProviderThe1xFileSplitsReplacesOnlyTheProviders(t *testing.T) {
 	want, got := decodeTree(t, original), decodeTree(t, saved)
 	delete(want, "providers")
 	delete(got, "providers")
+	delete(want, "remote")
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("save changed more than [[providers]]:\n%s", saved)
 	}
-	head := string(original[:strings.Index(string(original), "[[providers]]")])
+	head, _ := stripRemoteConfigLines(string(original[:strings.Index(string(original), "[[providers]]")]))
 	if !strings.HasPrefix(string(saved), head) {
 		t.Fatalf("text before [[providers]] changed:\n%s", saved)
 	}

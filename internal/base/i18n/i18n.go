@@ -1,17 +1,8 @@
 // Package i18n holds the CLI's translatable strings and a small detection
-// helper. Architecture: a single Messages struct of exported string fields
-// (plain text or fmt format strings, suffix *Fmt flags the latter). Each
-// language declares one Messages value in its own file. Call sites read
-// i18n.M.SomeField; for parameterised messages they pass it to fmt.Sprintf.
-//
-// Adding a field requires updating every messages_*.go file — drift is caught
-// at test time by TestCatalogsComplete via reflection, so a missing translation
-// fails CI instead of surfacing as a blank line at runtime.
-//
-// Scope (v1): CLI surface only — welcome, init wizard, chat REPL banner, usage,
-// user-facing CLI errors. System prompts, internal error wrappers, and agent
-// runtime telemetry stay English so model behaviour and developer logs are
-// language-stable.
+// helper. Each language declares one Messages value in its own file; call
+// sites read fields directly or pass format strings to fmt.Sprintf. Missing
+// translations fail TestCatalogsComplete at test time. Scope is the CLI
+// surface only; prompts, internal errors, and runtime logs stay English.
 package i18n
 
 // Messages is the catalogue of translatable CLI strings. Plain fields are
@@ -25,27 +16,12 @@ type Messages struct {
 	// `reasonix init` — points to the in-session /init skill + setup
 	InitHint string
 
-	// desktop shell — native panels it opens on its own, outside the webview
-	PickWorkspaceTitle string // folder panel title; says a folder may be made here
-	// The status icon, the only surface a hidden window has left. Its status
-	// lines are whole strings because the count sits in a different place in
-	// each language, and one built from fragments reads well in none of them.
-	TrayOpen        string // menu: bring the window back
-	TrayCloseToTray string // menu checkbox: the close button hides instead of quitting
-	TrayQuit        string // menu: really quit, through the save-first sequence
-	TrayIdle        string // status line: nothing is running
-	TrayWorking     string // status line, one %d: panes with a turn in flight
-	TrayAttention   string // status line, one %d: panes waiting on the user
-	TrayJobs        string // status line, one %d: background jobs still running
-
 	// chat REPL
-	ChatTip             string // tip line under the chat banner
-	TurnCancelled       string // shown when Ctrl-C aborts the in-flight turn but the chat keeps running
-	InterruptedRecovery string // replay notice for a durable interrupted turn
-	RecoveryPaused      string // controlled Auto retry pause; user can continue in the next message
-	ReceiptVerified     string // end-of-turn receipt, nothing unproven
-	ReceiptGapsHeader   string // end-of-turn receipt, header above the unproven list
-	ReceiptRisksHeader  string
+	ChatTip            string // tip line under the chat banner
+	TurnCancelled      string // shown when Ctrl-C aborts the in-flight turn but the chat keeps running
+	ReceiptVerified    string // end-of-turn receipt, nothing unproven
+	ReceiptGapsHeader  string // end-of-turn receipt, header above the unproven list
+	ReceiptRisksHeader string
 	// ReceiptUnverifiedHeader labels what the turn itself said it could not
 	// verify — a declaration, kept apart from the gaps the host found.
 	ReceiptUnverifiedHeader string // end-of-turn receipt, header above declared risks
@@ -61,8 +37,6 @@ type Messages struct {
 	NoticeCompactHeldFmt         string            // automatic compaction held after a failed attempt — %s the reason
 	NoSessionToResume            string            // shown when --continue / --resume finds nothing
 	NoSessionToResumeStartingNew string            // shown when --continue finds nothing and a fresh session starts
-	ResumeRequiresTTY            string            // shown when --resume runs piped instead of on a terminal
-	PickSessionLabel             string            // header on the --resume picker
 	AmbiguousResumeHint          string            // under the sessions a --resume query matched
 
 	// in-chat /resume command
@@ -104,7 +78,6 @@ type Messages struct {
 	TUIStallIdleFmt         string // progress watch: %d tool rounds with nothing observable
 
 	// chat TUI status line / approval banner.
-	ChatThinking                    string // live reasoning marker label, e.g. "thinking…"
 	ChatThoughtForFmt               string // collapsed reasoning summary, "%d" = elapsed s
 	ChatWorkedForFmt                string // end-of-turn line, "%s" = the turn's run time
 	ChatImageAttachedFmt            string // a restored turn's attachment line, "%d" = how many images
@@ -116,34 +89,16 @@ type Messages struct {
 	TurnPhaseReviewing              string // host turn_phase label: reviewing
 	CompletionSummaryBlocked        string // concise non-verbose alert for a blocked turn
 	CompletionSummaryNeedsAttention string // concise non-verbose alert for verification/review gaps
-	ChatToolWorkingFmt              string // "%s working · %ds" under a running tool — %s = spinner, %d = elapsed s
-	ChatSubagentPhaseQueued         string // sub-agent progress phase label ("queued")
-	ChatSubagentPhaseRunning        string // ("running")
-	ChatSubagentPhaseReasoning      string // ("reasoning")
-	ChatSubagentPhaseResponding     string // ("responding")
-	ChatSubagentPhaseTool           string // ("using tools")
-	ChatSubagentPhaseRetrying       string // ("retrying")
-	ChatSubagentPhaseCompleted      string // ("completed")
-	ChatSubagentPhaseFailed         string // ("failed")
-	ChatSubagentPhaseCancelled      string // ("cancelled")
-	ChatSubagentProgressFmt         string // live progress line — %s = phase label, %d = elapsed s, %d = idle s ("%s · %ds · %ds ago")
-	ChatSubagentProgressDoneFmt     string // terminal summary — %s = phase label, %d = duration s ("%s · %ds")
-	ChatSubagentPreviewLabel        string // verbose preview marker ("▎")
 	ChatStatusRetryingFmt           string // "%s retrying (%d/%d)…" — %s = spinner, %d/%d = attempt/max
 	ChatStatusCancellingFmt         string // "%s stopping… (%s · Ctrl+C exits)" — %s = spinner, %s = elapsed
 	ChatStatusCancellingViFmt       string // "%s stopping… (%s)" — vi mode: Ctrl+C re-cancels instead of exiting, so the hint drops the exit key
 	ChatStatusIdle                  string // shortcuts hint when idle
-	ChatStatusYoloIdle              string // shortcuts hint when idle in YOLO/bypass mode
-	ChatStatusCycleHint             string // plan-toggle shortcut hint shown when no modal prompt owns the status row
 	ChatStatusCycleHintCompact      string // readable shortcut hint used by the persistent footer
 	ChatTurnReceiptLabel            string // compact per-turn usage receipt attached to the completed assistant response
-	ChatStatusModelLabel            string
 	ChatStatusEffortLabel           string
-	ChatStatusWorkLabel             string
 	ChatStatusCacheLabel            string
 	ChatStatusContextLabel          string
 	ChatStatusCompactLabel          string
-	ChatStatusJobsLabel             string
 	ChatStatusBalanceLabel          string
 	ChatStatusCostLabel             string
 	RateBandPeak                    string
@@ -161,15 +116,6 @@ type Messages struct {
 	ChatStatusToolApprovalVi        string // vi mode: Esc is ignored on the approval card, so the hint drops it
 	ToolApprovalPromptFmt           string // approval banner — tool, subject suffix, source/intent detail, choices
 	ToolApprovalChoices             string // standard approval choice list
-	BashPrefixChoices               string // approval choice list when a bash prefix can be granted
-	FreshHumanApprovalChoices       string // approval choice list for prompts that cannot be remembered
-	RecoveryApprovalChoices         string // one-shot Auto Guard decision list
-	RecoveryPlanChangeChoices       string // material Auto plan transition decision list
-	RecoveryPlanDecisionPrompt      string // neutral title for a material Auto plan transition
-	RecoveryPlanBeforeFmt           string // compact previous-plan line, one %s
-	RecoveryPlanAfterFmt            string // compact proposed-plan line, one %s
-	RecoveryTaskGrantChoices        string // Auto Guard list with a current-task semantic grant
-	SandboxEscapeApprovalChoices    string // approval choice list for OS sandbox escape prompts
 	NotifyMessages
 	SlashHintMessages
 	QueueMessages
@@ -177,43 +123,30 @@ type Messages struct {
 	GoalMessages
 	UsageMessages
 	SettingMessages
-	ApprovalNeededFmt              string // notification text for a pending approval, tool only
-	ApprovalNeededWithSubjectFmt   string // notification text for a pending approval with subject
-	AnswerNeededFmt                string // notification text for a pending ask question
-	AnswerNeededFromFmt            string // notification text for a pending MCP elicitation, with the server
-	ToolApprovalSourceFmt          string // "Source: %s" / "来源: %s"
-	ToolApprovalBuiltIn            string // built-in tool source label
-	ToolApprovalImageUse           string // image-understanding detail for understand_image-style tools
-	ApprovalToolLabelBash          string // user-facing label for bash approvals
-	ApprovalToolLabelEditFile      string // user-facing label for edit_file approvals
-	ApprovalToolLabelWriteFile     string // user-facing label for write_file approvals
-	ApprovalToolLabelMultiEdit     string // user-facing label for multi_edit approvals
-	ApprovalToolLabelMoveFile      string // user-facing label for move_file approvals
-	ApprovalToolLabelWebFetch      string // user-facing label for web_fetch approvals
-	ApprovalToolLabelRunSkill      string // user-facing label for run_skill approvals
-	ApprovalToolLabelRemember      string // user-facing label for remember approvals
-	ApprovalToolLabelForget        string // user-facing label for forget approvals
-	ApprovalToolLabelSandboxEscape string // user-facing label for OS sandbox escape approvals
-	MemoryApprovalSaveUpdate       string // subject prefix for remember approval
-	MemoryApprovalBodyLabel        string // label before the body excerpt in remember approval
-	MemoryApprovalArchiveFmt       string // subject for forget approval, %q = memory name
-	SandboxEscapeSubjectFallback   string // fallback subject for a one-shot unconfined sandbox escape approval
-	SandboxEscapeSubjectPrefix     string // subject prefix before the shell command for one-shot unconfined escape approval
-	SandboxEscapeWrapReason        string // reason when no OS sandbox can wrap the command
-	SandboxEscapeRuntimeReason     string // fallback reason when an OS sandbox cannot start the command
-	SandboxEscapeDeclined          string // model-facing denial when the user declines a one-shot unconfined retry
-	EgressApprovalReasonFmt        string // reason for a host outside allowed_domains, %s = host
-	ApprovalToolLabelConfigWrite   string // user-facing label for Reasonix-managed config write approvals
-	ConfigWriteSubjectPrefix       string // subject prefix before the config file path for managed config write approval
-	ConfigWriteReason              string // reason shown for managed config write approval
-	ConfigWriteDeclined            string // model-facing denial when the user declines a managed config write
-	ConfigWriteApprovalChoices     string // approval choice list for managed config write prompts
-	PermissionSavedFmt             string // permission rule saved notice: path, rule
-	PermissionAlreadyAllowedFmt    string // permission rule already covered notice: path, rule
-	PermissionSaveFailedFmt        string // permission rule save failure notice: rule, error
-	DiffFoldedFmt                  string // "… +%d more lines" footer when a writer diff is folded
-	DiffFoldEnabledFmt             string // notice when /diff-fold enables folding, %d = line limit
-	DiffFoldDisabled               string // notice when /diff-fold disables folding (shows all lines)
+	ApprovalNeededFmt            string // notification text for a pending approval, tool only
+	ApprovalNeededWithSubjectFmt string // notification text for a pending approval with subject
+	AnswerNeededFmt              string // notification text for a pending ask question
+	AnswerNeededFromFmt          string // notification text for a pending MCP elicitation, with the server
+	ToolApprovalSourceFmt        string // "Source: %s" / "来源: %s"
+	ToolApprovalBuiltIn          string // built-in tool source label
+	MemoryApprovalSaveUpdate     string // subject prefix for remember approval
+	MemoryApprovalBodyLabel      string // label before the body excerpt in remember approval
+	MemoryApprovalArchiveFmt     string // subject for forget approval, %q = memory name
+	SandboxEscapeSubjectFallback string // fallback subject for a one-shot unconfined sandbox escape approval
+	SandboxEscapeSubjectPrefix   string // subject prefix before the shell command for one-shot unconfined escape approval
+	SandboxEscapeWrapReason      string // reason when no OS sandbox can wrap the command
+	SandboxEscapeRuntimeReason   string // fallback reason when an OS sandbox cannot start the command
+	SandboxEscapeDeclined        string // model-facing denial when the user declines a one-shot unconfined retry
+	EgressApprovalReasonFmt      string // reason for a host outside allowed_domains, %s = host
+	ConfigWriteSubjectPrefix     string // subject prefix before the config file path for managed config write approval
+	ConfigWriteReason            string // reason shown for managed config write approval
+	ConfigWriteDeclined          string // model-facing denial when the user declines a managed config write
+	PermissionSavedFmt           string // permission rule saved notice: path, rule
+	PermissionAlreadyAllowedFmt  string // permission rule already covered notice: path, rule
+	PermissionSaveFailedFmt      string // permission rule save failure notice: rule, error
+	DiffFoldedFmt                string // "… +%d more lines" footer when a writer diff is folded
+	DiffFoldEnabledFmt           string // notice when /diff-fold enables folding, %d = line limit
+	DiffFoldDisabled             string // notice when /diff-fold disables folding (shows all lines)
 
 	// `ask` tool question card.
 	AskURLSourceFmt      string
@@ -233,25 +166,22 @@ type Messages struct {
 	AskChatInstead       string // the "don't pick, just chat" option label
 	ChatStatusQuestion   string // shortcuts hint while a question card is open
 	ChatStatusQuestionVi string // vi mode: Esc is ignored on the ask card, so the hint names Ctrl+C
-	StatusResumePicker   string // status tag while the resume picker is open (e.g. "select session")
 	AskSubmitTitle       string // submit-tab title in the ask tool question card
 	AskUnanswered        string // placeholder for an unanswered ask question
 	AskSubmitHint        string // submit-tab keyboard hint
 
 	// output style listing (/output-style).
-	OutputStyleNone           string // no styles available
-	ThemeHeader               string // header above the /theme listing
-	ThemeHint                 string // how to select a theme
-	ThemeChangedFmt           string // "/theme <name>" succeeded
-	ThemeUnknownFmt           string // "/theme <name>" unknown
-	LanguageHeader            string // header above the /language listing
-	LanguageHint              string // how to select a language
-	LanguageChangedFmt        string // "/language <tag>" succeeded, %s = saved tag, %s = resolved tag
-	CurrencyHeader            string // header above the /currency listing
-	CurrencyHint              string // how to select a pricing currency
-	CurrencyChangedFmt        string // "/currency <mode>" succeeded, %s = saved mode, %s = resolved currency
-	RuntimeRefreshBusy        string // runtime-affecting setting cannot change while work is active
-	RuntimeRefreshUnavailable string // current session cannot rebuild after a runtime-affecting setting change
+	OutputStyleNone    string // no styles available
+	ThemeHeader        string // header above the /theme listing
+	ThemeHint          string // how to select a theme
+	ThemeChangedFmt    string // "/theme <name>" succeeded
+	ThemeUnknownFmt    string // "/theme <name>" unknown
+	LanguageHeader     string // header above the /language listing
+	LanguageHint       string // how to select a language
+	LanguageChangedFmt string // "/language <tag>" succeeded, %s = saved tag, %s = resolved tag
+	CurrencyHeader     string // header above the /currency listing
+	CurrencyHint       string // how to select a pricing currency
+	CurrencyChangedFmt string // "/currency <mode>" succeeded, %s = saved mode, %s = resolved currency
 
 	// context compaction card (CompactionStarted / CompactionDone events).
 	CompactionWorking string // shown while the summarizer runs
@@ -261,22 +191,13 @@ type Messages struct {
 	CompactionManual  string // trigger label: user ran /compact
 	// tokens before → after the fold; changes the digest kept; a second summarizer call
 	CompactionEstimatedTokens string
-	CompactionChangesKept     string
-	CompactionBackstopped     string
 
 	// shown when a turn ends owing requirements and the host runs them itself
-	ReadinessContinuing string
 	// extension structured-UI surfaces (ExtensionSurface / ExtensionStatus events).
 	ExtFormFieldsHint string // form card: field values are collected through the usual prompts
 	ExtRunActionFmt   string // card action hint, one %s = the /<plugin>:<action> slash name
 
 	// chat TUI slash commands.
-	SlashRevokeNone              string // "/revoke" found nothing allowed for this session
-	SlashRevokeHint              string // how to take one back, shown under the list
-	SlashRevokeUnknown           string // "/revoke X" where X is not one of them
-	SlashRevokeDone              string // "/revoke" took back what was named
-	SlashCompactFailed           string // "/compact" errored, prefixed before the underlying error
-	SlashCompactDeclined         string // "/compact" found nothing worth folding, prefixed before the host's reason
 	SlashNewDone                 string // "/new" succeeded
 	SlashNewFailed               string // "/new" errored
 	SlashClearPrompt             string // "/clear" destructive confirmation prompt
@@ -286,8 +207,6 @@ type Messages struct {
 	SlashTodoCleared             string // "/todo" dismissed the pinned task list
 	SlashUnknown                 string // shown when the user types an unrecognised "/cmd"
 	SlashUnknownSentAsMessage    string // suffix: the unrecognised "/cmd" line was sent as a regular message
-	SlashPromptEmpty             string // an MCP prompt returned no text to send
-	SlashMCPNone                 string // /mcp when no MCP servers are connected
 	McpPanelTitle                string // /mcp panel title
 	McpPanelSummaryFmt           string // /mcp panel: server and enabled counts
 	McpPanelToolsFmt             string // /mcp panel row: tool count
@@ -311,8 +230,6 @@ type Messages struct {
 	CompHintSlash                string // key hint footer under the slash-command menu
 	CompHintFile                 string // key hint footer under the @ file/resource menu
 	MouseCopiedHint              string // transient status-line hint after a mouse/Ctrl+C selection copy
-	ClipboardCopyOSC52Hint       string // copy was sent through OSC 52 because the session is remote
-	ClipboardCopyFallbackHint    string // native clipboard failed and copy fell back to OSC 52
 	ClipboardTextPasteRemoteHint string // mouse paste cannot read the user's local clipboard/PRIMARY selection over SSH
 	ClipboardTextPasteFailedFmt  string // text clipboard read failed, one %v
 	ClipboardImagePastingHint    string // shown while an image is being read from the system clipboard
@@ -447,53 +364,34 @@ type Messages struct {
 
 	// in-chat memory/model/rewind notices.
 
-	MemoryEditHint               string
-	ForgetUsage                  string
-	ForgetDoneFmt                string
-	QuickRememberEmpty           string
-	QuickRememberDoneFmt         string
-	GoalEmpty                    string
-	GoalCurrentFmt               string
-	GoalSetFmt                   string
-	GoalResumedFmt               string // %s = goal
-	GoalCleared                  string
-	GoalNotRunning               string
-	GoalNotPaused                string
-	GoalPaused                   string
-	AwaitingUserFmt              string
-	ImagesNotReadable            string
-	ImagesNeedVisionRole         string
-	ImagesDropped                string
-	ImagesUnfit                  string
-	GoalPausedReason             string
-	GoalPausedFmt                string // %s = stop cause
-	GoalRuntimeFmt               string // turns, requests, tokens, work duration
-	GoalRuntimeLastReason        string
-	ModelSwitchUnavailable       string
-	ModelSwitchBusy              string
-	ModelAlreadyOnFmt            string
-	ModelSwitchingFmt            string
-	ModelSwitchedFmt             string
-	ModelListHeader              string
-	RuntimeSwitchPending         string
-	RuntimeReloadQueued          string // /reload queued behind active work; the idle drain runs it
-	RuntimeReloaded              string // /reload completed (no generation available)
-	RuntimeReloadedGenerationFmt string // /reload completed; %d is the runtime build generation
-	WorkModeStatusFmt            string
-	WorkModeListHeaderFmt        string
-	WorkModeListHint             string
-	WorkModeBalancedLabel        string
-	WorkModeDeliveryLabel        string
-	WorkModeBalancedDesc         string
-	WorkModeDeliveryDesc         string
-	WorkModeUsage                string
-	PresetCurrentFmt             string // /preset with no argument: current setting and usage
-	PresetSetFmt                 string // /preset <name>: the setting now in effect
-	WorkModeSwitchUnavailable    string
-	WorkModeSwitchBusy           string
-	WorkModeAlreadyOnFmt         string
-	WorkModeSwitchingFmt         string
-	WorkModeSwitchedFmt          string
+	MemoryEditHint        string
+	ForgetUsage           string
+	ForgetDoneFmt         string
+	QuickRememberDoneFmt  string
+	GoalEmpty             string
+	GoalCurrentFmt        string
+	GoalSetFmt            string
+	GoalResumedFmt        string // %s = goal
+	GoalCleared           string
+	GoalNotRunning        string
+	GoalNotPaused         string
+	GoalPaused            string
+	AwaitingUserFmt       string
+	ImagesNotReadable     string
+	ImagesNeedVisionRole  string
+	ImagesDropped         string
+	ImagesUnfit           string
+	GoalPausedReason      string
+	GoalPausedFmt         string // %s = stop cause
+	GoalRuntimeFmt        string // turns, requests, tokens, work duration
+	GoalRuntimeLastReason string
+	ModelSwitchBusy       string
+	ModelSwitchingFmt     string
+	ModelListHeader       string
+	RuntimeReloaded       string // /reload completed (no generation available)
+	WorkModeUsage         string
+	PresetCurrentFmt      string // /preset with no argument: current setting and usage
+	PresetSetFmt          string // /preset <name>: the setting now in effect
 	// WorkModeDeprecatedNotice is shown once when a legacy /work-mode or
 	// /profile command is used. Prefer /preset.
 	WorkModeDeprecatedNotice string
@@ -514,48 +412,6 @@ type Messages struct {
 	RewindEmpty              string
 
 	// skill picker overlay (/skills interactive panel in CLI TUI)
-	SkillPickerAvailableFmt      string
-	SkillPickerMatchingFmt       string // "%d matching · %d total" when searching
-	SkillPickerHint              string
-	SkillPickerDetailHint        string
-	SkillPickerSearchEmpty       string
-	SkillPickerSearchPlaceholder string
-	SkillPickerSourceTitle       string
-	SkillPickerSourceActiveFmt   string
-	SkillPickerSourceHint        string
-	SkillPickerDiagHidden        string
-	SkillPickerDiagShown         string
-	SkillPickerBuiltinSource     string
-	SkillPickerRescanned         string
-	SkillPickerNoDescription     string
-	SkillPickerScopeProject      string
-	SkillPickerScopeCustom       string
-	SkillPickerScopeGlobal       string
-	SkillPickerScopeBuiltin      string
-	SkillPickerSubagent          string
-	SkillPickerAvailableLabel    string
-	SkillPickerDisabledLabel     string
-	SkillPickerNoChanges         string
-	SkillPickerSourceSkillsHint  string
-	SkillPickerSourceSkillsEmpty string
-	SkillPickerActionToggle      string
-	SkillPickerActionDelete      string
-	SkillPickerDeleteTitleFmt    string // "Delete skill %s?"
-	SkillPickerDeleteConfirm     string
-	SkillPickerDeleteCancel      string
-	SkillPickerDeleteHint        string
-	SkillPickerDeletedFmt        string // "deleted skill %s"
-	SkillPickerMoreAboveFmt      string // "↑ %d more above"
-	SkillPickerMoreBelowFmt      string // "↓ %d more below"
-	SkillPickerTokenFmt          string // "~%d tok"
-	SkillPickerDetailMetaFmt     string // "Scope: %s  Run as: %s"
-	SkillPickerSkillsUnit        string // "skills" (used as "%d skills")
-	SkillPickerLinesUnit         string // "lines" (used as "+N more lines")
-	SkillPickerStatusLabel       string // shown in the TUI status bar while picker is open
-	SkillPickerStatusOK          string // "ok" path status label
-	SkillPickerStatusMissing     string // "missing" path status label
-	SkillPickerStatusNotDir      string // "not-directory" path status label
-	SkillPickerStatusUnreadable  string // "unreadable" path status label
 
 	// init wizard
 	EnterAPIKeysHeader       string // header before the per-env-var prompts
@@ -652,12 +508,11 @@ type Messages struct {
 	// remote SSH module
 
 	// top-level / runAgent
-	UnknownCommandFmt         string // "unknown command %q"
-	UsageRunHint              string // "usage: reasonix run [--model NAME] <task>"
-	ErrorPrefix               string // "error:" — prefix for fatal-error output
-	ReconfigureOnUnknownModel string // shown when the configured model no longer resolves and setup is re-run
-	WriteConfigErr            string // "write config:" — prefix for write failure
-	WriteEnvErr               string // "write .env:" — prefix for env-write failure
+	UnknownCommandFmt string // "unknown command %q"
+	UsageRunHint      string // "usage: reasonix run [--model NAME] <task>"
+	ErrorPrefix       string // "error:" — prefix for fatal-error output
+	WriteConfigErr    string // "write config:" — prefix for write failure
+	WriteEnvErr       string // "write .env:" — prefix for env-write failure
 
 	// provider HTTP error explanations — actionable, reason + fix per status code
 	ProviderErrBadRequest          string // 400
@@ -681,23 +536,22 @@ type Messages struct {
 	SelectSearchHint   string // "/ to search · Esc to cancel"
 
 	// /provider command
-	CmdProvider          string // /provider
-	ProviderListHeader   string // header for /provider list
-	ProviderAlreadyOnFmt string // already on provider
-	ProviderUnknownFmt   string // unknown provider
-	ProviderPickLabel    string // label for provider model picker
-	SkillPickTitle       string // /skills panel title
-	SkillPickSummaryFmt  string // /skills panel: available and enabled counts
-	SkillPickSource      string // /skills panel: label before the source filter
-	SkillPickHint        string // /skills panel keyboard hint
-	SkillPickSavedFmt    string // after saving toggles: enabled and disabled counts
-	PickHint             string // keyboard hint under a searchable single-choice panel
-	PickModelTitle       string // /model panel title
-	PickProviderTitle    string // /provider panel title
-	NoConfiguredModels   string // /model or /provider with nothing configured
-	ModelProviderFmt     string // description row under a model in the /model panel
-	ProviderModelsFmt    string // description row under a provider in the /provider panel
-	ProviderNoModelsFmt  string // provider has no models
+	CmdProvider         string // /provider
+	ProviderListHeader  string // header for /provider list
+	ProviderUnknownFmt  string // unknown provider
+	ProviderPickLabel   string // label for provider model picker
+	SkillPickTitle      string // /skills panel title
+	SkillPickSummaryFmt string // /skills panel: available and enabled counts
+	SkillPickSource     string // /skills panel: label before the source filter
+	SkillPickHint       string // /skills panel keyboard hint
+	SkillPickSavedFmt   string // after saving toggles: enabled and disabled counts
+	PickHint            string // keyboard hint under a searchable single-choice panel
+	PickModelTitle      string // /model panel title
+	PickProviderTitle   string // /provider panel title
+	NoConfiguredModels  string // /model or /provider with nothing configured
+	ModelProviderFmt    string // description row under a model in the /model panel
+	ProviderModelsFmt   string // description row under a provider in the /provider panel
+	ProviderNoModelsFmt string // provider has no models
 
 	UpgradeChecking            string // "Checking for updates…"
 	UpgradeChannelDeprecated   string // legacy channel selection is ignored
