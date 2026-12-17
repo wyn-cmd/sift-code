@@ -180,6 +180,26 @@ func perSolvedLine(s suiteStats) string {
 	return line + "\n\n"
 }
 
+// budgetSkipNote marks a run the token budget stopped before it started. The
+// headline figures cover only the runs that did start.
+const budgetSkipNote = "skipped: token budget reached"
+
+// renderBudgetSkips says so at the top of the report when the budget cut runs
+// off, since a table row is easy to miss and the headline reads as a full sample.
+func renderBudgetSkips(results []result) string {
+	n := 0
+	for _, r := range results {
+		if r.Skipped && r.Note == budgetSkipNote {
+			n++
+		}
+	}
+	if n == 0 {
+		return ""
+	}
+	return fmt.Sprintf("> **%d run(s) were skipped because the token budget ran out.** The figures here cover only the runs that started, "+
+		"so an arm that lost runs is not a like-for-like sample. Raise -budget (0 = no cap) to run them all.\n\n", n)
+}
+
 // renderBody is the report without a heading, so a caller that supplies its own
 // (SWE-bench mode) does not stack two titles.
 func renderBody(results []result) string {
@@ -192,6 +212,7 @@ func renderBody(results []result) string {
 	fmt.Fprintf(&b, "**Solved:** %d/%d (%s) · **Cost per solved:** %s · **Tokens per solved:** %s · **Median wall time:** %s\n\n",
 		s.passed, s.ran, pct(s.passed, s.ran),
 		costPerSolved(s.cost, s.accountedSolved, s.currency), tokensPerSolved(s.pTok+s.cTok, s.accountedSolved), dur(median(s.walls)))
+	b.WriteString(renderBudgetSkips(results))
 	b.WriteString(kpiLine(s))
 	b.WriteString(trialsLine(results))
 	fmt.Fprintf(&b, "**Cache hit:** %s · **Tokens:** %s (prompt %s / completion %s) · **Tool calls:** %s (%s failed) · **Compactions:** %d · **Cost:** %s%.4f\n\n",

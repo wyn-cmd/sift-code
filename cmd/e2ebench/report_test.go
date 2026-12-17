@@ -23,6 +23,21 @@ func TestResultClassSeparatesGuardStopsFromWrongPatches(t *testing.T) {
 	}
 }
 
+func TestRenderWarnsWhenTheBudgetSkippedRuns(t *testing.T) {
+	results := []result{
+		{task: task{ID: "a"}, Passed: true, runMetrics: runMetrics{Outcome: "success"}},
+		{task: task{ID: "b"}, Skipped: true, Note: budgetSkipNote},
+		{task: task{ID: "c"}, Skipped: true, Note: "skipped: no seed_correct authored for this task"},
+	}
+	got := renderBody(results)
+	if !strings.Contains(got, "1 run(s) were skipped because the token budget ran out") {
+		t.Fatalf("report does not warn about the budget skip, and must count only that one:\n%s", got)
+	}
+	if clean := renderBody(results[:1]); strings.Contains(clean, "token budget ran out") {
+		t.Fatalf("report warns with nothing skipped:\n%s", clean)
+	}
+}
+
 func TestCostPerSolvedIsNotAnAverageOverAttempts(t *testing.T) {
 	if got := costPerSolved(0.4, 2, "CNY"); got != "CNY 0.2000" {
 		t.Fatalf("cost per solved = %q, want CNY 0.2000", got)

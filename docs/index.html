@@ -30,6 +30,8 @@
 
       <nav class="nav" aria-label="Primary">
         <a href="./guide/index.html">Guide</a>
+        <a href="./articles/index.html">Articles</a>
+        <a href="#v1-1-0">v1.1.0</a>
         <a href="#invariants">Architecture</a>
         <a href="#benchmark">Benchmarks</a>
         <a href="#modes">Modes</a>
@@ -61,7 +63,7 @@
         <div class="hero-copy">
           <div class="eyebrow">
             <span class="pulse-dot" aria-hidden="true"></span>
-            Single Static Go Binary &middot; CGO_ENABLED=0 &middot; Zero Telemetry
+            Update v1.1.0 &middot; Single Static Go Binary &middot; CGO_ENABLED=0 &middot; Zero Telemetry
           </div>
           <h1>Terminal-first AI for <span class="accent-gradient">code, security, &amp; network</span> engineering.</h1>
           <p class="hero-lead">
@@ -190,7 +192,63 @@
       </div>
     </section>
 
-    <section class="section" id="invariants">
+    <section class="section" id="v1-1-0">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker">What&#39;s New in Update v1.1.0</p>
+          <h2>Hybrid natural-language compaction, built for prompt caches</h2>
+          <p class="section-sub">
+            Models reason better from natural-language handoffs than from raw file pointers alone. Update <strong>v1.1.0</strong> pairs
+            verbatim disk archives &amp; deterministic host receipts with a bounded model summary that preserves DeepSeek&#39;s KV prefix cache
+            &amp; fails open safely. <a href="./guide/configuration.html#context-compaction">Read the compaction guide -&gt;</a>
+          </p>
+        </div>
+
+        <div class="pillars-grid">
+          <article class="card pillar-card">
+            <div class="card-icon icon-teal" aria-hidden="true">NL</div>
+            <h3>Hybrid Archive + NL Summary</h3>
+            <p>
+              Every fold archives the full span verbatim to <code>fold-&lt;hash&gt;.md</code> &amp; attaches a concise natural-language
+              handoff (goal, findings, decisions, ruled-out paths, next step) alongside the deterministic Host progress record.
+            </p>
+            <div class="card-meta">Prior summaries roll forward across re-folds</div>
+          </article>
+
+          <article class="card pillar-card">
+            <div class="card-icon icon-sky" aria-hidden="true">DS</div>
+            <h3>DeepSeek Prefix Cache &amp; Low Effort</h3>
+            <p>
+              DeepSeek sessions see the whole conversation history over the live cached prefix (&gt;97% cache hit on the summary call)
+              with per-call <code>low</code> reasoning effort, or keep reasoning <code>disabled</code> when you turned it off.
+            </p>
+            <div class="card-meta">Prefers <code>deepseek-flash</code> when configured</div>
+          </article>
+
+          <article class="card pillar-card">
+            <div class="card-icon icon-amber" aria-hidden="true">CL</div>
+            <h3>Smart Model Routing</h3>
+            <p>
+              Uses <code>deepseek-flash</code> on DeepSeek when available, tries <strong>Claude Haiku 5.5</strong> on Claude sessions
+              with bounded transcript input, &amp; seamlessly uses the session&#39;s main model on every other provider.
+            </p>
+            <div class="card-meta">System prompt &amp; tool schemas stay cached after folding</div>
+          </article>
+
+          <article class="card pillar-card">
+            <div class="card-icon icon-rose" aria-hidden="true">FO</div>
+            <h3>Fail-Open Reliability</h3>
+            <p>
+              Because the verbatim archive file is written before any model call, timeouts or upstream errors never block a turn:
+              compaction cleanly falls back to the archive pointer &amp; Host progress record.
+            </p>
+            <div class="card-meta">Bounded 45s timeout &middot; 2K output cap</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="invariants">
       <div class="container">
         <div class="section-head">
           <p class="section-kicker">Core Architecture</p>

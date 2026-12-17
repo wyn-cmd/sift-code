@@ -17,12 +17,15 @@ Read the challenge's own source, work out the scheme, & find the structural weak
    - A low index of coincidence with printable output suggests Vigenere or repeating-key XOR; high entropy with no clean decode suggests real encryption, so move to the generator.
 2. **Read the generator.** Crypto challenges ship the code that made the output (`chall.py`, `dist.py`, `cipher.py`). Read it fully before touching the data. Identify: the primitive, the key/seed source, the randomness, & exactly what is leaked in the output file.
 3. **Match a weakness class:**
-   - **PRNG/LCG:** a linear congruential or Mersenne-Twister stream whose state is recoverable from enough outputs. Note the modulus & how many samples leak.
-   - **LFSR:** output bits are linear in the seed; enough consecutive bits solve the taps by linear algebra over GF(2).
-   - **RSA:** small `e` (cube root), shared/`gcd` factors across moduli, close primes (Fermat), partial-key leaks, or unpadded signatures.
-   - **Stream/one-time pad:** nonce or keystream reuse -> XOR of plaintexts.
-   - **Block:** ECB (identical blocks), CBC bit-flipping, or a padding oracle.
-   - **Custom cipher:** express each output byte as a function of key bytes; look for linearity, a small keyspace, or a known-plaintext (the flag prefix).
+   - **PRNG/LCG:** a linear congruential or Mersenne-Twister (`MT19937`, 624 outputs) stream whose state is recoverable from enough outputs. Note the modulus & how many samples leak.
+   - **LFSR:** output bits are linear in the seed; enough consecutive bits solve the taps via Berlekamp-Massey or linear algebra over GF(2).
+   - **RSA:** small `e` (integer `e`-th root), Hastad's broadcast (same message across `e` moduli via CRT), shared/`gcd` factors across moduli, close primes (Fermat), small `d` (Wiener's / Boneh-Durfee), Franklin-Reiter related-message, Coppersmith (stereotyped message / partial `p` or `d` leak), or Bleichenbacher / LSB parity oracle.
+   - **ECC & Discrete Log:** smooth group order (Pohlig-Hellman), invalid-curve points (missing curve-membership check), singular or anomalous curves (`#E(F_p) == p`, Smart's attack), or ECDSA/DSA nonce reuse & biased-nonce lattice (Hidden Number Problem).
+   - **Lattices (LLL / BKZ):** knapsack/Merkle-Hellman, short linear relations, truncated LCGs, or biased signature nonces.
+   - **Stream / OTP:** nonce or keystream reuse -> XOR of plaintexts (`c1 ^ c2 = p1 ^ p2`).
+   - **Block & MAC:** ECB (identical blocks / cut-and-paste), CBC bit-flipping or padding oracle, CTR nonce reuse, or CBC-MAC forgery without length prefix.
+   - **Hashes:** Merkle-Damgård length-extension (MD5/SHA-1/SHA-256 on `H(secret || msg)`), weak/custom compression functions, or truncated hash collisions.
+   - **Custom cipher:** express each output byte as a function of key bytes; look for linearity, a small keyspace, slide/meet-in-the-middle structure, or a known-plaintext (the flag prefix).
 4. **Use the known plaintext.** The flag format (e.g. `flag{`, `LNC{`) is known plaintext at offset 0; use it to anchor the recovery.
 5. **Plan the solve** as explicit maths or a short script sketch: what is collected, the equations, & the library (`pycryptodome`, `sympy`, `sage`). Keep any script you write in your own directory, not beside the challenge data, & run Python with `-I`.
 

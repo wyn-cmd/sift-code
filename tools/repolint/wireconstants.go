@@ -12,9 +12,7 @@ import (
 
 type wireConstantMirror struct{ goFile, goName, tsFile, tsName string }
 
-var mirroredWireConstants = []wireConstantMirror{
-	{"internal/contract/event/notice_codes.go", "NoticeCodeSessionTreeChanged", "desktop/frontend-next/src/port/tree_events.ts", "NoticeCodeSessionTreeChanged"},
-}
+var mirroredWireConstants = []wireConstantMirror{}
 
 func wireConstantFindings(root string, mirrors []wireConstantMirror) []Finding {
 	var out []Finding

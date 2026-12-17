@@ -61,7 +61,7 @@ func TestUserOnlyBuiltinsStayOutOfTheModelsReach(t *testing.T) {
 func TestEmbeddedManualSkillsParseInvocation(t *testing.T) {
 	store := New(Options{HomeDir: testenv.TempDir(t)})
 	index := IndexBlock(store.List())
-	for _, name := range []string{"ad-review", "ctf"} {
+	for _, name := range []string{"ad-review", "ctf", "automated-pentest"} {
 		sk, ok := store.Read(name)
 		if !ok || sk.Invocation != "manual" || sk.Scope != ScopeBuiltin {
 			t.Fatalf("%s = %+v, found %v", name, sk, ok)

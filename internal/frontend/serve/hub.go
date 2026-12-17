@@ -2,7 +2,6 @@ package serve
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -47,7 +46,6 @@ const runtimePrefix = "/rt/"
 // the workspace tree, and the rule that one session file gets one runtime.
 type Hub struct {
 	skillNotices skillNotices
-	legacy       *hubLegacyListings
 	currency     control.DisplayCurrencyGroup
 	mu           sync.RWMutex
 	runtimes     map[string]*Runtime
@@ -72,9 +70,7 @@ type Hub struct {
 	// and a per-runtime cache would be cold on exactly the read a switch waits on.
 	wallets *billing.Store
 	// stance is the Ask/Auto/YOLO posture every pane this hub opens starts in.
-	stance  *approvalStance
-	changes *Broadcaster
-	muxes   *eventMuxes
+	stance *approvalStance
 	// dispatch remembers the panes a task was handed to; see dispatch.go.
 	dispatch dispatchBook
 }
@@ -167,8 +163,6 @@ func NewHub(opts HubOptions) *Hub {
 		auth:     newAuthGate(),
 		wallets:  &billing.Store{},
 		stance:   &approvalStance{},
-		changes:  NewBroadcaster(),
-		muxes:    newEventMuxes(),
 	}
 }
 
@@ -457,62 +451,9 @@ func (rt *Runtime) writable() bool {
 // bare muxes.
 func (h *Hub) Handler() http.Handler {
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /runtimes", h.listRuntimes)
-	mux.HandleFunc("POST /runtimes", h.openRuntime)
-	mux.HandleFunc("POST /runtimes/{id}/close", h.closeRuntime)
-	h.registerTreeRoutes(mux)
-	h.registerMuxRoutes(mux)
-	mux.HandleFunc("GET /device", notADevice)
-	mux.HandleFunc("POST /device/leave", notADevice)
 	mux.HandleFunc(runtimePrefix+"{id}/", h.routeRuntime)
-	mux.HandleFunc("/host/settings/runtime/{runtime}/", h.localWorkspaceSettings)
-	mux.Handle("/host/settings/", http.StripPrefix("/host/settings", http.HandlerFunc(h.machineSettings)))
 	mux.HandleFunc("/", h.routeDefault)
-	// What acts on the machine behind the window, or dials onward from it,
-	// stays the window's: a paired device reaches the rest.
-	hostMux := http.NewServeMux()
-	hostMux.HandleFunc("GET /host/capabilities", h.hostCapabilities)
-	hostMux.HandleFunc("POST /host/pick-folder", h.pickLocalFolderHTTP)
-	hostMux.HandleFunc("GET /host/workspaces/locate", h.locateWorkspace)
-	return logMiddleware(h.auth.hostGuard(csrfGuard(h.auth.mutationGate(h.watchTreeWrites(hostOnly(hostMux, mux))))))
-}
-
-func (h *Hub) listRuntimes(w http.ResponseWriter, _ *http.Request) {
-	writeJSON(w, h.List())
-}
-
-func (h *Hub) openRuntime(w http.ResponseWriter, r *http.Request) {
-	var req OpenRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		badBody(w)
-		return
-	}
-	if !hostReach(r) && !deviceMayOpenRoot(req.Root, h.knownRoots()) {
-		refuse(w, http.StatusNotFound, codeDeviceHostOnly, "a paired device cannot use this", nil)
-		return
-	}
-	rt, err := h.Open(r.Context(), req)
-	if err != nil {
-		// Every refusal Open produces carries its own status; what is left is
-		// a pane the kernel could not build, which is ours and not a clash.
-		// 409 as the catch-all dressed a missing transcript as a held one.
-		writeErr(w, http.StatusInternalServerError, err)
-		return
-	}
-	writeJSON(w, rt.view())
-}
-
-func (h *Hub) closeRuntime(w http.ResponseWriter, r *http.Request) {
-	id := r.PathValue("id")
-	if err := h.Close(id); err != nil {
-		if errors.Is(err, errRuntimeGone) {
-			notFound(w, "runtime", id)
-			return
-		}
-		writeErr(w, http.StatusInternalServerError, err)
-		return
-	}
-	w.WriteHeader(http.StatusNoContent)
+	return logMiddleware(h.auth.hostGuard(csrfGuard(h.auth.mutationGate(mux))))
 }
 
 func (h *Hub) routeRuntime(w http.ResponseWriter, r *http.Request) {
@@ -569,7 +510,6 @@ func (h *Hub) publish(rt *Runtime) error {
 		rt.Server.mu.Unlock()
 	}
 	rt.Server.bindMu.Unlock()
-	rt.Server.bc.observeTree(h.treeChanged)
 	// A local runtime a Hub publishes is driven by an interactive frontend,
 	// so that binding is completed here, not at whichever entry point made
 	// it — Adopt takes what the host built, and this is the half it cannot.
@@ -579,7 +519,6 @@ func (h *Hub) publish(rt *Runtime) error {
 	h.runtimes[rt.ID] = rt
 	h.order = append(h.order, rt.ID)
 	h.mu.Unlock()
-	h.treeChanged()
 	if h.opts.OnOpen != nil {
 		h.opts.OnOpen(rt)
 	}

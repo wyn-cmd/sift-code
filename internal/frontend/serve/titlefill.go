@@ -91,8 +91,8 @@ func (s *Server) drainTitles() {
 		ctx, cancel := context.WithTimeout(context.Background(), titleFillTimeout)
 		title := s.generateTitle(ctx, job.source)
 		cancel()
-		if title != "" && s.titles.putIf(job.name, title, job.source, job.mod, func() bool { return f.wanted(job.name, job.source) }) {
-			s.bc.treeChanged()
+		if title != "" {
+			s.titles.putIf(job.name, title, job.source, job.mod, func() bool { return f.wanted(job.name, job.source) })
 		}
 
 		f.mu.Lock()

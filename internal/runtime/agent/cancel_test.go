@@ -600,7 +600,8 @@ func TestCancelInsideLargeParallelBatchStopsSchedulingNewTools(t *testing.T) {
 	reg.Add(trackingTool{name: "readonly_tracking", readOnly: true})
 
 	var calls []provider.ToolCall
-	for i := range 12 {
+	total := parallelBatchLimit + 8
+	for i := range total {
 		calls = append(calls, provider.ToolCall{
 			ID:        fmt.Sprintf("call-%02d", i),
 			Name:      "readonly_tracking",
@@ -636,7 +637,7 @@ func TestCancelInsideLargeParallelBatchStopsSchedulingNewTools(t *testing.T) {
 	executedCopy := append([]string(nil), executed...)
 	executedMu.Unlock()
 	for _, name := range executedCopy {
-		for i := 8; i < 12; i++ {
+		for i := parallelBatchLimit; i < total; i++ {
 			if strings.HasPrefix(name, fmt.Sprintf("read%02d", i)) {
 				t.Fatalf("parallel scheduler started a tool after cancellation: %v", executedCopy)
 			}
@@ -647,7 +648,7 @@ func TestCancelInsideLargeParallelBatchStopsSchedulingNewTools(t *testing.T) {
 	if len(toolsByID) != len(calls) {
 		t.Fatalf("persisted tool messages = %d, want %d: %#v", len(toolsByID), len(calls), toolsByID)
 	}
-	if got := toolsByID["call-08"]; !strings.Contains(got, "cancelled") {
+	if got := toolsByID[fmt.Sprintf("call-%02d", parallelBatchLimit)]; !strings.Contains(got, "cancelled") {
 		t.Fatalf("unstarted parallel tool result was not persisted as cancelled: %q", got)
 	}
 }

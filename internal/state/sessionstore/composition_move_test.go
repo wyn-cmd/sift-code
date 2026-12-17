@@ -27,7 +27,7 @@ func TestMoveCannotDiscardACompositionBinding(t *testing.T) {
 			if err := s.SaveSnapshot(src); err != nil {
 				t.Fatal(err)
 			}
-			moved, err := MoveSession(src, to, to)
+			moved, err := moveSession(src, to, to)
 			if !errors.Is(err, agentcomposition.ErrWorkspaceBound) || moved != "" {
 				t.Fatalf("move discarded the immutable binding: path=%q err=%v", moved, err)
 			}

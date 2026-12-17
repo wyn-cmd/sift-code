@@ -80,12 +80,12 @@ func AdoptConversation(dir string, in AdoptInput) (string, error) {
 	return path, nil
 }
 
-// MoveSession re-homes a conversation into another project's session folder. It
+// moveSession re-homes a conversation into another project's session folder. It
 // writes a new session from the messages and the person's own labels (title,
 // pin, archive) and carries none of what the old project allowed, so the
 // target's own trust and write roots decide everything from then on. The
 // original goes only after the copy reads back identical.
-func MoveSession(src, dstDir, dstRoot string) (string, error) {
+func moveSession(src, dstDir, dstRoot string) (string, error) {
 	if sameDir(filepath.Dir(src), dstDir) {
 		return "", ErrSameFolder
 	}

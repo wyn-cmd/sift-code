@@ -25,7 +25,7 @@ func TestCompatibilityClaimPanicBeforeHandoffReleasesItsNewLocks(t *testing.T) {
 				t.Error("fixture did not fail at claim publication")
 			}
 		}()
-		_, _, _ = TryClaimPaths(root, state, "first", []string{path})
+		_, _, _ = tryClaimPaths(root, state, "first", []string{path})
 	}()
 	fileutil.CrashPoint = before
 	t.Cleanup(func() { fileutil.CrashPoint = before })
@@ -39,7 +39,7 @@ func TestCompatibilityClaimPanicBeforeHandoffReleasesItsNewLocks(t *testing.T) {
 			t.Fatalf("failed handoff retained unpublished claim resources: %v %v", entries, err)
 		}
 	}
-	release, _, err := TryClaimPaths(root, state, "second", []string{path})
+	release, _, err := tryClaimPaths(root, state, "second", []string{path})
 	if err != nil {
 		t.Fatalf("failed handoff retained physical compatibility ownership: %v", err)
 	}

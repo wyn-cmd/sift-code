@@ -13,7 +13,7 @@ func runTrials(cfg suiteConfig, t task, total *int) []result {
 	var out []result
 	for trial := 1; trial <= cfg.trials; trial++ {
 		if cfg.budget > 0 && *total >= cfg.budget {
-			out = append(out, result{task: t, Profile: cfg.profile, Trial: trial, Skipped: true, Note: "skipped: token budget reached"})
+			out = append(out, result{task: t, Profile: cfg.profile, Trial: trial, Skipped: true, Note: budgetSkipNote})
 			continue
 		}
 		run := cfg

@@ -98,19 +98,6 @@ func hasWorkspaceProject(paths []string, dir string) bool {
 	return slices.Contains(workspaceProjectOrder(paths), projectIdentity(dir))
 }
 
-func orderWorkspaceMembers(paths, order []string) []string {
-	members := map[string][]string{}
-	for _, path := range paths {
-		root := projectIdentity(path)
-		members[root] = append(members[root], path)
-	}
-	out := make([]string, 0, len(paths))
-	for _, root := range order {
-		out = append(out, members[root]...)
-	}
-	return out
-}
-
 func (h *Hub) sessionRoots() []rootRef {
 	out := h.roots()
 	for _, p := range groupWorkspaces(out) {

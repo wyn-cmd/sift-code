@@ -13,7 +13,7 @@ func TestManualRankIsKeptWithTheSessionAndListed(t *testing.T) {
 	if _, err := ListSessionOrder(dir); err != nil {
 		t.Fatal(err)
 	}
-	if err := SetSessionRank(a, 2048); err != nil {
+	if err := setSessionRank(a, 2048); err != nil {
 		t.Fatal(err)
 	}
 	rank := map[string]float64{}
@@ -36,10 +36,10 @@ func TestManualRankIsKeptWithTheSessionAndListed(t *testing.T) {
 			t.Fatalf("the order listing lost the rank: %v", s.ManualRank)
 		}
 	}
-	if err := SetSessionRank(b, -1); err == nil {
+	if err := setSessionRank(b, -1); err == nil {
 		t.Fatal("a negative rank means nothing and must be refused")
 	}
-	if err := SetSessionRank(a, 0); err != nil {
+	if err := setSessionRank(a, 0); err != nil {
 		t.Fatal(err)
 	}
 	if m, _, _ := LoadBranchMeta(a); m.ManualRank != 0 {

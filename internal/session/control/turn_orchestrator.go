@@ -15,9 +15,11 @@ import (
 	"reasonix/internal/contract/tool"
 	"reasonix/internal/ext/skill"
 	"reasonix/internal/runtime/agent"
+	"reasonix/internal/runtime/goaleval"
 	"reasonix/internal/runtime/langpref"
 	"reasonix/internal/safety/evidence"
 	"reasonix/internal/tools/jobs"
+	"reasonix/internal/tools/sift"
 )
 
 // turnOrchestrator owns foreground turn execution while Controller keeps the
@@ -189,6 +191,15 @@ func (o *turnOrchestrator) runSubagentSkillTurns(ctx context.Context, skills []s
 
 func (o *turnOrchestrator) runOrchestratedTurn(ctx context.Context, turn orchestratedTurn) (err error) {
 	c := o.c
+	if next, release, stop := c.automatedTurnContext(ctx); stop != "" {
+		_, _ = c.automation.setStop(stop)
+		c.stopGoal(GoalStatusStopped)
+		c.notice("automated mode stopped: " + stop)
+		return nil
+	} else {
+		ctx = next
+		defer release()
+	}
 	c.adoptWalletCurrencyForTurn(ctx)
 	c.maybeSessionStart(ctx)
 	parentSession := c.parentSessionID()
@@ -210,7 +221,7 @@ func (o *turnOrchestrator) runOrchestratedTurn(ctx context.Context, turn orchest
 	} else {
 		input = c.compose(turn.input, turn.raw, !turn.synthetic)
 	}
-	input = c.imageRoutingPrefix(images) + input
+	input = c.imageRoutingPrefix(images) + c.automatedComposeContext(input)
 	// input.receive: the composed text crosses the extension chain before it
 	// enters the session (checkpoint, hooks, and the model all see the final
 	// text). A block ruling aborts the turn with the redacted reason surfaced,
@@ -273,29 +284,20 @@ func (o *turnOrchestrator) runOrchestratedTurn(ctx context.Context, turn orchest
 	err = c.runWithRunner(ctx, modelInput)
 	c.captureGoalRunWorkDuration(startMessages)
 	if err != nil {
-		// When the user explicitly cancels, keep the real prompt and any fully
-		// paired tool work. Partial reasoning/output remains durable for display
-		// but is marked local-only, and a bounded recovery summary is folded into
-		// the next real user turn (#5499, #6680).
-		if errors.Is(err, context.Canceled) && c.CancelRequested() {
-			if c.askSkipInFlight() {
-				c.dropInterruptedDisplayAfter(startMessages)
-			} else if turn.synthetic || IsSyntheticUserMessage(turn.raw) {
-				c.stripInterruptedSyntheticTurnMessagesAfter(startMessages)
-			} else {
-				c.stripCancelledVisibleTurnMessagesAfterWithFallback(startMessages, provider.Message{
-					Role:      provider.RoleUser,
-					Content:   input,
-					Images:    append([]string(nil), images.userImages...),
-					CreatedAt: time.Now().UnixMilli(),
-				})
-			}
-		} else if !turn.synthetic && !IsSyntheticUserMessage(turn.raw) && c.hasInterruptedDisplayAfter(startMessages, provider.Message{
-			Role: provider.RoleUser, Content: input,
-		}) {
-			// Provider/API failures use the same safe recovery path as an explicit
-			// stop once the agent has recorded a partial stream. Completed tool
-			// pairs survive; unsafe stream fragments stay local-only.
+		return c.recoverFailedOrchestratedTurn(startMessages, turn, input, images, err)
+	}
+	return o.gatePlanApproval(ctx)
+}
+
+// recoverFailedOrchestratedTurn keeps a cancelled turn's real prompt and paired
+// work, and leaves partial provider output local-only for the next turn.
+func (c *Controller) recoverFailedOrchestratedTurn(startMessages int, turn orchestratedTurn, input string, images *turnImages, err error) error {
+	if errors.Is(err, context.Canceled) && c.CancelRequested() {
+		if c.askSkipInFlight() {
+			c.dropInterruptedDisplayAfter(startMessages)
+		} else if turn.synthetic || IsSyntheticUserMessage(turn.raw) {
+			c.stripInterruptedSyntheticTurnMessagesAfter(startMessages)
+		} else {
 			c.stripCancelledVisibleTurnMessagesAfterWithFallback(startMessages, provider.Message{
 				Role:      provider.RoleUser,
 				Content:   input,
@@ -303,9 +305,17 @@ func (o *turnOrchestrator) runOrchestratedTurn(ctx context.Context, turn orchest
 				CreatedAt: time.Now().UnixMilli(),
 			})
 		}
-		return err
+	} else if !turn.synthetic && !IsSyntheticUserMessage(turn.raw) && c.hasInterruptedDisplayAfter(startMessages, provider.Message{
+		Role: provider.RoleUser, Content: input,
+	}) {
+		c.stripCancelledVisibleTurnMessagesAfterWithFallback(startMessages, provider.Message{
+			Role:      provider.RoleUser,
+			Content:   input,
+			Images:    append([]string(nil), images.userImages...),
+			CreatedAt: time.Now().UnixMilli(),
+		})
 	}
-	return o.gatePlanApproval(ctx)
+	return err
 }
 
 // announceAuthoredTurn opens this turn's boundary before any planner or
@@ -626,6 +636,19 @@ func (o *turnOrchestrator) advanceGoalAfterTurn(ctx context.Context, expectedCon
 		progressEvidence = c.executor.HostProgressSignatures()
 	}
 
+	completionGate := ""
+	if c.automatedActive() {
+		run, _ := c.automation.snapshot()
+		completeClaimed := (report != nil && report.status == GoalStatusComplete) ||
+			(evaluator != nil && evaluator.outcome == goaleval.OutcomeComplete)
+		if completeClaimed {
+			if run.Planner {
+				completionGate = "planner pass cannot complete the goal; write 1-3 diverse hypotheses and todos, then hand the first route to the worker with update_goal continue"
+			} else {
+				completionGate = sift.AutomatedCompletionGate(c.WorkspaceRoot(), run.ID)
+			}
+		}
+	}
 	res := c.goals.advance(goalAdvanceInput{
 		report:           report,
 		evaluator:        evaluator,
@@ -634,9 +657,14 @@ func (o *turnOrchestrator) advanceGoalAfterTurn(ctx context.Context, expectedCon
 		progressEvidence: progressEvidence,
 		pauseCause:       pauseCause,
 		pauseReason:      pauseReason,
+		completionGate:   completionGate,
 		expectedEpoch:    &expectedContinuationEpoch,
 	})
 	c.persistGoalState(res.path, res.data, res.ok)
+	if c.automatedActive() {
+		c.automation.endPlanner(c.automation.activeID())
+		c.automatedRecordAttempt(report, res)
+	}
 	if res.notice != "" {
 		c.notice(res.notice)
 	}

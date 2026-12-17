@@ -13,7 +13,7 @@ import (
 	"reasonix/internal/base/frontmatter"
 )
 
-//go:embed nmap-scan pentest-report web-pentest finding-methodology interactive-session ghidra reasonix-guide/SKILL.md sec-audit/SKILL.md incident-triage/SKILL.md net-review/SKILL.md pcap-hunt/SKILL.md linux-net-diag/SKILL.md web-scan/SKILL.md linux-host-triage/SKILL.md dns-exfil-hunt/SKILL.md web-log-intrusion/SKILL.md container-image-audit/SKILL.md vuln-prioritise/SKILL.md network-change-review/SKILL.md k8s-audit detection-rule ctf ctf-rev ctf-crypto ctf-forensics mem-forensics web-vuln-review llm-redteam ad-review cloud-posture-review firmware-iot-review
+//go:embed automated-pentest nmap-scan pentest-report web-pentest finding-methodology interactive-session ghidra reasonix-guide/SKILL.md sec-audit/SKILL.md incident-triage/SKILL.md net-review/SKILL.md pcap-hunt/SKILL.md linux-net-diag/SKILL.md web-scan/SKILL.md linux-host-triage/SKILL.md dns-exfil-hunt/SKILL.md web-log-intrusion/SKILL.md container-image-audit/SKILL.md vuln-prioritise/SKILL.md network-change-review/SKILL.md k8s-audit detection-rule ctf ctf-rev ctf-crypto ctf-forensics ctf-osint osint-recon geo-osint mem-forensics web-vuln-review llm-redteam ad-review cloud-posture-review firmware-iot-review
 var files embed.FS
 
 // SkillMarkdown is one embedded skill file after frontmatter split.
@@ -91,4 +91,19 @@ func ParseSkillMarkdown(sourcePath, content string) (SkillMarkdown, error) {
 // LoadReasonixGuide returns the shipped reasonix-guide skill markdown.
 func LoadReasonixGuide() (SkillMarkdown, error) {
 	return loadSkill("reasonix-guide/SKILL.md")
+}
+
+// LoadAutomatedPentestPlaybook returns the shipped automated-mode playbook.
+func LoadAutomatedPentestPlaybook() (SkillMarkdown, error) {
+	return loadSkill("automated-pentest/SKILL.md")
+}
+
+// LoadBuiltinSkill loads one embedded skill body by its directory name. It is
+// for host-owned projection of existing playbooks, never for user input.
+func LoadBuiltinSkill(name string) (SkillMarkdown, error) {
+	name = strings.TrimSpace(name)
+	if name == "" || strings.ContainsAny(name, "/\\") || name == "." || name == ".." {
+		return SkillMarkdown{}, fmt.Errorf("embedded skill name %q is invalid", name)
+	}
+	return loadSkill(name + "/SKILL.md")
 }

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agent lab articles | sift-code</title>
+  <meta name="description" content="Articles on isolated agent labs, flash-first model policy, automatic reasoning effort, unleashed runs, and first-to-solve expert races.">
+  <meta property="og:title" content="Agent lab articles | sift-code">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f14'/%3E%3Cpath d='M6 8h20l-7.5 8.5V24l-5-2.5v-5L6 8z' fill='none' stroke='%232dd4bf' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="./articles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="../index.html" aria-label="sift-code home">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="#0e141b" stroke="rgba(45,212,191,0.35)" stroke-width="1.2"/>
+          <path d="M7 9h18l-6.8 7.6V23.5l-4.4-2.2v-4.7L7 9z" fill="none" stroke="#2dd4bf" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="16" cy="12" r="1.4" fill="#38bdf8"/>
+        </svg>
+        <span class="brand-name">sift-code</span>
+        <span class="brand-tag">Articles</span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="../index.html">Home</a>
+        <a href="../guide/index.html">Guide</a>
+        <a href="./index.html" aria-current="page">Articles</a>
+      </nav>
+      <div class="topbar-actions">
+        <a class="btn btn-primary" href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="articles-main">
+    <div class="articles-wrap">
+      <header class="articles-hero">
+        <div class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> Agent lab notes</div>
+        <h1>Running agents against targets that fight back.</h1>
+        <p>How the isolated lab works, and how to use flash-first model checks, automatic reasoning effort, unleashed runs, and first-to-solve expert races.</p>
+      </header>
+
+      <div class="article-list">
+        <a class="article-card" href="./isolated-agent-labs.html">
+          <div class="article-kicker">Lab guide</div>
+          <h2>Isolated agent labs without a Docker daemon</h2>
+          <p>Three target variants, a private veth network, a host-side key relay, and a hard multi-stage web target. Includes the exact commands and observed results.</p>
+        </a>
+        <a class="article-card" href="./effort-unleashed-expert-races.html">
+          <div class="article-kicker">Modes and controls</div>
+          <h2>Auto effort, unleashed runs, and expert races</h2>
+          <p>Flash-first model preflight, low/high/max effort selection with capability fallback, unlimited-budget runs, and parallel experts where the first flag stops the rest.</p>
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>sift-code</strong>
+        <span>MIT License &middot; Independent terminal-only continuation forked from <a href="https://github.com/esengine/DeepSeek-Reasonix" target="_blank" rel="noopener">esengine/DeepSeek-Reasonix</a> (<code>v2.61.0</code>).</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">Repository</a>
+        <a href="https://github.com/wyn-cmd/sift-code/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="../guide/index.html">User guide</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../site.js"></script>
+</body>
+</html>

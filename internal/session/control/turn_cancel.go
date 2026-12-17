@@ -57,6 +57,9 @@ func (c *Controller) finishGuardedTurn(err error, completion *guardedTurnComplet
 	if c.gate.skippedAsk() && errors.Is(err, context.Canceled) {
 		cancelRequested, err = false, nil
 	}
+	if c.gate.benignAutomatedStop() && errors.Is(err, context.Canceled) {
+		cancelRequested, err = false, nil
+	}
 	c.gate.end()
 	// A live controller keeps admission closed until TurnDone fan-out finishes.
 	// Close has already sealed admission permanently, so a late completion must

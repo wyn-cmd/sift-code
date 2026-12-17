@@ -177,6 +177,8 @@ Pick a mode with `--agent-composition <id>` at launch, or from the `/agent` menu
   - Manage it with `sift-code nmap status` & `sift-code nmap scope add|list|remove`.
   - `sqli_check` wraps sqlmap against one approved target: detection by default, with every attack action (dump, SQL query, OS command, file read or write) asking a person again. Manage it with `sift-code sqli status` & `sift-code sqli scope add|list|remove`.
   - `web_crawl` crawls one web application & runs an OWASP-style baseline audit with ZAP from `PATH` or a pinned container you approve, or a built-in crawler that only audits headers & cookie flags. Manage it with `sift-code zap status` & `sift-code zap scope add|list|remove`.
+  - `mitm_proxy` starts a scoped, loopback-only HTTP/HTTPS MITM inspection proxy (`127.0.0.1`) with an ephemeral session CA (`.sift/proxy/ca.pem`, key kept in memory), rejects out-of-scope hosts with `403`, saves raw requests host-side in `.sift/proxy/req-<id>.http` for `web_crawl`/`sqli_check`/replay, & redacts cookies/auth headers before anything reaches the model.
+  - `browser_read` supports `what="network_detail"` to inspect redacted request/response headers & capped text response bodies over CDP without leaking credentials into transcripts.
   - `net_probe` checks one host's TLS versions & cipher suites, DNS records & DNSSEC, or TCP reachability. Manage it with `sift-code netprobe status`, `sift-code netprobe scope add|list|remove`, & `sift-code netprobe resolver`.
   - `prowler_scan` audits one AWS account's configuration with Prowler, read-only, in a container whose only route out is a proxy for AWS API domains.
     - Run `sift-code cloud pull` once (about 3.4 GB), then pre-authorise accounts with `sift-code cloud scope add`.
@@ -202,7 +204,8 @@ Built-in playbooks you invoke by name:
 
 - **Security triage:** `/sec-audit`, `/web-vuln-review`, `/llm-redteam`, `/ad-review`, `/cloud-posture-review`, `/firmware-iot-review`, `/incident-triage`, `/mem-forensics`, `/linux-host-triage`, & `/web-log-intrusion`.
 - **More triage:** `/container-image-audit`, `/vuln-prioritise`, `/k8s-audit`, `/detection-rule`, `/finding-methodology`, `/interactive-session`, & `/ghidra`.
-- **CTF & reverse engineering:** `/ctf` routes a challenge to `/ctf-rev`, `/ctf-crypto`, or `/ctf-forensics`. These do static analysis & vulnerability explanation; they do not generate exploits.
+- **OSINT & recon:** `/osint-recon` (passive-first 6-stage external recon & email/IdP/cloud posture) & `/geo-osint` (tool-verified geolocation & chronolocation with candidate board, OSM Overpass, & shadow math).
+- **CTF & reverse engineering:** `/ctf` routes a challenge to `/ctf-rev`, `/ctf-crypto`, `/ctf-forensics`, `/ctf-osint`, `/geo-osint`, `/web-vuln-review`, or `/llm-redteam`. These do static analysis & vulnerability explanation; they do not generate exploits.
 - **Network:** `/net-review`, `/linux-net-diag`, `/pcap-hunt`, `/dns-exfil-hunt`, & `/network-change-review`.
 - **Active:** `/web-scan`, `/web-pentest`, `/nmap-scan`, & `/pentest-report`.
 

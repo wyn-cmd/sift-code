@@ -48,7 +48,7 @@ func TestHubOpenAtCapacityRefusesBeforePublishingRuntime(t *testing.T) {
 	defer h.Shutdown()
 	srv := httptest.NewServer(operatorHandler(h))
 	defer srv.Close()
-	status, body := openPane(t, srv, testenv.TempDir(t), "")
+	status, body := openPane(t, h, testenv.TempDir(t), "")
 	if status != http.StatusConflict || refusalCodeOf(t, body) != "workspace.limit_reached" || len(h.List()) != 0 {
 		t.Fatalf("hub open at capacity: status=%d body=%s runtimes=%d", status, body, len(h.List()))
 	}
@@ -58,7 +58,7 @@ func TestHubOpenAtCapacityRefusesBeforePublishingRuntime(t *testing.T) {
 	}
 	root := testenv.TempDir(t)
 	forgetWorkspace("/project-0")
-	if status, body := openPane(t, srv, root, ""); status != http.StatusOK {
+	if status, body := openPane(t, h, root, ""); status != http.StatusOK {
 		t.Fatalf("retry after removal: %d %s", status, body)
 	}
 	if len(h.List()) != 1 || LaunchWorkspaces()[0] != root {

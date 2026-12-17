@@ -500,6 +500,7 @@ func New(opts Options) *Controller {
 	c.sink = &inboxEventSink{AuditForwarder: event.AuditForwarder{Inner: c.sink}, c: c}
 	c.timings = newTimingTracker()
 	c.sink = &timingEventSink{AuditForwarder: event.AuditForwarder{Inner: c.sink}, tracker: c.timings}
+	c.sink = &automatedEventSink{AuditForwarder: event.AuditForwarder{Inner: c.sink}, c: c}
 	if c.executor != nil {
 		c.executor.SetSink(c.sink)
 		c.executor.SetHostContext(c)

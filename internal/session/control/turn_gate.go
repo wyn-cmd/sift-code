@@ -63,6 +63,12 @@ func (g *turnGate) requestCancel(cause cancelCause) context.CancelFunc {
 // question and nothing else.
 func (g turnGate) skippedAsk() bool { return g.canceling && g.cause == causeAskSkipped }
 
+// benignAutomatedStop reports that the cancel in flight is an automated run's
+// own limit or scope boundary, not a user interruption.
+func (g turnGate) benignAutomatedStop() bool {
+	return g.canceling && (g.cause == causeAutomatedLimit || g.cause == causeAutomatedOutOfScope)
+}
+
 // active reports a turn in flight, including the window where its TurnDone is
 // still being delivered — which is why a bare running check left a race.
 func (g turnGate) active() bool { return g.running || g.finishing }
@@ -70,11 +76,13 @@ func (g turnGate) active() bool { return g.running || g.finishing }
 // busy reports that nothing new may start right now, whatever the reason.
 func (g turnGate) busy() bool { return g.active() || g.rotating || g.closed }
 
-// cancelCause is why a turn was cancelled. Only the user declining a question
-// is benign; everything else, including an unknown cause, is a real interrupt.
+// cancelCause is why a turn was cancelled. The user declining a question and an
+// automated run hitting its own boundary are benign; everything else is a real interrupt.
 type cancelCause uint8
 
 const (
 	causeStop cancelCause = iota
 	causeAskSkipped
+	causeAutomatedLimit
+	causeAutomatedOutOfScope
 )

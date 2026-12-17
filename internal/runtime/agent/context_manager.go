@@ -20,6 +20,8 @@ type compactionProgress struct {
 	// threshold stays crossed, so without it every later round of the same turn
 	// would report the same "folded nothing" again.
 	lastReported maintenanceReport
+	// rate spots folds that keep coming back to back.
+	rate foldRate
 }
 
 // maintenanceReport is one reported no-fold verdict, scoped to the turn it was
@@ -34,6 +36,7 @@ type maintenanceReport struct {
 func (p *compactionProgress) restart() {
 	p.stuck = false
 	p.lastReported = maintenanceReport{}
+	p.rate.reset()
 }
 
 // ContextManager is the sole owner of provider-visible context maintenance.
@@ -125,6 +128,9 @@ func (m ContextManager) prepareOnce(ctx context.Context, policy ContextPreparePo
 				Text: compactAutoNoticeText, Detail: compactAutoNoticeDetail})
 		}
 	}
+	if policy.Trigger == CompactionTriggerPressure {
+		a.sess.win.compaction.rate.request()
+	}
 	fold := a.compactTrigger()
 	inputHash := a.contextMaintenanceInputHash(visible)
 	if blocked, reason := a.contextMaintenanceBlocked(inputHash, ownEst, policy.Trigger == CompactionTriggerOverflow); blocked && policy.Trigger != CompactionTriggerManual {
@@ -167,41 +173,7 @@ func (m ContextManager) foldContext(ctx context.Context, prepared PreparedContex
 	mustFree := policy.Trigger != CompactionTriggerManual && (policy.Trigger == CompactionTriggerOverflow || est >= hard)
 	outcome, noopReason, err := a.compactToProjection(ctx, policy.Trigger, policy.Instructions, scope, mustFree)
 	if err != nil {
-		// Cancellation is the caller's decision, not a summary that failed:
-		// recording it as one would blame the summarizer for this generation,
-		// and degrading around it would fold a view nobody is waiting for.
-		if errors.Is(err, context.Canceled) || ctx.Err() != nil {
-			return PreparedContext{}, err
-		}
-		if errors.Is(err, errCompressStaleContext) && policy.Trigger != CompactionTriggerManual {
-			// Transcript changed during the summary call: discard the candidate
-			// and block this generation so we do not pay for a second summary.
-			reason := "context changed during summary; automatic retry blocked for this generation"
-			a.recordContextMaintenanceBlocked(inputHash, policy.Trigger, "summary", FailContextChanged, reason)
-			if policy.Trigger == CompactionTriggerOverflow || est >= hard {
-				return PreparedContext{}, fmt.Errorf("%w: %s", ErrCompactionRequired, reason)
-			}
-			return prepared, nil
-		}
-		status := "failed"
-		if errors.Is(err, errCheckpointRejected) {
-			status = "blocked"
-		}
-		reason := fmt.Sprintf("context summary failed: %v", err)
-		a.recordContextMaintenanceOutcome(inputHash, policy.Trigger, "summary", status, compactionFailureCode(err), reason)
-		if policy.Trigger == CompactionTriggerManual {
-			return PreparedContext{}, err
-		}
-		if policy.Trigger == CompactionTriggerOverflow || est >= hard {
-			// The overflow may not be ours to fold: refusing sends no request, so
-			// the observation never updates and every later turn decides the same.
-			// When our own transcript fits, let the provider rule instead.
-			if ownEst < hard {
-				return prepared, nil
-			}
-			return PreparedContext{}, fmt.Errorf("%w: %w", ErrCompactionRequired, err)
-		}
-		return prepared, nil
+		return m.foldContextFailure(ctx, prepared, policy, inputHash, est, ownEst, hard, err)
 	}
 	if outcome == CompactionNoop {
 		canonical, _ := a.sess.conversation.SnapshotMessagesVersion()
@@ -238,6 +210,9 @@ func (m ContextManager) foldContext(ctx context.Context, prepared PreparedContex
 	if policy.Trigger == CompactionTriggerManual {
 		return result, nil
 	}
+	if outcome == CompactionInstalled && policy.Trigger == CompactionTriggerPressure && a.sess.win.compaction.rate.fold() && a.svc.sink != nil {
+		a.svc.sink.Emit(event.Event{Kind: event.Notice, Level: event.LevelWarn, Text: foldThrashNoticeText(fold)})
+	}
 	if result.InputTokens >= fold {
 		reason := fmt.Sprintf("summary result remains above fold trigger (%d >= %d)", result.InputTokens, fold)
 		a.recordContextMaintenanceBlocked(a.contextMaintenanceInputHash(result.Messages), policy.Trigger, "summary", FailResultAboveTrigger, reason)
@@ -252,6 +227,48 @@ func (m ContextManager) foldContext(ctx context.Context, prepared PreparedContex
 		slog.Info("agent: context maintenance paused above the fold trigger", "reason", reason)
 	}
 	return result, nil
+}
+
+// foldContextFailure handles a failed summary: cancellation passes through,
+// a stale transcript blocks this generation, and other failures degrade unless
+// the turn cannot be freed any other way.
+func (m ContextManager) foldContextFailure(ctx context.Context, prepared PreparedContext, policy ContextPreparePolicy, inputHash string, est, ownEst, hard int, err error) (PreparedContext, error) {
+	a := m.agent
+	// Cancellation is the caller's decision, not a summary that failed:
+	// recording it as one would blame the summarizer for this generation,
+	// and degrading around it would fold a view nobody is waiting for.
+	if errors.Is(err, context.Canceled) || ctx.Err() != nil {
+		return PreparedContext{}, err
+	}
+	if errors.Is(err, errCompressStaleContext) && policy.Trigger != CompactionTriggerManual {
+		// Transcript changed during the summary call: discard the candidate
+		// and block this generation so we do not pay for a second summary.
+		reason := "context changed during summary; automatic retry blocked for this generation"
+		a.recordContextMaintenanceBlocked(inputHash, policy.Trigger, "summary", FailContextChanged, reason)
+		if policy.Trigger == CompactionTriggerOverflow || est >= hard {
+			return PreparedContext{}, fmt.Errorf("%w: %s", ErrCompactionRequired, reason)
+		}
+		return prepared, nil
+	}
+	status := "failed"
+	if errors.Is(err, errCheckpointRejected) {
+		status = "blocked"
+	}
+	reason := fmt.Sprintf("context summary failed: %v", err)
+	a.recordContextMaintenanceOutcome(inputHash, policy.Trigger, "summary", status, compactionFailureCode(err), reason)
+	if policy.Trigger == CompactionTriggerManual {
+		return PreparedContext{}, err
+	}
+	if policy.Trigger == CompactionTriggerOverflow || est >= hard {
+		// The overflow may not be ours to fold: refusing sends no request, so
+		// the observation never updates and every later turn decides the same.
+		// When our own transcript fits, let the provider rule instead.
+		if ownEst < hard {
+			return prepared, nil
+		}
+		return PreparedContext{}, fmt.Errorf("%w: %w", ErrCompactionRequired, err)
+	}
+	return prepared, nil
 }
 
 func (m ContextManager) currentPrepared() PreparedContext {

@@ -90,9 +90,10 @@ Command Prompt; the binary extension is `.exe`.
 
 The directory is empty on first launch; the app behaves exactly like a fresh
 install. Every subsequent write (config saves, credential storage, session
-logs) stays under `REASONIX_HOME`. Legacy migration, OS-home convention
-directory scanning, & all other fallback paths are skipped so no production
-data leaks in or out.
+logs) stays under `REASONIX_HOME`.
+
+Legacy migration, OS-home convention directory scanning, & all other fallback
+paths are skipped so no production data leaks in or out.
 
 ### Cache-first review gate
 

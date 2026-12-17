@@ -654,9 +654,9 @@ func TestSessionsShareContentSeesEventLogDivergence(t *testing.T) {
 	a := sessionWithTurns(t, pathA, 1)
 	_ = sessionWithTurns(t, pathB, 1)
 
-	same, err := SessionsShareContent(pathA, pathB)
+	same, err := sessionsShareContent(pathA, pathB)
 	if err != nil {
-		t.Fatalf("SessionsShareContent: %v", err)
+		t.Fatalf("sessionsShareContent: %v", err)
 	}
 	if !same {
 		t.Fatal("identical transcripts reported as different")
@@ -680,9 +680,9 @@ func TestSessionsShareContentSeesEventLogDivergence(t *testing.T) {
 	if string(anchorA) != string(anchorB) {
 		t.Fatal("test setup did not preserve byte-identical checkpoints")
 	}
-	same, err = SessionsShareContent(pathA, pathB)
+	same, err = sessionsShareContent(pathA, pathB)
 	if err != nil {
-		t.Fatalf("SessionsShareContent after divergence: %v", err)
+		t.Fatalf("sessionsShareContent after divergence: %v", err)
 	}
 	if same {
 		t.Fatal("diverged transcripts reported as identical")

@@ -14,9 +14,5 @@ func (s *Server) sweepInactiveSessions() int {
 	if !pinsSynced.Load() {
 		return 0
 	}
-	n := s.ctl().ArchiveInactiveSessions()
-	if n > 0 {
-		s.bc.treeChanged()
-	}
-	return n
+	return s.ctl().ArchiveInactiveSessions()
 }

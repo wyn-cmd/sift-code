@@ -79,6 +79,7 @@ func Register(reg *tool.Registry, workspaceRoot string, sb sandbox.Spec, ep Endp
 	add(newNmapScanTool(scanners, ep.Nmap))
 	add(newSqliCheckTool(scanners, ep.Sqli))
 	add(newWebCrawlTool(scanners, ep.WebCrawl))
+	add(newMITMProxyTool(scanners, ep.WebCrawl))
 	add(newNetProbeTool(scanners, ep.NetProbe))
 	add(newProwlerScanTool(scanners, ep.Cloud))
 	nornir := nornirHost{h: scanners, ep: ep.Nornir}
@@ -88,6 +89,8 @@ func Register(reg *tool.Registry, workspaceRoot string, sb sandbox.Spec, ep Endp
 	add(newDiskInspectTool(root, ep.Disk))
 	add(newPlasoTimelineTool(root, ep.Disk))
 	reg.Add(newEngagementLogTool(root))
+	reg.Add(newAutomatedRecordTool(root))
+	reg.Add(newAutomatedTaxonomyTool())
 	reg.Add(newEngagementRequestTool(root, ep.Engagement))
 }
 

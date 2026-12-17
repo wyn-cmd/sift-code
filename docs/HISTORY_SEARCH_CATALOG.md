@@ -1,10 +1,11 @@
 # History Search Catalog
 
 Reasonix stores the history search projection at
-`<cache root>/history-search/v1.sqlite`. Session JSONL, event logs, metadata,
-sub-agent transcripts, & archives remain authoritative. Removing or
-rebuilding the database never removes conversation data, & older Reasonix
-versions continue to read the same authoritative files.
+`<cache root>/history-search/v1.sqlite`.
+
+Session JSONL, event logs, metadata, sub-agent transcripts, & archives remain
+authoritative. Removing or rebuilding the database never removes conversation
+data, & older Reasonix versions continue to read the same authoritative files.
 
 The catalog stores normalized retrieval tokens in FTS5, not complete message
 text. English tokens retain the existing lowercase/code-symbol semantics &

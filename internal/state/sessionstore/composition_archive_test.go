@@ -22,11 +22,11 @@ func TestNativeArchivePreservesBindingResourcesAndVersionBoundary(t *testing.T) 
 	if err := s.Save(path); err != nil {
 		t.Fatal(err)
 	}
-	data, err := ExportNativeArchive(path)
+	data, err := exportNativeArchive(path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	copy, err := DecodeNativeArchive(data)
+	copy, err := decodeNativeArchive(data)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -41,7 +41,7 @@ func TestNativeArchivePreservesBindingResourcesAndVersionBoundary(t *testing.T) 
 	if err != nil || !bytes.Contains(log, []byte(`"schema_version":4`)) {
 		t.Fatalf("import omitted version boundary: %v", err)
 	}
-	if _, err := DecodeNativeArchive(bytes.Replace(data, []byte(`"version":2`), []byte(`"version":999`), 1)); err == nil {
+	if _, err := decodeNativeArchive(bytes.Replace(data, []byte(`"version":2`), []byte(`"version":999`), 1)); err == nil {
 		t.Fatal("future archive accepted")
 	}
 	if err := copy.SaveIfAbsent(dest); !os.IsExist(err) {

@@ -44,7 +44,7 @@ func TestMoveSessionCarriesTheConversationAndNoAuthorization(t *testing.T) {
 	from, to := testenv.TempDir(t), testenv.TempDir(t)
 	src := movableSession(t, from)
 
-	dst, err := MoveSession(src, to, "/new/project")
+	dst, err := moveSession(src, to, "/new/project")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -76,7 +76,7 @@ func TestMoveSessionCarriesTheConversationAndNoAuthorization(t *testing.T) {
 func TestMoveSessionLeavesNothingBehindAtTheSource(t *testing.T) {
 	from, to := testenv.TempDir(t), testenv.TempDir(t)
 	src := movableSession(t, from)
-	if _, err := MoveSession(src, to, "/new/project"); err != nil {
+	if _, err := moveSession(src, to, "/new/project"); err != nil {
 		t.Fatal(err)
 	}
 	left, _ := filepath.Glob(filepath.Join(from, "*"))
@@ -91,7 +91,7 @@ func TestMoveSessionRemovesCheckpointsJobsAndInboxAndMovesNone(t *testing.T) {
 	from, to := testenv.TempDir(t), testenv.TempDir(t)
 	src := movableSession(t, from)
 	dirs := []string{store.SessionCheckpointDir(src), store.SessionJobsDir(src), store.SessionInboxDir(src)}
-	dst, err := MoveSession(src, to, "/new/project")
+	dst, err := moveSession(src, to, "/new/project")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -116,7 +116,7 @@ func TestMoveSessionRefusesASessionSomeoneHolds(t *testing.T) {
 	}
 	defer lease.Release()
 
-	_, err = MoveSession(src, to, "/new/project")
+	_, err = moveSession(src, to, "/new/project")
 	var busy *SessionLeaseError
 	if !errors.Is(err, ErrSessionBusy) && !errors.As(err, &busy) {
 		t.Fatalf("a held session must be refused as busy, got %v", err)
@@ -132,10 +132,10 @@ func TestMoveSessionRefusesASessionSomeoneHolds(t *testing.T) {
 func TestMoveSessionRefusesTheSameFolderAndAMissingSource(t *testing.T) {
 	dir := testenv.TempDir(t)
 	src := movableSession(t, dir)
-	if _, err := MoveSession(src, dir, "/old/project"); !errors.Is(err, ErrSameFolder) {
+	if _, err := moveSession(src, dir, "/old/project"); !errors.Is(err, ErrSameFolder) {
 		t.Fatalf("moving into its own folder is %v, want ErrSameFolder", err)
 	}
-	if _, err := MoveSession(filepath.Join(dir, "nope.jsonl"), testenv.TempDir(t), "/x"); err == nil {
+	if _, err := moveSession(filepath.Join(dir, "nope.jsonl"), testenv.TempDir(t), "/x"); err == nil {
 		t.Fatal("a missing source cannot be moved")
 	}
 }

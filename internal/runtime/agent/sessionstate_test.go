@@ -53,6 +53,7 @@ var windowReset = map[string]bool{
 	"cacheState":      true,
 	"compaction":      true,
 	"coveredHash":     true,
+	"summaryPrefix":   true,
 	"adaptive":        true,
 }
 

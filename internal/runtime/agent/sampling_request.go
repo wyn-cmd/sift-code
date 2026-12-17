@@ -95,14 +95,18 @@ func (a *Agent) prepareSamplingRequest(ctx context.Context) (samplingRequest, er
 		shape := a.window().requestCalibrationShape(rebuilt.req)
 		a.sess.output.activeReqShape.Store(&shape)
 		a.sess.output.usageAnchor.Store(&rebuilt.sent)
-		return samplingRequest{req: freezeProviderRequest(rebuilt.req), sent: rebuilt.sent}, nil
+		frozenReq := freezeProviderRequest(rebuilt.req)
+		a.window().rememberSummaryPrefix(frozenReq)
+		return samplingRequest{req: frozenReq, sent: rebuilt.sent}, nil
 	} else if clipped {
 		frozen.req.MaxTokens = budget
 	}
 	shape := a.window().requestCalibrationShape(frozen.req)
 	a.sess.output.activeReqShape.Store(&shape)
 	a.sess.output.usageAnchor.Store(&frozen.sent)
-	return samplingRequest{req: freezeProviderRequest(frozen.req), sent: frozen.sent}, nil
+	frozenReq := freezeProviderRequest(frozen.req)
+	a.window().rememberSummaryPrefix(frozenReq)
+	return samplingRequest{req: frozenReq, sent: frozen.sent}, nil
 }
 
 func (a *Agent) buildSamplingRequest(ctx context.Context, trigger string) (samplingRequest, error) {

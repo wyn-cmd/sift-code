@@ -155,6 +155,8 @@ type controllerDeps struct {
 	// session grants, the just-approved-plan window) behind its own locks, off
 	// c.mu. The Controller keeps the I/O orchestration. See approval.go.
 	approval approvalManager
+	// automation owns the one acknowledged automated run in this session.
+	automation *automationState
 }
 
 // newControllerDeps binds everything assembly settled on, once.
@@ -211,6 +213,7 @@ func newControllerDeps(opts Options, sink event.Sink, usageTee *goalUsageTee, ru
 		posture:             opts.Posture,
 		runtimeOwner:        runtimeOwner,
 		approval:            newApprovalManager(opts.Policy, ToolApprovalAsk, opts.ApprovalTimeout, opts.OnRemember != nil),
+		automation:          newAutomationState(),
 	}
 }
 

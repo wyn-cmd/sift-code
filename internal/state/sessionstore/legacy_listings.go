@@ -53,37 +53,6 @@ type LegacyListings struct {
 	lastNotice time.Time
 }
 
-var sharedLegacyListings struct {
-	sync.Mutex
-	service *LegacyListings
-	refs    int
-}
-
-func AcquireLegacyListings() (*LegacyListings, func()) {
-	sharedLegacyListings.Lock()
-	defer sharedLegacyListings.Unlock()
-	if sharedLegacyListings.service == nil {
-		sharedLegacyListings.service = newLegacyListings(readLegacyTranscript)
-	}
-	s := sharedLegacyListings.service
-	sharedLegacyListings.refs++
-	var once sync.Once
-	return s, func() {
-		once.Do(func() {
-			sharedLegacyListings.Lock()
-			sharedLegacyListings.refs--
-			if sharedLegacyListings.refs == 0 {
-				sharedLegacyListings.service = nil
-			}
-			last := sharedLegacyListings.refs == 0
-			sharedLegacyListings.Unlock()
-			if last {
-				s.Close()
-			}
-		})
-	}
-}
-
 func newLegacyListings(replay legacyReplay) *LegacyListings {
 	ctx, cancel := context.WithCancel(context.Background())
 	s := &LegacyListings{dirs: map[string]*legacyDirectory{}, observers: map[*func()]struct{}{}, ctx: ctx, cancel: cancel, done: make(chan struct{}), wake: make(chan struct{}, 1), replay: replay}

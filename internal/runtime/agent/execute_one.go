@@ -235,6 +235,12 @@ func (a *Agent) resolveToolPolicy(ctx context.Context, turn *turnRuntime, plan *
 	if blocked, early := a.applyPlanModeAndProxy(ctx, plan); early {
 		return blocked, true
 	}
+	if blocked, early := applyAutomatedWriteBackGate(ctx, plan); early {
+		return blocked, true
+	}
+	if blocked, early := applyAutomatedPlannerGate(ctx, plan); early {
+		return blocked, true
+	}
 	if blocked, early := a.applyCallContract(plan); early {
 		return blocked, true
 	}
@@ -327,7 +333,6 @@ func (a *Agent) applyMutationDependencyBarrier(plan *toolCallPlan) (toolOutcome,
 	}, true
 }
 
-// applyPlanModeAndProxy handles initial Plan mode, proxy resolution / skip path,
 // resolved-target Plan re-check, and MCP Plan availability.
 func (a *Agent) applyPlanModeAndProxy(ctx context.Context, plan *toolCallPlan) (toolOutcome, bool) {
 	t := plan.tool

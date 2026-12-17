@@ -4,6 +4,7 @@ import (
 	"sync"
 	"sync/atomic"
 
+	"reasonix/internal/contract/provider"
 	"reasonix/internal/state/sessionstore"
 )
 
@@ -14,6 +15,9 @@ type windowState struct {
 	// coveredHash remembers the folded prefix's fingerprint under the rewrite
 	// counter that makes it valid; gauges read it off the run loop.
 	coveredHash atomic.Pointer[coveredHashMemo]
+	// summaryPrefix retains the last frozen provider request so DeepSeek
+	// compaction can reuse the exact cached prefix when summarizing.
+	summaryPrefix atomic.Pointer[provider.Request]
 	// compactionMu guards projection snapshots/install and the in-memory sidecar
 	// generation. Network summarization never runs while this lock is held.
 	compactionMu sync.Mutex
@@ -35,6 +39,7 @@ func (w *windowState) reset() {
 	// Keyed on a rewrite counter that restarts with the new transcript, so a
 	// carried-over entry could answer for history this session never had.
 	w.coveredHash.Store(nil)
+	w.summaryPrefix.Store(nil)
 	w.compactionMu.Lock()
 	w.compactionState = sessionstore.CompactionState{} // lineage change; disk reloaded on Resume
 	w.cacheState = CacheStateUnknown

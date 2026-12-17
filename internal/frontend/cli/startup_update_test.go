@@ -10,6 +10,8 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"reasonix/internal/base/testenv"
 )
 
 type updateServer struct {
@@ -40,7 +42,7 @@ func newUpdateServer(t *testing.T, tag string) *updateServer {
 func (u *updateServer) updater(t *testing.T, version string, enabled bool) startupUpdater {
 	return startupUpdater{
 		enabled: enabled, version: version, url: u.srv.URL,
-		path: filepath.Join(t.TempDir(), "update-state.json"), client: u.srv.Client(),
+		path: filepath.Join(testenv.TempDir(t), "update-state.json"), client: u.srv.Client(),
 	}
 }
 
@@ -158,7 +160,7 @@ func TestStartupUpdateIgnoresErrorsAndBadReleases(t *testing.T) {
 	down := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(500) }))
 	defer down.Close()
 	for _, srv := range []*httptest.Server{bad, down} {
-		up := startupUpdater{enabled: true, version: "v1.0.2", url: srv.URL, path: filepath.Join(t.TempDir(), "s.json"), client: srv.Client()}
+		up := startupUpdater{enabled: true, version: "v1.0.2", url: srv.URL, path: filepath.Join(testenv.TempDir(t), "s.json"), client: srv.Client()}
 		if up.check(context.Background()) != nil {
 			t.Fatalf("unusable release from %s produced an offer", srv.URL)
 		}
@@ -166,7 +168,7 @@ func TestStartupUpdateIgnoresErrorsAndBadReleases(t *testing.T) {
 	gone := httptest.NewServer(http.NotFoundHandler())
 	url := gone.URL
 	gone.Close()
-	up := startupUpdater{enabled: true, version: "v1.0.2", url: url, path: filepath.Join(t.TempDir(), "s.json"), client: http.DefaultClient}
+	up := startupUpdater{enabled: true, version: "v1.0.2", url: url, path: filepath.Join(testenv.TempDir(t), "s.json"), client: http.DefaultClient}
 	if up.check(context.Background()) != nil {
 		t.Fatal("an unreachable server produced an offer")
 	}
@@ -182,7 +184,7 @@ func TestStartupUpdateSkipsManagedInstalls(t *testing.T) {
 }
 
 func TestStartStartupUpdateCheckIsOffByDefault(t *testing.T) {
-	t.Setenv("REASONIX_HOME", t.TempDir())
+	t.Setenv("REASONIX_HOME", testenv.TempDir(t))
 	if offer := <-startStartupUpdateCheck("v1.0.2"); offer != nil {
 		t.Fatal("default config produced an offer")
 	}

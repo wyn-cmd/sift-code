@@ -391,27 +391,29 @@ func (t *tab) onNetwork(ev event) {
 			Type      string  `json:"type"`
 			Timestamp float64 `json:"timestamp"`
 			Request   struct {
-				Method string `json:"method"`
-				URL    string `json:"url"`
+				Method  string         `json:"method"`
+				URL     string         `json:"url"`
+				Headers map[string]any `json:"headers"`
 			} `json:"request"`
 		}
 		if json.Unmarshal(ev.Params, &p) != nil {
 			return
 		}
-		t.requestStarted(p.RequestID, p.Request.Method, p.Request.URL, strings.ToLower(p.Type), p.Timestamp)
+		t.requestStarted(p.RequestID, p.Request.Method, p.Request.URL, strings.ToLower(p.Type), p.Timestamp, p.Request.Headers)
 	case "Network.responseReceived":
 		var p struct {
 			RequestID string `json:"requestId"`
 			Response  struct {
-				URL      string `json:"url"`
-				Status   int    `json:"status"`
-				MimeType string `json:"mimeType"`
+				URL      string         `json:"url"`
+				Status   int            `json:"status"`
+				MimeType string         `json:"mimeType"`
+				Headers  map[string]any `json:"headers"`
 			} `json:"response"`
 		}
 		if json.Unmarshal(ev.Params, &p) != nil {
 			return
 		}
-		t.requestResponded(p.RequestID, p.Response.Status, p.Response.MimeType)
+		t.requestResponded(p.RequestID, p.Response.Status, p.Response.MimeType, p.Response.Headers)
 		if p.Response.Status >= 400 {
 			t.log("network", "warning", fmt.Sprintf("%s → HTTP %d", t.requestName(p.RequestID, p.Response.URL), p.Response.Status))
 		}

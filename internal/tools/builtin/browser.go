@@ -152,11 +152,12 @@ func (browserRead) Name() string { return "browser_read" }
 
 func (browserRead) Description() string {
 	return "Read a browser page: snapshot (default; page with offset/limit, or ref for one subtree), find (lines carrying text, with their refs), " +
-		"screenshot (browser_act x/y use its pixels, and the person is shown it too), logs (errors since you last read them), network (what it requested and what came back; text narrows by URL), tabs."
+		"screenshot (browser_act x/y use its pixels, and the person is shown it too), logs (errors since you last read them), network (what it requested and what came back; text narrows by URL), " +
+		"network_detail (redacted request/response headers and text response body for the newest request matching text), tabs."
 }
 
 func (browserRead) Schema() json.RawMessage {
-	return json.RawMessage(`{"type":"object","properties":{"what":{"type":"string","enum":["snapshot","find","screenshot","logs","network","tabs"]},"tab":{"type":"string"},"ref":{"type":"string"},"text":{"type":"string"},"offset":{"type":"integer"},"limit":{"type":"integer"}}}`)
+	return json.RawMessage(`{"type":"object","properties":{"what":{"type":"string","enum":["snapshot","find","screenshot","logs","network","network_detail","tabs"]},"tab":{"type":"string"},"ref":{"type":"string"},"text":{"type":"string"},"offset":{"type":"integer"},"limit":{"type":"integer"}}}`)
 }
 
 // PermissionArgs names the site the tab being read shows.
@@ -247,10 +248,16 @@ func (b browserRead) ExecuteWithImages(ctx context.Context, args json.RawMessage
 			return "", nil, err
 		}
 		return tabLine(info) + "\n" + renderRequests(requests, p.Text, max(p.Limit, 0)), nil, nil
+	case "network_detail":
+		detail, info, err := b.session.RequestDetail(ctx, p.Tab, p.Text)
+		if err != nil {
+			return "", nil, err
+		}
+		return tabLine(info) + "\n" + renderRequestDetail(detail), nil, nil
 	case "tabs":
 		return renderTabs(b.session.Tabs()), nil, nil
 	}
-	return "", nil, &browser.Failure{Code: browser.CodeBadStep, Detail: fmt.Sprintf("what=%q is not one of snapshot, find, screenshot, logs, network, tabs", p.What)}
+	return "", nil, &browser.Failure{Code: browser.CodeBadStep, Detail: fmt.Sprintf("what=%q is not one of snapshot, find, screenshot, logs, network, network_detail, tabs", p.What)}
 }
 
 type browserAct struct{ session *browser.Session }
@@ -554,4 +561,38 @@ func requestLine(r browser.Request) string {
 		fmt.Fprintf(&b, " %dms", r.Millis)
 	}
 	return b.String()
+}
+
+func renderRequestDetail(d browser.RequestDetail) string {
+	var b strings.Builder
+	b.WriteString(requestLine(d.Request))
+	if len(d.ReqHeaders) > 0 {
+		b.WriteString("\n\nRequest headers (redacted):")
+		for _, k := range sortedMapKeys(d.ReqHeaders) {
+			fmt.Fprintf(&b, "\n  %s: %s", k, d.ReqHeaders[k])
+		}
+	}
+	if len(d.RespHeaders) > 0 {
+		b.WriteString("\n\nResponse headers (redacted):")
+		for _, k := range sortedMapKeys(d.RespHeaders) {
+			fmt.Fprintf(&b, "\n  %s: %s", k, d.RespHeaders[k])
+		}
+	}
+	if d.RespBody != "" {
+		fmt.Fprintf(&b, "\n\nResponse body:\n%s", d.RespBody)
+	}
+	return b.String()
+}
+
+func sortedMapKeys(m map[string]string) []string {
+	keys := make([]string, 0, len(m))
+	for k := range m {
+		keys = append(keys, k)
+	}
+	for i := 1; i < len(keys); i++ {
+		for j := i; j > 0 && keys[j] < keys[j-1]; j-- {
+			keys[j], keys[j-1] = keys[j-1], keys[j]
+		}
+	}
+	return keys
 }

@@ -1,0 +1,252 @@
+.articles-main {
+  position: relative;
+  z-index: 1;
+}
+
+.articles-wrap {
+  width: min(56rem, 92vw);
+  margin: 0 auto;
+  padding: 3rem 0 5rem;
+}
+
+.articles-hero {
+  margin-bottom: 2.25rem;
+}
+
+.articles-hero .eyebrow {
+  margin-bottom: 0.75rem;
+}
+
+.articles-hero h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  margin: 0 0 0.85rem;
+}
+
+.articles-hero p {
+  color: var(--text-muted);
+  font-size: 1.08rem;
+  max-width: 44rem;
+  margin: 0;
+}
+
+.article-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.article-card {
+  display: block;
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 140ms ease, transform 140ms ease, background 140ms ease;
+}
+
+.article-card:hover {
+  border-color: rgba(45, 212, 191, 0.45);
+  background: var(--surface-hover);
+  transform: translateY(-2px);
+}
+
+.article-card h2 {
+  font-family: var(--font-display);
+  margin: 0 0 0.4rem;
+  font-size: 1.35rem;
+  letter-spacing: -0.015em;
+}
+
+.article-card p {
+  color: var(--text-muted);
+  margin: 0 0 0.75rem;
+}
+
+.article-card .article-kicker {
+  color: var(--teal);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.article-shell {
+  padding: clamp(1.25rem, 3vw, 2.75rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.article-body {
+  color: var(--text);
+}
+
+.article-body h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 2.7rem);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  margin: 0 0 0.6rem;
+}
+
+.article-body h2 {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+  margin: 2.4rem 0 0.7rem;
+  padding-top: 0.4rem;
+}
+
+.article-body h3 {
+  font-size: 1.1rem;
+  margin: 1.6rem 0 0.5rem;
+}
+
+.article-body p,
+.article-body li {
+  color: #cbd5e3;
+}
+
+.article-body p {
+  margin: 0.75rem 0;
+}
+
+.article-body ul,
+.article-body ol {
+  padding-left: 1.35rem;
+  margin: 0.75rem 0;
+}
+
+.article-body li {
+  margin: 0.35rem 0;
+}
+
+.article-body a {
+  color: var(--teal);
+}
+
+.article-body strong {
+  color: var(--text);
+}
+
+.article-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  margin: 0 0 1.5rem;
+}
+
+.article-lead {
+  font-size: 1.08rem;
+  color: var(--text-muted);
+}
+
+.article-body code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 0.08em 0.35em;
+  color: #d9e7ff;
+}
+
+.article-body pre {
+  margin: 1rem 0;
+  padding: 1rem 1.1rem;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-alt);
+  line-height: 1.55;
+}
+
+.article-body pre code {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 0.84rem;
+  color: #dbe7f6;
+}
+
+.article-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  font-size: 0.94rem;
+}
+
+.article-body th,
+.article-body td {
+  padding: 0.6rem 0.7rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.article-body th {
+  color: var(--text);
+  font-weight: 650;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.article-body td {
+  color: #cbd5e3;
+}
+
+.article-body tr:last-child td {
+  border-bottom: 0;
+}
+
+.callout {
+  margin: 1.25rem 0;
+  padding: 0.9rem 1rem;
+  border: 1px solid rgba(45, 212, 191, 0.28);
+  border-left: 3px solid var(--teal);
+  border-radius: var(--radius-sm);
+  background: var(--teal-soft);
+  color: #d6e9e6;
+}
+
+.callout p {
+  margin: 0;
+}
+
+.callout strong {
+  color: var(--teal);
+}
+
+.article-footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+}
+
+.article-footer-nav a {
+  color: var(--teal);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  .articles-wrap {
+    padding-top: 2rem;
+  }
+  .article-shell {
+    padding: 1.15rem;
+  }
+  .article-body h2 {
+    margin-top: 1.9rem;
+  }
+}

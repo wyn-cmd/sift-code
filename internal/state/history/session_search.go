@@ -24,10 +24,10 @@ type SessionHit struct {
 
 const sessionSearchPool = 4
 
-// SearchSessions finds conversations by what was said in them, across every
+// searchSessions finds conversations by what was said in them, across every
 // workspace this process has indexed. Archived copies and sub-agent transcripts
 // are left out: neither is a conversation a person opens from a list.
-func SearchSessions(ctx context.Context, query string, limit int) ([]SessionHit, error) {
+func searchSessions(ctx context.Context, query string, limit int) ([]SessionHit, error) {
 	query = strings.TrimSpace(query)
 	if query == "" {
 		return nil, contextError("query is required")

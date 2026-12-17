@@ -43,3 +43,59 @@ func TestParseSkillMarkdownStable(t *testing.T) {
 		t.Fatal("parse not deterministic")
 	}
 }
+
+func TestAutomatedPentestPlaybookLoads(t *testing.T) {
+	sk, err := builtincontent.LoadAutomatedPentestPlaybook()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if sk.Name != "automated-pentest" || sk.Description == "" {
+		t.Fatalf("playbook header = %+v", sk)
+	}
+	for _, want := range []string{
+		"## Operating boundaries",
+		"## Adversarial gate before reporting a finding",
+		"## Finding proof standard",
+		"## Negative observations and blind spots",
+		"## Wrap-up priority",
+	} {
+		if !strings.Contains(sk.Body, want) {
+			t.Errorf("playbook body missing %q", want)
+		}
+	}
+}
+
+func TestOSINTAndCTFSkillsLoad(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		wantText string
+	}{
+		{"osint-recon", "## 6-Stage Recon Pipeline"},
+		{"geo-osint", "## 3. Candidate Board"},
+		{"ctf-osint", "## 2. Pivot by Challenge Track"},
+		{"ctf", "/ctf-osint"},
+	} {
+		sk, err := builtincontent.LoadBuiltinSkill(tc.name)
+		if err != nil {
+			t.Fatalf("LoadBuiltinSkill(%q): %v", tc.name, err)
+		}
+		if sk.Name != tc.name {
+			t.Errorf("%s: name = %q", tc.name, sk.Name)
+		}
+		if sk.Description == "" {
+			t.Errorf("%s: missing description", tc.name)
+		}
+		if sk.RunAs != "subagent" {
+			t.Errorf("%s: runAs = %q, want subagent", tc.name, sk.RunAs)
+		}
+		if sk.Frontmatter["invocation"] != "manual" {
+			t.Errorf("%s: invocation = %q, want manual", tc.name, sk.Frontmatter["invocation"])
+		}
+		if tc.name != "ctf" && sk.Frontmatter["read-only"] != "true" {
+			t.Errorf("%s: read-only = %q, want true", tc.name, sk.Frontmatter["read-only"])
+		}
+		if !strings.Contains(sk.Body, tc.wantText) {
+			t.Errorf("%s: body missing %q", tc.name, tc.wantText)
+		}
+	}
+}

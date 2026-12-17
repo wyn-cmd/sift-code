@@ -40,7 +40,7 @@ func TestSessionReadsNeverSendANullList(t *testing.T) {
 	defer hubSrv.Close()
 
 	var found []string
-	reads := map[string][]string{hubSrv.URL: {"/tree", "/runtimes", "/remotes", "/share", "/share/remember", "/host/capabilities", "/studio/versions", "/asks"}}
+	reads := map[string][]string{hubSrv.URL: {"/remotes", "/share", "/share/remember", "/studio/versions", "/asks"}}
 	reads[srv.URL] = append(reads[srv.URL], []string{
 		"/history", "/status", "/trajectory", "/checkpoints", "/todos", "/changes", "/context", "/inbox",
 		"/mcp", "/extensions/surfaces", "/extensions/actions", "/surfaces", "/workspace/git", "/models",

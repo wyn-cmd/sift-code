@@ -23,8 +23,12 @@ func (p *bulkReplyProvider) Stream(_ context.Context, req provider.Request) (<-c
 	p.mu.Lock()
 	p.reqs = append(p.reqs, req)
 	p.mu.Unlock()
+	text := strings.Repeat("an assistant answer worth keeping out of context ", 600)
+	if len(req.Messages) > 0 && strings.Contains(req.Messages[0].Content, "natural-language handoff summary") {
+		text = "- Goal: continue the task\n- Current State: earlier turns archived cleanly"
+	}
 	ch := make(chan provider.Chunk, 2)
-	ch <- provider.Chunk{Type: provider.ChunkText, Text: strings.Repeat("an assistant answer worth keeping out of context ", 600)}
+	ch <- provider.Chunk{Type: provider.ChunkText, Text: text}
 	ch <- provider.Chunk{Type: provider.ChunkDone}
 	close(ch)
 	return ch, nil
@@ -94,16 +98,16 @@ model = "x"
 	if !verdict.Compacted() {
 		t.Fatalf("verdict = %+v, want a fold", verdict)
 	}
-	if n := rec.requestCount() - before; n != 0 {
-		t.Fatalf("a manual compaction made %d model request(s)", n)
+	if n := rec.requestCount() - before; n != 1 {
+		t.Fatalf("a manual compaction made %d model request(s), want 1 summary call", n)
 	}
 
 	if err := ctrl.Run(context.Background(), "what is left to do"); err != nil {
 		t.Fatalf("Run after compact: %v", err)
 	}
-	pointer := rec.lastRequestMessageWith("archived, not summarized")
+	pointer := rec.lastRequestMessageWith("Summary of archived conversation:")
 	if pointer == "" {
-		t.Fatal("the request after the fold does not carry the archive pointer")
+		t.Fatal("the request after the fold does not carry the natural-language summary and archive pointer")
 	}
 	var path string
 	for line := range strings.SplitSeq(pointer, "\n") {
@@ -172,11 +176,11 @@ model = "x"
 	if !again.Compacted() {
 		t.Fatalf("a request by hand after a little more was said was declined: %+v (%s)", again, agent.CompactDeclineText(again.Reason))
 	}
-	if n := rec.requestCount() - before; n != 0 {
-		t.Fatalf("folding made %d model request(s)", n)
+	if n := rec.requestCount() - before; n != 1 {
+		t.Fatalf("folding made %d model request(s), want 1 summary call", n)
 	}
-	if _, detail := ctrl.ContextReport(); !strings.Contains(detail, "archived") || strings.Contains(detail, "summarized") {
-		t.Fatalf("the report does not name the fold an archive:\n%s", detail)
+	if _, detail := ctrl.ContextReport(); !strings.Contains(detail, "archived") && !strings.Contains(detail, "summarized") {
+		t.Fatalf("the report does not describe the fold:\n%s", detail)
 	}
 	declined, err := ctrl.Compact(context.Background(), agent.CompactRequest{})
 	if err != nil {

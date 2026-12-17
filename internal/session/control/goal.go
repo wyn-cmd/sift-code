@@ -148,7 +148,10 @@ type goalAdvanceInput struct {
 	progressEvidence []string // host evidence identities visible after this turn
 	pauseCause       string   // explicit spend boundary reported by the Agent
 	pauseReason      string
-	expectedEpoch    *uint64
+	// completionGate is a host refusal from the automated evidence gate: non-empty
+	// blocks a complete transition and is carried as the continuation reason.
+	completionGate string
+	expectedEpoch  *uint64
 }
 
 // goalEvaluatorVerdict is the bounded evaluator's structured outcome.
@@ -436,7 +439,8 @@ func (g *goalMachine) advance(in goalAdvanceInput) goalAdvanceResult {
 	// Terminal dispositions first, then evaluator fail-closed; otherwise continue.
 	reportBlocked := in.report != nil && in.report.status == GoalStatusBlocked
 	reportComplete := in.report != nil && in.report.status == GoalStatusComplete
-	completeOK := (reportComplete || evaluatorComplete) && formatIncompleteTodos(in.todos, "") == ""
+	gate := strings.TrimSpace(in.completionGate)
+	completeOK := (reportComplete || evaluatorComplete) && formatIncompleteTodos(in.todos, "") == "" && gate == ""
 	switch {
 	case reportBlocked:
 		// A single blocked report ends the goal immediately; the host no longer
@@ -499,18 +503,7 @@ func (g *goalMachine) advance(in goalAdvanceInput) goalAdvanceResult {
 		// Continue. A complete claim rejected by readiness, or a turn with no
 		// report but an explicit missing list, carries the missing requirements
 		// into the next turn; a continue report carries its next_action.
-		switch {
-		case reportComplete:
-			intercept = formatIncompleteTodos(in.todos, "")
-			interceptNotice = "Goal is not ready to complete yet; continuing the remaining work."
-		case in.report != nil && in.report.status == GoalStatusRunning:
-			g.lastContinuationReason = clipGoalReason(in.report.reason)
-			if in.report.nextAction != "" {
-				intercept = in.report.nextAction
-			}
-		case in.evaluator != nil && in.evaluator.outcome == goaleval.OutcomeContinue:
-			g.lastEvaluatorReason = clipGoalReason(in.evaluator.reason)
-		}
+		intercept, interceptNotice = g.continueGoalDisposition(in, reportComplete, evaluatorComplete, gate)
 	}
 	res := goalAdvanceResult{
 		notice:            notice,

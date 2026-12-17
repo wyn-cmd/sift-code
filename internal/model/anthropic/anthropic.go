@@ -455,9 +455,17 @@ func (c *client) buildRequest(_ context.Context, req provider.Request) anthReque
 		if c.effort == "disabled" {
 			t = "disabled"
 		}
+		effort := c.effort
+		if ov := strings.ToLower(strings.TrimSpace(req.EffortOverride)); ov != "" {
+			if ov == "disabled" || ov == "off" || ov == "none" {
+				t = "disabled"
+			} else if t != "disabled" {
+				effort = ov
+			}
+		}
 		r.Thinking = &thinkingConfig{Type: t}
 		if t != "disabled" {
-			effort := normalizeDeepSeekAnthropicEffort(c.model, c.effort)
+			effort = normalizeDeepSeekAnthropicEffort(c.model, effort)
 			switch effort {
 			case "low", "high", "max":
 				r.OutputConfig = &outputConfig{Effort: effort}

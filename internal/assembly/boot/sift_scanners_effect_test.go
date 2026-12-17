@@ -66,6 +66,9 @@ func TestSiftScannerToolsReachProviderOnlyForHardenedCompositions(t *testing.T) 
 		if c.selection != "" {
 			t.Logf("%s provider tools: %s", c.selection, toolNamesOf(sent))
 		}
+		if bytes.Contains(sent, []byte(`"name":"automated_record"`)) {
+			t.Errorf("selection %q: contextual automated_record leaked into a normal session", c.selection)
+		}
 		for _, name := range all {
 			has := bytes.Contains(sent, []byte(`"name":"`+name+`"`))
 			want := false

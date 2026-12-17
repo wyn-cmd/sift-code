@@ -11,7 +11,6 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
-	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -85,7 +84,7 @@ func newUnreadHarness(t *testing.T, mode string) *unreadHarness {
 func (h *unreadHarness) pane(path string) (*Hub, *Runtime, *Broadcaster) {
 	h.t.Helper()
 	bc := NewBroadcaster()
-	ctrl, err := boot.Build(h.t.Context(), boot.Options{Sink: bc, Home: h.home, WorkspaceRoot: h.root})
+	ctrl, err := boot.Build(h.t.Context(), boot.Options{Sink: bc, Home: h.home, WorkspaceRoot: h.root, SessionDir: SessionDirFor(h.root)})
 	if err != nil {
 		h.t.Fatalf("Build: %v", err)
 	}
@@ -132,17 +131,22 @@ func (h *unreadHarness) runTurn(rt *Runtime, bc *Broadcaster, cancelAfterStart b
 	}
 }
 
-func (h *unreadHarness) treeRow(srv *httptest.Server, path string) treeSession {
+// sessionRow is the conversation's entry in the session list the terminal's
+// resume picker reads.
+type sessionRow struct {
+	Path   string `json:"path"`
+	Unread bool   `json:"unread"`
+}
+
+func (h *unreadHarness) sessionRow(srv *httptest.Server, path string) sessionRow {
 	h.t.Helper()
-	for _, ws := range hubGet[[]treeWorkspace](h.t, srv, "/tree") {
-		for _, s := range ws.Sessions {
-			if filepath.Clean(s.Path) == filepath.Clean(path) {
-				return s
-			}
+	for _, s := range hubGet[[]sessionRow](h.t, srv, "/sessions") {
+		if filepath.Clean(s.Path) == filepath.Clean(path) {
+			return s
 		}
 	}
-	h.t.Fatalf("no sidebar row for %s", path)
-	return treeSession{}
+	h.t.Fatalf("no session list entry for %s", path)
+	return sessionRow{}
 }
 
 func postViewed(t *testing.T, srv *httptest.Server, prefix string) int {
@@ -163,8 +167,8 @@ func TestFinishedTurnShowsUnreadUntilViewedAndSurvivesARestart(t *testing.T) {
 	defer srv.Close()
 
 	h.runTurn(rt, bc, false)
-	if !h.treeRow(srv, path).Unread {
-		t.Fatal("a turn finished and the sidebar row is not unread")
+	if !h.sessionRow(srv, path).Unread {
+		t.Fatal("a turn finished and the session list entry is not unread")
 	}
 	if err := hub.Close(rt.ID); err != nil {
 		t.Fatal(err)
@@ -174,13 +178,13 @@ func TestFinishedTurnShowsUnreadUntilViewedAndSurvivesARestart(t *testing.T) {
 	hub2, rt2, _ := h.pane(path)
 	srv2 := httptest.NewServer(operatorHandler(hub2))
 	defer srv2.Close()
-	if !h.treeRow(srv2, path).Unread {
+	if !h.sessionRow(srv2, path).Unread {
 		t.Fatal("the unread mark did not survive a restart")
 	}
 	if got := postViewed(t, srv2, "/rt/"+rt2.ID); got != http.StatusNoContent {
 		t.Fatalf("POST /sessions/viewed = %d, want 204", got)
 	}
-	if h.treeRow(srv2, path).Unread {
+	if h.sessionRow(srv2, path).Unread {
 		t.Fatal("the row is still unread after the session was viewed")
 	}
 
@@ -190,14 +194,14 @@ func TestFinishedTurnShowsUnreadUntilViewedAndSurvivesARestart(t *testing.T) {
 	hub3, _, _ := h.pane(path)
 	srv3 := httptest.NewServer(operatorHandler(hub3))
 	defer srv3.Close()
-	if h.treeRow(srv3, path).Unread {
+	if h.sessionRow(srv3, path).Unread {
 		t.Fatal("a viewed session came back unread after another restart")
 	}
 }
 
 func TestListedSessionCarriesUnreadAndTheNextTurnMarksItAgain(t *testing.T) {
 	h := newUnreadHarness(t, "text")
-	path := filepath.Join(config.SessionDir(), "20260101-000001-m.jsonl")
+	path := filepath.Join(SessionDirFor(h.root), "20260101-000001-m.jsonl")
 	hub, rt, bc := h.pane(path)
 	srv := httptest.NewServer(operatorHandler(hub))
 	defer srv.Close()
@@ -247,7 +251,7 @@ func TestSessionsThatNoTurnFinishedInAreNotUnread(t *testing.T) {
 	hub, _, _ := h.pane(filepath.Join(dir, "20260101-000001-m.jsonl"))
 	srv := httptest.NewServer(operatorHandler(hub))
 	defer srv.Close()
-	if h.treeRow(srv, old).Unread {
+	if h.sessionRow(srv, old).Unread {
 		t.Fatal("a session from before the field existed shows unread")
 	}
 }
@@ -260,7 +264,7 @@ func TestTurnTheUserCancelledIsNotUnreadButAFailedOneIs(t *testing.T) {
 	srv := httptest.NewServer(operatorHandler(hub))
 	defer srv.Close()
 	cancelled.runTurn(rt, bc, true)
-	if cancelled.treeRow(srv, cPath).Unread {
+	if cancelled.sessionRow(srv, cPath).Unread {
 		t.Fatal("a turn the person cancelled was left unread")
 	}
 
@@ -271,7 +275,7 @@ func TestTurnTheUserCancelledIsNotUnreadButAFailedOneIs(t *testing.T) {
 	srv2 := httptest.NewServer(operatorHandler(hub2))
 	defer srv2.Close()
 	failed.runTurn(rt2, bc2, false)
-	if !failed.treeRow(srv2, fPath).Unread {
+	if !failed.sessionRow(srv2, fPath).Unread {
 		t.Fatal("a turn that failed on its own was not marked unread")
 	}
 }
@@ -309,7 +313,7 @@ func TestSeveralWindowsViewingOneSessionAtOnceAllSucceed(t *testing.T) {
 			t.Fatalf("a concurrent view answered %d, want 204", code)
 		}
 	}
-	if h.treeRow(srv, path).Unread {
+	if h.sessionRow(srv, path).Unread {
 		t.Fatal("concurrent views left the row unread")
 	}
 }
@@ -341,27 +345,30 @@ func TestDeletingASessionTakesItsUnreadMarkWithIt(t *testing.T) {
 	srv := httptest.NewServer(operatorHandler(hub))
 	defer srv.Close()
 	h.runTurn(rt, bc, false)
-	row := h.treeRow(srv, path)
-	if !row.Unread {
+	if !h.sessionRow(srv, path).Unread {
 		t.Fatal("fixture: the finished turn is not unread")
 	}
-	remember, err := http.Post(srv.URL+"/tree/workspaces", "application/json", strings.NewReader(`{"path":`+strconv.Quote(h.root)+`}`))
+	if err := hub.Close(rt.ID); err != nil {
+		t.Fatal(err)
+	}
+	// The open conversation cannot be deleted from under its pane, so the pane
+	// moves to another one first.
+	other := filepath.Join(SessionDirFor(h.root), "20260101-000002-m.jsonl")
+	hub2, rt2, _ := h.pane(other)
+	srv2 := httptest.NewServer(operatorHandler(hub2))
+	defer srv2.Close()
+	body, err := json.Marshal(map[string]string{"name": strings.TrimSuffix(filepath.Base(path), ".jsonl")})
 	if err != nil {
 		t.Fatal(err)
 	}
-	remember.Body.Close()
-	body, err := json.Marshal(map[string]string{"path": row.Path})
-	if err != nil {
-		t.Fatal(err)
-	}
-	resp, err := http.Post(srv.URL+"/tree/sessions/remove", "application/json", bytes.NewReader(body))
+	resp, err := http.Post(srv2.URL+"/rt/"+rt2.ID+"/delete-session", "application/json", bytes.NewReader(body))
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusNoContent {
+	if resp.StatusCode/100 != 2 {
 		got, _ := io.ReadAll(resp.Body)
-		t.Fatalf("POST /tree/sessions/remove = %d, want 204: %s", resp.StatusCode, got)
+		t.Fatalf("POST /delete-session = %d: %s", resp.StatusCode, got)
 	}
 	if _, err := os.Stat(sessionstore.BranchMetaPath(path)); !os.IsNotExist(err) {
 		t.Fatalf("the sidecar holding the mark outlived its session (err=%v)", err)

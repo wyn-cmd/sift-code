@@ -510,6 +510,7 @@ func (b *builder) controller() (*control.Controller, error) {
 func (b *builder) executor() *agent.Agent {
 	cfg, entry, t := b.cfg, b.model.entry, &b.tools
 	triageProv, triageRef, triagePrice := resolveTriage(cfg, b.model.ref, b.proxy)
+	compactSummarizer := resolveCompactionSummarizer(cfg, b.model.ref, entry, b.execProv, b.proxy)
 	ag := agent.New(b.execProv, t.reg, newObservedSession(b.prompt.prompt), agent.Options{
 		MaxSteps:       t.maxSteps,
 		MaxStepsKey:    b.opts.MaxStepsKey,
@@ -518,6 +519,7 @@ func (b *builder) executor() *agent.Agent {
 		Pricing:        entry.Price,
 		ModelRef:       b.model.ref,
 		TriageProvider: triageProv, TriageModelRef: triageRef, TriagePricing: triagePrice,
+		CompactSummarizer: compactSummarizer,
 		ScreenExternalContent:   cfg.Agent.ScreenExternalContent,
 		EgressRedactor:          b.egressRedactor(),
 		MaxPerseverationRetries: perseverationRetries(cfg, entry),

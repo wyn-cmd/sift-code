@@ -30,6 +30,8 @@
 
       <nav class="nav" aria-label="主导航">
         <a href="./guide/index.html">指南</a>
+        <a href="../articles/index.html">文章</a>
+        <a href="#v1-1-0">v1.1.0</a>
         <a href="#invariants">架构</a>
         <a href="#benchmark">基准测试</a>
         <a href="#modes">模式</a>
@@ -61,7 +63,7 @@
         <div class="hero-copy">
           <div class="eyebrow">
             <span class="pulse-dot" aria-hidden="true"></span>
-            单一静态 Go 二进制 &middot; CGO_ENABLED=0 &middot; 零遥测
+            v1.1.0 更新 &middot; 单一静态 Go 二进制 &middot; CGO_ENABLED=0 &middot; 零遥测
           </div>
           <h1>面向<span class="accent-gradient">代码、安全与网络</span>工程的终端优先 AI。</h1>
           <p class="hero-lead">
@@ -190,7 +192,62 @@
       </div>
     </section>
 
-    <section class="section" id="invariants">
+    <section class="section" id="v1-1-0">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker">v1.1.0 更新亮点</p>
+          <h2>为前缀缓存而设计的混合自然语言压缩</h2>
+          <p class="section-sub">
+            模型处理自然语言交接摘要的能力远胜于只看文件路径指针。<strong>v1.1.0</strong> 将原文磁盘归档、确定性宿主进度记录
+            与一次有界模型摘要相结合，既保留 DeepSeek 的 KV 前缀缓存，又具备故障安全降级能力。
+            <a href="./guide/configuration.html#context-compaction">阅读压缩指南 -&gt;</a>
+          </p>
+        </div>
+
+        <div class="pillars-grid">
+          <article class="card pillar-card">
+            <div class="card-icon icon-teal" aria-hidden="true">NL</div>
+            <h3>混合归档 + 自然语言摘要</h3>
+            <p>
+              每次折叠都会将完整对话原样写入 <code>fold-&lt;hash&gt;.md</code>，并在归档指针与确定性 Host progress record 旁
+              附带简明自然语言交接摘要（目标、关键发现、决策、已排除路径与下一步）。
+            </p>
+            <div class="card-meta">多次折叠时自动滚动延续历史摘要</div>
+          </article>
+
+          <article class="card pillar-card">
+            <div class="card-icon icon-sky" aria-hidden="true">DS</div>
+            <h3>DeepSeek 前缀缓存与低思考档位</h3>
+            <p>
+              DeepSeek 会话可直接基于实时缓存前缀读取完整历史（摘要调用本身即可获得 97%+ 缓存命中），并仅对该次压缩调用启用
+              <code>low</code> 推理深度；若用户已关闭 DeepSeek 推理，则保持 <code>disabled</code>。
+            </p>
+            <div class="card-meta">配置可用时优先使用 <code>deepseek-flash</code></div>
+          </article>
+
+          <article class="card pillar-card">
+            <div class="card-icon icon-amber" aria-hidden="true">CL</div>
+            <h3>智能模型路由</h3>
+            <p>
+              DeepSeek 会话优先选用 <code>deepseek-flash</code>，检测到 Claude 时优先尝试 <strong>Claude Haiku 5.5</strong>
+              并采用有界截断输入；其他提供商则自动使用当前会话主模型。
+            </p>
+            <div class="card-meta">折叠后系统提示词与工具 schema 仍保持缓存命中</div>
+          </article>
+
+          <article class="card pillar-card">
+            <div class="card-icon icon-rose" aria-hidden="true">FO</div>
+            <h3>故障开路（Fail-Open）回退</h3>
+            <p>
+              归档文件在模型调用之前即已落盘，因此超时或上游异常绝不会中断对话：压缩会平滑回退为纯归档指针与 Host progress record。
+            </p>
+            <div class="card-meta">45 秒超时保护 &middot; 2K 输出上限</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="invariants">
       <div class="container">
         <div class="section-head">
           <p class="section-kicker">核心架构</p>

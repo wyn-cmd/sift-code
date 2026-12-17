@@ -33,7 +33,7 @@
         {"id": "semgrep_scan"}, {"id": "trivy_scan"}, {"id": "osv_scan"}, {"id": "checkov_scan"}, {"id": "yara_scan"}, {"id": "tshark_inspect"},
         {"id": "osquery_query"}, {"id": "gitleaks_scan"}, {"id": "kube_bench"}, {"id": "sigma_check"}, {"id": "iam_policy_check"}, {"id": "evtx_hunt"},
         {"id": "ioc_extract"}, {"id": "binary_triage"}, {"id": "ghidra_inspect"}, {"id": "crypto_decode"}, {"id": "jwt_inspect"},
-        {"id": "file_carve"}, {"id": "volatility_inspect"}, {"id": "disk_inspect"}, {"id": "plaso_timeline"}, {"id": "cert_inspect"}, {"id": "engagement_log"}
+        {"id": "file_carve"}, {"id": "volatility_inspect"}, {"id": "disk_inspect"}, {"id": "plaso_timeline"}, {"id": "cert_inspect"}, {"id": "automated_record"}, {"id": "taxonomy_lookup"}, {"id": "engagement_log"}
       ]
     },
     "skills": {"mode":"inherit","members":[]}, "mcp": {"mode":"inherit","members":[]},
@@ -53,7 +53,7 @@
         {"id": "code_index", "optional": true}, {"id": "bash"}, {"id": "bash_output"},
         {"id": "kill_shell"}, {"id": "wait"}, {"id": "context_budget"},
         {"id": "recall"}, {"id": "todo_write"}, {"id": "spawn_agents"}, {"id": "read_subagent_result"}, {"id": "complete_step"},
-        {"id": "update_goal"}, {"id": "web_fetch", "optional": true},
+        {"id": "update_goal"}, {"id": "automated_record"}, {"id": "taxonomy_lookup"}, {"id": "web_fetch", "optional": true},
         {"id": "secret_scan"}, {"id": "log_triage"}, {"id": "config_audit"},
         {"id": "net_calc"}, {"id": "net_config_lint"}, {"id": "pcap_inspect"}, {"id": "sift_tool"},
         {"id": "trivy_scan"}, {"id": "tshark_inspect"}, {"id": "osquery_query"}, {"id": "ioc_extract"}, {"id": "cert_inspect"}, {"id": "suzieq_query"},
@@ -81,7 +81,7 @@
         {"id": "secret_scan"}, {"id": "log_triage"}, {"id": "config_audit"},
         {"id": "net_calc"}, {"id": "sift_tool"}, {"id": "interactive_session"},
         {"id": "semgrep_scan"}, {"id": "trivy_scan"},
-        {"id": "nuclei_scan"}, {"id": "nmap_scan"}, {"id": "sqli_check"}, {"id": "net_probe"}, {"id": "prowler_scan"}, {"id": "report_export"}, {"id": "engagement_log"}, {"id": "engagement_request"}, {"id": "pentest_report"}
+        {"id": "nuclei_scan"}, {"id": "nmap_scan"}, {"id": "sqli_check"}, {"id": "mitm_proxy"}, {"id": "net_probe"}, {"id": "prowler_scan"}, {"id": "report_export"}, {"id": "automated_record"}, {"id": "taxonomy_lookup"}, {"id": "engagement_log"}, {"id": "engagement_request"}, {"id": "pentest_report"}
       ]
     },
     "skills": {"mode":"inherit","members":[]}, "mcp": {"mode":"inherit","members":[]},
@@ -105,7 +105,7 @@
         {"id": "secret_scan"}, {"id": "log_triage"}, {"id": "config_audit"},
         {"id": "net_calc"}, {"id": "sift_tool"},
         {"id": "semgrep_scan"}, {"id": "trivy_scan"},
-        {"id": "web_crawl"}, {"id": "jwt_inspect"}, {"id": "net_probe"}, {"id": "report_export"}, {"id": "engagement_log"}, {"id": "engagement_request"}, {"id": "pentest_report"}
+        {"id": "web_crawl"}, {"id": "mitm_proxy"}, {"id": "jwt_inspect"}, {"id": "net_probe"}, {"id": "report_export"}, {"id": "automated_record"}, {"id": "taxonomy_lookup"}, {"id": "engagement_log"}, {"id": "engagement_request"}, {"id": "pentest_report"}
       ]
     },
     "skills": {"mode":"inherit","members":[]}, "mcp": {"mode":"inherit","members":[]},
@@ -125,7 +125,7 @@
         {"id": "code_index", "optional": true}, {"id": "bash"}, {"id": "bash_output"},
         {"id": "kill_shell"}, {"id": "wait"}, {"id": "context_budget"},
         {"id": "recall"}, {"id": "todo_write"}, {"id": "spawn_agents"}, {"id": "read_subagent_result"}, {"id": "complete_step"},
-        {"id": "update_goal"}, {"id": "web_fetch", "optional": true},
+        {"id": "update_goal"}, {"id": "automated_record"}, {"id": "taxonomy_lookup"}, {"id": "web_fetch", "optional": true},
         {"id": "secret_scan"}, {"id": "config_audit"},
         {"id": "net_calc"}, {"id": "net_config_lint"}, {"id": "sift_tool"},
         {"id": "suzieq_query"}, {"id": "batfish_query"},
@@ -200,12 +200,13 @@
         {"id": "nmap_scan"},
         {"id": "sqli_check"},
         {"id": "web_crawl"},
+        {"id": "mitm_proxy"},
         {"id": "nornir_get"},
         {"id": "nornir_change"},
         {"id": "volatility_inspect"},
         {"id": "disk_inspect"},
         {"id": "plaso_timeline"},
-        {"id": "engagement_log"},
+        {"id": "automated_record"}, {"id": "taxonomy_lookup"}, {"id": "engagement_log"},
         {"id": "engagement_request"}
       ]
     },

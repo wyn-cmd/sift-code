@@ -32,7 +32,6 @@ func TestHubAuthDisabledGateHoldsEveryMutationSpelling(t *testing.T) {
 		{"PROPFIND", "PROPFIND", "/approve", nil, codeLaunchTokenRequired},
 		{"override header", http.MethodPost, "/approve", map[string]string{"X-HTTP-Method-Override": "GET"}, codeLaunchTokenRequired},
 		{"query token ignored", http.MethodPost, "/approve?token=" + tok, nil, codeLaunchTokenRequired},
-		{"host route runtimes", http.MethodPost, "/runtimes", nil, codeLaunchTokenRequired},
 		{"hub bearer", http.MethodPost, "/approve", map[string]string{"Authorization": "Bearer " + tok}, ""},
 	}
 	for _, c := range cases {

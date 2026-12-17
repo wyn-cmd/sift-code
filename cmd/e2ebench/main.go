@@ -479,7 +479,7 @@ func runSuite(cfg suiteConfig, tasks []task) []result {
 	total := 0
 	for _, t := range tasks {
 		if cfg.budget > 0 && total >= cfg.budget {
-			results = append(results, result{task: t, Profile: cfg.profile, Skipped: true, Note: "skipped: token budget reached"})
+			results = append(results, result{task: t, Profile: cfg.profile, Skipped: true, Note: budgetSkipNote})
 			continue
 		}
 		if skipped, ok := anchorSkip(cfg, t); ok {

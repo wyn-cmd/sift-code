@@ -30,7 +30,7 @@ func TestUserMessagesTitleSource(t *testing.T) {
 			if err := s.SaveSnapshot(path); err != nil {
 				t.Fatal(err)
 			}
-			got, err := UserMessagesTitleSource(path)
+			got, err := userMessagesTitleSource(path)
 			if err != nil || got != want {
 				t.Fatalf("title source = %q, err=%v; want %q", got, err, want)
 			}
