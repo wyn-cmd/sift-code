@@ -38,20 +38,12 @@ func resolveEvidenceFile(root, rel string, bad error) (string, error) {
 	if strings.TrimSpace(rel) == "" {
 		return "", fmt.Errorf("%w: image path is required", bad)
 	}
-	abs, ok := resolveConfinedPath(root, rel)
-	if !ok {
-		return "", fmt.Errorf("%q: %w", rel, ErrPathOutsideWorkspace)
-	}
-	rootReal, err := filepath.EvalSymlinks(root)
+	_, realPath, err := resolveRealConfinedPath(root, rel)
 	if err != nil {
-		rootReal = root
-	}
-	realPath, err := filepath.EvalSymlinks(abs)
-	if err != nil {
-		return "", fmt.Errorf("%q: %w", rel, bad)
-	}
-	if _, ok := resolveConfinedPath(rootReal, realPath); !ok {
-		return "", fmt.Errorf("%q: %w", rel, ErrPathOutsideWorkspace)
+		if errors.Is(err, ErrPathOutsideWorkspace) {
+			return "", err
+		}
+		return "", fmt.Errorf("%w: %w", bad, err)
 	}
 	if strings.ContainsAny(realPath, ",\r\n") {
 		return "", fmt.Errorf("%q: %w (path cannot contain commas or newlines)", rel, bad)

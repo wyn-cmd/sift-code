@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync"
 
 	"reasonix/internal/platform/gitcmd"
 )
@@ -50,15 +51,30 @@ func Status(ctx context.Context, repo gitcmd.Repo) (changes []Change, ok bool, e
 	// Porcelain paths stay repository-relative even when run from a
 	// subdirectory, and Windows spells one directory as both an 8.3 and a long
 	// path — so take the prefix from git rather than from filepath.Rel.
-	prefixRaw, err := repo.Command(ctx, "rev-parse", "--show-prefix").Output()
-	if err != nil {
-		return nil, false, err
+	var (
+		prefixRaw []byte
+		prefixErr error
+		raw       []byte
+		statusErr error
+		wg        sync.WaitGroup
+	)
+	wg.Add(2)
+	go func() {
+		defer wg.Done()
+		prefixRaw, prefixErr = repo.Command(ctx, "rev-parse", "--show-prefix").Output()
+	}()
+	go func() {
+		defer wg.Done()
+		raw, statusErr = repo.Command(ctx, "status", "--porcelain=v1", "-z", "--untracked-files=all", "--", ".").Output()
+	}()
+	wg.Wait()
+	if prefixErr != nil {
+		return nil, false, prefixErr
+	}
+	if statusErr != nil {
+		return nil, false, statusErr
 	}
 	prefix := strings.TrimSpace(string(prefixRaw))
-	raw, err := repo.Command(ctx, "status", "--porcelain=v1", "-z", "--untracked-files=all", "--", ".").Output()
-	if err != nil {
-		return nil, false, err
-	}
 	out := make([]Change, 0, 16)
 	for _, c := range ParsePorcelainZ(raw) {
 		c.Path = relFromPrefix(root, prefix, c.Path)
@@ -68,7 +84,9 @@ func Status(ctx context.Context, repo gitcmd.Repo) (changes []Change, ok bool, e
 		c.OldPath = relFromPrefix(root, prefix, c.OldPath)
 		out = append(out, c)
 	}
-	countLines(ctx, repo, out)
+	if len(out) > 0 {
+		countLines(ctx, repo, out)
+	}
 	return out, true, nil
 }
 
@@ -77,12 +95,21 @@ func Status(ctx context.Context, repo gitcmd.Repo) (changes []Change, ok bool, e
 // files have nothing to diff against, so their whole length is the addition.
 func countLines(ctx context.Context, repo gitcmd.Repo, changes []Change) {
 	root := repo.Dir
-	raw, err := repo.Command(ctx, "diff", "--numstat", "-z", "HEAD", "--", ".").Output()
-	if err == nil {
-		byPath := ParseNumstatZ(raw)
-		for i := range changes {
-			if n, ok := byPath[changes[i].Path]; ok {
-				changes[i].Insertions, changes[i].Deletions = n.added, n.removed
+	hasTracked := false
+	for _, c := range changes {
+		if c.Status != "??" {
+			hasTracked = true
+			break
+		}
+	}
+	if hasTracked {
+		raw, err := repo.Command(ctx, "diff", "--numstat", "-z", "HEAD", "--", ".").Output()
+		if err == nil {
+			byPath := ParseNumstatZ(raw)
+			for i := range changes {
+				if n, ok := byPath[changes[i].Path]; ok {
+					changes[i].Insertions, changes[i].Deletions = n.added, n.removed
+				}
 			}
 		}
 	}

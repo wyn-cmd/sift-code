@@ -137,23 +137,9 @@ func (h scannerHost) confine(p, def string) (string, error) {
 	if strings.TrimSpace(p) == "" {
 		p = def
 	}
-	abs, ok := resolveConfinedPath(h.root, p)
-	if !ok {
-		return "", fmt.Errorf("%q: %w", p, ErrPathOutsideWorkspace)
-	}
-	if _, err := os.Stat(abs); err != nil {
-		return "", err
-	}
-	realRoot, err := filepath.EvalSymlinks(h.root)
+	abs, _, err := resolveRealConfinedPath(h.root, p)
 	if err != nil {
 		return "", err
-	}
-	realTarget, err := filepath.EvalSymlinks(abs)
-	if err != nil {
-		return "", err
-	}
-	if _, ok := resolveConfinedPath(realRoot, realTarget); !ok {
-		return "", fmt.Errorf("%q: %w", p, ErrPathOutsideWorkspace)
 	}
 	rel, err := filepath.Rel(h.root, abs)
 	if err != nil {

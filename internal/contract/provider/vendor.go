@@ -32,6 +32,13 @@ var deepSeekImageModels = map[string]bool{
 	"deepseek-flash":               true,
 	"deepseek-v4-flash":            true,
 	"deepseek-v4-flash-vision-exp": true,
+	"deepseek-v4.1-flash-1214":     true,
+}
+
+// DeepSeekIsFlashModel reports whether model is a DeepSeek Flash model (which
+// supports effort="low" and image input).
+func DeepSeekIsFlashModel(model string) bool {
+	return deepSeekImageModels[strings.ToLower(strings.TrimSpace(model))]
 }
 
 // DeepSeekTakesImages reports whether this official DeepSeek model accepts
