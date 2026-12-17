@@ -31,7 +31,9 @@ func TestNativeMouseDropsScrollbar(t *testing.T) {
 	if got, want := m.contentWidth(), m.width; got != want {
 		t.Fatalf("native-mouse content width = %d, want full width %d", got, want)
 	}
-	if c := m.View().Content; strings.Contains(c, "█") || strings.Contains(c, "│") {
+	c := m.View().Content
+	transcriptRows := strings.Join(strings.Split(c, "\n")[:m.viewportHeight()], "\n")
+	if strings.Contains(transcriptRows, "█") || strings.Contains(transcriptRows, "│") {
 		t.Fatalf("native mouse mode should drop the scrollbar:\n%s", c)
 	}
 	m.scr.mouseOff = false

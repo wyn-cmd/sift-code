@@ -192,20 +192,122 @@ func rowStyle(cur, active bool) func(string) string {
 	}
 }
 
+// composerLines draws the prompt as a rounded box with the model, git state and clock on top and telemetry below.
 func (m *model) composerLines() []string {
 	edge, mark := accentEdge, termrender.Accent("❯ ")
 	if m.shell {
 		edge, mark = shellEdge, termrender.ThemeFg(tagShellColor, "! ")
 	}
+	boxW := max(m.width-1, 6)
+	innerW := max(boxW-4, 1)
 	rows := strings.Split(m.composer.View(), "\n")
-	for i := range rows {
+	out := make([]string, 0, len(rows)+2)
+	out = append(out, m.composerTopBorder(boxW, edge))
+	for i, r := range rows {
+		body := "  " + r
 		if i == 0 {
-			rows[i] = mark + rows[i]
-		} else {
-			rows[i] = "  " + rows[i]
+			body = mark + r
 		}
+		if vw := termrender.VisibleWidth(body); vw > innerW {
+			body = termrender.Truncate(body, innerW, "")
+		} else if vw < innerW {
+			body += strings.Repeat(" ", innerW-vw)
+		}
+		out = append(out, edge("│")+" "+body+" "+edge("│"))
 	}
-	return panel(rows, m.width, edge)
+	return append(out, m.composerBottomBorder(boxW, edge))
+}
+
+// composerTopBorder renders the top edge with the header on the left and the clock on the right.
+func (m *model) composerTopBorder(boxW int, edge func(string) string) string {
+	avail := boxW - 4
+	if avail < 2 {
+		return edge("╭" + strings.Repeat("─", max(boxW-2, 0)) + "╮")
+	}
+	left := m.composerHeaderLeft()
+	right := m.composerClock()
+	rightBlock := ""
+	if rw := termrender.VisibleWidth(right); right != "" && avail >= rw+6 {
+		rightBlock = " " + right + " "
+	}
+	rem := avail - termrender.VisibleWidth(rightBlock)
+	if left != "" && rem >= 4 {
+		if lw := termrender.VisibleWidth(left); lw > rem-3 {
+			left = termrender.Truncate(left, rem-3, "…")
+		}
+		leftBlock := " " + left + " "
+		fill := max(avail-termrender.VisibleWidth(leftBlock)-termrender.VisibleWidth(rightBlock), 1)
+		return edge("╭─") + leftBlock + edge(strings.Repeat("─", fill)) + rightBlock + edge("─╮")
+	}
+	if rightBlock != "" {
+		fill := max(avail-termrender.VisibleWidth(rightBlock), 0)
+		return edge("╭─") + edge(strings.Repeat("─", fill)) + rightBlock + edge("─╮")
+	}
+	return edge("╭" + strings.Repeat("─", max(boxW-2, 0)) + "╮")
+}
+
+// composerBottomBorder renders the bottom edge with as much telemetry as fits.
+func (m *model) composerBottomBorder(boxW int, edge func(string) string) string {
+	maxTextW := boxW - 6
+	if maxTextW < 3 {
+		return edge("╰" + strings.Repeat("─", max(boxW-2, 0)) + "╯")
+	}
+	text := m.composerTelemetryText(maxTextW)
+	if text == "" {
+		return edge("╰" + strings.Repeat("─", max(boxW-2, 0)) + "╯")
+	}
+	leftBlock := " " + text + " "
+	fill := max(boxW-3-termrender.VisibleWidth(leftBlock), 1)
+	return edge("╰─") + leftBlock + edge(strings.Repeat("─", fill)) + edge("╯")
+}
+
+// composerHeaderLeft joins the model label and the repository identity.
+func (m *model) composerHeaderLeft() string {
+	var parts []string
+	if label := m.modelLabel(); label != "" {
+		parts = append(parts, termrender.ThemeFg(termrender.ActiveTheme().Info, label))
+	}
+	if git := m.gitText(); git != "" {
+		parts = append(parts, git)
+	}
+	return strings.Join(parts, termrender.Dim(" · "))
+}
+
+// composerClock formats the current time as HH:MM.
+func (m *model) composerClock() string {
+	nowFn := m.now
+	if nowFn == nil {
+		nowFn = time.Now
+	}
+	return footerValue(nowFn().Format("15:04"))
+}
+
+// composerTelemetryText packs telemetry groups into maxW columns and ends with an ellipsis on overflow.
+func (m *model) composerTelemetryText(maxW int) string {
+	groups := m.telemetry()
+	if m.statusline != "" {
+		groups = []string{m.statusline}
+	}
+	items := nonEmpty(groups)
+	if len(items) == 0 {
+		return ""
+	}
+	cur := items[0]
+	if termrender.VisibleWidth(cur) > maxW {
+		return termrender.Truncate(cur, maxW, "…")
+	}
+	for i := 1; i < len(items); i++ {
+		next := cur + "  " + items[i]
+		if termrender.VisibleWidth(next) <= maxW {
+			cur = next
+			continue
+		}
+		if termrender.VisibleWidth(cur+" …") <= maxW {
+			cur += " …"
+		}
+		break
+	}
+	return cur
 }
 
 func clipVisible(s string, width int) string {

@@ -403,7 +403,7 @@ func (m *model) fullView(bottom []string, composerAt int) tea.View {
 		v.MouseMode = tea.MouseModeCellMotion
 	}
 	if c := m.composer.Cursor(); c != nil && composerAt >= 0 {
-		c.X += 3
+		c.X += 4
 		c.Y += h + composerAt + 1
 		v.Cursor = c
 	}

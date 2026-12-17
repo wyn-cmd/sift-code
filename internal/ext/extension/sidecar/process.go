@@ -217,6 +217,7 @@ func startProcess(pkg pluginpkg.Package, installed pluginpkg.InstalledPlugin, wo
 			return nil, newStartupFailure("sandbox", started, "", fmt.Errorf("%w: %s", ErrRuntimeUnconfined, sandbox.UnavailableMessageFor(spec)))
 		}
 	}
+	// codeql[go/command-injection] running the installed plugin's declared runtime executable (wrapped by sandbox.CommandArgs when workspaceRoot is set) without a shell is the sidecar launcher's purpose.
 	cmd := exec.Command(argv[0], argv[1:]...)
 	cmd.Env = runtimeEnv(rt, pkg, installed)
 	proc.HideWindow(cmd)

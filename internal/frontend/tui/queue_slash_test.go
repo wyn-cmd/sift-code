@@ -291,10 +291,22 @@ func TestQuitIsOfferedInTheMenuWhenTheHostDeclaresIt(t *testing.T) {
 	if got := strings.Join(labels, " "); got != "/queue /quit" {
 		t.Fatalf("/qu offers %q", got)
 	}
+	var exLabels []string
+	for _, c := range m.localCommands("/ex") {
+		exLabels = append(exLabels, c.Label)
+	}
+	if !strings.Contains(strings.Join(exLabels, " "), "/exit") {
+		t.Fatalf("/ex should offer /exit, got %q", strings.Join(exLabels, " "))
+	}
 	m.opts.QuitCommands = nil
 	for _, c := range m.localCommands("/qu") {
 		if c.Label == "/quit" {
 			t.Fatal("/quit offered although the host declares no quit command")
+		}
+	}
+	for _, c := range m.localCommands("/ex") {
+		if c.Label == "/exit" {
+			t.Fatal("/exit offered although the host declares no quit command")
 		}
 	}
 }

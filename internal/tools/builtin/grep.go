@@ -412,6 +412,7 @@ func (g grepTool) ripgrepPass(ctx context.Context, pattern, path, glob string, d
 		return nil, false, wrapped, nil
 	}
 
+	// codeql[go/command-injection] g.rg is the host-configured ripgrep binary; argv[0] is either g.rg or the OS sandbox wrapper, executed directly without a shell and with -- before target.
 	cmd := exec.CommandContext(ctx, argv[0], argv[1:]...)
 	// Keep glob anchoring local to this subprocess, never the host process.
 	if directory {

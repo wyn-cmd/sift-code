@@ -94,6 +94,7 @@ func (h scannerHost) runInput(ctx context.Context, spec sandbox.Spec, bin string
 	runCtx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 
+	// codeql[go/command-injection] bin is an allowlisted or host-configured binary resolved via exec.LookPath; prepared.Argv[0] is either that binary or the OS sandbox wrapper, executed directly without a shell.
 	cmd := exec.CommandContext(runCtx, prepared.Argv[0], prepared.Argv[1:]...)
 	cmd.Dir = h.root
 	cmd.Env = setEnv(secrets.ProcessEnv(), append(prepared.EnvOverrides, env...))

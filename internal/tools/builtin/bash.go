@@ -240,6 +240,7 @@ func (b bash) ExecuteDetailed(ctx context.Context, args json.RawMessage) (tool.D
 			if jobLease != nil {
 				defer jobLease.Release()
 			}
+			// codeql[go/command-injection] bash tool intentionally runs the approved shell command under sandbox.Prepare and guardrails.
 			cmd := exec.CommandContext(jobCtx, argv[0], argv[1:]...)
 			cmd.Dir = workDir
 			cmd.Env = cmdEnv

@@ -67,9 +67,7 @@ func (t *webCrawlTool) runZapContainer(ctx context.Context, target scanTarget, r
 		"zap-baseline.py", "-t", target.arg, "-J", "report.json", "-m", "2", "-I",
 	}
 	if name, value := webCrawlAuthHeader(req); name != "" {
-		args = append(args, "-z", "-config replacer.full_list(0).description=auth -config replacer.full_list(0).enabled=true "+
-			"-config replacer.full_list(0).matchtype=REQ_HEADER -config replacer.full_list(0).matchstr="+name+
-			" -config replacer.full_list(0).regex=false -config \"replacer.full_list(0).replacement="+value+"\"")
+		args = append(args, "-z", zapReplacerConfig(name, value))
 	}
 	runCtx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()

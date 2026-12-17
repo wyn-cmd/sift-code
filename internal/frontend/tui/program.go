@@ -119,6 +119,7 @@ type model struct {
 	statusline    string
 	compaction    Compaction
 	git           GitInfo
+	now           func() time.Time
 	scr           *screen
 	picker        *sessionPicker
 	rewind        *rewindPicker
@@ -228,7 +229,7 @@ func (m *model) Init() tea.Cmd {
 // rows re-wrap, so a held position no longer means what it did.
 func (m *model) resize(msg tea.WindowSizeMsg) {
 	m.width, m.height = msg.Width, msg.Height
-	m.composer.SetWidth(max(msg.Width-4, 10))
+	m.composer.SetWidth(max(msg.Width-7, 10))
 	if m.scr != nil && m.scr.follow {
 		m.scr.yoff = 0
 	}

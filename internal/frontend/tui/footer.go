@@ -25,8 +25,8 @@ func footerMetric(label, value string) string {
 	return footerLabel(label) + " " + value
 }
 
-// statusBlock is the footer under the composer: interaction state with the
-// model on the right, a quiet rule, then the session's telemetry.
+// statusBlock is the single-line footer under the composer: interaction state
+// on the left and reasoning effort on the right.
 func (m *model) statusBlock() []string {
 	width := max(m.width-1, 1)
 	left := m.modeTag()
@@ -34,36 +34,19 @@ func (m *model) statusBlock() []string {
 		left += " · " + vi
 	}
 	left += " · " + m.stateText()
-	first := layoutSides(footerIndent+left, m.modelGroup(), width)
-	rows := strings.Split(first, "\n")
-	groups := m.telemetry()
-	if m.statusline != "" {
-		groups = []string{m.statusline}
+	right := m.effortGroup()
+	prefixW := len(footerIndent)
+	if right != "" {
+		if rw := termrender.VisibleWidth(right); prefixW+rw+2 <= width {
+			maxLeft := width - prefixW - rw - 2
+			if termrender.VisibleWidth(left) > maxLeft {
+				left = termrender.Truncate(left, maxLeft, "…")
+			}
+			gap := width - prefixW - termrender.VisibleWidth(left) - rw
+			return []string{footerIndent + left + strings.Repeat(" ", gap) + right}
+		}
 	}
-	data := m.dataRows(groups, width)
-	if len(data) > 0 {
-		rows = append(rows, footerIndent+termrender.ThemeFg(termrender.ActiveTheme().Border, strings.Repeat("─", max(width-len(footerIndent), 1))))
-		rows = append(rows, data...)
-	}
-	return rows
-}
-
-// dataRows puts the work tree's identity at the left of the row the telemetry
-// sits on, falling back to a row of its own when the two do not fit together.
-func (m *model) dataRows(groups []string, width int) []string {
-	git := m.gitText()
-	if git == "" {
-		return packGroups(groups, width)
-	}
-	line := termrender.Truncate(footerIndent+git, width, "…")
-	tel := strings.Join(nonEmpty(groups), "  ")
-	if tel == "" {
-		return []string{line}
-	}
-	if lw, tw := termrender.VisibleWidth(line), termrender.VisibleWidth(tel); lw+2+tw <= width {
-		return []string{line + strings.Repeat(" ", width-lw-tw) + tel}
-	}
-	return append([]string{line}, packGroups(groups, width)...)
+	return []string{termrender.Truncate(footerIndent+left, width, "…")}
 }
 
 func nonEmpty(groups []string) []string {
@@ -165,23 +148,22 @@ func (m *model) stateText() string {
 	return footerValue(i18n.M.ChatStatusIdle) + " · " + footerLabel(i18n.M.ChatStatusCycleHintCompact) + tag
 }
 
-func (m *model) modelGroup() string {
-	s := m.status
-	label := s.Label
-	if label == "" {
-		label = modelName(s.ModelRef)
+// modelLabel returns the active model name for the composer header.
+func (m *model) modelLabel() string {
+	if m.status.Label != "" {
+		return m.status.Label
 	}
-	var fields []string
-	if label != "" {
-		fields = append(fields, footerMetric(i18n.M.ChatStatusModelLabel, termrender.ThemeFg(termrender.ActiveTheme().Info, label)))
-	}
-	switch s.Effort {
+	return modelName(m.status.ModelRef)
+}
+
+// effortGroup renders the right-aligned effort setting for the footer row.
+func (m *model) effortGroup() string {
+	switch m.status.Effort {
 	case "", "auto":
-		fields = append(fields, footerMetric(i18n.M.ChatStatusEffortLabel, footerValue("auto")))
+		return footerMetric(i18n.M.ChatStatusEffortLabel, footerValue("auto"))
 	default:
-		fields = append(fields, footerMetric(i18n.M.ChatStatusEffortLabel, termrender.ThemeFg(termrender.ActiveTheme().Info, termrender.Bold(s.Effort))))
+		return footerMetric(i18n.M.ChatStatusEffortLabel, termrender.ThemeFg(termrender.ActiveTheme().Info, termrender.Bold(m.status.Effort)))
 	}
-	return strings.Join(fields, "   ")
 }
 
 func (m *model) telemetry() []string {
@@ -323,41 +305,4 @@ func rateBandText(band string) string {
 		return i18n.M.RateBandMixed
 	}
 	return ""
-}
-
-// layoutSides puts right against the right edge of left's row, or on a row of
-// its own when the two do not fit side by side.
-func layoutSides(left, right string, width int) string {
-	if right == "" {
-		return left
-	}
-	lw, rw := termrender.VisibleWidth(left), termrender.VisibleWidth(right)
-	if lw+2+rw <= width {
-		return left + strings.Repeat(" ", width-lw-rw) + right
-	}
-	return left + "\n" + footerIndent + right
-}
-
-// packGroups lays groups left to right, starting a new row only between them.
-func packGroups(groups []string, width int) []string {
-	var rows []string
-	cur := ""
-	for _, g := range groups {
-		if g == "" {
-			continue
-		}
-		next := footerIndent + g
-		if cur != "" {
-			next = cur + "  " + g
-		}
-		if cur != "" && termrender.VisibleWidth(next) > width {
-			rows = append(rows, cur)
-			next = footerIndent + g
-		}
-		cur = next
-	}
-	if cur != "" {
-		rows = append(rows, cur)
-	}
-	return rows
 }
