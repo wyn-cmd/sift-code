@@ -83,8 +83,9 @@
         <p>When the agent entrypoint is invoked directly, it performs the same fallback: <code>auto</code> becomes <code>high</code> when the playbook is enabled, otherwise <code>low</code>; <code>xhigh</code> is converted to <code>max</code>.</p>
 
         <h2 id="unleashed">Unleashed mode</h2>
-        <p><code>--unleashed</code> is for users who do not want the harness to stop on time or step count because they can keep spending tokens on the configured provider.</p>
+        <p><code>--unleashed</code> is an unconstrained challenge-solving mode where the agent tries anything it needs inside the isolated lab to solve the challenge without stopping on time or step count.</p>
         <ul>
+          <li><strong>Unconstrained exploration:</strong> the agent runs with <code>--yolo</code> inside an isolated network/mount namespace, free to iterate through different recon and exploit paths until it finds the flag or errors.</li>
           <li><strong>Flash only:</strong> any other requested model is ignored and replaced with <code>deepseek-flash</code>.</li>
           <li><strong>No wall-clock timeout:</strong> the entrypoint does not wrap the run in <code>timeout</code>.</li>
           <li><strong>No step cap:</strong> <code>--max-steps</code> is omitted, so the agent runs until it finishes or errors.</li>

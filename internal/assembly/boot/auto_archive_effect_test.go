@@ -102,7 +102,7 @@ func TestEffectAutoArchiveArchivesOnlyWhatTheUserAllowed(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := sessionstore.PinSessions([]string{pinned}); err != nil {
+	if err := sessionstore.SetSessionPinned(pinned, true); err != nil {
 		t.Fatal(err)
 	}
 	if n := ctrl.ArchiveInactiveSessions(); n != 1 {

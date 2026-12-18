@@ -1,0 +1,3 @@
+# Runtime scratch for the local (no-Docker) lab runner.
+.run/
+**/__pycache__/

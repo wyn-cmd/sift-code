@@ -10,7 +10,7 @@ import (
 // targetFacingTools are the sift tools whose output carries content from a
 // live target or target-side service, not the local workspace.
 var targetFacingTools = map[string]bool{
-	"nuclei_scan": true, "nmap_scan": true, "sqli_check": true, "web_crawl": true, "mitm_proxy": true,
+	"nuclei_scan": true, "nmap_scan": true, "sqli_check": true, "ffuf_fuzz": true, "web_crawl": true, "mitm_proxy": true,
 	"net_probe": true, "prowler_scan": true, "nornir_get": true, "nornir_change": true,
 	"suzieq_query": true, "batfish_query": true, "sift_tool": true, "interactive_session": true,
 }

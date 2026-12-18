@@ -1454,3 +1454,15 @@ Reasonix 按 Google 公布的标价计费，每百万 token（https://ai.google.
 - 智谱 GLM 在 `video_url` 里接收公开 https 地址，不接收文件（[docs.bigmodel.cn](https://docs.bigmodel.cn/cn/guide/models/vlm/glm-4.6v)，2026-10-17 读取）。在条目上写 `video_models = ["glm-4.6v"]` 和 `video_protocol = "zhipu_url"`；本地文件此时按帧读取。
 - Gemini 在 `gemini_inline` 和 `gemini_files` 下把公开的 YouTube 地址作为视频 `uri`；其他地址不会交给它（`video.url_unsupported_model`）。
 - 从存档或导入的会话里恢复出来的引用永远不会被发送：只发送在本进程里检查过的地址。
+
+
+## 隔离实验环境与 Unleashed 模式
+
+在 `labs/php-upload-ctf/` 中，**Unleashed 模式**（`--unleashed`，或在 Docker Compose 中设置 `UNLEASHED=1`）是一种不设上限的解题模式，让智能体在隔离的网络与挂载命名空间内尝试各种手段来攻克挑战，直到找到 flag 或出错为止：
+
+- 在隔离实验容器/命名空间内以 `--yolo` 运行。
+- 强制仅使用 `deepseek-flash`。
+- 取消墙钟 `timeout` 与 `--max-steps` 步数上限。
+- 在 `run_lab.py --effort auto` 下，针对 `hard` 目标自动将推理强度升至 `max`。
+
+详见 [docs/articles/effort-unleashed-expert-races.html](articles/effort-unleashed-expert-races.html#unleashed) 与 [labs/php-upload-ctf/HANDOFF.md](../labs/php-upload-ctf/HANDOFF.md)。

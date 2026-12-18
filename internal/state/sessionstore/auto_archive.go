@@ -15,16 +15,6 @@ var errNotInactive = errors.New("session is no longer inactive")
 // beforeArchiveLock runs between the unlocked check and the locked re-check.
 var beforeArchiveLock func(path string)
 
-// PinSessions marks every listed conversation pinned. It only adds: the kernel
-// is the authority, and a window lacking a pin another one made cannot remove it.
-func PinSessions(paths []string) error {
-	var errs error
-	for _, p := range paths {
-		errs = errors.Join(errs, SetSessionPinned(p, true))
-	}
-	return errs
-}
-
 // ArchiveInactiveSessions archives each conversation in dir idle for at least
 // idle, leaving pinned, leased, mid-turn, subagent and superseded ones. Only
 // catalog state changes. hold names paths the caller keeps for a reason the

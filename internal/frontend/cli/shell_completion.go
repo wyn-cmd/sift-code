@@ -45,6 +45,16 @@ func completionSpecWithAliases(name string, aliases []string, flags []cliComplet
 	return cliCompletionSpec{name: name, aliases: aliases, flags: flags, subcommands: subcommands}
 }
 
+func configCompletionSpec(help cliCompletionFlag) cliCompletionSpec {
+	return completionSpec("config", []cliCompletionFlag{help},
+		completionSpec("auto-plan", []cliCompletionFlag{completionFlag("--local", cliCompletionNoValue), help}),
+		completionSpec("reasoning-language", []cliCompletionFlag{completionFlag("--local", cliCompletionNoValue), help}),
+		completionSpec("compact-ratio", []cliCompletionFlag{completionFlag("--local", cliCompletionNoValue), help}),
+		completionSpec("currency", []cliCompletionFlag{completionFlag("--local", cliCompletionNoValue), help}),
+		completionSpec("auto-update", []cliCompletionFlag{help}),
+	)
+}
+
 func mcpCompletionSpec(help cliCompletionFlag) cliCompletionSpec {
 	return completionSpec("mcp", []cliCompletionFlag{help},
 		completionSpecWithAliases("list", []string{"ls"}, []cliCompletionFlag{help}),
@@ -137,12 +147,7 @@ func cliCompletionRootSpec() cliCompletionSpec {
 		completionSpec("run", runFlags),
 		completionSpecWithAliases("tui", []string{"chat", "code"}, cliTUICompletionFlags(model, preset, permissionMode, effort, help)),
 		completionSpec("setup", []cliCompletionFlag{completionFlag("--local -l", cliCompletionNoValue), help}),
-		completionSpec("config", []cliCompletionFlag{help},
-			completionSpec("auto-plan", []cliCompletionFlag{completionFlag("--local", cliCompletionNoValue), help}),
-			completionSpec("reasoning-language", []cliCompletionFlag{completionFlag("--local", cliCompletionNoValue), help}),
-			completionSpec("compact-ratio", []cliCompletionFlag{completionFlag("--local", cliCompletionNoValue), help}),
-			completionSpec("currency", []cliCompletionFlag{completionFlag("--local", cliCompletionNoValue), help}),
-		),
+		configCompletionSpec(help),
 		completionSpec("init", []cliCompletionFlag{help}),
 		completionSpec("acp", []cliCompletionFlag{
 			model, profile, permissionMode,

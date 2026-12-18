@@ -1994,3 +1994,15 @@ Turning it on is a confirmation of its own: the model can propose it, & you answ
 - Zhipu GLM takes a public https address in a `video_url` part & no file ([docs.bigmodel.cn](https://docs.bigmodel.cn/cn/guide/models/vlm/glm-4.6v), read 2026-10-17). Declare it with `video_models = ["glm-4.6v"]` & `video_protocol = "zhipu_url"` on the entry; a local file is then read as frames.
 - Gemini takes a public YouTube address as a video `uri` on `gemini_inline` & `gemini_files`; no other address is handed to it (`video.url_unsupported_model`).
 - A reference restored from a stored or imported transcript is never sent: only an address checked in this process is.
+
+
+## Isolated Lab & Unleashed mode
+
+In `labs/php-upload-ctf/`, **Unleashed mode** (`--unleashed`, or `UNLEASHED=1` in Docker Compose) is an unconstrained challenge-solving mode where the agent tries anything it needs inside an isolated network/mount namespace to solve the challenge until it finds the flag or errors:
+
+- Runs with `--yolo` inside the isolated lab container/namespace.
+- Forces `deepseek-flash` (flash-only).
+- Removes wall-clock `timeout` and `--max-steps` caps.
+- Under `run_lab.py --effort auto`, escalates reasoning effort to `max` on `hard` targets.
+
+See [docs/articles/effort-unleashed-expert-races.html](articles/effort-unleashed-expert-races.html#unleashed) and [labs/php-upload-ctf/HANDOFF.md](../labs/php-upload-ctf/HANDOFF.md).

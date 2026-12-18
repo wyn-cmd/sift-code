@@ -34,6 +34,7 @@
         <a href="./tools-native.html">工具</a>
         <a href="./skills.html">技能</a>
         <a href="./cli.html">命令行</a>
+        <a href="../../articles/index.html">文章</a>
       </nav>
 
       <div class="topbar-actions">
@@ -85,6 +86,13 @@
             <li><a href="./scheduling.html">计划运行</a></li>
             <li><a href="./safety.html">安全模型</a></li>
             <li><a href="./configuration.html">配置与集成</a></li>
+          </ul>
+        </div>
+        <div class="guide-nav-group">
+          <h4>实验文章</h4>
+          <ul>
+            <li><a href="../../articles/isolated-agent-labs.html">隔离智能体实验环境</a></li>
+            <li><a href="../../articles/effort-unleashed-expert-races.html#unleashed">Unleashed 模式与竞速</a></li>
           </ul>
         </div>
     </aside>
@@ -148,6 +156,14 @@ sift-code run --agent-composition builtin:sec-triage &quot;triage logs/&quot;</c
 <h2 id="custom-modes">自定义模式<a class="anchor" href="#custom-modes" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>组合也可以来自你的用户配置（<code>user:</code> ID）或项目（<code>project:</code> ID），并以同样方式传给 <code>--agent-composition</code>。安全策略（审批模式、沙盒、拒绝规则）独立于组合之外，因此组合无法放宽它。</p>
 
+<h2 id="unleashed-mode">实验与 Unleashed 模式<a class="anchor" href="#unleashed-mode" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>在隔离 CTF 实验环境（<code>labs/php-upload-ctf/</code>）中，<strong>Unleashed 模式</strong>（<code>--unleashed</code>）是一种不设上限的解题模式，让智能体在隔离命名空间内尝试各种手段来攻克挑战，直到找到 flag 或出错为止。</p>
+<ul>
+  <li><strong>无超时与步数上限：</strong>在隔离命名空间内以 <code>--yolo</code> 运行，同时取消墙钟 <code>timeout</code> 与 <code>--max-steps</code> 限制。</li>
+  <li><strong>仅限 Flash，困难目标自动升至 max 推理强度：</strong>强制使用 <code>deepseek-flash</code>，并在 <code>hard</code> 目标下将 <code>auto</code> 推理强度提升至 <code>max</code>。</li>
+</ul>
+<p>完整参数与实测结果请见 <a href="../../articles/effort-unleashed-expert-races.html#unleashed">Auto effort, unleashed runs, and expert races</a>。</p>
+
       </article>
       <nav class="guide-pager" aria-label="上一页 / 下一页">
         <a class="pager-prev" href="./getting-started.html"><small>← 上一页</small><strong>快速开始</strong></a>
@@ -168,6 +184,7 @@ sift-code run --agent-composition builtin:sec-triage &quot;triage logs/&quot;</c
           <li><a class="toc-h2" href="#net-change">builtin:net-change</a></li>
           <li><a class="toc-h2" href="#operator">builtin:operator</a></li>
           <li><a class="toc-h2" href="#custom-modes">自定义模式</a></li>
+          <li><a class="toc-h2" href="#unleashed-mode">实验与 Unleashed 模式</a></li>
         </ul>
     </aside>
   </div>

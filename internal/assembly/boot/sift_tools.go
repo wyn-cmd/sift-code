@@ -31,6 +31,8 @@ func registerSift(reg *tool.Registry, cfg *config.Config, root string, bash sand
 			ListenSocksSocket: listenSocks4EgressSocket},
 		Sqli: sift.SqliEndpoint{RateLimit: cfg.Sift.Sqli.RateLimitOr(), ListenSocket: listenEgressSocket,
 			Scope: func() []string { return config.LoadForEdit(roots.UserConfigPath()).Sift.Sqli.Scope }},
+		Ffuf: sift.FfufEndpoint{RateLimit: cfg.Sift.Ffuf.RateLimitOr(), ListenSocket: listenEgressSocket,
+			Scope: func() []string { return config.LoadForEdit(roots.UserConfigPath()).Sift.Ffuf.Scope }},
 		WebCrawl: sift.WebCrawlEndpoint{RateLimit: cfg.Sift.Zap.RateLimitOr(), Runtime: cfg.Sift.Zap.Runtime, Memory: cfg.Sift.Zap.MemoryOr(), ListenSocket: listenEgressSocket,
 			Scope: func() []string { return config.LoadForEdit(roots.UserConfigPath()).Sift.Zap.Scope }},
 		NetProbe: sift.NetProbeEndpoint{RateLimit: cfg.Sift.NetProbe.RateLimitOr(),

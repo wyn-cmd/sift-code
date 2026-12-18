@@ -32,6 +32,7 @@ var constraints = map[string]Entry{
 	"agent.default_mode":                            {Via: viaString((*config.Config).SetDefaultMode)},
 	"agent.web_search_model":                        {Via: viaString((*config.Config).SetWebSearchModel)},
 	"ui.show_reasoning":                             {Via: viaBool((*config.Config).SetShowReasoning)},
+	"cli.auto_update":                               {Via: viaBool((*config.Config).SetCLIAutoUpdate)},
 	"desktop.expand_thinking":                       {Via: viaBool((*config.Config).SetExpandThinking)},
 	"desktop.status_bar_items":                      {Via: viaList((*config.Config).SetDesktopStatusBarItems)},
 	"agent.compact_ratio":                           {Via: viaFloat((*config.Config).SetCompactRatio)},

@@ -15,6 +15,7 @@ type SiftConfig struct {
 	Nuclei     NucleiConfig     `toml:"nuclei"`
 	Nmap       NmapConfig       `toml:"nmap"`
 	Sqli       SqliConfig       `toml:"sqli"`
+	Ffuf       FfufConfig       `toml:"ffuf"`
 	Zap        ZapConfig        `toml:"zap"`
 	NetProbe   NetProbeConfig   `toml:"netprobe"`
 	Engagement EngagementConfig `toml:"engagement"`
@@ -133,6 +134,24 @@ func (s SqliConfig) RateLimitOr() int {
 		return 100
 	}
 	return s.RateLimit
+}
+
+// FfufConfig bounds ffuf_fuzz. Scope lists the hosts, *.domains, addresses
+// and CIDRs a fuzz run may reach without asking; anything else needs a person.
+type FfufConfig struct {
+	Scope     []string `toml:"scope"`
+	RateLimit int      `toml:"rate_limit"`
+}
+
+// RateLimitOr is requests per second, 30 by default and never above 300.
+func (f FfufConfig) RateLimitOr() int {
+	switch {
+	case f.RateLimit <= 0:
+		return 30
+	case f.RateLimit > 300:
+		return 300
+	}
+	return f.RateLimit
 }
 
 // ZapConfig bounds web_crawl's ZAP backend: a PATH binary or a pinned
@@ -258,7 +277,7 @@ func (e *EngagementConfig) Field(key string) *string {
 }
 
 // scanScopeSections names the [sift.*] section holding each active scanner's scope list.
-var scanScopeSections = map[string]string{"nuclei_scan": "nuclei", "nmap_scan": "nmap", "sqli_check": "sqli", "web_crawl": "zap", "net_probe": "netprobe", "prowler_scan": "cloud"}
+var scanScopeSections = map[string]string{"nuclei_scan": "nuclei", "nmap_scan": "nmap", "sqli_check": "sqli", "ffuf_fuzz": "ffuf", "web_crawl": "zap", "net_probe": "netprobe", "prowler_scan": "cloud"}
 
 // ScanScopeKey is the settings key of an active scanner's scope list, or "" for a tool without one.
 func ScanScopeKey(scanner string) string {
@@ -277,6 +296,8 @@ func (s *SiftConfig) ScanScope(scanner string) *[]string {
 		return &s.Nmap.Scope
 	case "sqli_check":
 		return &s.Sqli.Scope
+	case "ffuf_fuzz":
+		return &s.Ffuf.Scope
 	case "web_crawl":
 		return &s.Zap.Scope
 	case "net_probe":
@@ -424,6 +445,14 @@ func renderSift(b *strings.Builder, s SiftConfig) {
 		writeStringList(b, "scope", q.Scope)
 		if q.RateLimit != 0 {
 			fmt.Fprintf(b, "rate_limit = %d\n", q.RateLimit)
+		}
+		b.WriteString("\n")
+	}
+	if f := s.Ffuf; len(f.Scope) > 0 || f.RateLimit != 0 {
+		b.WriteString("[sift.ffuf]   # targets ffuf_fuzz may reach without asking, user/global only\n")
+		writeStringList(b, "scope", f.Scope)
+		if f.RateLimit != 0 {
+			fmt.Fprintf(b, "rate_limit = %d\n", f.RateLimit)
 		}
 		b.WriteString("\n")
 	}

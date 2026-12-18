@@ -1,0 +1,2 @@
+# Populated by scripts/prepare.sh from the repository binary before docker build.
+sift-code

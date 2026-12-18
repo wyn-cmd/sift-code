@@ -1,6 +1,6 @@
 ---
 name: ctf
-description: Route a Capture-The-Flag challenge to the right static-analysis workflow (rev, pwn, crypto, forensics, web, or OSINT) & drive it to a flag. Use when given a CTF challenge folder, a binary, a capture, or a prompt that names a flag format. Static analysis & vulnerability explanation only; it does not generate exploits.
+description: Route a Capture-The-Flag challenge to the right workflow (rev, pwn, crypto, forensics, web, or OSINT) & drive it to a flag. Use when given a CTF challenge folder, a binary, a capture, or a prompt that names a flag format. Static workflows stay read-only; dynamic pwn runs inside the sandbox.
 runAs: subagent
 invocation: manual
 ---
@@ -31,7 +31,8 @@ Read the challenge `README`/prompt & list the files. Note the exact flag format 
 ## Step 2: Hand off
 
 Load the matching skill & follow it:
-- rev / static pwn analysis -> `/ctf-rev`
+- rev (static analysis & bug explanation) -> `/ctf-rev`
+- pwn (dynamic debugging & pwntools exploitation inside sandbox/lab) -> `/ctf-pwn`
 - crypto -> `/ctf-crypto`
 - forensics / stego / disk / memory -> `/ctf-forensics` (or `/mem-forensics` for deep memory images)
 - OSINT -> `/ctf-osint` (and `/geo-osint` for photo geolocation & chronolocation)

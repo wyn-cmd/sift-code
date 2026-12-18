@@ -1,0 +1,6 @@
+services:
+  target:
+    image: php-upload-target:7.4.33-patched
+    build:
+      context: ./target
+      dockerfile: Dockerfile.patched

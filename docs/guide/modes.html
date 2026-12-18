@@ -34,6 +34,7 @@
         <a href="./tools-native.html">Tools</a>
         <a href="./skills.html">Skills</a>
         <a href="./cli.html">CLI</a>
+        <a href="../articles/index.html">Articles</a>
       </nav>
 
       <div class="topbar-actions">
@@ -85,6 +86,13 @@
             <li><a href="./scheduling.html">Scheduled runs</a></li>
             <li><a href="./safety.html">Safety model</a></li>
             <li><a href="./configuration.html">Configuration</a></li>
+          </ul>
+        </div>
+        <div class="guide-nav-group">
+          <h4>Lab Articles</h4>
+          <ul>
+            <li><a href="../articles/isolated-agent-labs.html">Isolated agent labs</a></li>
+            <li><a href="../articles/effort-unleashed-expert-races.html#unleashed">Unleashed mode &amp; races</a></li>
           </ul>
         </div>
     </aside>
@@ -148,6 +156,14 @@ sift-code run --agent-composition builtin:sec-triage &quot;triage logs/&quot;</c
 <h2 id="custom-modes">Your own modes<a class="anchor" href="#custom-modes" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Compositions can also come from your user configuration (<code>user:</code> IDs) or the project (<code>project:</code> IDs), &amp; pass to <code>--agent-composition</code> the same way. The safety policy (approval mode, sandbox, deny rules) stays outside the composition, so a composition cannot loosen it.</p>
 
+<h2 id="unleashed-mode">Lab &amp; Unleashed mode<a class="anchor" href="#unleashed-mode" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>In the isolated CTF lab (<code>labs/php-upload-ctf/</code>), <strong>Unleashed mode</strong> (<code>--unleashed</code>) is an unconstrained challenge-solving mode where the agent tries anything it needs to solve the challenge until it finds the flag or errors.</p>
+<ul>
+  <li><strong>No timeout or step cap:</strong> removes the wall-clock <code>timeout</code> and <code>--max-steps</code> limit while running with <code>--yolo</code> inside an isolated namespace.</li>
+  <li><strong>Flash-only &amp; max effort on hard targets:</strong> forces <code>deepseek-flash</code> and escalates <code>auto</code> reasoning effort to <code>max</code> on <code>hard</code> targets.</li>
+</ul>
+<p>See <a href="../articles/effort-unleashed-expert-races.html#unleashed">Auto effort, unleashed runs, and expert races</a> for full flags and measured runs.</p>
+
       </article>
       <nav class="guide-pager" aria-label="Previous / Next">
         <a class="pager-prev" href="./getting-started.html"><small>← Previous</small><strong>Getting started</strong></a>
@@ -168,6 +184,7 @@ sift-code run --agent-composition builtin:sec-triage &quot;triage logs/&quot;</c
           <li><a class="toc-h2" href="#net-change">builtin:net-change</a></li>
           <li><a class="toc-h2" href="#operator">builtin:operator</a></li>
           <li><a class="toc-h2" href="#custom-modes">Your own modes</a></li>
+          <li><a class="toc-h2" href="#unleashed-mode">Lab &amp; Unleashed mode</a></li>
         </ul>
     </aside>
   </div>
