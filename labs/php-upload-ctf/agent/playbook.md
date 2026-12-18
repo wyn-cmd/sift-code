@@ -1,3 +1,10 @@
+---
+owner: "@wyn-cmd"
+backup: "@esengine"
+status: active
+reviewed: 2026-12-18
+---
+
 # Web target playbook
 
 - Work from evidence: save a short note of discovered routes, headers, tokens,

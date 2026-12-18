@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fixed-upstream HTTP relay: adds the real provider key and never proxies arbitrary hosts."""
+"""Fixed-upstream HTTP relay that adds the real provider key & never proxies arbitrary hosts."""
 import argparse
 import http.client
 import json

@@ -1,0 +1,25 @@
+default_model = "deepseek-flash"
+
+[[providers]]
+name = "deepseek"
+kind = "anthropic"
+base_url = "http://127.0.0.1:8787"
+models = ["deepseek-flash", "deepseek-v4-pro"]
+default = "deepseek-flash"
+api_key_env = "MODEL_PROXY_TOKEN"
+context_window = 1000000
+thinking = "enabled"
+model_overrides = { "deepseek-flash" = { supported_efforts = ["disabled", "low", "high", "max"], default_effort = "low", vision = true }, "deepseek-v4-pro" = { supported_efforts = ["disabled", "high", "max"], default_effort = "high" } }
+
+[agent]
+temperature = 0.2
+
+[tools]
+bash_timeout_seconds = 120
+
+[sandbox]
+bash = "off"
+network = true
+
+[permissions]
+mode = "allow"

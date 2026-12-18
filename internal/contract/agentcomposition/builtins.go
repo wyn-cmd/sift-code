@@ -17,6 +17,7 @@ const (
 	BuiltinWebPentest = "builtin:web-pentest"
 	BuiltinNetChange  = "builtin:net-change"
 	BuiltinOperator   = "builtin:operator"
+	BuiltinBlackBox   = "builtin:black-box"
 )
 
 func Builtins() []Definition {
@@ -27,7 +28,9 @@ func Builtins() []Definition {
 
 // IsSiftBuiltin reports whether id registers the sift tools & redacts egress by
 // default. Operator does, but it keeps file-mutation tools, so it is not hardened.
-func IsSiftBuiltin(id string) bool { return IsHardenedBuiltin(id) || id == BuiltinOperator }
+func IsSiftBuiltin(id string) bool {
+	return IsHardenedBuiltin(id) || id == BuiltinOperator || id == BuiltinBlackBox
+}
 
 // IsHardenedBuiltin reports whether id is a built-in composition that defaults
 // to hardened artifact handling (no file-mutation tools + automatic LLM egress

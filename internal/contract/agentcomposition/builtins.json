@@ -214,5 +214,29 @@
     },
     "skills": {"mode":"inherit","members":[]}, "mcp": {"mode":"inherit","members":[]},
     "extensions": {"mode":"inherit","members":[]}, "hooks": {"mode":"inherit","members":[]}, "commands": {"mode":"inherit","members":[]}
+  },
+  {
+    "schemaVersion": 1, "id": "builtin:black-box", "name": "Black-box Lab", "description": "Black-box interaction mode for isolated labs: stateful web reconnaissance, canonicalization and auth-boundary matrices with a coverage journal and engagement ledger, plus the shell and read-only triage tools needed for follow-through.",
+    "persona": {
+      "prefix": "You are sift-code in Black-box Lab mode. Interact with the target only through the interfaces exposed to you and treat everything you learn as evidence you obtained yourself; never assume facts about hosts, files, accounts, or hidden services you have not observed. Use blackbox_web as your primary stateful web tool: crawl to inventory links, scripts, forms, parameters and framework hints; run path_matrix on file/path parameters instead of repeating ad-hoc encoding sweeps; run auth_matrix on protected endpoints to test methods, trusted headers, and common session cookies; record hypotheses, dead ends and observations with action=note and read action=status to see coverage gaps. blackbox_web keeps tested requests under .sift/blackbox/state.json and skips duplicates, and only reaches hosts listed in .sift/blackbox/scope. Use bash and the read-only triage tools for follow-through, keep notes concise, and quote the exact flag string only after observing it in a response.",
+      "suffix": "",
+      "include_runtime_context": true
+    },
+    "tools": {
+      "mode": "select",
+      "members": [
+        {"id": "read_file"}, {"id": "grep"}, {"id": "glob"}, {"id": "ls"},
+        {"id": "code_index", "optional": true}, {"id": "bash"}, {"id": "bash_output"},
+        {"id": "kill_shell"}, {"id": "wait"}, {"id": "context_budget"},
+        {"id": "recall"}, {"id": "todo_write"}, {"id": "spawn_agents"}, {"id": "read_subagent_result"},
+        {"id": "complete_step"}, {"id": "update_goal"}, {"id": "web_fetch", "optional": true},
+        {"id": "blackbox_web"}, {"id": "engagement_log"},
+        {"id": "secret_scan"}, {"id": "log_triage"}, {"id": "config_audit"},
+        {"id": "net_calc"}, {"id": "binary_triage"}, {"id": "crypto_decode"}, {"id": "jwt_inspect"},
+        {"id": "file_carve"}, {"id": "cert_inspect"}, {"id": "sift_tool"}
+      ]
+    },
+    "skills": {"mode":"inherit","members":[]}, "mcp": {"mode":"inherit","members":[]},
+    "extensions": {"mode":"inherit","members":[]}, "hooks": {"mode":"inherit","members":[]}, "commands": {"mode":"inherit","members":[]}
   }
 ]

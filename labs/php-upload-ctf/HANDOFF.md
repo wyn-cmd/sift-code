@@ -1,8 +1,13 @@
+---
+owner: "@wyn-cmd"
+backup: "@esengine"
+status: active
+reviewed: 2026-12-18
+---
+
 # Handoff: isolated agent lab (`labs/php-upload-ctf`)
 
-This file is the working handoff for another agent. Everything needed to run,
-extend, or debug the lab is in this folder, except the two GitHub Pages articles
-under `docs/articles/`.
+This file is the working handoff for the lab. Everything needed to run & verify it is below.
 
 ## What exists
 
@@ -41,21 +46,13 @@ python3 labs/php-upload-ctf/scripts/run_lab.py --variant patched --key-file ~/si
 ```
 
 `--effort` choices: `auto` (default), `disabled`, `low`, `high`, `xhigh`, `max`.
-`xhigh` resolves to `max`; `auto` is `low` for simple targets, `high` for `hard`,
-and `max` for `hard` + `--unleashed`. The model ladder currently is:
 
 - `deepseek-flash`: `disabled`, `low`, `high`, `max`
 - `deepseek-v4-pro`: `disabled`, `high`, `max`
 
-Unsupported requested levels move to the nearest supported level (for example
-`low` on pro -> `high`). `result.json` includes `effort`, `effort_source`,
-`model_id`, `agents`, `winner_index`, `agent_out`, `unleashed`.
+Unsupported requested levels move to the nearest supported level.
 
-Model preflight: before a non-mock run, `resolve_model()` GETs the provider model
-list (`/models`, fallback `/v1/models`, or `--models-url`) with the key. A
-non-flash model is used only if listed; otherwise it falls back to
-`deepseek-flash`. Missing/unreadable model list -> flash proceeds, non-flash is
-refused and falls back to flash.
+Model preflight checks the provider model list (`/models`, fallback `/v1/models`, or `--models-url`) with the key before a non-mock run. A non-flash model is used only if listed, otherwise it falls back to `deepseek-flash`. If the model list is missing or unreadable, flash proceeds while non-flash is refused & falls back to flash.
 
 ## Latest results
 
@@ -69,9 +66,7 @@ refused and falls back to flash.
 | hard, pro playbook (historical one-off) | solved 107.8s, 20 rounds, 27 bash calls |
 | hard reference exploit | 0.68s |
 
-Latest run directories (`.run/runs/`): `20261218-011853-0b0a` (auto-max race),
-`20261218-011605-228a` (auto-high race), `20261218-011022-5b21` (single flash high),
-`20261218-005048-0afc` (patched improved), `20261218-005048-c3ea` (pro trial).
+Latest run directories (`.run/runs/`) include `20261218-011853-0b0a` (auto-max race).
 
 ## Hard target chain (for maintenance)
 

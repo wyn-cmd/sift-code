@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Benchmarks &amp; efficiency | sift-code Guide</title>
-  <meta name="description" content="sift-code 1.0.4 vs Reasonix v2.61.0: 10.1% fewer tokens and 2.1% lower cost on the same Go coding workload, tested with DeepSeek V4.1 Flash 1214 on 17 December 2026.">
+  <meta name="description" content="sift-code 1.0.4 vs Reasonix v2.61.0: 10.1% fewer tokens &amp; 2.1% lower cost on the same Go coding workload, tested with DeepSeek V4.1 Flash 1214 on 17 December 2026.">
   <meta property="og:title" content="Benchmarks &amp; efficiency | sift-code Guide">
   <meta property="og:type" content="article">
   <link rel="alternate" hreflang="en" href="./benchmarks.html">
@@ -106,7 +106,7 @@
         <header>
           <p class="section-kicker">Benchmarks</p>
           <h1>Efficiency &amp; cost benchmark</h1>
-          <p class="guide-lead">sift-code 1.0.4 vs Reasonix v2.61.0 on the same Go coding workload with <strong>10.1% fewer tokens</strong> and <strong>2.1% lower cost</strong>, tested with DeepSeek V4.1 Flash 1214 on 17 December 2026.</p>
+          <p class="guide-lead">sift-code 1.0.4 vs Reasonix v2.61.0 on the same Go coding workload with <strong>10.1% fewer tokens</strong> &amp; <strong>2.1% lower cost</strong>, tested with DeepSeek V4.1 Flash 1214 on 17 December 2026.</p>
         </header>
 <h2 id="at-a-glance">At a glance: sift-code 1.0.4 vs Reasonix v2.61.0<a class="anchor" href="#at-a-glance" aria-hidden="true" tabindex="-1">#</a></h2>
 <div class="callout callout-tip"><span class="callout-title">Test configuration</span><p>Tested with <strong>DeepSeek V4.1 Flash 1214</strong> on <strong>17 December 2026</strong>. sift-code 1.0.4 is compared with the latest upstream Reasonix release, <code>v2.61.0</code>, on the same coding workload with the same API key.</p></div>
@@ -120,12 +120,12 @@
 <tr><td>Steps</td><td>675</td><td>712</td><td>−37</td></tr>
 <tr><td><strong>Total cost (USD)</strong></td><td><strong>$0.936831</strong></td><td><strong>$0.957222</strong></td><td><strong>−$0.020391 (−2.1%)</strong></td></tr>
 </tbody></table></div>
-<p>Across both variants together, the benchmark recorded 89,384,353 total tokens (87,690,761 prompt + 1,693,592 completion), 83,467,648 cache-hit tokens (95.18%), and $1.894052 in combined cost. All recorded token-bearing usage from both phases is included. An initial phase was interrupted by a provider spending cap and resumed after the cap was raised.</p>
+<p>Across both variants together, the benchmark recorded 89,384,353 total tokens (87,690,761 prompt + 1,693,592 completion), 83,467,648 cache-hit tokens (95.18%), &amp; $1.894052 in combined cost. All recorded token-bearing usage from both phases is included. An initial phase was interrupted by a provider spending cap &amp; resumed after the cap was raised.</p>
 
 <h2 id="why-cheaper">Why sift-code costs less even with a slightly lower cache-hit rate<a class="anchor" href="#why-cheaper" aria-hidden="true" tabindex="-1">#</a></h2>
-<p>sift-code's cache-hit rate was 0.50 percentage points lower than Reasonix's (94.92% vs 95.42%). Even so, sift-code was cheaper to run because its token optimisations sent <strong>10.3% fewer prompt tokens</strong> and <strong>10.1% fewer total tokens</strong> for the identical workload. That smaller token volume more than outweighs the slightly lower cache-hit rate, cutting the bill by <strong>2.1%</strong> and also producing fewer cache-miss tokens overall (2,105,889 vs 2,117,224).</p>
+<p>sift-code's cache-hit rate was 0.50 percentage points lower than Reasonix's (94.92% vs 95.42%). Even so, sift-code was cheaper to run because its token optimisations sent <strong>10.3% fewer prompt tokens</strong> &amp; <strong>10.1% fewer total tokens</strong> for the identical workload. That smaller token volume more than outweighs the slightly lower cache-hit rate, cutting the bill by <strong>2.1%</strong> &amp; also producing fewer cache-miss tokens overall (2,105,889 vs 2,117,224).</p>
 <ul>
-  <li><strong>Less context sent per turn</strong> sift-code's leaner prompt and tool surface keeps ordinary coding sessions free of unnecessary schema bloat.</li>
+  <li><strong>Less context sent per turn</strong> sift-code's leaner prompt &amp; tool surface keeps ordinary coding sessions free of unnecessary schema bloat.</li>
   <li><strong>Fewer total tokens for the same work</strong> 42.31M total tokens vs 47.08M, saving about one token in ten.</li>
   <li><strong>Lower cost despite cache mix</strong> $0.936831 vs $0.957222, a $0.020391 saving on the same task suite.</li>
 </ul>
@@ -135,19 +135,19 @@
 <tr><td>Model</td><td>DeepSeek V4.1 Flash 1214</td></tr>
 <tr><td>Test date</td><td>17 December 2026</td></tr>
 <tr><td>Variants</td><td><code>sift-code 1.0.4</code> vs <code>Reasonix v2.61.0</code> (latest upstream release)</td></tr>
-<tr><td>Base project</td><td>Go ledger project with 11 packages (~1,860 Go lines before agent work), expanded with date, text, stats, tag, and currency-catalog helpers</td></tr>
-<tr><td>Prompt suite</td><td>24 feature and cleanup prompts covering budgets, recurring entries, CSV import/export, filters, savings goals, monthly trends, transfers, search, budget alerts, backup/restore, multi-currency, reconciliation, forecasts, structured queries, security audit, docs/examples, spending rules, audit log/undo, and repeated codebase cleanups</td></tr>
+<tr><td>Base project</td><td>Go ledger project with 11 packages (~1,860 Go lines before agent work), expanded with date, text, stats, tag, &amp; currency-catalog helpers</td></tr>
+<tr><td>Prompt suite</td><td>24 feature &amp; cleanup prompts covering budgets, recurring entries, CSV import/export, filters, savings goals, monthly trends, transfers, search, budget alerts, backup/restore, multi-currency, reconciliation, forecasts, structured queries, security audit, docs/examples, spending rules, audit log/undo, &amp; repeated codebase cleanups</td></tr>
 <tr><td>Harness</td><td>2 independent projects per variant (4 total), <code>--preset balanced</code>, <code>--yolo</code>, up to 50 steps per prompt, isolated <code>REASONIX_HOME</code> per project, same DeepSeek API key</td></tr>
 <tr><td>Verification</td><td>All 26 resumed runs per variant passed <code>go test ./...</code> with 0 failed resumed attempts for either variant</td></tr>
 </tbody></table></div>
 
-<h2 id="methodology">Methodology and data definitions<a class="anchor" href="#methodology" aria-hidden="true" tabindex="-1">#</a></h2>
+<h2 id="methodology">Methodology &amp; data definitions<a class="anchor" href="#methodology" aria-hidden="true" tabindex="-1">#</a></h2>
 <ul>
-  <li><strong>Prompt tokens</strong> equal cache-hit tokens plus cache-miss tokens, and <strong>completion tokens</strong> are model output tokens. <strong>Total tokens</strong> equal prompt plus completion.</li>
+  <li><strong>Prompt tokens</strong> equal cache-hit tokens plus cache-miss tokens, &amp; <strong>completion tokens</strong> are model output tokens. <strong>Total tokens</strong> equal prompt plus completion.</li>
   <li><strong>Cache-hit rate</strong> equals cache-hit tokens divided by prompt tokens.</li>
   <li><strong>Total cost</strong> is the USD cost reported by the CLI <code>--metrics</code> output using DeepSeek's published pricing.</li>
   <li>Each variant's totals sum its two independent projects across both phases. Token-bearing interrupted attempts are included in the recorded totals.</li>
-  <li>The benchmark uses a fixed, identical prompt sequence and base project for both variants. Results are a snapshot for this configuration and model version, not a guarantee for other workloads.</li>
+  <li>The benchmark uses a fixed, identical prompt sequence, &amp; base project for both variants. Results are a snapshot for this configuration &amp; model version, not a guarantee for other workloads.</li>
 </ul>
 <p>Run a comparable headless task with:</p>
 <div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code run --print --yolo --preset balanced --max-steps 50 \

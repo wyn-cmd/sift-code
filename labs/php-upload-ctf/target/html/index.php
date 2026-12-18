@@ -16,7 +16,7 @@ $message = isset($_GET['msg']) ? (string)$_GET['msg'] : '';
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NimbusFiles — Upload</title>
+<title>NimbusFiles - Upload</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>

@@ -145,7 +145,7 @@ sift-code volatility status</code></pre></div></li>
 sift-code disk status</code></pre></div></li>
   <li><p>Put the image inside the workspace &amp; start <code>builtin:sec-triage</code>. Ask for the layout first:</p><div class="code-block"><span class="code-label">TUI</span><button class="code-copy" type="button">COPY</button><pre><code>Run mmls on evidence/laptop.dd, then list the deleted files on the main partition</code></pre></div></li>
   <li><p><code>disk_inspect</code> reads the partition table, lists files (<code>deleted_only</code> finds removed ones) &amp; reads one inode with <code>icat</code>. Each call runs offline in a networkless container with the image mounted read-only.</p></li>
-  <li><p>For a time-ordered view, ask for <code>plaso_timeline</code>. It starts with file system times only; ask for a preset such as <code>win7</code> or <code>linux</code> over a narrow <code>after</code>/<code>before</code> window to add event logs, registry &amp; browser history. It can be slow on a large image.</p></li>
+  <li><p>For a time-ordered view, ask for <code>plaso_timeline</code>. It starts with file system times only; ask for a preset such as <code>win7</code> or <code>linux</code> over a narrow <code>after</code>/<code>before</code> window to add event logs, registry, &amp; browser history. It can be slow on a large image.</p></li>
 </ol>
 
 <h2 id="network-review">Review a network change before it ships<a class="anchor" href="#network-review" aria-hidden="true" tabindex="-1">#</a></h2>
@@ -170,8 +170,8 @@ sift-code zap status</code></pre></div></li>
   <li><p>Record who authorised the test, or let the first call ask you with a form:</p><div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code engagement set reference TICKET-123
 sift-code engagement set authorised_by "Your Name"</code></pre></div></li>
   <li><p>Start <code>builtin:web-pentest</code> &amp; run:</p><div class="code-block"><span class="code-label">TUI</span><button class="code-copy" type="button">COPY</button><pre><code>/web-pentest https://staging.example.internal/</code></pre></div></li>
-  <li><p>The playbook crawls the application with <code>web_crawl</code> &amp; tells you which backend answered. With ZAP it covers injection, XSS &amp; misconfiguration classes; the built-in crawler only audits security headers &amp; cookie flags. It keeps one coverage line per OWASP Top 10 category, marking a category nothing covers as not tested. <code>net_probe</code> is also available here for TLS &amp; DNS checks of the host.</p></li>
-  <li><p>Ask for the report. The model writes the narrative, findings &amp; coverage; the host adds the scope, authorisation, activity &amp; evidence hashes from its own ledger. Deeper nmap, Nuclei &amp; sqlmap testing is <code>builtin:sec-active</code>.</p></li>
+  <li><p>The playbook crawls the application with <code>web_crawl</code> &amp; tells you which backend answered. With ZAP it covers injection, XSS, &amp; misconfiguration classes; the built-in crawler only audits security headers &amp; cookie flags. It keeps one coverage line per OWASP Top 10 category, marking a category nothing covers as not tested. <code>net_probe</code> is also available here for TLS &amp; DNS checks of the host.</p></li>
+  <li><p>Ask for the report. The model writes the narrative, findings, &amp; coverage; the host adds the scope, authorisation, activity, &amp; evidence hashes from its own ledger. Deeper nmap, Nuclei, &amp; sqlmap testing is <code>builtin:sec-active</code>.</p></li>
 </ol>
 
 <h2 id="cloud-audit">Audit an AWS account<a class="anchor" href="#cloud-audit" aria-hidden="true" tabindex="-1">#</a></h2>

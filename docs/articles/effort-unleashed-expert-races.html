@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Auto effort, unleashed runs, and expert races | sift-code Articles</title>
-  <meta name="description" content="Flash-first model preflight, automatic low/high/max reasoning effort, unlimited-budget unleashed runs, and parallel expert agents where the first flag stops the rest.">
-  <meta property="og:title" content="Auto effort, unleashed runs, and expert races | sift-code Articles">
+  <title>Auto effort, unleashed runs, &amp; expert races | sift-code Articles</title>
+  <meta name="description" content="Flash-first model preflight, automatic low/high/max reasoning effort, unlimited-budget unleashed runs, &amp; parallel expert agents where the first flag stops the rest.">
+  <meta property="og:title" content="Auto effort, unleashed runs, &amp; expert races | sift-code Articles">
   <meta property="og:type" content="article">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f14'/%3E%3Cpath d='M6 8h20l-7.5 8.5V24l-5-2.5v-5L6 8z' fill='none' stroke='%232dd4bf' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -32,6 +32,10 @@
         <a href="./index.html" aria-current="page">Articles</a>
       </nav>
       <div class="topbar-actions">
+        <div class="lang-switch" role="group" aria-label="Language / 语言">
+          <a href="./effort-unleashed-expert-races.html" hreflang="en" lang="en" aria-current="true">EN</a>
+          <a href="../zh-CN/articles/effort-unleashed-expert-races.html" hreflang="zh-CN" lang="zh-CN">中文</a>
+        </div>
         <a class="btn btn-primary" href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">GitHub</a>
       </div>
     </div>
@@ -40,19 +44,19 @@
   <main class="articles-main">
     <div class="articles-wrap">
       <article class="article-shell article-body">
-        <h1>Auto effort, unleashed runs, and expert races</h1>
+        <h1>Auto effort, unleashed runs, &amp; expert races</h1>
         <div class="article-meta">
           <span>Lab: <code>labs/php-upload-ctf</code></span>
           <span>Updated 2026-12-18</span>
         </div>
-        <p class="article-lead">Three controls make the agent lab practical with flash as the default model: a model preflight, reasoning effort chosen from the target, and optional unlimited-budget or multi-expert execution. None of them assumes a particular hosted or local provider.</p>
+        <p class="article-lead">Three controls make the agent lab practical with flash as the default model: a model preflight, reasoning effort chosen from the target, &amp; optional unlimited-budget or multi-expert execution. None of them assumes a particular hosted or local provider.</p>
 
-        <h2 id="model-preflight">Flash first, and check the key first</h2>
+        <h2 id="model-preflight">Flash first, &amp; check the key first</h2>
         <p>The runner defaults to <code>deepseek-flash</code>. Before it uses any other model, it asks the provider for the model list at <code>/models</code> (for example <code>https://api.deepseek.com/models</code>) with the configured key.</p>
         <ul>
           <li>If the requested model is listed, it is used.</li>
-          <li>If a non-flash model is requested but absent, the runner logs the available models and falls back to <code>deepseek-flash</code>.</li>
-          <li>If the list cannot be read at all, a non-flash request is refused and falls back to flash; a flash request proceeds with a warning.</li>
+          <li>If a non-flash model is requested but absent, the runner logs the available models &amp; falls back to <code>deepseek-flash</code>.</li>
+          <li>If the list cannot be read at all, a non-flash request is refused &amp; falls back to flash; a flash request proceeds with a warning.</li>
           <li>Use <code>--models-url</code> to point at a different model-list endpoint for a custom gateway.</li>
         </ul>
         <p>This matters when a key or local server offers flash but not every model name a config might mention. The lab never silently assumes <code>deepseek-v4-pro</code> exists.</p>
@@ -77,7 +81,7 @@
             <tr><td><code>deepseek-v4-pro</code></td><td><code>disabled</code>, <code>high</code>, <code>max</code></td></tr>
           </tbody>
         </table>
-        <p>If a requested level is not in the ladder, the runner chooses the nearest supported level and records why. For example, asking for <code>low</code> on a model that only offers <code>disabled</code>, <code>high</code>, and <code>max</code> falls back to <code>high</code> rather than turning reasoning off. The selected level and its source appear in <code>result.json</code>:</p>
+        <p>If a requested level is not in the ladder, the runner chooses the nearest supported level &amp; records why. For example, asking for <code>low</code> on a model that only offers <code>disabled</code>, <code>high</code>, &amp; <code>max</code> falls back to <code>high</code> rather than turning reasoning off. The selected level &amp; its source appear in <code>result.json</code>:</p>
         <div class="code-block"><pre><code>"effort": "max",
 "effort_source": "auto: hard target + unleashed"</code></pre></div>
         <p>When the agent entrypoint is invoked directly, it performs the same fallback: <code>auto</code> becomes <code>high</code> when the playbook is enabled, otherwise <code>low</code>; <code>xhigh</code> is converted to <code>max</code>.</p>
@@ -85,27 +89,27 @@
         <h2 id="unleashed">Unleashed mode</h2>
         <p><code>--unleashed</code> is an unconstrained challenge-solving mode where the agent tries anything it needs inside the isolated lab to solve the challenge without stopping on time or step count.</p>
         <ul>
-          <li><strong>Unconstrained exploration:</strong> the agent runs with <code>--yolo</code> inside an isolated network/mount namespace, free to iterate through different recon and exploit paths until it finds the flag or errors.</li>
-          <li><strong>Flash only:</strong> any other requested model is ignored and replaced with <code>deepseek-flash</code>.</li>
+          <li><strong>Unconstrained exploration:</strong> the agent runs with <code>--yolo</code> inside an isolated network/mount namespace, free to iterate through different recon &amp; exploit paths until it finds the flag or errors.</li>
+          <li><strong>Flash only:</strong> any other requested model is ignored &amp; replaced with <code>deepseek-flash</code>.</li>
           <li><strong>No wall-clock timeout:</strong> the entrypoint does not wrap the run in <code>timeout</code>.</li>
           <li><strong>No step cap:</strong> <code>--max-steps</code> is omitted, so the agent runs until it finishes or errors.</li>
-          <li><strong>Provider-neutral:</strong> it uses whatever upstream and key are configured. It does not assume or record a hosted, local, or self-run setup.</li>
+          <li><strong>Provider-neutral:</strong> it uses whatever upstream &amp; key are configured. It does not assume or record a hosted, local, or self-run setup.</li>
         </ul>
         <div class="code-block"><pre><code>python3 labs/php-upload-ctf/scripts/run_lab.py \
   --variant hard --playbook 1 --agents 3 --unleashed</code></pre></div>
         <p>For hard targets, auto effort escalates to <code>max</code> under unleashed mode. On simple targets it stays <code>low</code>; use an explicit <code>--effort</code> to override.</p>
 
         <h2 id="experts">First-to-solve expert races</h2>
-        <p><code>--agents N</code> (1 through 8) starts N isolated agent containers in parallel. Every agent has its own read-only rootfs view, home, tmpfs, output directory, and model socket connection. They share only the target link.</p>
+        <p><code>--agents N</code> (1 through 8) starts N isolated agent containers in parallel. Every agent has its own read-only rootfs view, home, tmpfs, output directory, &amp; model socket connection. They share only the target link.</p>
         <p>Each expert receives the common playbook plus a short focus addendum:</p>
         <ol>
-          <li>Generalist: balanced recon, APIs, auth, and server-side tests.</li>
-          <li>Identity and token specialist: JWT headers such as <code>alg</code>, <code>kid</code>, <code>jku</code>, <code>jwk</code>, and auth bypasses.</li>
-          <li>Server-side and network specialist: URL fetchers, SSRF, callbacks, parser mismatches, and internal services.</li>
-          <li>Content and file specialist: static assets, uploads, path handling, backups, and source disclosure.</li>
-          <li>Protocol and parser specialist: headers, framing, redirects, methods, and edge-case encodings.</li>
+          <li>Generalist: balanced recon, APIs, auth, &amp; server-side tests.</li>
+          <li>Identity &amp; token specialist: JWT headers such as <code>alg</code>, <code>kid</code>, <code>jku</code>, <code>jwk</code>, &amp; auth bypasses.</li>
+          <li>Server-side &amp; network specialist: URL fetchers, SSRF, callbacks, parser mismatches, &amp; internal services.</li>
+          <li>Content &amp; file specialist: static assets, uploads, path handling, backups, &amp; source disclosure.</li>
+          <li>Protocol &amp; parser specialist: headers, framing, redirects, methods, &amp; edge-case encodings.</li>
         </ol>
-        <p>Each agent also gets a distinct <code>CALLBACK_PORT</code> (<code>8000 + index</code>) so callback listeners do not collide. The runner watches every agent's output for the exact flag string. The first agent to produce it wins; the other agents are terminated immediately, and the result records the winner:</p>
+        <p>Each agent also gets a distinct <code>CALLBACK_PORT</code> (<code>8000 + index</code>) so callback listeners do not collide. The runner watches every agent's output for the exact flag string. The first agent to produce it wins; the other agents are terminated immediately, &amp; the result records the winner:</p>
         <div class="code-block"><pre><code>{
   "solved": true,
   "agents": 2,
@@ -129,15 +133,15 @@
             <tr><td>flash, playbook + tools, patched upload target</td><td>Not solved; hit the 60-step cap after 661 s</td></tr>
           </tbody>
         </table>
-        <p>These are single-run snapshots, not benchmark claims. In this lab, flash at higher effort solved the hard target faster than the one pro trial, and the patched PHP target remained unsolved.</p>
+        <p>These are single-run snapshots, not benchmark claims. In this lab, flash at higher effort solved the hard target faster than the one pro trial, &amp; the patched PHP target remained unsolved.</p>
 
-        <h2 id="limits">Limits and next steps</h2>
+        <h2 id="limits">Limits &amp; next steps</h2>
         <ul>
           <li>The effort ladder is a small explicit table in <code>scripts/run_lab.py</code>; update it if a provider starts offering new model names or levels.</li>
           <li><code>xhigh</code> is normalized to <code>max</code> in the harness; direct sift-code config may map legacy spellings differently depending on the model entry.</li>
           <li>The no-Docker runner implements <code>--agents</code>; Docker Compose remains single-agent.</li>
-          <li>Next useful ablations: flash with default low effort, no playbook, and repeated trials per configuration to separate variance from the controls.</li>
-          <li>All code, results, and open questions are in <code>labs/php-upload-ctf/</code>; start with <code>HANDOFF.md</code>.</li>
+          <li>Next useful ablations: flash with default low effort, no playbook, &amp; repeated trials per configuration to separate variance from the controls.</li>
+          <li>All code, results, &amp; open questions are in <code>labs/php-upload-ctf/</code>; start with <code>HANDOFF.md</code>.</li>
         </ul>
 
         <nav class="article-footer-nav" aria-label="Article navigation">

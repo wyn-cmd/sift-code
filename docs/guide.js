@@ -55,6 +55,29 @@
     make("nav", ".guide-sidebar");
     make("toc", ".guide-toc");
     if (tools.children.length) main.insertBefore(tools, main.firstChild);
+
+    document.querySelectorAll(".guide-sidebar .guide-nav-group").forEach((group) => {
+      if (!group.querySelector('a[href*="articles/"]')) return;
+      const heading = group.querySelector("h4");
+      const list = group.querySelector("ul");
+      if (!heading || !list) return;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "guide-nav-toggle";
+      btn.textContent = heading.textContent;
+      const apply = (collapsed) => {
+        group.classList.toggle("is-collapsed", collapsed);
+        btn.setAttribute("aria-expanded", String(!collapsed));
+      };
+      apply(store("lab-articles"));
+      btn.addEventListener("click", () => {
+        const collapsed = !group.classList.contains("is-collapsed");
+        apply(collapsed);
+        store("lab-articles", collapsed);
+      });
+      heading.textContent = "";
+      heading.appendChild(btn);
+    });
   }
 
   document.querySelectorAll(".lang-switch a").forEach((a) => {

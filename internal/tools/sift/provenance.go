@@ -13,6 +13,7 @@ var targetFacingTools = map[string]bool{
 	"nuclei_scan": true, "nmap_scan": true, "sqli_check": true, "ffuf_fuzz": true, "web_crawl": true, "mitm_proxy": true,
 	"net_probe": true, "prowler_scan": true, "nornir_get": true, "nornir_change": true,
 	"suzieq_query": true, "batfish_query": true, "sift_tool": true, "interactive_session": true,
+	"blackbox_web": true,
 }
 
 // IsTargetFacingTool reports whether a sift tool talks to a live target.

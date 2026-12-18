@@ -6,5 +6,6 @@
   "builtin:sec-active": "774c24c9ac3344546f41a9f162b70ad15163e21ae1ba5306939e09622ac42b0d",
   "builtin:net-change": "f8baf025434c1d77140c33b0416f40832131163372502e7e27bb59959d10905d",
   "builtin:operator": "f3bb3a1d48ce8a40155c2f2c6a1c989eb5d7c43330f779474b4d5470ec35d9ac",
-  "builtin:web-pentest": "271d20d3a8e2dbec3deaaff3ee50f547c5cf2e4a3b51390f7803ef55fd00621f"
+  "builtin:web-pentest": "271d20d3a8e2dbec3deaaff3ee50f547c5cf2e4a3b51390f7803ef55fd00621f",
+  "builtin:black-box": "f6cc9b58ae42b394ffcc335fab9995492ad73d7b263b275b8f17a6f408e23a7c"
 }

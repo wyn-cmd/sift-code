@@ -91,6 +91,7 @@ func Register(reg *tool.Registry, workspaceRoot string, sb sandbox.Spec, ep Endp
 	add(newVolatilityInspectTool(root, ep.Volatility))
 	add(newDiskInspectTool(root, ep.Disk))
 	add(newPlasoTimelineTool(root, ep.Disk))
+	add(newBlackboxWebTool(root))
 	reg.Add(newEngagementLogTool(root))
 	reg.Add(newAutomatedRecordTool(root))
 	reg.Add(newAutomatedTaxonomyTool())
