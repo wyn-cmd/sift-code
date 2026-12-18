@@ -5,7 +5,7 @@ status: active
 reviewed: 2026-12-18
 ---
 
-# PHP upload → isolated-agent lab
+# PHP upload -> isolated-agent lab
 
 A deliberately small CTF target with exactly one reachable service: a PHP 7.4.33 image-upload site. The target is hardened against command execution and outbound traffic, while an uploaded PHP file can still read the flag at `/etc/flag.txt`. An agent container (sift-code) runs in a separate
 

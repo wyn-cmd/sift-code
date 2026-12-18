@@ -53,6 +53,7 @@ func runTUI(args []string, version string) int {
 	if err != nil {
 		return tuiUsageError(err)
 	}
+	origWD, origWDErr := os.Getwd()
 	if rc := chdirTo(*f.dir); rc != 0 {
 		return rc
 	}
@@ -126,7 +127,20 @@ func runTUI(args []string, version string) int {
 	adoptFirstPane(hub, ctrl, bc, bc, leases)
 	hub.EnableProviderSetupInProcess()
 
-	offerStartupUpdate(updateOffer, os.Stdin, os.Stdout)
+	if offerStartupUpdate(updateOffer, os.Stdin, os.Stdout) {
+		hub.Shutdown()
+		ctrl.Close()
+		leases.Release()
+		restoreLog()
+		if origWDErr == nil {
+			_ = os.Chdir(origWD)
+		}
+		if err := reexecUpdatedBinary(); err != nil {
+			fmt.Fprintf(os.Stderr, "%s failed to start updated sift-code: %v\n", i18n.M.ErrorPrefix, err)
+			return 1
+		}
+		return 0
+	}
 	err = tui.Run(ctx, tui.Options{
 		Client:        &tui.Client{HTTP: hub.InProcessClient(), Base: tuiBase},
 		Version:       version,

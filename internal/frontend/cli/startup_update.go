@@ -188,7 +188,7 @@ func (o *startupUpdateOffer) prompt(in io.Reader, out io.Writer, install func(*h
 	if install(o.client, o.release, o.current, o.latest) != 0 {
 		return startupUpdateFailed
 	}
-	fmt.Fprintln(out, "The new version is active the next time you start sift-code.")
+	fmt.Fprintln(out, "Restarting sift-code with the new version...")
 	return startupUpdateInstalled
 }
 
@@ -223,9 +223,34 @@ func startStartupUpdateCheck(version string) <-chan *startupUpdateOffer {
 }
 
 // offerStartupUpdate waits for the background check, then prompts if it found a
-// release. It never waits past the check's own time budget.
-func offerStartupUpdate(ch <-chan *startupUpdateOffer, in io.Reader, out io.Writer) {
+// release. It never waits past the check's own time budget, and returns true
+// when a new version was installed so the caller can restart into it.
+func offerStartupUpdate(ch <-chan *startupUpdateOffer, in io.Reader, out io.Writer) bool {
 	if offer := <-ch; offer != nil {
-		offer.prompt(in, out, applyCLIRelease)
+		return offer.prompt(in, out, applyCLIRelease) == startupUpdateInstalled
 	}
+	return false
+}
+
+var reexecUpdatedBinary = defaultReexecUpdatedBinary
+
+func reexecBinaryPath() (string, error) {
+	exe, err := upgradeExecutable()
+	if err != nil {
+		return "", fmt.Errorf("locate executable: %w", err)
+	}
+	exe = strings.TrimSuffix(exe, " (deleted)")
+	resolved, err := resolveSymlinks(exe)
+	if err != nil {
+		return exe, nil
+	}
+	return resolved, nil
+}
+
+func defaultReexecUpdatedBinary() error {
+	exe, err := reexecBinaryPath()
+	if err != nil {
+		return err
+	}
+	return execUpdatedProcess(exe, os.Args, os.Environ())
 }
