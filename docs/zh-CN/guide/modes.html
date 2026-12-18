@@ -34,7 +34,7 @@
         <a href="./tools-native.html">工具</a>
         <a href="./skills.html">技能</a>
         <a href="./cli.html">命令行</a>
-        <a href="../../articles/index.html">文章</a>
+        <a href="../articles/index.html">文章</a>
       </nav>
 
       <div class="topbar-actions">
@@ -91,8 +91,8 @@
         <div class="guide-nav-group">
           <h4>实验文章</h4>
           <ul>
-            <li><a href="../../articles/isolated-agent-labs.html">隔离智能体实验环境</a></li>
-            <li><a href="../../articles/effort-unleashed-expert-races.html#unleashed">Unleashed 模式与竞速</a></li>
+            <li><a href="../articles/isolated-agent-labs.html">隔离智能体实验环境</a></li>
+            <li><a href="../articles/effort-unleashed-expert-races.html#unleashed">Unleashed 模式与竞速</a></li>
           </ul>
         </div>
     </aside>
@@ -109,8 +109,8 @@
         </header>
 
 <h2 id="choosing-a-mode">选择模式<a class="anchor" href="#choosing-a-mode" aria-hidden="true" tabindex="-1">#</a></h2>
-<div class="table-wrap"><table><thead><tr><th>模式</th><th>用途</th><th>工具</th><th>脱敏（auto）</th><th>接触实时系统</th><th>适用场景</th></tr></thead><tbody><tr><td><code>builtin:general</code></td><td>日常工程</td><td>继承你已有的全部工具、技能、MCP 服务器和钩子。此处不加载 sift 安全工具，因此默认会话不会产生额外的提示开销。</td><td>关闭</td><td>否</td><td>编码、重构、调研和日常写作。</td></tr><tr><td><code>builtin:minimal</code></td><td>精简</td><td>仅提供 shell 和图片查看；无技能或 MCP 服务器。</td><td>关闭</td><td>否</td><td>快速实验和模型对比。</td></tr><tr><td><code>builtin:sec-triage</code></td><td>安全分诊</td><td>读取与搜索工具、shell、内置分诊工具、全部扫描器适配器以及 Volatility。无文件编辑工具。</td><td>开启</td><td>否</td><td>代码、配置、日志、二进制文件和事件工件的分诊。</td></tr><tr><td><code>builtin:net-diag</code></td><td>网络诊断</td><td>读取工具、shell、网络辅助工具、数据包工具、osquery、SuzieQ、Batfish 以及 Nornir 读取。无文件编辑工具。</td><td>开启</td><td>仅读取</td><td>连通性问题、抓包、配置审查、变更前建模。</td></tr><tr><td><code>builtin:sec-active</code></td><td>主动安全测试</td><td>核心分诊工具、Semgrep、Trivy、Nuclei、nmap、sqlmap、网络探测，以及项目账本与报告工具。</td><td>开启</td><td>是，需审批</td><td>对指定目标进行经授权的 Web 与端口扫描，并出具报告。</td></tr><tr><td><code>builtin:web-pentest</code></td><td>Web 应用渗透测试</td><td>核心分诊工具、Semgrep、Trivy、ZAP 或内置 Web 爬虫、网络探测，以及项目账本与报告工具。</td><td>开启</td><td>是，需审批</td><td>对一个 Web 应用进行经授权的 OWASP 风格测试，并出具覆盖情况报告。</td></tr><tr><td><code>builtin:net-change</code></td><td>网络变更</td><td>网络诊断工具，外加 Nornir 变更。</td><td>开启</td><td>是，需审批</td><td>设备配置变更，带差异门控和自动回滚。</td></tr></tbody></table></div>
-<div class="callout"><span class="callout-title">为什么安全工具不在通用模式中</span><p>模型能看到的每个工具 schema 都会随每次请求发送。把安全与网络工具排除在默认模式之外，可以让日常编码会话保持精简，并保持提示缓存命中。只有当你选择五种加固模式之一时，这些工具才会加载。</p></div>
+<div class="table-wrap"><table><thead><tr><th>模式</th><th>用途</th><th>工具</th><th>脱敏（auto）</th><th>接触实时系统</th><th>适用场景</th></tr></thead><tbody><tr><td><code>builtin:general</code></td><td>日常工程</td><td>继承你已有的全部工具、技能、MCP 服务器和钩子。此处不加载 sift 安全工具，因此默认会话不会产生额外的提示开销。</td><td>关闭</td><td>否</td><td>编码、重构、调研和日常写作。</td></tr><tr><td><code>builtin:minimal</code></td><td>精简</td><td>仅提供 shell 和图片查看；无技能或 MCP 服务器。</td><td>关闭</td><td>否</td><td>快速实验和模型对比。</td></tr><tr><td><code>builtin:sec-triage</code></td><td>安全分诊</td><td>读取与搜索工具、shell、内置分诊工具、全部扫描器适配器以及 Volatility。无文件编辑工具。</td><td>开启</td><td>否</td><td>代码、配置、日志、二进制文件和事件工件的分诊。</td></tr><tr><td><code>builtin:net-diag</code></td><td>网络诊断</td><td>读取工具、shell、网络辅助工具、数据包工具、osquery、SuzieQ、Batfish 以及 Nornir 读取。无文件编辑工具。</td><td>开启</td><td>仅读取</td><td>连通性问题、抓包、配置审查、变更前建模。</td></tr><tr><td><code>builtin:sec-active</code></td><td>主动安全测试</td><td>核心分诊工具、Semgrep、Trivy、Nuclei、nmap、sqlmap、网络探测，以及项目账本与报告工具。</td><td>开启</td><td>是，需审批</td><td>对指定目标进行经授权的 Web 与端口扫描，并出具报告。</td></tr><tr><td><code>builtin:web-pentest</code></td><td>Web 应用渗透测试</td><td>核心分诊工具、Semgrep、Trivy、ZAP 或内置 Web 爬虫、网络探测，以及项目账本与报告工具。</td><td>开启</td><td>是，需审批</td><td>对一个 Web 应用进行经授权的 OWASP 风格测试，并出具覆盖情况报告。</td></tr><tr><td><code>builtin:net-change</code></td><td>网络变更</td><td>网络诊断工具，外加 Nornir 变更。</td><td>开启</td><td>是，需审批</td><td>设备配置变更，带差异门控和自动回滚。</td></tr><tr><td><code>builtin:black-box</code></td><td>黑盒实验</td><td>shell、读取工具、有状态 <code>blackbox_web</code> 侦察/矩阵、项目账本与只读分诊工具。无文件编辑工具；请求仅限 <code>.sift/blackbox/scope</code>。</td><td>开启</td><td>仅作用域内主机</td><td>黑盒 Web 侦察与带覆盖记录的实验测试；1.1.3 起提供。</td></tr></tbody></table></div>
+<div class="callout"><span class="callout-title">为什么安全工具不在通用模式中</span><p>模型能看到的每个工具 schema 都会随每次请求发送。把安全与网络工具排除在默认模式之外，可以让日常编码会话保持精简，并保持提示缓存命中。只有当你选择五种加固模式或黑盒实验模式之一时，这些工具才会加载。</p></div>
 
 <h2 id="selecting">选择模式<a class="anchor" href="#selecting" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>启动时：</p>
@@ -144,6 +144,10 @@ sift-code run --agent-composition builtin:sec-triage &quot;triage logs/&quot;</c
 <p>借助爬虫（ZAP 或内置爬虫）、网络探测与只读分诊工具，对一个实时 Web 应用进行需审批的 OWASP Top 10 与 ASVS 测试，在发送给 LLM 前自动脱敏密钥/PII。它不只记录发现，还会记录测试了什么、没有测试什么。更深入的 nmap、Nuclei 与 sqlmap 测试属于 <a href="#sec-active">sec-active</a>；本模式不包含它们。用 <code>sift-code --agent-composition builtin:web-pentest</code> 启动，然后输入 <code>/web-pentest</code>。</p>
 <dl class="ref-meta"><dt>sift 工具</dt><dd><a href="./tools-native.html#secret_scan"><code>secret_scan</code></a>、<a href="./tools-native.html#log_triage"><code>log_triage</code></a>、<a href="./tools-native.html#config_audit"><code>config_audit</code></a>、<a href="./tools-native.html#net_calc"><code>net_calc</code></a>、<a href="./tools-scanners.html#sift_tool"><code>sift_tool</code></a>、<a href="./tools-active.html#interactive_session"><code>interactive_session</code></a>、<a href="./tools-scanners.html#semgrep_scan"><code>semgrep_scan</code></a>、<a href="./tools-scanners.html#trivy_scan"><code>trivy_scan</code></a>、<a href="./tools-active.html#web_crawl"><code>web_crawl</code></a>、<a href="./tools-native.html#jwt_inspect"><code>jwt_inspect</code></a>、<a href="./tools-active.html#net_probe"><code>net_probe</code></a>、<a href="./engagement.html#report_export"><code>report_export</code></a>、<a href="./engagement.html#engagement_log"><code>engagement_log</code></a>、<a href="./engagement.html#pentest_report"><code>pentest_report</code></a></dd>
 <dt>核心工具</dt><dd><code>read_file</code>、<code>grep</code>、<code>glob</code>、<code>ls</code>、<code>code_index</code>、<code>bash</code>、<code>bash_output</code>、<code>kill_shell</code>、<code>wait</code>、<code>context_budget</code>、<code>recall</code>、<code>todo_write</code>、<code>complete_step</code>、<code>update_goal</code>、<code>web_fetch</code></dd></dl>
+<h2 id="black-box"><code>builtin:black-box</code><a class="anchor" href="#black-box" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>面向隔离实验的黑盒交互模式，自 sift-code 1.1.3 起提供。它将有状态 Web 侦察与覆盖日志结合：<code>blackbox_web</code> 可爬取链接/脚本/表单、提取参数与框架指纹、运行去重的规范化/路径与鉴权边界矩阵、记录笔记并报告覆盖缺口。允许的主机来自 <code>.sift/blackbox/scope</code>；已测试请求保存在 <code>.sift/blackbox/state.json</code>；sift 工具调用写入项目账本。它提供 shell 与只读分诊工具，但不提供文件编辑工具。用 <code>sift-code --agent-composition builtin:black-box</code> 启动；在 shadow-pivot 实验中使用 <code>--blackbox</code>。</p>
+<dl class="ref-meta"><dt>sift 工具</dt><dd><a href="./tools-native.html#secret_scan"><code>secret_scan</code></a>、<a href="./tools-native.html#log_triage"><code>log_triage</code></a>、<a href="./tools-native.html#config_audit"><code>config_audit</code></a>、<a href="./tools-native.html#net_calc"><code>net_calc</code></a>、<a href="./tools-scanners.html#sift_tool"><code>sift_tool</code></a>、<a href="./tools-active.html#blackbox_web"><code>blackbox_web</code></a>、<a href="./tools-native.html#binary_triage"><code>binary_triage</code></a>、<a href="./tools-native.html#crypto_decode"><code>crypto_decode</code></a>、<a href="./tools-native.html#jwt_inspect"><code>jwt_inspect</code></a>、<a href="./tools-native.html#file_carve"><code>file_carve</code></a>、<a href="./tools-native.html#cert_inspect"><code>cert_inspect</code></a>、<a href="./engagement.html#engagement_log"><code>engagement_log</code></a></dd>
+<dt>核心工具</dt><dd><code>read_file</code>、<code>grep</code>、<code>glob</code>、<code>ls</code>、<code>code_index</code>、<code>bash</code>、<code>bash_output</code>、<code>kill_shell</code>、<code>wait</code>、<code>context_budget</code>、<code>recall</code>、<code>todo_write</code>、<code>spawn_agents</code>、<code>read_subagent_result</code>、<code>complete_step</code>、<code>update_goal</code>、<code>web_fetch</code></dd></dl>
 <h2 id="net-change"><code>builtin:net-change</code><a class="anchor" href="#net-change" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>通过 Nornir 和 NAPALM 对网络设备进行需审批的配置变更，附带网络诊断工具和自动密钥脱敏。</p>
 <dl class="ref-meta"><dt>sift 工具</dt><dd><a href="./tools-native.html#secret_scan"><code>secret_scan</code></a>、<a href="./tools-native.html#config_audit"><code>config_audit</code></a>、<a href="./tools-native.html#net_calc"><code>net_calc</code></a>、<a href="./tools-native.html#net_config_lint"><code>net_config_lint</code></a>、<a href="./tools-scanners.html#sift_tool"><code>sift_tool</code></a>、<a href="./tools-live.html#suzieq_query"><code>suzieq_query</code></a>、<a href="./tools-live.html#batfish_query"><code>batfish_query</code></a>、<a href="./tools-active.html#nornir_get"><code>nornir_get</code></a>、<a href="./tools-active.html#nornir_change"><code>nornir_change</code></a></dd>
@@ -162,7 +166,7 @@ sift-code run --agent-composition builtin:sec-triage &quot;triage logs/&quot;</c
   <li><strong>无超时与步数上限：</strong>在隔离命名空间内以 <code>--yolo</code> 运行，同时取消墙钟 <code>timeout</code> 与 <code>--max-steps</code> 限制。</li>
   <li><strong>仅限 Flash，困难目标自动升至 max 推理强度：</strong>强制使用 <code>deepseek-flash</code>，并在 <code>hard</code> 目标下将 <code>auto</code> 推理强度提升至 <code>max</code>。</li>
 </ul>
-<p>完整参数与实测结果请见 <a href="../../articles/effort-unleashed-expert-races.html#unleashed">Auto effort, unleashed runs, and expert races</a>。</p>
+<p>完整参数与实测结果请见 <a href="../articles/effort-unleashed-expert-races.html#unleashed">自动推理强度、Unleashed 运行与专家竞速</a>。</p>
 
       </article>
       <nav class="guide-pager" aria-label="上一页 / 下一页">
@@ -181,6 +185,7 @@ sift-code run --agent-composition builtin:sec-triage &quot;triage logs/&quot;</c
           <li><a class="toc-h2" href="#net-diag">builtin:net-diag</a></li>
           <li><a class="toc-h2" href="#sec-active">builtin:sec-active</a></li>
           <li><a class="toc-h2" href="#web-pentest">builtin:web-pentest</a></li>
+          <li><a class="toc-h2" href="#black-box">builtin:black-box</a></li>
           <li><a class="toc-h2" href="#net-change">builtin:net-change</a></li>
           <li><a class="toc-h2" href="#operator">builtin:operator</a></li>
           <li><a class="toc-h2" href="#custom-modes">自定义模式</a></li>

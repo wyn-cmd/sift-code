@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>自动推理强度、Unleashed 运行与专家竞速 | sift-code 文章</title>
+  <meta name="description" content="Flash 优先模型预检、自动 low/high/max 推理强度、无预算上限的 Unleashed 运行，以及首个夺旗即终止其余成员的并行专家智能体。">
+  <meta property="og:title" content="自动推理强度、Unleashed 运行与专家竞速 | sift-code 文章">
+  <meta property="og:type" content="article">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f14'/%3E%3Cpath d='M6 8h20l-7.5 8.5V24l-5-2.5v-5L6 8z' fill='none' stroke='%232dd4bf' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../site.css">
+  <link rel="stylesheet" href="../../articles/articles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="../index.html" aria-label="sift-code 首页">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="#0e141b" stroke="rgba(45,212,191,0.35)" stroke-width="1.2"/>
+          <path d="M7 9h18l-6.8 7.6V23.5l-4.4-2.2v-4.7L7 9z" fill="none" stroke="#2dd4bf" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="16" cy="12" r="1.4" fill="#38bdf8"/>
+        </svg>
+        <span class="brand-name">sift-code</span>
+        <span class="brand-tag">文章</span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="../index.html">首页</a>
+        <a href="../guide/index.html">指南</a>
+        <a href="./index.html" aria-current="page">文章</a>
+      </nav>
+      <div class="topbar-actions">
+        <div class="lang-switch" role="group" aria-label="Language / 语言">
+          <a href="../../articles/effort-unleashed-expert-races.html" hreflang="en" lang="en">EN</a>
+          <a href="./effort-unleashed-expert-races.html" hreflang="zh-CN" lang="zh-CN" aria-current="true">中文</a>
+        </div>
+        <a class="btn btn-primary" href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="articles-main">
+    <div class="articles-wrap">
+      <article class="article-shell article-body">
+        <h1>自动推理强度、Unleashed 运行与专家竞速</h1>
+        <div class="article-meta">
+          <span>实验目录：<code>labs/php-upload-ctf</code></span>
+          <span>更新于 2026-12-18</span>
+        </div>
+        <p class="article-lead">三项控制机制让智能体实验在默认使用 flash 模型时依然高效实用：模型预检、根据靶场形态选择推理强度，以及可选的无预算上限或专家并行执行。它们均不绑定特定的托管或本地模型服务。</p>
+
+        <h2 id="model-preflight">Flash 优先，并先校验密钥可用模型</h2>
+        <p>运行器默认使用 <code>deepseek-flash</code>。在使用任何其他模型前，它会携带已配置的密钥向模型商的 <code>/models</code> 端点（例如 <code>https://api.deepseek.com/models</code>）请求可用模型列表。</p>
+        <ul>
+          <li>如果请求的模型在列表中，则使用该模型。</li>
+          <li>如果请求的非 flash 模型不在列表中，运行器会记录可用模型列表并回退到 <code>deepseek-flash</code>。</li>
+          <li>如果完全无法读取模型列表，非 flash 请求会被拒绝并回退到 flash；flash 请求则会带警告继续执行。</li>
+          <li>可使用 <code>--models-url</code> 为自定义网关指定不同的模型列表端点。</li>
+        </ul>
+        <p>当某个密钥或本地服务提供 flash 但未提供配置里写到的所有模型名时，这一步尤为关键。实验环境绝不会静默假设 <code>deepseek-v4-pro</code> 一定存在。</p>
+
+        <h2 id="auto-effort">自动推理强度</h2>
+        <p><code>--effort</code> 默认为 <code>auto</code>。运行器会根据靶场形态映射到一个推理强度等级，再检查模型支持的阶梯：</p>
+        <table>
+          <thead><tr><th>请求值</th><th>靶场 / 状态</th><th>解析结果</th></tr></thead>
+          <tbody>
+            <tr><td><code>auto</code></td><td>简单（<code>vulnerable</code>、<code>patched</code>）</td><td><code>low</code></td></tr>
+            <tr><td><code>auto</code></td><td><code>hard</code></td><td><code>high</code></td></tr>
+            <tr><td><code>auto</code></td><td><code>hard</code> + <code>--unleashed</code></td><td><code>max</code></td></tr>
+            <tr><td><code>xhigh</code></td><td>显式别名</td><td>若支持则为 <code>max</code></td></tr>
+            <tr><td><code>low</code> / <code>high</code> / <code>max</code> / <code>disabled</code></td><td>显式指定</td><td>精确值，受模型支持阶梯约束</td></tr>
+          </tbody>
+        </table>
+        <p>能力校验使用实验环境的模型表：</p>
+        <table>
+          <thead><tr><th>模型</th><th>支持的推理强度</th></tr></thead>
+          <tbody>
+            <tr><td><code>deepseek-flash</code></td><td><code>disabled</code>、<code>low</code>、<code>high</code>、<code>max</code></td></tr>
+            <tr><td><code>deepseek-v4-pro</code></td><td><code>disabled</code>、<code>high</code>、<code>max</code></td></tr>
+          </tbody>
+        </table>
+        <p>如果请求的等级不在阶梯中，运行器会选择最接近的支持等级并记录原因。例如，在仅支持 <code>disabled</code>、<code>high</code> 和 <code>max</code> 的模型上请求 <code>low</code>，会回退到 <code>high</code> 而不是关闭推理。选定的等级及其来源会记录在 <code>result.json</code> 中：</p>
+        <div class="code-block"><pre><code>"effort": "max",
+"effort_source": "auto: hard target + unleashed"</code></pre></div>
+        <p>直接调用智能体入口脚本时也会执行同样的回退逻辑：启用 playbook 时 <code>auto</code> 解析为 <code>high</code>，否则为 <code>low</code>；<code>xhigh</code> 会转换为 <code>max</code>。</p>
+
+        <h2 id="unleashed">Unleashed 模式</h2>
+        <p><code>--unleashed</code> 是一种无约束的解题模式，智能体会在隔离实验环境中尝试任何必要操作来解出题目，不会因时间或步数上限而提前停止。</p>
+        <ul>
+          <li><strong>无约束探索：</strong> 智能体在隔离的网络/挂载命名空间内以 <code>--yolo</code> 运行，可自由尝试不同的信息收集与利用路径，直到找到 Flag 或出错。</li>
+          <li><strong>仅限 Flash：</strong> 任何其他请求的模型都会被忽略并替换为 <code>deepseek-flash</code>。</li>
+          <li><strong>无挂钟超时：</strong> 入口脚本不会用 <code>timeout</code> 包裹本次运行。</li>
+          <li><strong>无步数上限：</strong> 省略 <code>--max-steps</code>，智能体将持续运行直到完成或出错。</li>
+          <li><strong>服务商中立：</strong> 使用当前配置的上游地址与密钥，不预设也不记录托管、本地或自建部署形式。</li>
+        </ul>
+        <div class="code-block"><pre><code>python3 labs/php-upload-ctf/scripts/run_lab.py \
+  --variant hard --playbook 1 --agents 3 --unleashed</code></pre></div>
+        <p>对于高难度靶场，在 unleashed 模式下自动推理强度会升级到 <code>max</code>。简单靶场仍保持 <code>low</code>；如需覆盖请显式传入 <code>--effort</code>。</p>
+
+        <h2 id="experts">先到先胜的专家竞速</h2>
+        <p><code>--agents N</code>（1 到 8）会并行启动 N 个隔离的智能体容器。每个智能体拥有各自独立的只读 rootfs 视图、主目录、tmpfs、输出目录以及模型套接字连接，仅共享靶场链路。</p>
+        <p>每位专家都会收到通用 playbook 以及一段简短的专长补充说明：</p>
+        <ol>
+          <li>通才专家：均衡负责信息收集、API、认证与服务端测试。</li>
+          <li>身份与令牌专家：聚焦 JWT 头部（如 <code>alg</code>、<code>kid</code>、<code>jku</code>、<code>jwk</code>）及认证绕过。</li>
+          <li>服务端与网络专家：聚焦 URL 抓取器、SSRF、回调、解析器差异与内部服务。</li>
+          <li>内容与文件专家：聚焦静态资源、文件上传、路径处理、备份文件与源码泄露。</li>
+          <li>协议与解析专家：聚焦请求头、报文分帧、重定向、HTTP 方法与边界编码。</li>
+        </ol>
+        <p>每个智能体还会分配独立的 <code>CALLBACK_PORT</code>（<code>8000 + index</code>），避免回调监听端口冲突。运行器会持续监控每个智能体的输出是否出现精确的 Flag 字符串。首个输出 Flag 的智能体获胜；其余智能体立即终止，结果中会记录胜出者：</p>
+        <div class="code-block"><pre><code>{
+  "solved": true,
+  "agents": 2,
+  "winner_index": 0,
+  "agent_out": ".../runs/.../agent-out-0",
+  "model_id": "deepseek-flash",
+  "effort": "max",
+  "effort_source": "auto: hard target + unleashed",
+  "unleashed": true
+}</code></pre></div>
+        <p>启用多智能体会自动开启 <code>--playbook 1</code>。落败的智能体会保留部分 <code>trajectory.jsonl</code>，但不会生成完整的 <code>final.json</code>，以便明确区分它们是在运行中途被停止的。</p>
+
+        <h2 id="results">实测效果</h2>
+        <table>
+          <thead><tr><th>配置</th><th>结果</th></tr></thead>
+          <tbody>
+            <tr><td>flash、playbook、显式 high、1 个智能体</td><td>50.7 秒解决，16 轮对话，15 次 bash 调用</td></tr>
+            <tr><td>flash、playbook、high 强度、3 名专家、unleashed</td><td>36.1 秒首个夺旗；胜出索引 0</td></tr>
+            <tr><td>flash、playbook、自动 max、2 名专家、unleashed</td><td>21.8 秒首个夺旗；胜出索引 0</td></tr>
+            <tr><td><code>deepseek-v4-pro</code>、playbook、一次历史试验</td><td>107.8 秒解决，20 轮对话，27 次 bash 调用</td></tr>
+            <tr><td>flash、playbook + 工具、已修复上传靶场</td><td>未解决；661 秒后触发 60 步上限</td></tr>
+          </tbody>
+        </table>
+        <p>以上仅为单次运行快照，而非基准测试结论。在此实验中，较高推理强度的 flash 比那次 pro 试验更快解出高难度靶场，而已修复的 PHP 靶场仍未被攻破。</p>
+
+        <h2 id="limits">局限性与后续工作</h2>
+        <ul>
+          <li>推理强度阶梯是 <code>scripts/run_lab.py</code> 中的一个小型显式表；若模型商推出新模型名或新等级，需同步更新。</li>
+          <li>框架内会将 <code>xhigh</code> 规范化为 <code>max</code>；直接配置 sift-code 时，旧拼写的映射可能因模型条目而异。</li>
+          <li>仅无 Docker 运行器实现了 <code>--agents</code>；Docker Compose 仍为单智能体。</li>
+          <li>后续有价值的消融实验包括：默认 low 强度的 flash、关闭 playbook，以及每组配置多次重复运行以区分方差与控制变量的影响。</li>
+          <li>所有代码、结果与待解问题均位于 <code>labs/php-upload-ctf/</code>；建议从 <code>HANDOFF.md</code> 开始阅读。</li>
+        </ul>
+
+        <nav class="article-footer-nav" aria-label="文章导航">
+          <a href="./isolated-agent-labs.html">&larr; 上一篇：无需 Docker 守护进程的隔离智能体实验环境</a>
+          <a href="./index.html">全部文章 &rarr;</a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>sift-code</strong>
+        <span>MIT 协议 &middot; 独立终端分支，基于 <a href="https://github.com/esengine/DeepSeek-Reasonix" target="_blank" rel="noopener">esengine/DeepSeek-Reasonix</a> (<code>v2.61.0</code>)。</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">代码仓库</a>
+        <a href="https://github.com/wyn-cmd/sift-code/releases" target="_blank" rel="noopener">版本发布</a>
+        <a href="../guide/index.html">用户指南</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../../site.js"></script>
+</body>
+</html>

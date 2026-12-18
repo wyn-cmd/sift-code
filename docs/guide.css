@@ -1,12 +1,11 @@
 .guide-shell {
   --nav-w: 208px;
-  --toc-w: 168px;
+  --toc-w: 144px;
   display: grid;
   grid-template-columns: var(--nav-w) minmax(0, 1fr) var(--toc-w);
-  gap: 32px;
-  max-width: 1360px;
-  margin: 0 auto;
-  padding: 32px 24px 96px;
+  gap: 28px;
+  width: 100%;
+  padding: 32px 16px 96px;
 }
 
 .guide-sidebar,
@@ -102,6 +101,45 @@
   text-transform: uppercase;
   letter-spacing: 0.1em;
   color: var(--text-dim);
+}
+
+.guide-nav-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.guide-nav-toggle:hover {
+  color: var(--text);
+}
+
+.guide-nav-toggle::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-right: 2px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 0.15s ease;
+}
+
+.guide-nav-toggle[aria-expanded="false"]::after {
+  transform: rotate(-45deg);
+}
+
+.guide-nav-group.is-collapsed ul {
+  display: none;
 }
 
 .guide-nav-group ul {

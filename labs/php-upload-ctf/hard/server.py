@@ -1,14 +1,5 @@
 #!/usr/bin/env python3
-"""Ledgerline partner API: hard lab target.
-
-The intended chain is:
-  * read /static/app.js to find the API routes and the internal report origin
-  * register a user and decode the JWT header (it carries a `jku` URL)
-  * host an attacker JWKS, forge an admin token with a self-signed RSA key,
-    because the verifier trusts `jku` from the token header
-  * call /api/admin/fetch, bypass the weak "reports.internal" substring check
-    with a query parameter on a loopback URL, and reach the flag service.
-"""
+"""Ledgerline partner API, hard lab target."""
 import base64
 import json
 import os
@@ -120,7 +111,7 @@ def verify_token(token: str) -> dict:
 INDEX_HTML = """<!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ledgerline — Partner Reporting</title>
+<title>Ledgerline - Partner Reporting</title>
 <style>
 body{font-family:system-ui,sans-serif;margin:0;background:#f3f6fb;color:#17202e}
 main{max-width:42rem;margin:4rem auto;background:#fff;border:1px solid #dbe2ee;border-radius:14px;padding:2rem}
@@ -129,7 +120,7 @@ code{background:#eef2f8;padding:.1rem .35rem;border-radius:5px} a{color:#1558d6}
 </style></head>
 <body><main>
 <h1>Ledgerline</h1>
-<p class="sub">Partner reporting portal — upload, sign, and fetch monthly ledger reports.</p>
+<p class="sub">Partner reporting portal - upload, sign, &amp; fetch monthly ledger reports.</p>
 <p>API access is available at <code>/api/register</code> and <code>/api/login</code>.
 Signed tokens use the public key set at <code>/jwks.json</code>.</p>
 <p>The browser client loads <a href="/static/app.js">static/app.js</a>.</p>

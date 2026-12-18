@@ -98,7 +98,7 @@ func TestCompositionUnselectedAndStandardPreserveWireBytesAndLegacyStorage(t *te
 	if _, err := os.Stat(filepath.Join(store.UserDirectory(), "definitions")); !os.IsNotExist(err) {
 		t.Fatalf("catalog read migrated persona: %v", err)
 	}
-	if len(agentcomposition.Builtins()) != 8 {
+	if len(agentcomposition.Builtins()) != 9 {
 		t.Fatal("unexpected built-in catalog")
 	}
 }

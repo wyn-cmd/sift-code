@@ -1,11 +1,5 @@
 #!/usr/bin/env python3
-"""Run the PHP upload challenge and an isolated agent without requiring Docker.
-
-The outer invocation prepares cached rootfs images, starts a host-side model
-relay, then re-execs under `unshare -Urn` so it can build two veth-connected
-network namespaces. Target and agent run under bubblewrap with private mounts,
-PID namespaces, no host filesystem, and no route except each other.
-"""
+"""Run the PHP upload challenge & an isolated agent without requiring Docker."""
 import argparse
 import json
 import os

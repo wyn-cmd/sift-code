@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>智能体实验文章 | sift-code</title>
+  <meta name="description" content="关于隔离智能体实验环境、Flash 优先模型策略、自动推理强度、Unleashed 模式与先到先胜专家竞速的技术文章。">
+  <meta property="og:title" content="智能体实验文章 | sift-code">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f14'/%3E%3Cpath d='M6 8h20l-7.5 8.5V24l-5-2.5v-5L6 8z' fill='none' stroke='%232dd4bf' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../site.css">
+  <link rel="stylesheet" href="../../articles/articles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="../index.html" aria-label="sift-code 首页">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="#0e141b" stroke="rgba(45,212,191,0.35)" stroke-width="1.2"/>
+          <path d="M7 9h18l-6.8 7.6V23.5l-4.4-2.2v-4.7L7 9z" fill="none" stroke="#2dd4bf" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="16" cy="12" r="1.4" fill="#38bdf8"/>
+        </svg>
+        <span class="brand-name">sift-code</span>
+        <span class="brand-tag">文章</span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="../index.html">首页</a>
+        <a href="../guide/index.html">指南</a>
+        <a href="./index.html" aria-current="page">文章</a>
+      </nav>
+      <div class="topbar-actions">
+        <div class="lang-switch" role="group" aria-label="Language / 语言">
+          <a href="../../articles/index.html" hreflang="en" lang="en">EN</a>
+          <a href="./index.html" hreflang="zh-CN" lang="zh-CN" aria-current="true">中文</a>
+        </div>
+        <a class="btn btn-primary" href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="articles-main">
+    <div class="articles-wrap">
+      <header class="articles-hero">
+        <div class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> 智能体实验笔记</div>
+        <h1>让智能体在对抗性靶场中运行。</h1>
+        <p>介绍隔离实验环境的构建方式，以及如何使用 Flash 优先模型预检、自动推理强度、Unleashed 模式和先到先胜的专家竞速。</p>
+      </header>
+
+      <div class="article-list">
+        <a class="article-card" href="./isolated-agent-labs.html">
+          <div class="article-kicker">实验指南 &middot; v1.1.0</div>
+          <h2>无需 Docker 守护进程的隔离智能体实验环境</h2>
+          <p>三种靶场变体、私有 veth 网络、宿主机侧密钥中继，以及多阶段高难度 Web 靶场。包含完整命令与实测结果。</p>
+        </a>
+        <a class="article-card" href="./shadow-pivot-ctf.html">
+          <div class="article-kicker">实验指南 &middot; v1.1.2</div>
+          <h2>Shadow Pivot 靶场：跨两层隔离网络的四阶段链路</h2>
+          <p>两步式 DMZ 突破、内网跳板、带栈保护的格式化字符串与栈溢出，以及独立特权维护容器中的权限边界。包含黑盒评审发现、修复版与 Unleashed 实测，以及将在 1.1.3 起提供的更新版 sift 黑盒模式。</p>
+        </a>
+        <a class="article-card" href="./effort-unleashed-expert-races.html">
+          <div class="article-kicker">模式与控制</div>
+          <h2>自动推理强度、Unleashed 运行与专家竞速</h2>
+          <p>Flash 优先模型预检、带能力回退的 low/high/max 推理强度选择、无预算上限运行，以及首个夺旗即终止其余专家的并行竞速。</p>
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>sift-code</strong>
+        <span>MIT 协议 &middot; 独立终端分支，基于 <a href="https://github.com/esengine/DeepSeek-Reasonix" target="_blank" rel="noopener">esengine/DeepSeek-Reasonix</a> (<code>v2.61.0</code>)。</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">代码仓库</a>
+        <a href="https://github.com/wyn-cmd/sift-code/releases" target="_blank" rel="noopener">版本发布</a>
+        <a href="../guide/index.html">用户指南</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../../site.js"></script>
+</body>
+</html>

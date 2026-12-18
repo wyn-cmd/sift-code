@@ -34,7 +34,7 @@
         <a href="./tools-native.html">工具</a>
         <a href="./skills.html">技能</a>
         <a href="./cli.html">命令行</a>
-        <a href="../../articles/index.html">文章</a>
+        <a href="../articles/index.html">文章</a>
       </nav>
 
       <div class="topbar-actions">
@@ -91,8 +91,8 @@
         <div class="guide-nav-group">
           <h4>实验文章</h4>
           <ul>
-            <li><a href="../../articles/isolated-agent-labs.html">隔离智能体实验环境</a></li>
-            <li><a href="../../articles/effort-unleashed-expert-races.html#unleashed">Unleashed 模式与竞速</a></li>
+            <li><a href="../articles/isolated-agent-labs.html">隔离智能体实验环境</a></li>
+            <li><a href="../articles/effort-unleashed-expert-races.html#unleashed">Unleashed 模式与竞速</a></li>
           </ul>
         </div>
     </aside>
@@ -110,7 +110,7 @@
 
 <div class="callout callout-danger"><span class="callout-title">只测试你获得授权的目标</span><p>主动扫描和设备变更会影响真实系统。只添加你拥有或已获得书面测试许可的目标和设备，并尽量收窄范围列表。</p></div>
 <h2 id="overview">概览<a class="anchor" href="#overview" aria-hidden="true" tabindex="-1">#</a></h2>
-<div class="table-wrap"><table><thead><tr><th>工具</th><th>功能</th></tr></thead><tbody><tr><td><a href="#nuclei_scan"><code>nuclei_scan</code></a></td><td>使用 Nuclei 扫描一个实时 Web 目标；按严重程度返回去重后的发现。</td></tr><tr><td><a href="#nmap_scan"><code>nmap_scan</code></a></td><td>找出一台实时主机暴露了哪些端口与服务，并给出服务版本与安全的 NSE 脚本输出。</td></tr><tr><td><a href="#sqli_check"><code>sqli_check</code></a></td><td>使用 sqlmap 测试一个实时参数的 SQL 注入，包含经批准的 SQL 注入攻击操作。</td></tr><tr><td><a href="#web_crawl"><code>web_crawl</code></a></td><td>爬取一个实时 Web 应用并运行 OWASP 风格的基线审计，有 ZAP 时使用 ZAP。</td></tr><tr><td><a href="#net_probe"><code>net_probe</code></a></td><td>检查一台主机的 TLS 配置、DNS 记录与 DNSSEC，或 TCP 可达性。</td></tr><tr><td><a href="#prowler_scan"><code>prowler_scan</code></a></td><td>用 Prowler 只读审计一个 AWS 账号的安全配置，容器只能访问 AWS API。</td></tr><tr><td><a href="#nornir_get"><code>nornir_get</code></a></td><td>通过 NAPALM getter 或 show 命令，从工作区 Nornir 清单中的网络设备读取实时状态。</td></tr><tr><td><a href="#nornir_change"><code>nornir_change</code></a></td><td>在人工批准设备计算出的 diff 后，通过 NAPALM 变更设备配置。</td></tr><tr><td><a href="#interactive_session"><code>interactive_session</code></a></td><td>在跨轮次的真实 PTY 中驱动交互式控制台（msfconsole、gdb、radare2、nc、ssh、sqlmap、python）。</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>工具</th><th>功能</th></tr></thead><tbody><tr><td><a href="#nuclei_scan"><code>nuclei_scan</code></a></td><td>使用 Nuclei 扫描一个实时 Web 目标；按严重程度返回去重后的发现。</td></tr><tr><td><a href="#nmap_scan"><code>nmap_scan</code></a></td><td>找出一台实时主机暴露了哪些端口与服务，并给出服务版本与安全的 NSE 脚本输出。</td></tr><tr><td><a href="#sqli_check"><code>sqli_check</code></a></td><td>使用 sqlmap 测试一个实时参数的 SQL 注入，包含经批准的 SQL 注入攻击操作。</td></tr><tr><td><a href="#blackbox_web"><code>blackbox_web</code></a></td><td>有状态黑盒 Web 侦察、路径规范化矩阵、鉴权边界探测、笔记与覆盖状态，范围限于 <code>.sift/blackbox/scope</code>。</td></tr><tr><td><a href="#web_crawl"><code>web_crawl</code></a></td><td>爬取一个实时 Web 应用并运行 OWASP 风格的基线审计，有 ZAP 时使用 ZAP。</td></tr><tr><td><a href="#net_probe"><code>net_probe</code></a></td><td>检查一台主机的 TLS 配置、DNS 记录与 DNSSEC，或 TCP 可达性。</td></tr><tr><td><a href="#prowler_scan"><code>prowler_scan</code></a></td><td>用 Prowler 只读审计一个 AWS 账号的安全配置，容器只能访问 AWS API。</td></tr><tr><td><a href="#nornir_get"><code>nornir_get</code></a></td><td>通过 NAPALM getter 或 show 命令，从工作区 Nornir 清单中的网络设备读取实时状态。</td></tr><tr><td><a href="#nornir_change"><code>nornir_change</code></a></td><td>在人工批准设备计算出的 diff 后，通过 NAPALM 变更设备配置。</td></tr><tr><td><a href="#interactive_session"><code>interactive_session</code></a></td><td>在跨轮次的真实 PTY 中驱动交互式控制台（msfconsole、gdb、radare2、nc、ssh、sqlmap、python）。</td></tr></tbody></table></div>
 <h2 id="web-scanning">使用 Nuclei 进行 Web 扫描<a class="anchor" href="#web-scanning" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>可在 <a href="./modes.html#sec-active"><code>builtin:sec-active</code></a> 中使用。一次性准备：</p>
 <div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code nuclei update-templates          # download the template set
@@ -192,6 +192,18 @@ sift-code zap status                       # 查看 PATH 中的 ZAP、容器运�
   &quot;timeout_min&quot;: 15
 }</code></pre></div>
 <h4>提示</h4><ul><li>依赖结果之前先看是哪个后端作答：只有 ZAP 的基线扫描覆盖注入与 XSS 类问题。</li><li>把 Cookie 与令牌放进工作区请求文件，而不要放在工具参数里。</li><li>需要更深入的端口、模板或 SQL 注入测试时，请改用 <a href="./modes.html#sec-active"><code>builtin:sec-active</code></a> 重新启动。</li></ul>
+</section>
+<section class="ref-entry">
+<h3 id="blackbox_web"><code>blackbox_web</code> <span class="ref-badges"><span class="pill pill-amber">限定范围</span></span><a class="anchor" href="#blackbox_web" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">有状态黑盒 Web 侦察、规范化/路径矩阵与鉴权边界探测，带去重覆盖日志。</p>
+<p>适用于 <code>builtin:black-box</code>（自 sift-code 1.1.3 起提供）。动作：<code>crawl</code> 清点链接、脚本、表单、参数与框架指纹；<code>request</code> 发送单次探测；<code>path_matrix</code> 对规范化/穿越变异做有界测试并按不同响应分组；<code>auth_matrix</code> 对方法、可信头、覆盖与常见 Cookie 名做基线对比；<code>note</code> 记录假设与死路；<code>status</code> 报告覆盖缺口。允许的主机仅来自 <code>.sift/blackbox/scope</code>（每行一个主机）；范围外重定向会被拒绝。已测试请求保存在 <code>.sift/blackbox/state.json</code>，重复探测会跳过。</p>
+<dl class="ref-meta"><dt>模式</dt><dd><span class="badge-cat">black-box</span></dd><dt>配置</dt><dd>将允许的主机按每行一个写入工作区的 <code>.sift/blackbox/scope</code>；缺少该文件时工具拒绝所有请求。可选 <code>max_pages</code>（crawl，默认 5，最大 20）与 <code>max_probes</code>（矩阵，默认 40，最大 80）。</dd><dt>限制</dt><dd>仅支持 HTTP(S)；单次请求 12 秒；响应体上限 512 KiB；状态最多 500 个端点、4,000 条已测试请求与 400 个响应类别。不跟随范围外重定向。非只读：会向作用域内主机发送探测并写入覆盖日志。</dd></dl>
+<h4>示例调用</h4><div class="code-block"><span class="code-label">json</span><button class="code-copy" type="button">COPY</button><pre><code>{
+  &quot;action&quot;: &quot;path_matrix&quot;,
+  &quot;url&quot;: &quot;http://target/files?path=docs/readme.txt&quot;,
+  &quot;param&quot;: &quot;path&quot;
+}</code></pre></div>
+<h4>提示</h4><ul><li>先运行 <code>crawl</code>，再对路径参数运行 <code>path_matrix</code>，对受保护端点运行 <code>auth_matrix</code>。</li><li>每轮之间查看 <code>status</code>，它会列出来测试维度和日志中已有请求。</li></ul>
 </section>
 <h2 id="network-probes">网络健康检查<a class="anchor" href="#network-probes" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>适用于 <a href="./modes.html#sec-active"><code>builtin:sec-active</code></a>、<a href="./modes.html#web-pentest"><code>builtin:web-pentest</code></a> 与 <a href="./modes.html#operator"><code>builtin:operator</code></a>。纯 Go 实现，无需安装任何东西。先准备：</p>
@@ -314,6 +326,7 @@ sift-code nornir status</code></pre></div>
           <li><a class="toc-h2" href="#sql-injection">使用 sqlmap 做 SQL 注入测试</a></li>
           <li><a class="toc-h3" href="#sqli_check">sqli_check</a></li>
           <li><a class="toc-h2" href="#web-testing">使用 ZAP 做 Web 应用测试</a></li>
+          <li><a class="toc-h3" href="#blackbox_web">blackbox_web</a></li>
           <li><a class="toc-h3" href="#web_crawl">web_crawl</a></li>
           <li><a class="toc-h2" href="#network-probes">网络健康检查</a></li>
           <li><a class="toc-h3" href="#net_probe">net_probe</a></li>

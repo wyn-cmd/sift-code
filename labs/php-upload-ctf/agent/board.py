@@ -99,7 +99,7 @@ def main(argv: list[str] | None = None) -> int:
     for item in entries:
         line = f"[{item.get('agent', '?')}] ({item.get('kind', '?')}) {item.get('summary', '')}"
         if item.get("detail"):
-            line += f" — {item['detail']}"
+            line += f" - {item['detail']}"
         print(line)
     return 0
 
