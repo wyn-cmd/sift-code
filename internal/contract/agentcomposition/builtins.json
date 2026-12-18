@@ -32,7 +32,7 @@
         {"id": "pcap_inspect"}, {"id": "suricata_pcap"}, {"id": "zeek_pcap"}, {"id": "sift_tool"}, {"id": "interactive_session"},
         {"id": "semgrep_scan"}, {"id": "trivy_scan"}, {"id": "osv_scan"}, {"id": "checkov_scan"}, {"id": "yara_scan"}, {"id": "tshark_inspect"},
         {"id": "osquery_query"}, {"id": "gitleaks_scan"}, {"id": "kube_bench"}, {"id": "sigma_check"}, {"id": "iam_policy_check"}, {"id": "evtx_hunt"},
-        {"id": "ioc_extract"}, {"id": "binary_triage"}, {"id": "ghidra_inspect"}, {"id": "crypto_decode"}, {"id": "jwt_inspect"},
+        {"id": "ioc_extract"}, {"id": "binary_triage"}, {"id": "ghidra_inspect"}, {"id": "crypto_decode"}, {"id": "jwt_inspect"}, {"id": "searchsploit_lookup"},
         {"id": "file_carve"}, {"id": "volatility_inspect"}, {"id": "disk_inspect"}, {"id": "plaso_timeline"}, {"id": "cert_inspect"}, {"id": "automated_record"}, {"id": "taxonomy_lookup"}, {"id": "engagement_log"}
       ]
     },
@@ -81,7 +81,7 @@
         {"id": "secret_scan"}, {"id": "log_triage"}, {"id": "config_audit"},
         {"id": "net_calc"}, {"id": "sift_tool"}, {"id": "interactive_session"},
         {"id": "semgrep_scan"}, {"id": "trivy_scan"},
-        {"id": "nuclei_scan"}, {"id": "nmap_scan"}, {"id": "sqli_check"}, {"id": "mitm_proxy"}, {"id": "net_probe"}, {"id": "prowler_scan"}, {"id": "report_export"}, {"id": "automated_record"}, {"id": "taxonomy_lookup"}, {"id": "engagement_log"}, {"id": "engagement_request"}, {"id": "pentest_report"}
+        {"id": "nuclei_scan"}, {"id": "nmap_scan"}, {"id": "sqli_check"}, {"id": "ffuf_fuzz"}, {"id": "searchsploit_lookup"}, {"id": "mitm_proxy"}, {"id": "net_probe"}, {"id": "prowler_scan"}, {"id": "report_export"}, {"id": "automated_record"}, {"id": "taxonomy_lookup"}, {"id": "engagement_log"}, {"id": "engagement_request"}, {"id": "pentest_report"}
       ]
     },
     "skills": {"mode":"inherit","members":[]}, "mcp": {"mode":"inherit","members":[]},
@@ -190,6 +190,7 @@
         {"id": "ghidra_inspect"},
         {"id": "crypto_decode"},
         {"id": "jwt_inspect"},
+        {"id": "searchsploit_lookup"},
         {"id": "file_carve"},
         {"id": "cert_inspect"},
         {"id": "report_export"},
@@ -199,6 +200,7 @@
         {"id": "nuclei_scan"},
         {"id": "nmap_scan"},
         {"id": "sqli_check"},
+        {"id": "ffuf_fuzz"},
         {"id": "web_crawl"},
         {"id": "mitm_proxy"},
         {"id": "nornir_get"},

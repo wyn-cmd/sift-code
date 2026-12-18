@@ -253,6 +253,8 @@ var table = []Entry{
 	{ID: "sift.nmap.host_network", Class: Guarded, Effect: OnOpen},
 	{ID: "sift.sqli.scope", Class: Guarded, Effect: OnOpen},
 	{ID: "sift.sqli.rate_limit", Class: Guarded, Effect: OnOpen},
+	{ID: "sift.ffuf.scope", Class: Guarded, Effect: OnOpen},
+	{ID: "sift.ffuf.rate_limit", Class: Guarded, Effect: OnOpen},
 	{ID: "sift.zap.runtime", Class: Guarded, Effect: OnOpen},
 	{ID: "sift.zap.memory", Class: Guarded, Effect: OnOpen},
 	{ID: "sift.zap.scope", Class: Guarded, Effect: OnOpen},

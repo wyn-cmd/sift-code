@@ -161,7 +161,7 @@ type SuzieQStatus struct {
 
 var systemNetSecTools = []string{
 	"tshark", "tcpdump", "ping", "traceroute", "mtr", "dig", "delv", "ss", "nft", "iptables", "wg",
-	"semgrep", "trivy", "osv-scanner", "checkov", "hayabusa", "suricata", "zeek", "yara", "yr", "osqueryi", "gitleaks", "kube-bench", "nuclei", "nmap", "sqlmap",
+	"semgrep", "trivy", "osv-scanner", "checkov", "hayabusa", "suricata", "zeek", "yara", "yr", "osqueryi", "gitleaks", "kube-bench", "nuclei", "nmap", "sqlmap", "ffuf",
 	"objdump", "readelf", "nm", "binwalk", "exiftool", "steghide", "foremost", "radare2", "gdb", "john",
 	"msfconsole", "msfvenom", "msfdb", "searchsploit", "ncat", "socat", "tmux", "gdb-multiarch", "lldb", "r2", "rizin",
 	"ghidraRun", "analyzeHeadless", "cutter", "retdec-decompiler",

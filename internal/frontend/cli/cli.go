@@ -1329,6 +1329,8 @@ func configCommand(args []string) int {
 		return configCompactRatioCommand(args[1:])
 	case "currency":
 		return configCurrencyCommand(args[1:])
+	case "auto-update":
+		return configAutoUpdateCommand(args[1:])
 	default:
 		configUsage()
 		return 2
@@ -1382,6 +1384,66 @@ func configCurrencyCommand(args []string) int {
 		return 1
 	}
 	fmt.Printf("currency = %q (display: %s, %s)\n", pricingCurrencyDisplay(mode), resolved, displayPath(path))
+	return 0
+}
+
+func parseCLIAutoUpdate(value string) (bool, error) {
+	switch strings.ToLower(strings.TrimSpace(value)) {
+	case "on", "true", "1", "yes":
+		return true, nil
+	case "off", "false", "0", "no":
+		return false, nil
+	default:
+		return false, fmt.Errorf("auto-update must be on or off (got %q)", value)
+	}
+}
+
+func configAutoUpdateCommand(args []string) int {
+	fs := flag.NewFlagSet("config auto-update", flag.ContinueOnError)
+	local := fs.Bool("local", false, "unsupported; auto-update is user-level only")
+	if code, ok := parseCommandFlags(fs, args); !ok {
+		return code
+	}
+	if *local {
+		fmt.Fprintln(os.Stderr, i18n.M.ErrorPrefix, "auto-update is user-level only; --local is not supported")
+		return 2
+	}
+	rest := fs.Args()
+	if len(rest) > 1 {
+		configAutoUpdateUsage()
+		return 2
+	}
+	if len(rest) == 0 {
+		cfg, err := config.LoadForRootReadOnly(".")
+		if err != nil {
+			fmt.Fprintln(os.Stderr, i18n.M.ErrorPrefix, err)
+			return 1
+		}
+		fmt.Printf("auto_update = %t\n", cfg.CLI.AutoUpdate)
+		return 0
+	}
+	enabled, err := parseCLIAutoUpdate(rest[0])
+	if err != nil {
+		fmt.Fprintln(os.Stderr, i18n.M.ErrorPrefix, err)
+		return 2
+	}
+	path := config.UserConfigPath()
+	if path == "" {
+		fmt.Fprintln(os.Stderr, i18n.M.ErrorPrefix, "cannot resolve user config path")
+		return 1
+	}
+	unlock := config.LockUserConfigEdits()
+	defer unlock()
+	cfg := config.LoadForEdit(path)
+	if err := cfg.SetCLIAutoUpdate(enabled); err != nil {
+		fmt.Fprintln(os.Stderr, i18n.M.ErrorPrefix, err)
+		return 2
+	}
+	if err := cfg.SaveTo(path); err != nil {
+		fmt.Fprintln(os.Stderr, i18n.M.ErrorPrefix, err)
+		return 1
+	}
+	fmt.Printf("auto_update = %t (%s)\n", cfg.CLI.AutoUpdate, displayPath(path))
 	return 0
 }
 
@@ -1491,7 +1553,14 @@ func configUsage() {
   sift-code config reasoning-language [--local] [auto|zh|en]
   sift-code config compact-ratio [--local] [PERCENT|auto] (%s)
   sift-code config currency [auto|CNY|USD]
+  sift-code config auto-update [on|off]
 `, compactRatioPercentageRequirement())
+}
+
+func configAutoUpdateUsage() {
+	fmt.Print(`Usage:
+  sift-code config auto-update [on|off]
+`)
 }
 
 func configCompactRatioUsage() {

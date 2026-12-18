@@ -148,6 +148,12 @@ keeps the threshold it loaded at startup.
 
 `[cli].auto_update = true` makes startup check for a newer release and ask before installing it. It is off by default and user-global only, so a project `reasonix.toml` cannot turn it on.
 
+```sh
+sift-code config auto-update       # show current setting
+sift-code config auto-update on    # check for updates at startup
+sift-code config auto-update off   # disable startup update checks
+```
+
 The check runs in the background with a 1.5 second limit. If GitHub cannot be reached it is dropped and sift-code starts normally. When a newer stable release exists, sift-code asks `Install it now? [y/N]` before input opens. Yes installs it with the same checksum verification as `sift-code upgrade`, and the new version runs on the next start. Any other answer is remembered in `update-state.json` under the Reasonix home, and that release is not offered again. A newer release asks again.
 
 Dev builds, package-managed installs (npm, Homebrew), and non-interactive runs never check.

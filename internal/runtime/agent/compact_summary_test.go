@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"reasonix/internal/base/testenv"
 	"reasonix/internal/contract/event"
 	"reasonix/internal/contract/provider"
 	"reasonix/internal/contract/tool"
@@ -48,7 +49,7 @@ func TestFoldArchiveWithSummary_EmbedsSummaryAndEmitsUsage(t *testing.T) {
 		}
 	})
 	a := New(&mockProvider{}, tool.NewRegistry(), sessionstore.NewSession("sys"), Options{
-		ArchiveDir: t.TempDir(),
+		ArchiveDir: testenv.TempDir(t),
 		CompactSummarizer: &CompactSummarizerConfig{
 			Provider: sumProv,
 			ModelRef: "anthropic/claude-haiku-5-5",
@@ -86,7 +87,7 @@ func TestFoldArchiveWithSummary_EmbedsSummaryAndEmitsUsage(t *testing.T) {
 func TestFoldArchiveWithSummary_FailOpenFallsBackToArchiveOnly(t *testing.T) {
 	sumProv := &captureSummaryProvider{err: errors.New("upstream 503")}
 	a := New(&mockProvider{}, tool.NewRegistry(), sessionstore.NewSession("sys"), Options{
-		ArchiveDir: t.TempDir(),
+		ArchiveDir: testenv.TempDir(t),
 		CompactSummarizer: &CompactSummarizerConfig{
 			Provider: sumProv,
 			ModelRef: "openai/gpt-5.6",
@@ -119,7 +120,7 @@ func TestFoldArchiveWithSummary_DeepSeekReusesCachedPrefixAndLowEffort(t *testin
 	sess.Add(provider.Message{Role: provider.RoleAssistant, Content: "Checked logs, found timeout."})
 
 	a := New(&mockProvider{}, tool.NewRegistry(), sess, Options{
-		ArchiveDir:    t.TempDir(),
+		ArchiveDir:    testenv.TempDir(t),
 		ContextWindow: 200_000,
 		CompactSummarizer: &CompactSummarizerConfig{
 			Provider:   sumProv,
@@ -168,7 +169,7 @@ func TestFoldArchiveWithSummary_DeepSeekReusesCachedPrefixAndLowEffort(t *testin
 func TestFoldArchiveWithSummary_DeepSeekReasoningOffUsesDisabledEffort(t *testing.T) {
 	sumProv := &captureSummaryProvider{reply: "No-thinking summary"}
 	a := New(&mockProvider{}, tool.NewRegistry(), sessionstore.NewSession("sys"), Options{
-		ArchiveDir: t.TempDir(),
+		ArchiveDir: testenv.TempDir(t),
 		CompactSummarizer: &CompactSummarizerConfig{
 			Provider:     sumProv,
 			ModelRef:     "deepseek/deepseek-flash",
@@ -198,7 +199,7 @@ func TestFoldArchiveWithSummary_DeepSeekSeesWholeHistoryWhileNonDeepSeekTruncate
 
 	dsProv := &captureSummaryProvider{reply: "DeepSeek full summary"}
 	dsAgent := New(&mockProvider{}, tool.NewRegistry(), sessionstore.NewSession("sys"), Options{
-		ArchiveDir:    t.TempDir(),
+		ArchiveDir:    testenv.TempDir(t),
 		ContextWindow: 1_000_000,
 		CompactSummarizer: &CompactSummarizerConfig{
 			Provider:   dsProv,
@@ -215,7 +216,7 @@ func TestFoldArchiveWithSummary_DeepSeekSeesWholeHistoryWhileNonDeepSeekTruncate
 
 	otherProv := &captureSummaryProvider{reply: "Claude bounded summary"}
 	otherAgent := New(&mockProvider{}, tool.NewRegistry(), sessionstore.NewSession("sys"), Options{
-		ArchiveDir:    t.TempDir(),
+		ArchiveDir:    testenv.TempDir(t),
 		ContextWindow: 200_000,
 		CompactSummarizer: &CompactSummarizerConfig{
 			Provider: otherProv,
@@ -236,7 +237,7 @@ func TestFoldArchiveWithSummary_DeepSeekSeesWholeHistoryWhileNonDeepSeekTruncate
 func TestFoldArchiveWithSummary_RefoldCarriesPriorSummary(t *testing.T) {
 	sumProv := &captureSummaryProvider{reply: "First handoff summary"}
 	a := New(&mockProvider{}, tool.NewRegistry(), sessionstore.NewSession("sys"), Options{
-		ArchiveDir: t.TempDir(),
+		ArchiveDir: testenv.TempDir(t),
 		CompactSummarizer: &CompactSummarizerConfig{
 			Provider: sumProv,
 			ModelRef: "anthropic/claude-haiku-5-5",
@@ -320,7 +321,7 @@ func TestCompactSummaryCacheMissMeasurement(t *testing.T) {
 		}
 
 		opts := Options{
-			ArchiveDir:    t.TempDir(),
+			ArchiveDir:    testenv.TempDir(t),
 			ContextWindow: 200_000,
 		}
 		if withSummary {

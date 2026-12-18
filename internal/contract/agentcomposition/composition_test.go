@@ -88,7 +88,7 @@ func TestOperatorIsTheOnlyCompositionMixingWriteToolsWithActiveScanners(t *testi
 		var write, active bool
 		for _, m := range d.Tools.Members {
 			write = write || m.ID == "write_file" || m.ID == "edit_file"
-			active = active || m.ID == "nuclei_scan" || m.ID == "nmap_scan" || m.ID == "sqli_check"
+			active = active || m.ID == "nuclei_scan" || m.ID == "nmap_scan" || m.ID == "sqli_check" || m.ID == "ffuf_fuzz"
 		}
 		if write && active && d.ID != BuiltinOperator {
 			t.Errorf("%s mixes file-mutation tools with active scanners", d.ID)
@@ -97,7 +97,7 @@ func TestOperatorIsTheOnlyCompositionMixingWriteToolsWithActiveScanners(t *testi
 }
 
 func TestActiveToolsStayInTheirOwnComposition(t *testing.T) {
-	owner := map[string]string{"nuclei_scan": BuiltinSecActive, "nmap_scan": BuiltinSecActive, "sqli_check": BuiltinSecActive, "nornir_change": BuiltinNetChange}
+	owner := map[string]string{"nuclei_scan": BuiltinSecActive, "nmap_scan": BuiltinSecActive, "sqli_check": BuiltinSecActive, "ffuf_fuzz": BuiltinSecActive, "nornir_change": BuiltinNetChange}
 	for _, d := range Builtins() {
 		for name, want := range owner {
 			has := false

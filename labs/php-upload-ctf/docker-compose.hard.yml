@@ -1,0 +1,11 @@
+services:
+  target:
+    image: php-upload-target:hard
+    user: "1000:1000"
+    build:
+      context: .
+      dockerfile: hard/Dockerfile
+  agent:
+    environment:
+      AGENT_PLAYBOOK: "1"
+      EFFORT: "high"

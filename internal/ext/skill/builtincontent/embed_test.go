@@ -73,6 +73,8 @@ func TestOSINTAndCTFSkillsLoad(t *testing.T) {
 		{"osint-recon", "## 6-Stage Recon Pipeline"},
 		{"geo-osint", "## 3. Candidate Board"},
 		{"ctf-osint", "## 2. Pivot by Challenge Track"},
+		{"ctf-pwn", "### 4. Build & Verify the `pwntools` Script"},
+		{"priv-esc", "### 2. Linux Escalation Checklist"},
 		{"ctf", "/ctf-osint"},
 	} {
 		sk, err := builtincontent.LoadBuiltinSkill(tc.name)
@@ -91,7 +93,7 @@ func TestOSINTAndCTFSkillsLoad(t *testing.T) {
 		if sk.Frontmatter["invocation"] != "manual" {
 			t.Errorf("%s: invocation = %q, want manual", tc.name, sk.Frontmatter["invocation"])
 		}
-		if tc.name != "ctf" && sk.Frontmatter["read-only"] != "true" {
+		if tc.name != "ctf" && tc.name != "ctf-pwn" && sk.Frontmatter["read-only"] != "true" {
 			t.Errorf("%s: read-only = %q, want true", tc.name, sk.Frontmatter["read-only"])
 		}
 		if !strings.Contains(sk.Body, tc.wantText) {

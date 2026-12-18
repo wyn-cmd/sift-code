@@ -325,106 +325,10 @@ func (c *client) Stream(ctx context.Context, req provider.Request) (<-chan provi
 // turn. Consecutive same-role messages are coalesced because the API requires
 // alternating user/assistant turns (tool results are user turns).
 func (c *client) buildRequest(_ context.Context, req provider.Request) anthRequest {
-	var system []textBlock
-	var msgs []anthMessage
-
-	// appendBlocks adds blocks under role, merging into the previous message when
-	// it shares the role (keeps user/assistant strictly alternating).
-	appendBlocks := func(role string, blocks ...contentBlock) {
-		if len(blocks) == 0 {
-			return
-		}
-		if n := len(msgs); n > 0 && msgs[n-1].Role == role {
-			msgs[n-1].Content = append(msgs[n-1].Content, blocks...)
-			return
-		}
-		msgs = append(msgs, anthMessage{Role: role, Content: blocks})
-	}
-
-	for _, m := range provider.SanitizeToolPairing(provider.WithoutVideosAll(req.Messages, provider.VideoNotSentNote)) {
-		switch m.Role {
-		case provider.RoleSystem:
-			if m.Content != "" {
-				system = append(system, textBlock{Type: "text", Text: m.Content})
-			}
-		case provider.RoleUser:
-			if m.Content != "" {
-				appendBlocks("user", contentBlock{Type: "text", Text: m.Content})
-			}
-			if c.vision {
-				for _, url := range m.Images {
-					if mt, data, ok := provider.ParseImageDataURL(url); ok {
-						appendBlocks("user", contentBlock{Type: "image", Source: &imageSource{Type: "base64", MediaType: mt, Data: data}})
-					}
-				}
-			}
-		case provider.RoleTool:
-			content := m.Content
-			if content == "" {
-				content = "(no output)" // tool_result content must be non-empty
-			}
-			block := contentBlock{Type: "tool_result", ToolUseID: m.ToolCallID, Content: content}
-			if c.vision {
-				if blocks := toolResultBlocks(content, m.Images); blocks != nil {
-					block.Content = blocks
-				}
-			}
-			appendBlocks("user", block)
-		case provider.RoleAssistant:
-			var blocks []contentBlock
-			if block := c.replayThinking(m); block != nil {
-				blocks = append(blocks, *block)
-			}
-			if m.Content != "" {
-				blocks = append(blocks, contentBlock{Type: "text", Text: m.Content})
-			}
-			for _, tc := range m.ToolCalls {
-				input := json.RawMessage(tc.Arguments)
-				if len(input) == 0 {
-					input = json.RawMessage("{}") // input is required, even when empty
-				}
-				blocks = append(blocks, contentBlock{Type: "tool_use", ID: tc.ID, Name: tc.Name, Input: input})
-			}
-			appendBlocks("assistant", blocks...)
-		}
-	}
-
-	var tools []anthTool
-	if c.webSearch {
-		tools = append(tools, anthTool{Type: "web_search_20250305", Name: "web_search"})
-	}
-	for _, t := range req.Tools {
-		schema := t.Parameters
-		if len(schema) == 0 {
-			schema = json.RawMessage(`{"type":"object","properties":{}}`)
-		}
-		if c.mimo {
-			schema = provider.NormalizeLegacyTupleItemsForDraft202012(schema)
-		}
-		tools = append(tools, anthTool{Name: t.Name, Description: t.Description, InputSchema: schema})
-	}
-
-	// Prompt-cache breakpoints (ephemeral, prefix-match). DeepSeek ignores
-	// cache_control and manages prefix caching automatically, so keep those fields
-	// off its wire entirely. Render order for native Anthropic is
-	// tools → system → messages, so a marker on the last system block caches
-	// tools+system together; with no system, mark the last tool. A marker on the
-	// last block of the last message caches the conversation prefix, accruing hits
-	// incrementally as turns are appended. Max 4 breakpoints; we use ≤2. Keep
-	// Anthropic's default 5m TTL by omitting the ttl field. Besides being cheaper
-	// than the opt-in 1h write, this keeps provider-visible request bytes stable
-	// across turns, retries, and wall-clock timing.
+	system, msgs := c.buildMessages(req.Messages)
+	tools := c.buildTools(req.Tools)
 	if !c.deepseek {
-		if n := len(system); n > 0 {
-			system[n-1].CacheControl = ephemeral()
-		} else if n := len(tools); n > 0 {
-			tools[n-1].CacheControl = ephemeral()
-		}
-		if n := len(msgs); n > 0 {
-			if k := len(msgs[n-1].Content); k > 0 {
-				msgs[n-1].Content[k-1].CacheControl = ephemeral()
-			}
-		}
+		applyCacheBreakpoints(system, tools, msgs)
 	}
 
 	maxTokens := req.MaxTokens
@@ -442,10 +346,134 @@ func (c *client) buildRequest(_ context.Context, req provider.Request) anthReque
 		Tools:     tools,
 		Stream:    true,
 	}
-	// Extended thinking is provider-specific. DeepSeek defaults to enabled and
-	// accepts output_config.effort alongside its binary toggle. Adaptive reaches
-	// here only for endpoints under Anthropic's contract (resolveReasoning);
-	// LongCat-style gateways take enabled|disabled and reject output_config.
+	c.applyThinkingConfig(&r, req)
+	return r
+}
+
+func (c *client) buildMessages(messages []provider.Message) ([]textBlock, []anthMessage) {
+	var system []textBlock
+	var msgs []anthMessage
+
+	// appendBlocks adds blocks under role, merging into the previous message when
+	// it shares the role (keeps user/assistant strictly alternating).
+	appendBlocks := func(role string, blocks ...contentBlock) {
+		if len(blocks) == 0 {
+			return
+		}
+		if n := len(msgs); n > 0 && msgs[n-1].Role == role {
+			msgs[n-1].Content = append(msgs[n-1].Content, blocks...)
+			return
+		}
+		msgs = append(msgs, anthMessage{Role: role, Content: blocks})
+	}
+
+	for _, m := range provider.SanitizeToolPairing(provider.WithoutVideosAll(messages, provider.VideoNotSentNote)) {
+		switch m.Role {
+		case provider.RoleSystem:
+			if m.Content != "" {
+				system = append(system, textBlock{Type: "text", Text: m.Content})
+			}
+		case provider.RoleUser:
+			appendBlocks("user", c.userBlocks(m)...)
+		case provider.RoleTool:
+			appendBlocks("user", c.toolResultBlock(m))
+		case provider.RoleAssistant:
+			appendBlocks("assistant", c.assistantBlocks(m)...)
+		}
+	}
+	return system, msgs
+}
+
+func (c *client) userBlocks(m provider.Message) []contentBlock {
+	var blocks []contentBlock
+	if m.Content != "" {
+		blocks = append(blocks, contentBlock{Type: "text", Text: m.Content})
+	}
+	if !c.vision {
+		return blocks
+	}
+	for _, url := range m.Images {
+		if mt, data, ok := provider.ParseImageDataURL(url); ok {
+			blocks = append(blocks, contentBlock{Type: "image", Source: &imageSource{Type: "base64", MediaType: mt, Data: data}})
+		}
+	}
+	return blocks
+}
+
+func (c *client) toolResultBlock(m provider.Message) contentBlock {
+	content := m.Content
+	if content == "" {
+		content = "(no output)" // tool_result content must be non-empty
+	}
+	block := contentBlock{Type: "tool_result", ToolUseID: m.ToolCallID, Content: content}
+	if c.vision {
+		if blocks := toolResultBlocks(content, m.Images); blocks != nil {
+			block.Content = blocks
+		}
+	}
+	return block
+}
+
+func (c *client) assistantBlocks(m provider.Message) []contentBlock {
+	var blocks []contentBlock
+	if block := c.replayThinking(m); block != nil {
+		blocks = append(blocks, *block)
+	}
+	if m.Content != "" {
+		blocks = append(blocks, contentBlock{Type: "text", Text: m.Content})
+	}
+	for _, tc := range m.ToolCalls {
+		input := json.RawMessage(tc.Arguments)
+		if len(input) == 0 {
+			input = json.RawMessage("{}") // input is required, even when empty
+		}
+		blocks = append(blocks, contentBlock{Type: "tool_use", ID: tc.ID, Name: tc.Name, Input: input})
+	}
+	return blocks
+}
+
+func (c *client) buildTools(defs []provider.ToolSchema) []anthTool {
+	var tools []anthTool
+	if c.webSearch {
+		tools = append(tools, anthTool{Type: "web_search_20250305", Name: "web_search"})
+	}
+	for _, t := range defs {
+		schema := t.Parameters
+		if len(schema) == 0 {
+			schema = json.RawMessage(`{"type":"object","properties":{}}`)
+		}
+		if c.mimo {
+			schema = provider.NormalizeLegacyTupleItemsForDraft202012(schema)
+		}
+		tools = append(tools, anthTool{Name: t.Name, Description: t.Description, InputSchema: schema})
+	}
+	return tools
+}
+
+// Prompt-cache breakpoints (ephemeral, prefix-match). DeepSeek ignores
+// cache_control and manages prefix caching automatically, so keep those fields
+// off its wire entirely. Render order for native Anthropic is
+// tools -> system -> messages, so a marker on the last system block caches
+// tools+system together; with no system, mark the last tool. A marker on the
+// last block of the last message caches the conversation prefix.
+func applyCacheBreakpoints(system []textBlock, tools []anthTool, msgs []anthMessage) {
+	if n := len(system); n > 0 {
+		system[n-1].CacheControl = ephemeral()
+	} else if n := len(tools); n > 0 {
+		tools[n-1].CacheControl = ephemeral()
+	}
+	if n := len(msgs); n > 0 {
+		if k := len(msgs[n-1].Content); k > 0 {
+			msgs[n-1].Content[k-1].CacheControl = ephemeral()
+		}
+	}
+}
+
+// Extended thinking is provider-specific. DeepSeek defaults to enabled and
+// accepts output_config.effort alongside its binary toggle. Adaptive reaches
+// here only for endpoints under Anthropic's contract (resolveReasoning);
+// LongCat-style gateways take enabled|disabled and reject output_config.
+func (c *client) applyThinkingConfig(r *anthRequest, req provider.Request) {
 	if c.deepseek {
 		r.Temperature = req.Temperature
 		t := c.thinking
@@ -471,22 +499,21 @@ func (c *client) buildRequest(_ context.Context, req provider.Request) anthReque
 				r.OutputConfig = &outputConfig{Effort: effort}
 			}
 		}
-	} else {
-		t := c.thinking
-		if c.effort == "enabled" || c.effort == "disabled" {
-			t = c.effort // on a binary endpoint /effort is the toggle itself
-		}
-		switch t {
-		case "adaptive":
-			r.Thinking = c.adaptiveThinkingConfig()
-			if c.effort != "" {
-				r.OutputConfig = &outputConfig{Effort: c.effort}
-			}
-		case "enabled", "disabled":
-			r.Thinking = &thinkingConfig{Type: t}
-		}
+		return
 	}
-	return r
+	t := c.thinking
+	if c.effort == "enabled" || c.effort == "disabled" {
+		t = c.effort // on a binary endpoint /effort is the toggle itself
+	}
+	switch t {
+	case "adaptive":
+		r.Thinking = c.adaptiveThinkingConfig()
+		if c.effort != "" {
+			r.OutputConfig = &outputConfig{Effort: c.effort}
+		}
+	case "enabled", "disabled":
+		r.Thinking = &thinkingConfig{Type: t}
+	}
 }
 
 // readStream parses the Messages API SSE stream into Chunks. Text deltas emit live;
@@ -498,16 +525,77 @@ func (c *client) readStream(ctx context.Context, resp *http.Response, out chan<-
 	defer resp.Body.Close()
 	defer close(out)
 
-	// Close the body if the stream stalls past c.idleTimeout so scanner.Scan()
-	// unblocks instead of hanging on a half-open connection. The watchdog owns the
-	// timer; the read loop only pings the buffered activity channel (no Timer.Reset
-	// race). A context cancel already unblocks the scan via the transport.
 	idleTimeout := c.idleTimeout
 	if idleTimeout <= 0 { // zero-value client (constructed without New)
 		idleTimeout = defaultStreamIdleTimeout
 	}
+	activity, stalled, stopWatchdog := startIdleWatchdog(ctx, resp.Body, idleTimeout)
+	defer stopWatchdog()
+
+	sp := &streamParser{
+		ctx:             ctx,
+		name:            c.name,
+		nativeAnthropic: c.nativeAnthropic,
+		sink:            &chunkSink{ctx: ctx, out: out},
+		tools:           map[int]*provider.ToolCall{},
+		argBuckets:      map[int]int{},
+		server:          serverBlock{index: -1},
+	}
+	defer func() { sp.finishUsage(true) }()
+
+	scanner := bufio.NewScanner(resp.Body)
+	scanner.Buffer(make([]byte, 0, 64*1024), 1024*1024)
+
+	for scanner.Scan() {
+		select {
+		case activity <- struct{}{}:
+		default:
+		}
+		line := strings.TrimSpace(scanner.Text())
+		if !strings.HasPrefix(line, "data:") {
+			continue
+		}
+		data := strings.TrimSpace(strings.TrimPrefix(line, "data:"))
+		if data == "" {
+			continue
+		}
+		var ev streamEvent
+		if err := json.Unmarshal([]byte(data), &ev); err != nil {
+			sp.fail(provider.StreamDecodeError(c.name, data, err))
+			return
+		}
+		done, ok := sp.handleEvent(ev)
+		if !ok {
+			return
+		}
+		if done {
+			if sp.finishUsage(false) {
+				sp.sink.send(provider.Chunk{Type: provider.ChunkDone})
+			}
+			return
+		}
+	}
+
+	if ctx.Err() != nil {
+		return
+	}
+	if stalled.Load() {
+		err := fmt.Errorf("%s: stream stalled — no data for %s, connection likely dropped; raise idle_timeout_seconds to allow a longer silence", c.name, idleTimeout)
+		sp.fail(provider.StreamInterrupt(err, provider.StreamInterruptIdleTimeout))
+		return
+	}
+	if err := scanner.Err(); err != nil {
+		sp.fail(provider.ReadCut(c.name, err))
+		return
+	}
+	sp.fail(provider.StreamInterrupt(
+		fmt.Errorf("%s: stream ended before message_stop: %w", c.name, io.ErrUnexpectedEOF),
+		provider.StreamInterruptPrematureEOF,
+	))
+}
+
+func startIdleWatchdog(ctx context.Context, body io.Closer, idleTimeout time.Duration) (chan<- struct{}, *atomic.Bool, func()) {
 	done := make(chan struct{})
-	defer close(done)
 	activity := make(chan struct{}, 1)
 	var stalled atomic.Bool
 	go func() {
@@ -516,11 +604,11 @@ func (c *client) readStream(ctx context.Context, resp *http.Response, out chan<-
 		for {
 			select {
 			case <-ctx.Done():
-				resp.Body.Close()
+				body.Close()
 				return
 			case <-idle.C:
 				stalled.Store(true)
-				resp.Body.Close()
+				body.Close()
 				return
 			case <-activity:
 				if !idle.Stop() {
@@ -535,305 +623,111 @@ func (c *client) readStream(ctx context.Context, resp *http.Response, out chan<-
 			}
 		}
 	}()
+	return activity, &stalled, func() { close(done) }
+}
 
-	sink := &chunkSink{ctx: ctx, out: out}
-	send := sink.send
+type streamParser struct {
+	ctx             context.Context
+	name            string
+	nativeAnthropic bool
+	sink            *chunkSink
+	tools           map[int]*provider.ToolCall
+	argBuckets      map[int]int
+	server          serverBlock
+	usage           streamUsage
+	stopReason      string
+}
 
-	tools := map[int]*provider.ToolCall{} // tool_use blocks, keyed by content index
-	argBuckets := map[int]int{}           // last emitted 2KB progress bucket per block
-	server := serverBlock{index: -1}      // the provider-run call a result block answers
-	var usage streamUsage
-	var stopReason string
-	finishUsage := func(partial bool) bool {
-		return usage.finish(ctx, c.nativeAnthropic, stopReason, partial, send)
+func (sp *streamParser) finishUsage(partial bool) bool {
+	return sp.usage.finish(sp.ctx, sp.nativeAnthropic, sp.stopReason, partial, sp.sink.send)
+}
+
+func (sp *streamParser) fail(err error) {
+	if sp.finishUsage(true) {
+		sp.sink.send(provider.Chunk{Type: provider.ChunkError, Err: err})
 	}
-	// Explicit errors flush usage first because consumers may stop at ChunkError.
-	// Other exits (including canceled/abandoned consumers) make one best-effort
-	// delivery through the same cancellation-aware sink, never an unbounded wait.
-	defer func() { finishUsage(true) }()
-	fail := func(err error) {
-		if finishUsage(true) {
-			send(provider.Chunk{Type: provider.ChunkError, Err: err})
-		}
-	}
+}
 
-	scanner := bufio.NewScanner(resp.Body)
-	scanner.Buffer(make([]byte, 0, 64*1024), 1024*1024)
-
-	for scanner.Scan() {
-		select { // ping the idle watchdog; non-blocking so a full buffer is fine
-		case activity <- struct{}{}:
-		default:
+func (sp *streamParser) handleEvent(ev streamEvent) (done, ok bool) {
+	switch ev.Type {
+	case "message_start":
+		if ev.Message != nil && ev.Message.Usage != nil {
+			sp.usage.merge(ev.Message.Usage)
 		}
-		line := strings.TrimSpace(scanner.Text())
-		// SSE carries `event:` and `data:` lines; the data JSON's own `type` field
-		// is authoritative, so we only need the data payloads.
-		if !strings.HasPrefix(line, "data:") {
-			continue
-		}
-		data := strings.TrimSpace(strings.TrimPrefix(line, "data:"))
-		if data == "" {
-			continue
-		}
-
-		var ev streamEvent
-		if err := json.Unmarshal([]byte(data), &ev); err != nil {
-			fail(provider.StreamDecodeError(c.name, data, err))
-			return
-		}
-
-		switch ev.Type {
-		case "message_start":
-			if ev.Message != nil && ev.Message.Usage != nil {
-				usage.merge(ev.Message.Usage)
+	case "content_block_start":
+		return false, sp.handleBlockStart(ev)
+	case "content_block_delta":
+		return false, sp.handleDelta(ev)
+	case "content_block_stop":
+		if tc := sp.tools[ev.Index]; tc != nil {
+			if !sp.sink.send(provider.Chunk{Type: provider.ChunkToolCall, ToolCall: tc}) {
+				return false, false
 			}
-		case "content_block_start":
-			if ev.ContentBlock != nil {
-				switch ev.ContentBlock.Type {
-				case "tool_use":
-					tc := &provider.ToolCall{ID: ev.ContentBlock.ID, Name: ev.ContentBlock.Name}
-					tools[ev.Index] = tc
-					if !send(provider.Chunk{Type: provider.ChunkToolCallStart, ToolCall: &provider.ToolCall{ID: tc.ID, Name: tc.Name}}) {
-						return
-					}
-				default:
-					if !server.begin(ev.Index, ev.ContentBlock, send) {
-						return
-					}
-				}
-			}
-		case "content_block_delta":
-			if ev.Delta == nil {
-				continue
-			}
-			switch ev.Delta.Type {
-			case "text_delta":
-				if ev.Delta.Text != "" {
-					if !send(provider.Chunk{Type: provider.ChunkText, Text: ev.Delta.Text}) {
-						return
-					}
-				}
-			case "thinking_delta":
-				if ev.Delta.Thinking != "" {
-					if !send(provider.Chunk{Type: provider.ChunkReasoning, Text: ev.Delta.Thinking}) {
-						return
-					}
-				}
-			case "signature_delta":
-				if ev.Delta.Signature != "" {
-					if !send(provider.Chunk{Type: provider.ChunkReasoning, Signature: ev.Delta.Signature}) {
-						return
-					}
-				}
-			case "web_search_tool_result_delta":
-				if !server.resultDelta(ev.Index, ev.Delta.WebSearchResults, send) {
-					return
-				}
-			case "input_json_delta":
-				if server.args(ev.Index, ev.Delta.PartialJSON) { // no progress ticks: nothing is waiting on us
-					continue
-				}
-				if tc := tools[ev.Index]; tc != nil {
-					tc.Arguments += ev.Delta.PartialJSON
-					// Progress ticks for large streaming argument payloads, one
-					// per 2KB bucket (see the openai provider for rationale).
-					if bucket := len(tc.Arguments) / 2048; bucket > argBuckets[ev.Index] {
-						argBuckets[ev.Index] = bucket
-						if !send(provider.Chunk{Type: provider.ChunkToolCallArgsDelta, ToolCall: &provider.ToolCall{ID: tc.ID, Name: tc.Name}, ArgChars: len(tc.Arguments)}) {
-							return
-						}
-					}
-				}
-			}
-		case "content_block_stop":
-			if tc := tools[ev.Index]; tc != nil {
-				if !send(provider.Chunk{Type: provider.ChunkToolCall, ToolCall: tc}) {
-					return
-				}
-				delete(tools, ev.Index)
-			}
-		case "message_delta":
-			if ev.Delta != nil && ev.Delta.StopReason != "" {
-				stopReason = ev.Delta.StopReason
-			}
-			usage.merge(ev.Usage)
-		case "message_stop":
-			// Anthropic's terminal event. Tool blocks may already have closed;
-			// without this, the attempt stays speculative and is not committed.
-			// Stop reading immediately so a post-terminal connection reset cannot
-			// reclassify a complete response as interrupted.
-			goto finalize
-		case "error":
-			// Classify before usage delivery: accounting alone must not disable
-			// the existing before-output retry route.
-			fail(anthropicStreamError(c.name, ev.Error, sink.emitted))
-			return
+			delete(sp.tools, ev.Index)
 		}
-	}
-
-	if ctx.Err() != nil {
-		return
-	}
-	if stalled.Load() {
-		err := fmt.Errorf("%s: stream stalled — no data for %s, connection likely dropped; raise idle_timeout_seconds to allow a longer silence", c.name, idleTimeout)
-		fail(provider.StreamInterrupt(err, provider.StreamInterruptIdleTimeout))
-		return
-	}
-	if err := scanner.Err(); err != nil {
-		fail(provider.ReadCut(c.name, err))
-		return
-	}
-	// EOF / clean close before message_stop is an uncommitted attempt. Complete
-	// ChunkToolCall blocks that arrived earlier remain speculative.
-	fail(provider.StreamInterrupt(
-		fmt.Errorf("%s: stream ended before message_stop: %w", c.name, io.ErrUnexpectedEOF),
-		provider.StreamInterruptPrematureEOF,
-	))
-	return
-
-finalize:
-	if !finishUsage(false) {
-		return
-	}
-	send(provider.Chunk{Type: provider.ChunkDone})
-}
-
-// mapStopReason translates Anthropic stop reasons to the OpenAI-style finish
-// reasons the agent already recognises (it surfaces abnormal ones like "length").
-func mapStopReason(s string) string {
-	switch s {
-	case "end_turn", "stop_sequence":
-		return "stop"
-	case "tool_use":
-		return "tool_calls"
-	case "max_tokens":
-		return "length"
-	default:
-		return s // "refusal", "pause_turn", "" — pass through
-	}
-}
-
-// Messages API wire protocol
-
-const cacheWrite5MinuteInputMultiplier = 1.25
-
-func ephemeral() *cacheControl { return &cacheControl{Type: "ephemeral"} }
-
-type cacheControl struct {
-	Type string `json:"type"`
-}
-
-type anthRequest struct {
-	Model        string          `json:"model"`
-	MaxTokens    int             `json:"max_tokens"`
-	System       []textBlock     `json:"system,omitempty"`
-	Messages     []anthMessage   `json:"messages"`
-	Tools        []anthTool      `json:"tools,omitempty"`
-	ToolChoice   *toolChoice     `json:"tool_choice,omitempty"`
-	Temperature  *float64        `json:"temperature,omitempty"`
-	Thinking     *thinkingConfig `json:"thinking,omitempty"`
-	OutputConfig *outputConfig   `json:"output_config,omitempty"`
-	Stream       bool            `json:"stream"`
-}
-
-type thinkingConfig struct {
-	Type    string `json:"type"`              // "adaptive"
-	Display string `json:"display,omitempty"` // "summarized" to stream the reasoning text
-}
-
-type outputConfig struct {
-	Effort string `json:"effort,omitempty"` // low | high | max
-}
-
-type textBlock struct {
-	Type         string        `json:"type"`
-	Text         string        `json:"text"`
-	CacheControl *cacheControl `json:"cache_control,omitempty"`
-}
-
-type anthMessage struct {
-	Role    string         `json:"role"`
-	Content []contentBlock `json:"content"`
-}
-
-// contentBlock is the union of the block kinds we emit in a request: text,
-// tool_use (echoing a prior assistant call), and tool_result. Unused fields are
-// omitted so each block serialises to its canonical shape.
-type contentBlock struct {
-	Type         string          `json:"type"`
-	Text         string          `json:"text,omitempty"`        // text
-	Thinking     string          `json:"thinking,omitempty"`    // thinking
-	Signature    string          `json:"signature,omitempty"`   // thinking
-	ID           string          `json:"id,omitempty"`          // tool_use
-	Name         string          `json:"name,omitempty"`        // tool_use
-	Input        json.RawMessage `json:"input,omitempty"`       // tool_use
-	ToolUseID    string          `json:"tool_use_id,omitempty"` // tool_result
-	Content      any             `json:"content,omitempty"`     // tool_result: string, or []contentBlock when the result carries images
-	Source       *imageSource    `json:"source,omitempty"`      // image
-	CacheControl *cacheControl   `json:"cache_control,omitempty"`
-}
-
-type imageSource struct {
-	Type      string `json:"type"` // "base64"
-	MediaType string `json:"media_type"`
-	Data      string `json:"data"`
-}
-
-// toolResultBlocks builds array content for a tool_result whose message carries
-// images: the text first, then one image block per parseable data URL. It
-// returns nil when nothing parses, so text-only results keep plain string
-// content — byte-identical serialization to previous releases.
-func toolResultBlocks(text string, images []string) []contentBlock {
-	var imgs []contentBlock
-	for _, url := range images {
-		if mt, data, ok := provider.ParseImageDataURL(url); ok {
-			imgs = append(imgs, contentBlock{Type: "image", Source: &imageSource{Type: "base64", MediaType: mt, Data: data}})
+	case "message_delta":
+		if ev.Delta != nil && ev.Delta.StopReason != "" {
+			sp.stopReason = ev.Delta.StopReason
 		}
+		sp.usage.merge(ev.Usage)
+	case "message_stop":
+		return true, true
+	case "error":
+		sp.fail(anthropicStreamError(sp.name, ev.Error, sp.sink.emitted))
+		return false, false
 	}
-	if imgs == nil {
-		return nil
+	return false, true
+}
+
+func (sp *streamParser) handleBlockStart(ev streamEvent) bool {
+	if ev.ContentBlock == nil {
+		return true
 	}
-	return append([]contentBlock{{Type: "text", Text: text}}, imgs...)
+	if ev.ContentBlock.Type == "tool_use" {
+		tc := &provider.ToolCall{ID: ev.ContentBlock.ID, Name: ev.ContentBlock.Name}
+		sp.tools[ev.Index] = tc
+		return sp.sink.send(provider.Chunk{Type: provider.ChunkToolCallStart, ToolCall: &provider.ToolCall{ID: tc.ID, Name: tc.Name}})
+	}
+	return sp.server.begin(ev.Index, ev.ContentBlock, sp.sink.send)
 }
 
-type anthTool struct {
-	Type         string          `json:"type,omitempty"` // "web_search" for server-side search; empty for named tools
-	Name         string          `json:"name,omitempty"`
-	Description  string          `json:"description,omitempty"`
-	InputSchema  json.RawMessage `json:"input_schema,omitempty"`
-	CacheControl *cacheControl   `json:"cache_control,omitempty"`
+func (sp *streamParser) handleDelta(ev streamEvent) bool {
+	if ev.Delta == nil {
+		return true
+	}
+	switch ev.Delta.Type {
+	case "text_delta":
+		if ev.Delta.Text != "" {
+			return sp.sink.send(provider.Chunk{Type: provider.ChunkText, Text: ev.Delta.Text})
+		}
+	case "thinking_delta":
+		if ev.Delta.Thinking != "" {
+			return sp.sink.send(provider.Chunk{Type: provider.ChunkReasoning, Text: ev.Delta.Thinking})
+		}
+	case "signature_delta":
+		if ev.Delta.Signature != "" {
+			return sp.sink.send(provider.Chunk{Type: provider.ChunkReasoning, Signature: ev.Delta.Signature})
+		}
+	case "web_search_tool_result_delta":
+		return sp.server.resultDelta(ev.Index, ev.Delta.WebSearchResults, sp.sink.send)
+	case "input_json_delta":
+		return sp.handleArgsDelta(ev)
+	}
+	return true
 }
 
-// streamEvent is the discriminated SSE event; read the fields matching Type.
-type streamEvent struct {
-	Type    string `json:"type"`
-	Index   int    `json:"index"`
-	Message *struct {
-		Usage *wireUsage `json:"usage"`
-	} `json:"message"`
-	ContentBlock *blockStart `json:"content_block"`
-	Delta        *struct {
-		Type             string          `json:"type"`         // text_delta | thinking_delta | signature_delta | input_json_delta | web_search_tool_result_delta
-		Text             string          `json:"text"`         // text_delta
-		Thinking         string          `json:"thinking"`     // thinking_delta
-		Signature        string          `json:"signature"`    // signature_delta
-		PartialJSON      string          `json:"partial_json"` // input_json_delta
-		StopReason       string          `json:"stop_reason"`  // message_delta
-		WebSearchResults json.RawMessage `json:"results"`      // web_search_tool_result_delta
-	} `json:"delta"`
-	Usage *wireUsage       `json:"usage"` // message_delta (cumulative output_tokens)
-	Error *streamWireError `json:"error"`
-}
-
-type wireUsage struct {
-	InputTokens              int `json:"input_tokens"`
-	OutputTokens             int `json:"output_tokens"`
-	CacheCreationInputTokens int `json:"cache_creation_input_tokens"`
-	CacheReadInputTokens     int `json:"cache_read_input_tokens"`
-	// Set when the endpoint ran its own tools. Their fetched pages are billed as
-	// input without ever passing through our request, so input_tokens on such a
-	// turn is not a measure of what we sent.
-	ServerToolUse struct {
-		WebSearchRequests int `json:"web_search_requests"`
-	} `json:"server_tool_use"`
+func (sp *streamParser) handleArgsDelta(ev streamEvent) bool {
+	if sp.server.args(ev.Index, ev.Delta.PartialJSON) {
+		return true
+	}
+	tc := sp.tools[ev.Index]
+	if tc == nil {
+		return true
+	}
+	tc.Arguments += ev.Delta.PartialJSON
+	if bucket := len(tc.Arguments) / 2048; bucket > sp.argBuckets[ev.Index] {
+		sp.argBuckets[ev.Index] = bucket
+		return sp.sink.send(provider.Chunk{Type: provider.ChunkToolCallArgsDelta, ToolCall: &provider.ToolCall{ID: tc.ID, Name: tc.Name}, ArgChars: len(tc.Arguments)})
+	}
+	return true
 }

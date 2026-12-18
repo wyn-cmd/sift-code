@@ -21,6 +21,7 @@ type Endpoints struct {
 	Engagement EngagementEndpoint
 	Nmap       NmapEndpoint
 	Sqli       SqliEndpoint
+	Ffuf       FfufEndpoint
 	WebCrawl   WebCrawlEndpoint
 	NetProbe   NetProbeEndpoint
 	Nornir     NornirEndpoint
@@ -78,6 +79,8 @@ func Register(reg *tool.Registry, workspaceRoot string, sb sandbox.Spec, ep Endp
 	add(newNucleiScanTool(scanners, ep.Nuclei))
 	add(newNmapScanTool(scanners, ep.Nmap))
 	add(newSqliCheckTool(scanners, ep.Sqli))
+	add(newFfufFuzzTool(scanners, ep.Ffuf))
+	add(newSearchsploitLookupTool(scanners))
 	add(newWebCrawlTool(scanners, ep.WebCrawl))
 	add(newMITMProxyTool(scanners, ep.WebCrawl))
 	add(newNetProbeTool(scanners, ep.NetProbe))

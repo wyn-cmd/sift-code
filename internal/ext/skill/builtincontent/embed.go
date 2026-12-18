@@ -13,7 +13,7 @@ import (
 	"reasonix/internal/base/frontmatter"
 )
 
-//go:embed automated-pentest nmap-scan pentest-report web-pentest finding-methodology interactive-session ghidra reasonix-guide/SKILL.md sec-audit/SKILL.md incident-triage/SKILL.md net-review/SKILL.md pcap-hunt/SKILL.md linux-net-diag/SKILL.md web-scan/SKILL.md linux-host-triage/SKILL.md dns-exfil-hunt/SKILL.md web-log-intrusion/SKILL.md container-image-audit/SKILL.md vuln-prioritise/SKILL.md network-change-review/SKILL.md k8s-audit detection-rule ctf ctf-rev ctf-crypto ctf-forensics ctf-osint osint-recon geo-osint mem-forensics web-vuln-review llm-redteam ad-review cloud-posture-review firmware-iot-review
+//go:embed automated-pentest nmap-scan pentest-report web-pentest finding-methodology interactive-session ghidra reasonix-guide/SKILL.md sec-audit/SKILL.md incident-triage/SKILL.md net-review/SKILL.md pcap-hunt/SKILL.md linux-net-diag/SKILL.md web-scan/SKILL.md linux-host-triage/SKILL.md dns-exfil-hunt/SKILL.md web-log-intrusion/SKILL.md container-image-audit/SKILL.md vuln-prioritise/SKILL.md network-change-review/SKILL.md k8s-audit detection-rule ctf ctf-rev ctf-pwn ctf-crypto ctf-forensics ctf-osint osint-recon geo-osint mem-forensics web-vuln-review llm-redteam ad-review priv-esc cloud-posture-review firmware-iot-review
 var files embed.FS
 
 // SkillMarkdown is one embedded skill file after frontmatter split.

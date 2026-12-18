@@ -34,6 +34,7 @@
         <a href="./tools-native.html">工具</a>
         <a href="./skills.html">技能</a>
         <a href="./cli.html">命令行</a>
+        <a href="../../articles/index.html">文章</a>
       </nav>
 
       <div class="topbar-actions">
@@ -87,6 +88,13 @@
             <li><a href="./configuration.html">配置与集成</a></li>
           </ul>
         </div>
+        <div class="guide-nav-group">
+          <h4>实验文章</h4>
+          <ul>
+            <li><a href="../../articles/isolated-agent-labs.html">隔离智能体实验环境</a></li>
+            <li><a href="../../articles/effort-unleashed-expert-races.html#unleashed">Unleashed 模式与竞速</a></li>
+          </ul>
+        </div>
     </aside>
     <div class="guide-sidebar-backdrop"></div>
 
@@ -114,7 +122,7 @@
 </ul>
 <div class="callout callout-tip"><span class="callout-title">报告映射到 MITRE ATT&amp;CK</span><p>在适用时，安全类技能会为发现项标注 MITRE ATT&amp;CK 技术、评定严重程度，并在结尾说明检查了什么、未检查什么。</p></div>
 <h2 id="all-skills">技能一览<a class="anchor" href="#all-skills" aria-hidden="true" tabindex="-1">#</a></h2>
-<div class="table-wrap"><table><thead><tr><th>技能</th><th>分组</th><th>运行方式</th><th>功能</th></tr></thead><tbody><tr><td><a href="#skill-sec-audit"><code>/sec-audit</code></a></td><td>安全分诊</td><td>子智能体，只读</td><td>对代码库及其配置进行只读安全审计，检查密钥、CI/MCP 规范、认证/授权缺陷、注入和不安全的默认设置。</td></tr><tr><td><a href="#skill-incident-triage"><code>/incident-triage</code></a></td><td>安全分诊</td><td>子智能体，只读</td><td>对事件证据（日志、认证突发、抓包、内存镜像、时间线）进行只读分诊，生成带有已去活化 IOC 的 UTC 时间线。</td></tr><tr><td><a href="#skill-container-image-audit"><code>/container-image-audit</code></a></td><td>安全分诊</td><td>子智能体，只读</td><td>使用 Trivy 对 Dockerfile、Compose 文件、Helm chart 和 Kubernetes 清单进行只读审计，检查错误配置、内置密钥和存在漏洞的软件包。</td></tr><tr><td><a href="#skill-k8s-audit"><code>/k8s-audit</code></a></td><td>安全分诊</td><td>子智能体，只读</td><td>只读 Kubernetes 审查：结合节点上的 CIS 基准检查（kube_bench）与 Trivy 对清单、Helm chart 和 Kustomize 输出的错误配置扫描。</td></tr><tr><td><a href="#skill-linux-host-triage"><code>/linux-host-triage</code></a></td><td>安全分诊</td><td>子智能体，只读</td><td>使用 osquery 及其日志，在运行中的 Linux 主机上只读排查持久化、权限提升和意外的网络暴露。</td></tr><tr><td><a href="#skill-mem-forensics"><code>/mem-forensics</code></a></td><td>安全分诊</td><td>子智能体，只读</td><td>在隔离、无网络的容器中使用 volatility_inspect 对内存镜像进行只读分诊。</td></tr><tr><td><a href="#skill-vuln-prioritise"><code>/vuln-prioritise</code></a></td><td>安全分诊</td><td>子智能体，只读</td><td>将依赖或镜像漏洞扫描结果转化为简短的有序修复清单，依据 KEV、EPSS、可达性和是否有修复版本，而不仅仅是 CVSS。</td></tr><tr><td><a href="#skill-web-log-intrusion"><code>/web-log-intrusion</code></a></td><td>安全分诊</td><td>子智能体，只读</td><td>只读调查 Web 服务器和 WAF 访问日志，查找漏洞利用尝试、Web shell 和成功入侵的迹象。</td></tr><tr><td><a href="#skill-detection-rule"><code>/detection-rule</code></a></td><td>安全分诊</td><td>子智能体</td><td>为观察到的行为起草 Sigma 规则，进行校验，并使用 sigma_check 针对攻击和良性日志样本进行测试。</td></tr><tr><td><a href="#skill-finding-methodology"><code>/finding-methodology</code></a></td><td>安全分诊</td><td>内联</td><td>漏洞发现的证据纪律方法论：反证、置信度校准、严重级别锚点、攻击链与修复验证。</td></tr><tr><td><a href="#skill-web-vuln-review"><code>/web-vuln-review</code></a></td><td>安全分诊</td><td>子智能体，只读</td><td>只读 Web 源码审查手册：追踪不可信输入到危险汇点，覆盖 SSRF、SSTI、XXE、反序列化、注入、授权与请求走私等类别。</td></tr><tr><td><a href="#skill-llm-redteam"><code>/llm-redteam</code></a></td><td>安全分诊</td><td>内联</td><td>AI/LLM 应用红队手册：把 OWASP LLM Top 10 与 AATMF 战术映射到 sift-code 工具与证据报告。</td></tr><tr><td><a href="#skill-ad-review"><code>/ad-review</code></a></td><td>安全分诊</td><td>子智能体，只读</td><td>基于导出数据的只读 Active Directory 审查与攻击路径分析（BloodHound/LDAP/GPO/ACL/ADCS）。</td></tr><tr><td><a href="#skill-cloud-posture-review"><code>/cloud-posture-review</code></a></td><td>安全分诊</td><td>子智能体，只读</td><td>只读云与 Kubernetes 态势审查：汇总 prowler_scan、iam_policy_check、kube_bench、trivy、checkov 与 osv_scan 为优先级列表。</td></tr><tr><td><a href="#skill-firmware-iot-review"><code>/firmware-iot-review</code></a></td><td>安全分诊</td><td>子智能体，只读</td><td>只读固件与 IoT 证据分诊：结构提取、密钥/字符串、二进制分析、引导与凭据线索及漏洞解释。</td></tr><tr><td><a href="#skill-interactive-session"><code>/interactive-session</code></a></td><td>主动</td><td>内联</td><td>在真实 PTY 中跨轮次驱动交互式控制台，msfconsole、gdb、radare2、nc、ssh、sqlmap，并安全关闭。</td></tr><tr><td><a href="#skill-ctf"><code>/ctf</code></a></td><td>CTF 与逆向工程</td><td>子智能体</td><td>将 CTF 题目分派到合适的静态分析工作流（rev、pwn、crypto、forensics、web 或 OSINT），并推进直至拿到 flag。</td></tr><tr><td><a href="#skill-ctf-rev"><code>/ctf-rev</code></a></td><td>CTF 与逆向工程</td><td>子智能体，只读</td><td>对 CTF 或恶意软件二进制进行静态逆向工程：分诊、反汇编、逻辑还原以及内存安全漏洞解释。</td></tr><tr><td><a href="#skill-ctf-crypto"><code>/ctf-crypto</code></a></td><td>CTF 与逆向工程</td><td>子智能体，只读</td><td>分析密码学 CTF 题目：从源码识别加密方案，指出弱点类别并规划恢复方法。</td></tr><tr><td><a href="#skill-ctf-forensics"><code>/ctf-forensics</code></a></td><td>CTF 与逆向工程</td><td>子智能体，只读</td><td>通过提取和检查 pcap、磁盘镜像、内存转储、文档和图片中的隐藏数据来解决取证类 CTF 题目。</td></tr><tr><td><a href="#skill-ghidra"><code>/ghidra</code></a></td><td>CTF 与逆向工程</td><td>子智能体，只读</td><td>使用 ghidra_inspect 进行无头 Ghidra 分析：概览、函数列表、反编译 C 与交叉引用。</td></tr><tr><td><a href="#skill-pcap-hunt"><code>/pcap-hunt</code></a></td><td>网络</td><td>子智能体，只读</td><td>使用纯 Go 实现的 pcap_inspect 进行只读抓包调查，必要时借助 tshark 或 pcap-triage 深入分析。</td></tr><tr><td><a href="#skill-dns-exfil-hunt"><code>/dns-exfil-hunt</code></a></td><td>网络</td><td>子智能体，只读</td><td>在抓包中只读排查 DNS 隧道、数据外泄和基于 DNS 的 C2。</td></tr><tr><td><a href="#skill-linux-net-diag"><code>/linux-net-diag</code></a></td><td>网络</td><td>子智能体，只读</td><td>系统化地只读诊断 Linux 主机网络与连通性，从 L2 到 L7 自底向上排查。</td></tr><tr><td><a href="#skill-net-review"><code>/net-review</code></a></td><td>网络</td><td>子智能体，只读</td><td>只读审查网络配置、防火墙、ACL、路由和 Kubernetes NetworkPolicy，评估影响范围、锁定风险、被遮蔽的规则和弱加密。</td></tr><tr><td><a href="#skill-web-scan"><code>/web-scan</code></a></td><td>主动</td><td>内联</td><td>对单个在线目标执行需审批的 Nuclei 扫描，从快速扫描到书面报告。</td></tr><tr><td><a href="#skill-nmap-scan"><code>/nmap-scan</code></a></td><td>主动</td><td>内联，仅限用户</td><td>对单台在线主机用 nmap_scan 与安全的 NSE 脚本做需审批的端口与服务发现，最后给出书面的暴露面报告。</td></tr><tr><td><a href="#skill-pentest-report"><code>/pentest-report</code></a></td><td>主动</td><td>内联，仅限用户</td><td>把本次会话的测试整理成渗透测试风格的报告，输出 DOCX、PDF、ODT 或 Markdown，并与项目账本核对。</td></tr><tr><td><a href="#skill-network-change-review"><code>/network-change-review</code></a></td><td>主动</td><td>内联</td><td>使用 Batfish 和 Nornir 规划、建模并应用一项设备配置变更，直至完成经审批和验证的提交。</td></tr><tr><td><a href="#skill-reasonix-guide"><code>/reasonix-guide</code></a></td><td>通用</td><td>内联</td><td>内联自诊断指南，用于配置和排查技能、命令、hook、MCP 服务器和指令文件。</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>技能</th><th>分组</th><th>运行方式</th><th>功能</th></tr></thead><tbody><tr><td><a href="#skill-sec-audit"><code>/sec-audit</code></a></td><td>安全分诊</td><td>子智能体，只读</td><td>对代码库及其配置进行只读安全审计，检查密钥、CI/MCP 规范、认证/授权缺陷、注入和不安全的默认设置。</td></tr><tr><td><a href="#skill-incident-triage"><code>/incident-triage</code></a></td><td>安全分诊</td><td>子智能体，只读</td><td>对事件证据（日志、认证突发、抓包、内存镜像、时间线）进行只读分诊，生成带有已去活化 IOC 的 UTC 时间线。</td></tr><tr><td><a href="#skill-container-image-audit"><code>/container-image-audit</code></a></td><td>安全分诊</td><td>子智能体，只读</td><td>使用 Trivy 对 Dockerfile、Compose 文件、Helm chart 和 Kubernetes 清单进行只读审计，检查错误配置、内置密钥和存在漏洞的软件包。</td></tr><tr><td><a href="#skill-k8s-audit"><code>/k8s-audit</code></a></td><td>安全分诊</td><td>子智能体，只读</td><td>只读 Kubernetes 审查：结合节点上的 CIS 基准检查（kube_bench）与 Trivy 对清单、Helm chart 和 Kustomize 输出的错误配置扫描。</td></tr><tr><td><a href="#skill-linux-host-triage"><code>/linux-host-triage</code></a></td><td>安全分诊</td><td>子智能体，只读</td><td>使用 osquery 及其日志，在运行中的 Linux 主机上只读排查持久化、权限提升和意外的网络暴露。</td></tr><tr><td><a href="#skill-mem-forensics"><code>/mem-forensics</code></a></td><td>安全分诊</td><td>子智能体，只读</td><td>在隔离、无网络的容器中使用 volatility_inspect 对内存镜像进行只读分诊。</td></tr><tr><td><a href="#skill-vuln-prioritise"><code>/vuln-prioritise</code></a></td><td>安全分诊</td><td>子智能体，只读</td><td>将依赖或镜像漏洞扫描结果转化为简短的有序修复清单，依据 KEV、EPSS、可达性和是否有修复版本，而不仅仅是 CVSS。</td></tr><tr><td><a href="#skill-web-log-intrusion"><code>/web-log-intrusion</code></a></td><td>安全分诊</td><td>子智能体，只读</td><td>只读调查 Web 服务器和 WAF 访问日志，查找漏洞利用尝试、Web shell 和成功入侵的迹象。</td></tr><tr><td><a href="#skill-detection-rule"><code>/detection-rule</code></a></td><td>安全分诊</td><td>子智能体</td><td>为观察到的行为起草 Sigma 规则，进行校验，并使用 sigma_check 针对攻击和良性日志样本进行测试。</td></tr><tr><td><a href="#skill-finding-methodology"><code>/finding-methodology</code></a></td><td>安全分诊</td><td>内联</td><td>漏洞发现的证据纪律方法论：反证、置信度校准、严重级别锚点、攻击链与修复验证。</td></tr><tr><td><a href="#skill-web-vuln-review"><code>/web-vuln-review</code></a></td><td>安全分诊</td><td>子智能体，只读</td><td>只读 Web 源码审查手册：追踪不可信输入到危险汇点，覆盖 SSRF、SSTI、XXE、反序列化、注入、授权与请求走私等类别。</td></tr><tr><td><a href="#skill-llm-redteam"><code>/llm-redteam</code></a></td><td>安全分诊</td><td>内联</td><td>AI/LLM 应用红队手册：把 OWASP LLM Top 10 与 AATMF 战术映射到 sift-code 工具与证据报告。</td></tr><tr><td><a href="#skill-ad-review"><code>/ad-review</code></a></td><td>安全分诊</td><td>子智能体，只读</td><td>基于导出数据的只读 Active Directory 审查与攻击路径分析（BloodHound/LDAP/GPO/ACL/ADCS）。</td></tr><tr><td><a href="#skill-priv-esc"><code>/priv-esc</code></a></td><td>安全分诊</td><td>子智能体，只读</td><td>针对已授权 Linux 与 Windows 主机或枚举输出的只读权限提升与后渗透审查，覆盖 SUID/能力、sudo、服务、令牌权限与凭据暴露。</td></tr><tr><td><a href="#skill-cloud-posture-review"><code>/cloud-posture-review</code></a></td><td>安全分诊</td><td>子智能体，只读</td><td>只读云与 Kubernetes 态势审查：汇总 prowler_scan、iam_policy_check、kube_bench、trivy、checkov 与 osv_scan 为优先级列表。</td></tr><tr><td><a href="#skill-firmware-iot-review"><code>/firmware-iot-review</code></a></td><td>安全分诊</td><td>子智能体，只读</td><td>只读固件与 IoT 证据分诊：结构提取、密钥/字符串、二进制分析、引导与凭据线索及漏洞解释。</td></tr><tr><td><a href="#skill-interactive-session"><code>/interactive-session</code></a></td><td>主动</td><td>内联</td><td>在真实 PTY 中跨轮次驱动交互式控制台，msfconsole、gdb、radare2、nc、ssh、sqlmap，并安全关闭。</td></tr><tr><td><a href="#skill-ctf"><code>/ctf</code></a></td><td>CTF 与逆向工程</td><td>子智能体</td><td>将 CTF 题目分派到合适的静态分析工作流（rev、pwn、crypto、forensics、web 或 OSINT），并推进直至拿到 flag。</td></tr><tr><td><a href="#skill-ctf-rev"><code>/ctf-rev</code></a></td><td>CTF 与逆向工程</td><td>子智能体，只读</td><td>对 CTF 或恶意软件二进制进行静态逆向工程：分诊、反汇编、逻辑还原以及内存安全漏洞解释。</td></tr><tr><td><a href="#skill-ctf-pwn"><code>/ctf-pwn</code></a></td><td>CTF 与逆向工程</td><td>子智能体</td><td>沙盒内的动态二进制漏洞利用工作流：结合 binary_triage、interactive_session（gdb）、ROPgadget 与 pwntools 验证原语并获取 flag。</td></tr><tr><td><a href="#skill-ctf-crypto"><code>/ctf-crypto</code></a></td><td>CTF 与逆向工程</td><td>子智能体，只读</td><td>分析密码学 CTF 题目：从源码识别加密方案，指出弱点类别并规划恢复方法。</td></tr><tr><td><a href="#skill-ctf-forensics"><code>/ctf-forensics</code></a></td><td>CTF 与逆向工程</td><td>子智能体，只读</td><td>通过提取和检查 pcap、磁盘镜像、内存转储、文档和图片中的隐藏数据来解决取证类 CTF 题目。</td></tr><tr><td><a href="#skill-ghidra"><code>/ghidra</code></a></td><td>CTF 与逆向工程</td><td>子智能体，只读</td><td>使用 ghidra_inspect 进行无头 Ghidra 分析：概览、函数列表、反编译 C 与交叉引用。</td></tr><tr><td><a href="#skill-pcap-hunt"><code>/pcap-hunt</code></a></td><td>网络</td><td>子智能体，只读</td><td>使用纯 Go 实现的 pcap_inspect 进行只读抓包调查，必要时借助 tshark 或 pcap-triage 深入分析。</td></tr><tr><td><a href="#skill-dns-exfil-hunt"><code>/dns-exfil-hunt</code></a></td><td>网络</td><td>子智能体，只读</td><td>在抓包中只读排查 DNS 隧道、数据外泄和基于 DNS 的 C2。</td></tr><tr><td><a href="#skill-linux-net-diag"><code>/linux-net-diag</code></a></td><td>网络</td><td>子智能体，只读</td><td>系统化地只读诊断 Linux 主机网络与连通性，从 L2 到 L7 自底向上排查。</td></tr><tr><td><a href="#skill-net-review"><code>/net-review</code></a></td><td>网络</td><td>子智能体，只读</td><td>只读审查网络配置、防火墙、ACL、路由和 Kubernetes NetworkPolicy，评估影响范围、锁定风险、被遮蔽的规则和弱加密。</td></tr><tr><td><a href="#skill-web-scan"><code>/web-scan</code></a></td><td>主动</td><td>内联</td><td>对单个在线目标执行需审批的 Nuclei 扫描，从快速扫描到书面报告。</td></tr><tr><td><a href="#skill-nmap-scan"><code>/nmap-scan</code></a></td><td>主动</td><td>内联，仅限用户</td><td>对单台在线主机用 nmap_scan 与安全的 NSE 脚本做需审批的端口与服务发现，最后给出书面的暴露面报告。</td></tr><tr><td><a href="#skill-pentest-report"><code>/pentest-report</code></a></td><td>主动</td><td>内联，仅限用户</td><td>把本次会话的测试整理成渗透测试风格的报告，输出 DOCX、PDF、ODT 或 Markdown，并与项目账本核对。</td></tr><tr><td><a href="#skill-network-change-review"><code>/network-change-review</code></a></td><td>主动</td><td>内联</td><td>使用 Batfish 和 Nornir 规划、建模并应用一项设备配置变更，直至完成经审批和验证的提交。</td></tr><tr><td><a href="#skill-reasonix-guide"><code>/reasonix-guide</code></a></td><td>通用</td><td>内联</td><td>内联自诊断指南，用于配置和排查技能、命令、hook、MCP 服务器和指令文件。</td></tr></tbody></table></div>
 <h2 id="security-triage">安全分诊<a class="anchor" href="#security-triage" aria-hidden="true" tabindex="-1">#</a></h2>
 <section class="ref-entry">
 <h3 id="skill-sec-audit"><code>/sec-audit</code> <span class="ref-badges"><span class="pill pill-teal">只读</span><span class="badge-cat">子智能体</span></span><a class="anchor" href="#skill-sec-audit" aria-hidden="true" tabindex="-1">#</a></h3>
@@ -309,6 +317,20 @@
 <h4>示例</h4><div class="code-block"><span class="code-label">prompt</span><button class="code-copy" type="button">COPY</button><pre><code>/ad-review exports/bloodhound/ focus on ACL abuse and ADCS</code></pre></div>
 </section>
 <section class="ref-entry">
+<h3 id="skill-priv-esc"><code>/priv-esc</code> <span class="ref-badges"><span class="pill pill-teal">只读</span><span class="badge-cat">子智能体</span></span><a class="anchor" href="#skill-priv-esc" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">基于实时 osquery 或枚举转储的只读 Linux 与 Windows 权限提升及后渗透审计。</p>
+<dl class="ref-meta">
+<dt>适用于</dt><dd>审计 SUID/Linux 能力、sudo 规则、可写服务/单元、令牌权限、容器逃逸与凭据暴露。</dd>
+<dt>不适用于</dt><dd>植入持久化、修改系统二进制或未授权的实时利用。</dd>
+<dt>最佳模式</dt><dd>builtin:sec-triage、builtin:operator</dd>
+<dt>驱动工具</dt><dd><code>osquery_query</code>、<code>secret_scan</code>、<code>read_file</code>/<code>grep</code>、<code>finding-methodology</code>、<code>ad-review</code></dd>
+<dt>边界</dt><dd>只读审计与修复建议；严格区分已证实错误配置与依赖版本的假设。</dd>
+</dl>
+<h4>工作流程</h4>
+<ol><li>通过 osquery_query 或枚举输出收集 OS/用户/权限基线</li><li>排查 Linux 向量（sudo、SUID/能力、服务、套接字、挂载）或 Windows 向量（令牌、服务 ACL、注册表、凭据）</li><li>验证可达性，并按影响与置信度输出带具体修复措施的路径列表</li></ol>
+<h4>示例</h4><div class="code-block"><span class="code-label">prompt</span><button class="code-copy" type="button">COPY</button><pre><code>/priv-esc triage/linpeas.txt check sudo, SUID, and service paths</code></pre></div>
+</section>
+<section class="ref-entry">
 <h3 id="skill-cloud-posture-review"><code>/cloud-posture-review</code> <span class="ref-badges"><span class="pill pill-teal">只读</span><span class="badge-cat">子智能体</span></span><a class="anchor" href="#skill-cloud-posture-review" aria-hidden="true" tabindex="-1">#</a></h3>
 <p class="ref-summary">只读云与 Kubernetes 态势审查，把现有工具结果关联为统一的优先级发现列表。</p>
 <dl class="ref-meta">
@@ -366,6 +388,20 @@
 <ol><li>使用 binary_triage 分诊（架构、缓解措施、不安全的导入、值得关注的符号）；同时分诊随附的 libc</li><li>审查并解码分桶后的字符串</li><li>通过沙盒 shell 使用 objdump 或 radare2 反汇编关键函数</li><li>追踪用户输入直到其被使用之处</li><li>解释任何漏洞：类别、位置、缺失的缓解措施</li></ol>
 <h4>报告</h4><p>二进制文件的功能、缓解措施表、漏洞（类别、位置、缺失的缓解措施、为何重要），以及获取 flag 的预期路径。</p>
 <h4>示例</h4><div class="code-block"><span class="code-label">prompt</span><button class="code-copy" type="button">COPY</button><pre><code>/ctf-rev challenges/pwn-babybof/chall</code></pre></div>
+</section>
+<section class="ref-entry">
+<h3 id="skill-ctf-pwn"><code>/ctf-pwn</code> <span class="ref-badges"><span class="pill pill-sky">允许写入</span><span class="badge-cat">子智能体</span></span><a class="anchor" href="#skill-ctf-pwn" aria-hidden="true" tabindex="-1">#</a></h3>
+<p class="ref-summary">面向已授权 CTF 与隔离实验环境 pwn 题目的沙盒内动态二进制漏洞利用工作流。</p>
+<dl class="ref-meta">
+<dt>适用于</dt><dd>借助 gdb 与 pwntools 验证并利用栈、格式化字符串或堆原语的 CTF/实验二进制题目。</dd>
+<dt>不适用于</dt><dd>仅做只读静态漏洞解释（只读静态分析请用 <code>/ctf-rev</code>）。</dd>
+<dt>最佳模式</dt><dd>builtin:sec-active、builtin:operator</dd>
+<dt>驱动工具</dt><dd><code>binary_triage</code>、<code>ghidra_inspect</code>、<code>interactive_session</code>（gdb/pwndbg）、ROPgadget、pwntools</dd>
+<dt>边界</dt><dd>仅在沙盒或已授权 CTF 实验环境中运行动态目标和求解脚本。</dd>
+</dl>
+<h4>工作流程</h4>
+<ol><li>使用 binary_triage 识别架构、缓解措施、seccomp 规则与 libc</li><li>静态定位危险汇点与原语（/ctf-rev 或 ghidra_inspect）</li><li>在 interactive_session 中通过 gdb 动态验证偏移、泄露与控制流</li><li>编写 pwntools 脚本先本地验证再获取远程 flag</li></ol>
+<h4>示例</h4><div class="code-block"><span class="code-label">prompt</span><button class="code-copy" type="button">COPY</button><pre><code>/ctf-pwn challenges/pwn-heap/chall with libc.so.6</code></pre></div>
 </section>
 <section class="ref-entry">
 <h3 id="skill-ctf-crypto"><code>/ctf-crypto</code> <span class="ref-badges"><span class="pill pill-teal">只读</span><span class="badge-cat">子智能体</span></span><a class="anchor" href="#skill-ctf-crypto" aria-hidden="true" tabindex="-1">#</a></h3>
@@ -622,11 +658,13 @@ invocation: manual
           <li><a class="toc-h3" href="#skill-web-vuln-review">/web-vuln-review</a></li>
           <li><a class="toc-h3" href="#skill-llm-redteam">/llm-redteam</a></li>
           <li><a class="toc-h3" href="#skill-ad-review">/ad-review</a></li>
+          <li><a class="toc-h3" href="#skill-priv-esc">/priv-esc</a></li>
           <li><a class="toc-h3" href="#skill-cloud-posture-review">/cloud-posture-review</a></li>
           <li><a class="toc-h3" href="#skill-firmware-iot-review">/firmware-iot-review</a></li>
           <li><a class="toc-h2" href="#ctf">CTF 与逆向工程</a></li>
           <li><a class="toc-h3" href="#skill-ctf">/ctf</a></li>
           <li><a class="toc-h3" href="#skill-ctf-rev">/ctf-rev</a></li>
+          <li><a class="toc-h3" href="#skill-ctf-pwn">/ctf-pwn</a></li>
           <li><a class="toc-h3" href="#skill-ctf-crypto">/ctf-crypto</a></li>
           <li><a class="toc-h3" href="#skill-ctf-forensics">/ctf-forensics</a></li>
           <li><a class="toc-h3" href="#skill-ghidra">/ghidra</a></li>

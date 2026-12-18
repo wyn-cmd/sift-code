@@ -14,6 +14,10 @@ import (
 	"reasonix/internal/state/sessionv4/v4fixture"
 )
 
+func TestMain(m *testing.M) {
+	testenv.RunWithIsolatedUserState(m)
+}
+
 const legacyMessageLog = `{"role":"user","content":"hello from v0.x"}
 {"role":"assistant","content":"hi there"}
 `

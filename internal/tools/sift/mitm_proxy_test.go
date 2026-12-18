@@ -14,11 +14,13 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"reasonix/internal/base/testenv"
 )
 
 func newTestMITMProxy(t *testing.T, scope []string, upstream *http.Transport) *mitmProxyTool {
 	t.Helper()
-	root := t.TempDir()
+	root := testenv.TempDir(t)
 	h := scannerHost{root: root, eng: testAuthority, limits: &targetLimits{}}
 	ep := WebCrawlEndpoint{
 		Scope:     func() []string { return scope },

@@ -102,7 +102,7 @@ func TestArchiveInactiveSessionsLeavesRecentAndIsReversible(t *testing.T) {
 func TestPinSessionsKeepsThemFromTheSweep(t *testing.T) {
 	dir := testenv.TempDir(t)
 	path := writeIdleSession(t, dir, "a")
-	if err := PinSessions([]string{path}); err != nil {
+	if err := SetSessionPinned(path, true); err != nil {
 		t.Fatal(err)
 	}
 	if n, _ := ArchiveInactiveSessions(dir, time.Now().Add(10*24*time.Hour), time.Hour, nil); n != 0 {

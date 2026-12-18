@@ -9,7 +9,7 @@ func TestEmbeddedSkillsPreserveReadOnlyAndMetadata(t *testing.T) {
 		byName[sk.Name] = sk
 	}
 
-	for _, name := range []string{"osint-recon", "geo-osint", "ctf-osint", "ctf-rev", "ctf-crypto", "ctf-forensics"} {
+	for _, name := range []string{"osint-recon", "geo-osint", "ctf-osint", "ctf-rev", "ctf-crypto", "ctf-forensics", "priv-esc"} {
 		sk, ok := byName[name]
 		if !ok {
 			t.Fatalf("embedded skill %q not found", name)
