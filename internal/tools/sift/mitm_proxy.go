@@ -38,23 +38,23 @@ const (
 )
 
 type mitmExchange struct {
-	ID         int                 `json:"id"`
-	Time       string              `json:"time"`
-	Scheme     string              `json:"scheme"`
-	Method     string              `json:"method"`
-	Host       string              `json:"host"`
-	URL        string              `json:"url"`
-	Status     int                 `json:"status"`
-	Mime       string              `json:"mime,omitempty"`
-	ReqBytes   int64               `json:"req_bytes"`
-	RespBytes  int64               `json:"resp_bytes"`
-	Millis     int64               `json:"millis"`
-	ReqHeaders map[string][]string `json:"req_headers,omitempty"`
+	ID          int                 `json:"id"`
+	Time        string              `json:"time"`
+	Scheme      string              `json:"scheme"`
+	Method      string              `json:"method"`
+	Host        string              `json:"host"`
+	URL         string              `json:"url"`
+	Status      int                 `json:"status"`
+	Mime        string              `json:"mime,omitempty"`
+	ReqBytes    int64               `json:"req_bytes"`
+	RespBytes   int64               `json:"resp_bytes"`
+	Millis      int64               `json:"millis"`
+	ReqHeaders  map[string][]string `json:"req_headers,omitempty"`
 	RespHeaders map[string][]string `json:"resp_headers,omitempty"`
-	ReqBody    string              `json:"req_body,omitempty"`
-	RespBody   string              `json:"resp_body,omitempty"`
-	ReqFile    string              `json:"req_file,omitempty"`
-	Error      string              `json:"error,omitempty"`
+	ReqBody     string              `json:"req_body,omitempty"`
+	RespBody    string              `json:"resp_body,omitempty"`
+	ReqFile     string              `json:"req_file,omitempty"`
+	Error       string              `json:"error,omitempty"`
 }
 
 type mitmProxyTool struct {

@@ -519,7 +519,7 @@ func (b *builder) executor() *agent.Agent {
 		Pricing:        entry.Price,
 		ModelRef:       b.model.ref,
 		TriageProvider: triageProv, TriageModelRef: triageRef, TriagePricing: triagePrice,
-		CompactSummarizer: compactSummarizer,
+		CompactSummarizer:       compactSummarizer,
 		ScreenExternalContent:   cfg.Agent.ScreenExternalContent,
 		EgressRedactor:          b.egressRedactor(),
 		MaxPerseverationRetries: perseverationRetries(cfg, entry),

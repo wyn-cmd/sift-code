@@ -64,6 +64,9 @@ func TestStartupUpdateOffersOnlyNewerReleases(t *testing.T) {
 		{"v1.0.2", "v1.0.3", true},
 		{"v1.0.3", "v1.0.3", false},
 		{"v1.0.4", "v1.0.3", false},
+		{"v1.1.1-3-ge8e2c6f0e", "v1.1.1", false},
+		{"v1.1.1-3-ge8e2c6f0e", "v1.1.2", true},
+		{"v1.2.0-rc.1", "v1.1.1", false},
 		{"dev", "v1.0.3", false},
 	}
 	for _, c := range cases {

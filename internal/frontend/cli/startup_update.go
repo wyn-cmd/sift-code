@@ -154,11 +154,8 @@ func (u startupUpdater) check(ctx context.Context) *startupUpdateOffer {
 		return nil
 	}
 	saveStartupUpdateState(u.path, st)
-	latest := rel.TagName
-	if !strings.HasPrefix(latest, "v") {
-		latest = "v" + latest
-	}
-	if !semver.IsValid(latest) || semver.Compare(latest, cur) <= 0 {
+	latest, ok := normalizeVersion(rel.TagName)
+	if !ok || !isNewerReleaseVersion(latest, cur) {
 		return nil
 	}
 	if st.Skipped != "" && semver.IsValid(st.Skipped) && semver.Compare(latest, st.Skipped) <= 0 {

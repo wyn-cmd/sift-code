@@ -239,23 +239,12 @@ func upgradeCommand(args []string, version string) int {
 	}
 
 	// 4. Compare versions.
-	latest := rel.TagName
-	if !strings.HasPrefix(latest, "v") {
-		latest = "v" + latest
-	}
-	if !semver.IsValid(latest) {
-		fmt.Fprintf(os.Stderr, "%s "+i18n.M.UpgradeInvalidVersion+"\n", i18n.M.ErrorPrefix, latest)
+	latest, ok := normalizeVersion(rel.TagName)
+	if !ok {
+		fmt.Fprintf(os.Stderr, "%s "+i18n.M.UpgradeInvalidVersion+"\n", i18n.M.ErrorPrefix, rel.TagName)
 		return 1
 	}
-	sameChannel := versionBelongsToCLIChannel(cur, selectedChannel)
-	if latest == cur {
-		if syntax.force {
-			fmt.Println(i18n.M.UpgradeForcing)
-		} else {
-			fmt.Println(i18n.M.UpgradeAlreadyLatest)
-			return 0
-		}
-	} else if !sameChannel || semver.Compare(latest, cur) > 0 {
+	if isNewerReleaseVersion(latest, cur) {
 		fmt.Printf(i18n.M.UpgradeAvailableFmt+"\n", cur, latest)
 	} else if syntax.force {
 		fmt.Println(i18n.M.UpgradeForcing)
@@ -365,6 +354,27 @@ func normalizeVersion(v string) (string, bool) {
 		return "", false
 	}
 	return semver.Canonical(v), true
+}
+
+var gitDescribeSuffixPattern = regexp.MustCompile(`-[0-9]+-g[0-9a-f]+(-dirty)?$`)
+
+// isNewerReleaseVersion reports whether latest is strictly newer than current.
+// Git-describe post-tag builds (such as v1.1.1-3-ge8e2c6f0e) are already at or
+// ahead of their base tag, so only a release strictly greater than that base
+// tag counts as newer.
+func isNewerReleaseVersion(latest, current string) bool {
+	normLatest, okLatest := normalizeVersion(latest)
+	normCur, okCur := normalizeVersion(current)
+	if !okLatest || !okCur {
+		return false
+	}
+	if loc := gitDescribeSuffixPattern.FindStringIndex(normCur); loc != nil {
+		baseCur := normCur[:loc[0]]
+		if semver.IsValid(baseCur) {
+			return semver.Compare(normLatest, baseCur) > 0
+		}
+	}
+	return semver.Compare(normLatest, normCur) > 0
 }
 
 // isCLITag reports whether a tag belongs to the CLI release namespace (v*).
