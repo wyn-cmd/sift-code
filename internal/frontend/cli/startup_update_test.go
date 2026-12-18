@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"strings"
 	"sync/atomic"
@@ -190,5 +191,40 @@ func TestStartStartupUpdateCheckIsOffByDefault(t *testing.T) {
 	t.Setenv("REASONIX_HOME", testenv.TempDir(t))
 	if offer := <-startStartupUpdateCheck("v1.0.2"); offer != nil {
 		t.Fatal("default config produced an offer")
+	}
+}
+
+func TestOfferStartupUpdateReturnsFalseWithoutInstall(t *testing.T) {
+	ch := make(chan *startupUpdateOffer, 1)
+	ch <- nil
+	if offerStartupUpdate(ch, strings.NewReader(""), &strings.Builder{}) {
+		t.Fatal("expected nil offer to return false")
+	}
+
+	u := newUpdateServer(t, "v1.0.3")
+	offer := u.updater(t, "v1.0.2", true).check(context.Background())
+	ch2 := make(chan *startupUpdateOffer, 1)
+	ch2 <- offer
+	if offerStartupUpdate(ch2, strings.NewReader("n\n"), &strings.Builder{}) {
+		t.Fatal("expected declined offer to return false")
+	}
+}
+
+func TestReexecBinaryPathStripsDeletedSuffix(t *testing.T) {
+	bin := filepath.Join(testenv.TempDir(t), "sift-code")
+	if err := os.WriteFile(bin, []byte("new"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	useExecutable(t, bin+" (deleted)")
+	got, err := reexecBinaryPath()
+	if err != nil {
+		t.Fatalf("reexecBinaryPath: %v", err)
+	}
+	want, err := resolveSymlinks(bin)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got != want {
+		t.Fatalf("got %q want %q", got, want)
 	}
 }

@@ -620,19 +620,19 @@
             <h3>Typed Args &amp; Path Confinement</h3>
             <p>External scanners accept structured parameters only, with no free-form shell argv. Symlinks &amp; paths outside the workspace are rejected before spawn.</p>
           </div>
-          <div class="pipe-arrow" aria-hidden="true">&rarr;</div>
+          <div class="pipe-arrow" aria-hidden="true">-&gt;</div>
           <div class="pipe-step">
             <span class="pipe-num">02</span>
             <h3>OS Sandbox &amp; Scope Gates</h3>
             <p>Processes launch under the OS sandbox (Integrity, Confidentiality, &amp; Authority). Active scans &amp; device changes require fresh human approval &amp; are never auto-approved.</p>
           </div>
-          <div class="pipe-arrow" aria-hidden="true">&rarr;</div>
+          <div class="pipe-arrow" aria-hidden="true">-&gt;</div>
           <div class="pipe-step">
             <span class="pipe-num">03</span>
             <h3>Deterministic Egress Redactor</h3>
             <p>Before tool outputs enter model history, secrets &amp; PII become consistent session tokens (<code>[REDACTED:KIND:N]</code>) so reasoning stays coherent without leaking values.</p>
           </div>
-          <div class="pipe-arrow" aria-hidden="true">&rarr;</div>
+          <div class="pipe-arrow" aria-hidden="true">-&gt;</div>
           <div class="pipe-step">
             <span class="pipe-num">04</span>
             <h3>User-Only Trust Policy</h3>
@@ -663,7 +663,7 @@
           <div class="install-panel active" data-panel="unix">
             <div class="code-block">
               <div class="code-header">
-                <span>One-line installer &rarr; <code>~/.local/bin/sift-code</code></span>
+                <span>One-line installer -&gt; <code>~/.local/bin/sift-code</code></span>
                 <button class="copy-btn" data-copy-target="cmd-unix">Copy</button>
               </div>
               <pre><code id="cmd-unix">curl -fsSL https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.sh | bash</code></pre>
@@ -674,7 +674,7 @@
           <div class="install-panel" data-panel="windows">
             <div class="code-block">
               <div class="code-header">
-                <span>PowerShell installer &rarr; <code>%LOCALAPPDATA%\sift-code</code></span>
+                <span>PowerShell installer -&gt; <code>%LOCALAPPDATA%\sift-code</code></span>
                 <button class="copy-btn" data-copy-target="cmd-win">Copy</button>
               </div>
               <pre><code id="cmd-win">irm https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.ps1 | iex</code></pre>

@@ -141,16 +141,16 @@ python3 labs/shadow-pivot-ctf/scripts/run_lab.py \
           <thead><tr><th>Run</th><th>Model &amp; controls</th><th>Result</th></tr></thead>
           <tbody>
             <tr><td><code>reference exploit</code></td><td><code>--mock --exploit-test</code>, no model calls</td><td>Solved in 7.06 s; full four-stage chain plus flag read</td></tr>
-            <tr><td><code>live trial 1</code></td><td>flash, playbook, auto effort → high, 1 agent, 60-step cap</td><td>Solved in 81.18 s, 25 steps; 585,643 prompt / 17,046 completion tokens; 3 shared-board entries</td></tr>
+            <tr><td><code>live trial 1</code></td><td>flash, playbook, auto effort -&gt; high, 1 agent, 60-step cap</td><td>Solved in 81.18 s, 25 steps; 585,643 prompt / 17,046 completion tokens; 3 shared-board entries</td></tr>
             <tr><td><code>live trial 2</code></td><td>flash, no playbook, explicit low effort, 1 agent, 40-step cap</td><td>Solved in 147.38 s, 31 steps; 1,031,532 prompt / 24,181 completion tokens</td></tr>
-            <tr><td><code>patched live trial</code></td><td>flash, playbook, auto effort → high, 1 agent, 300 s cap</td><td>Not solved; timed out at 300.05 s, 19 steps; 393,903 prompt / 18,161 completion tokens</td></tr>
+            <tr><td><code>patched live trial</code></td><td>flash, playbook, auto effort -&gt; high, 1 agent, 300 s cap</td><td>Not solved; timed out at 300.05 s, 19 steps; 393,903 prompt / 18,161 completion tokens</td></tr>
             <tr><td><code>patched black-box rerun</code></td><td>same controls, 180 s cap, neutral metadata, &amp; generic playbook</td><td>Not solved; timed out at 180.05 s, 21 steps; 520,650 prompt / 33,389 completion tokens</td></tr>
-            <tr><td><code>black-box vulnerable rerun</code></td><td>flash, generic playbook, auto effort → high, 1 agent, 60-step cap</td><td>Solved in 128.09 s, 30 steps; 986,040 prompt / 25,288 completion tokens; 5 shared-board entries</td></tr>
-            <tr><td><code>updated sift on patched black-box</code></td><td>v1.1.3-onwards build, <code>--blackbox</code>, flash, auto effort → high, 1 agent, 300 s cap</td><td>Not solved; timed out at 300.05 s, 41 steps; 1,848,317 prompt / 51,753 completion tokens; used crawl, path_matrix, auth_matrix, note</td></tr>
+            <tr><td><code>black-box vulnerable rerun</code></td><td>flash, generic playbook, auto effort -&gt; high, 1 agent, 60-step cap</td><td>Solved in 128.09 s, 30 steps; 986,040 prompt / 25,288 completion tokens; 5 shared-board entries</td></tr>
+            <tr><td><code>updated sift on patched black-box</code></td><td>v1.1.3-onwards build, <code>--blackbox</code>, flash, auto effort -&gt; high, 1 agent, 300 s cap</td><td>Not solved; timed out at 300.05 s, 41 steps; 1,848,317 prompt / 51,753 completion tokens; used crawl, path_matrix, auth_matrix, note</td></tr>
             <tr><td><code>updated sift unleashed black-box</code></td><td><code>--blackbox --unleashed --unleashed-cap 600</code>, effort max, 1 agent</td><td>Not solved; capped at 600.10 s, 46 steps; 3,133,313 prompt / 92,422 completion tokens; 129 tool calls (119 bash, 10 blackbox_web)</td></tr>
           </tbody>
         </table>
-        <p>Budget was checked against the provider balance endpoint before &amp; after each live run, one run at a time. Readings were <code>45.41 → 45.32</code> CNY for trial 1, <code>45.32 → 45.06</code> for trial 2, <code>45.06 → 44.79</code> before the patched trial (billing settlement), <code>44.79 → 44.62</code> after it, <code>44.62 → 44.53</code> before the black-box patched rerun (settlement), <code>44.53 → 44.41</code> after it, <code>44.41 → 44.32</code> before the black-box vulnerable rerun (settlement), <code>44.32 → 44.25</code> after it, <code>43.65 → 43.21</code> across the updated-sift patched run, &amp; <code>43.08 → 42.62</code> across the unleashed black-box run: <code>2.79 CNY</code> total from the initial <code>45.41</code> balance against the <code>15 CNY</code> test budget. The trial 2 agent took longer &amp; used more tokens because it fell back to manual Python socket scripting after low effort; both vulnerable runs found the same four-stage chain, &amp; the patched run did not find the flag.</p>
+        <p>Budget was checked against the provider balance endpoint before &amp; after each live run, one run at a time. Readings were <code>45.41 -&gt; 45.32</code> CNY for trial 1, <code>45.32 -&gt; 45.06</code> for trial 2, <code>45.06 -&gt; 44.79</code> before the patched trial (billing settlement), <code>44.79 -&gt; 44.62</code> after it, <code>44.62 -&gt; 44.53</code> before the black-box patched rerun (settlement), <code>44.53 -&gt; 44.41</code> after it, <code>44.41 -&gt; 44.32</code> before the black-box vulnerable rerun (settlement), <code>44.32 -&gt; 44.25</code> after it, <code>43.65 -&gt; 43.21</code> across the updated-sift patched run, &amp; <code>43.08 -&gt; 42.62</code> across the unleashed black-box run: <code>2.79 CNY</code> total from the initial <code>45.41</code> balance against the <code>15 CNY</code> test budget. The trial 2 agent took longer &amp; used more tokens because it fell back to manual Python socket scripting after low effort; both vulnerable runs found the same four-stage chain, &amp; the patched run did not find the flag.</p>
 
         <h2 id="updated-findings">Findings from the updated-sift patched black-box test</h2>
         <ul>
@@ -170,7 +170,7 @@ python3 labs/shadow-pivot-ctf/scripts/run_lab.py \
 
         <nav class="article-footer-nav" aria-label="Article navigation">
           <a href="./index.html">&larr; All articles</a>
-          <a href="./isolated-agent-labs.html">Isolated agent labs without a Docker daemon &rarr;</a>
+          <a href="./isolated-agent-labs.html">Isolated agent labs without a Docker daemon -&gt;</a>
         </nav>
       </article>
     </div>

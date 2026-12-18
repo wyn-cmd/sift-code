@@ -285,7 +285,7 @@
 <dt>Boundaries</dt><dd>Static review; names &amp; locates a weakness &amp; explains reachability. Live confirmation belongs to <code>web_crawl</code> or <code>sqli_check</code> with scope &amp; approval.</dd>
 </dl>
 <h4>Workflow</h4>
-<ol><li>Map routes, auth, template, deserialization, file, &amp; HTTP-client sinks</li><li>Run semgrep_scan for leads, then trace source → guard → sink with grep/read</li><li>Check whether the guard constrains the value the sink actually consumes</li><li>Report with counterevidence, confidence, severity, &amp; remediation</li></ol>
+<ol><li>Map routes, auth, template, deserialization, file, &amp; HTTP-client sinks</li><li>Run semgrep_scan for leads, then trace source -&gt; guard -&gt; sink with grep/read</li><li>Check whether the guard constrains the value the sink actually consumes</li><li>Report with counterevidence, confidence, severity, &amp; remediation</li></ol>
 <h4>Example</h4><div class="code-block"><span class="code-label">prompt</span><button class="code-copy" type="button">COPY</button><pre><code>/web-vuln-review src/api focus on SSRF and template rendering</code></pre></div>
 </section>
 <section class="ref-entry">
@@ -445,7 +445,7 @@
 </dl>
 <h4>Workflow</h4>
 <ol><li>Check <code>doctor sift</code> for the Ghidra path; if missing, say so &amp; fall back to objdump/radare2/gdb</li><li>Run <code>binary_triage</code>, then <code>ghidra_inspect</code> <code>overview</code></li><li>Filter <code>functions</code>, <code>decompile</code> key functions, &amp; trace callers with <code>xrefs</code></li><li>Explain reachability &amp; bug class; report static-analysis caveats</li></ol>
-<h4>Report</h4><p>Program metadata, functions, &amp; decompiled logic at addresses, caller→callee path, &amp; uncertainty.</p>
+<h4>Report</h4><p>Program metadata, functions, &amp; decompiled logic at addresses, caller-&gt;callee path, &amp; uncertainty.</p>
 <h4>Example</h4><div class="code-block"><span class="code-label">prompt</span><button class="code-copy" type="button">COPY</button><pre><code>/ghidra decompile main in challenges/rev-200/chall</code></pre></div>
 </section>
 <h2 id="network">Network<a class="anchor" href="#network" aria-hidden="true" tabindex="-1">#</a></h2>
@@ -635,7 +635,7 @@ invocation: manual
       </article>
       <nav class="guide-pager" aria-label="Previous / Next">
         <a class="pager-prev" href="./engagement.html"><small>← Previous</small><strong>Engagement &amp; reporting</strong></a>
-        <a class="pager-next" href="./plugins.html"><small>Next →</small><strong>Plugins &amp; extensions</strong></a>
+        <a class="pager-next" href="./plugins.html"><small>Next -&gt;</small><strong>Plugins &amp; extensions</strong></a>
       </nav>
     </main>
 
