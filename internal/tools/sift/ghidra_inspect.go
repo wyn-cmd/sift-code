@@ -56,11 +56,14 @@ type ghidraPayload struct {
 type GhidraEndpoint struct {
 	// Getenv reads the configured environment for GHIDRA_INSTALL_DIR.
 	Getenv func(string) string
+	// CacheDir is where analysed Ghidra projects persist between calls; empty disables caching.
+	CacheDir string
 }
 
 type ghidraInspectTool struct {
-	h      scannerHost
-	getenv func(string) string
+	h        scannerHost
+	getenv   func(string) string
+	cacheDir string
 }
 
 func newGhidraInspectTool(h scannerHost, ep GhidraEndpoint) *ghidraInspectTool {
@@ -68,13 +71,13 @@ func newGhidraInspectTool(h scannerHost, ep GhidraEndpoint) *ghidraInspectTool {
 	if getenv == nil {
 		getenv = func(string) string { return "" }
 	}
-	return &ghidraInspectTool{h: h, getenv: getenv}
+	return &ghidraInspectTool{h: h, getenv: getenv, cacheDir: ep.CacheDir}
 }
 
 func (t *ghidraInspectTool) Name() string   { return "ghidra_inspect" }
 func (t *ghidraInspectTool) ReadOnly() bool { return true }
 func (t *ghidraInspectTool) Description() string {
-	return "Headless Ghidra static reverse engineering of one workspace binary: import & auto-analyse it offline in a temporary project, then return program metadata, function list & signatures, decompiled C for a function, or cross-references to a function/address. Action overview (default) or functions returns the program header, function count, imports, exports & function signatures with optional substring filter; decompile needs function (name or address) & returns Ghidra's decompiler output; xrefs needs target (name or address) & returns incoming references. Needs Ghidra installed: GHIDRA_INSTALL_DIR/support/analyzeHeadless or analyzeHeadless on PATH. Read-only & offline under the OS sandbox; each action imports & analyses the binary in a fresh temporary project, so Ghidra startup dominates runtime (timeout default 300s). Use binary_triage first for fast triage; use radare2/objdump/gdb for quick disassembly."
+	return "Headless Ghidra static reverse engineering of one workspace binary: import & auto-analyse it offline in a temporary project, then return program metadata, function list & signatures, decompiled C for a function, or cross-references to a function/address. Action overview (default) or functions returns the program header, function count, imports, exports & function signatures with optional substring filter; decompile needs function (name or address) & returns Ghidra's decompiler output; xrefs needs target (name or address) & returns incoming references. Needs Ghidra installed: GHIDRA_INSTALL_DIR/support/analyzeHeadless or analyzeHeadless on PATH. Read-only & offline under the OS sandbox; analysed projects are cached by binary digest so later actions on the same binary reuse the import & analysis (Ghidra startup still dominates each call). Use binary_triage first for fast triage; use radare2/objdump/gdb for quick disassembly."
 }
 func (t *ghidraInspectTool) Schema() json.RawMessage {
 	return json.RawMessage(`{
@@ -180,43 +183,75 @@ func (t *ghidraInspectTool) run(ctx context.Context, headless, binary, rel, acti
 	if err := os.WriteFile(scriptPath, []byte(ghidraPostScript), 0o600); err != nil {
 		return ghidraPayload{}, fmt.Errorf("writing helper script: %w", err)
 	}
-	projectDir := filepath.Join(state, "project")
-	if err := os.MkdirAll(projectDir, 0o700); err != nil {
-		return ghidraPayload{}, fmt.Errorf("creating project dir: %w", err)
-	}
 	outPath := filepath.Join(state, "out.json")
-	args := []string{projectDir, "sift", "-import", binary, "-postScript", scriptPath, action}
-	if target != "" {
-		args = append(args, target)
+	cache := openGhidraProjectCache(t.cacheDir, binary, headless)
+	if cache != nil {
+		defer cache.close()
+		spec.WriteRoots = append(spec.WriteRoots, cache.root)
 	}
-	args = append(args, "-deleteProject")
-	env := []string{
-		"HOME=" + state,
-		"XDG_CONFIG_HOME=" + state,
-		"XDG_CACHE_HOME=" + state,
-		"XDG_DATA_HOME=" + state,
-		"TMPDIR=" + state,
-		"SIFT_GHIDRA_OUT=" + outPath,
+	runOnce := func(projectDir string, reuse bool, program string, deleteProject bool) (ghidraPayload, error) {
+		args := []string{projectDir, "sift"}
+		if reuse {
+			args = append(args, "-process", program, "-noanalysis")
+		} else {
+			args = append(args, "-import", binary)
+		}
+		args = append(args, "-postScript", scriptPath, action)
+		if target != "" {
+			args = append(args, target)
+		}
+		if deleteProject {
+			args = append(args, "-deleteProject")
+		}
+		env := []string{
+			"HOME=" + state,
+			"XDG_CONFIG_HOME=" + state,
+			"XDG_CACHE_HOME=" + state,
+			"XDG_DATA_HOME=" + state,
+			"TMPDIR=" + state,
+			"SIFT_GHIDRA_OUT=" + outPath,
+		}
+		res, err := t.h.runUnder(ctx, spec, headless, args, env, timeout)
+		if err != nil {
+			return ghidraPayload{}, err
+		}
+		raw, rerr := os.ReadFile(outPath)
+		if rerr != nil {
+			detail := stderrTail(res.stderr)
+			if detail == "" {
+				detail = "no stderr"
+			}
+			return ghidraPayload{}, fmt.Errorf("%w: exit %d, %s", ErrGhidraOutput, res.exitCode, detail)
+		}
+		var payload ghidraPayload
+		if err := json.Unmarshal(raw, &payload); err != nil {
+			return ghidraPayload{}, fmt.Errorf("%w: %w", ErrGhidraOutput, err)
+		}
+		if strings.TrimSpace(payload.Error) != "" {
+			return ghidraPayload{}, fmt.Errorf("%w: %s", ErrGhidraRejected, payload.Error)
+		}
+		return payload, nil
 	}
-	res, err := t.h.runUnder(ctx, spec, headless, args, env, timeout)
+	if cache == nil {
+		projectDir := filepath.Join(state, "project")
+		if err := os.MkdirAll(projectDir, 0o700); err != nil {
+			return ghidraPayload{}, fmt.Errorf("creating project dir: %w", err)
+		}
+		return runOnce(projectDir, false, "", true)
+	}
+	payload, err := runOnce(cache.root, cache.reuse, cache.program, false)
+	if err != nil && cache.reuse && errors.Is(err, ErrGhidraOutput) {
+		cache.reset()
+		payload, err = runOnce(cache.root, false, "", false)
+	}
 	if err != nil {
+		if errors.Is(err, ErrGhidraOutput) {
+			cache.reset()
+		}
 		return ghidraPayload{}, err
 	}
-	raw, rerr := os.ReadFile(outPath)
-	if rerr != nil {
-		detail := stderrTail(res.stderr)
-		if detail == "" {
-			detail = "no stderr"
-		}
-		return ghidraPayload{}, fmt.Errorf("%w: exit %d, %s", ErrGhidraOutput, res.exitCode, detail)
-	}
-	var payload ghidraPayload
-	if err := json.Unmarshal(raw, &payload); err != nil {
-		return ghidraPayload{}, fmt.Errorf("%w: %w", ErrGhidraOutput, err)
-	}
-	if strings.TrimSpace(payload.Error) != "" {
-		return ghidraPayload{}, fmt.Errorf("%w: %s", ErrGhidraRejected, payload.Error)
-	}
+	cache.record(payload.ProgramName)
+	pruneGhidraCache(t.cacheDir, cache.key)
 	return payload, nil
 }
 

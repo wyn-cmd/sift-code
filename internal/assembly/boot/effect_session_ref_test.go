@@ -8,6 +8,7 @@ import (
 
 	"reasonix/internal/contract/provider"
 	"reasonix/internal/state/sessionstore"
+	"reasonix/internal/state/sessionstore/sessionstoretest"
 )
 
 // TestEffectSessionReferenceReachesTheProviderAsQuotedData holds a referenced
@@ -47,7 +48,7 @@ model = "x"
 	if err := past.Save(path); err != nil {
 		t.Fatalf("save: %v", err)
 	}
-	if _, err := sessionstore.EnsureBranchMeta(path); err != nil {
+	if _, err := sessionstoretest.EnsureBranchMeta(path); err != nil {
 		t.Fatalf("meta: %v", err)
 	}
 

@@ -122,3 +122,61 @@ func TestReportMarkdownKeepsModelTextOnOneLine(t *testing.T) {
 		t.Errorf("title escaped its line:\n%s", md)
 	}
 }
+
+func TestReportExportWritesAttackNavigatorLayer(t *testing.T) {
+	root := workspace(t)
+	out, err := exportReport(t, root, `{"name":"Red team","findings":[
+	  {"title":"Public exploit path","severity":"CRITICAL","attack":["T1190","T1059.001"]},
+	  {"title":"Weak edge","severity":"MEDIUM","attack":["T1190"]},
+	  {"title":"No technique","severity":"LOW"}]}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rel := ".sift/reports/red-team-20261215T093000Z-attack-navigator.json"
+	if !strings.Contains(out, "wrote "+rel) {
+		t.Errorf("summary lacks navigator layer %s:\n%s", rel, out)
+	}
+	raw, err := os.ReadFile(filepath.Join(root, rel))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var layer struct {
+		Name       string `json:"name"`
+		Domain     string `json:"domain"`
+		Techniques []struct {
+			TechniqueID string `json:"techniqueID"`
+			Score       int    `json:"score"`
+			Comment     string `json:"comment"`
+		} `json:"techniques"`
+	}
+	if err := json.Unmarshal(raw, &layer); err != nil {
+		t.Fatalf("layer is not JSON: %v", err)
+	}
+	if layer.Name != "Red team" || layer.Domain != "enterprise-attack" || len(layer.Techniques) != 2 {
+		t.Fatalf("layer shape: %s", raw)
+	}
+	byID := map[string]struct {
+		Score   int
+		Comment string
+	}{}
+	for _, tech := range layer.Techniques {
+		byID[tech.TechniqueID] = struct {
+			Score   int
+			Comment string
+		}{tech.Score, tech.Comment}
+	}
+	if byID["T1190"].Score != 100 || !strings.Contains(byID["T1190"].Comment, "Public exploit path") || !strings.Contains(byID["T1190"].Comment, "Weak edge") {
+		t.Errorf("T1190 = %+v", byID["T1190"])
+	}
+	if byID["T1059.001"].Score != 100 {
+		t.Errorf("T1059.001 = %+v", byID["T1059.001"])
+	}
+	// No ATT&CK techniques -> no layer file.
+	root2 := workspace(t)
+	if _, err := exportReport(t, root2, `{"name":"Plain","findings":[{"title":"x","severity":"low"}]}`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(root2, ".sift/reports/plain-20261215T093000Z-attack-navigator.json")); !os.IsNotExist(err) {
+		t.Errorf("layer written without ATT&CK techniques: %v", err)
+	}
+}

@@ -260,7 +260,7 @@ func TestSessionInFlightTurnMetaRoundTrip(t *testing.T) {
 	}
 	updatedAt := before.UpdatedAt
 
-	if err := MarkSessionInFlightTurn(path, 1, true); err != nil {
+	if err := testMarkSessionInFlightTurn(path, 1, true); err != nil {
 		t.Fatal(err)
 	}
 	marked, ok, err := LoadBranchMeta(path)
@@ -338,12 +338,12 @@ func TestSessionModelRoundTripPreservesActivity(t *testing.T) {
 	if _, ok := LoadSessionModel(path); ok {
 		t.Fatal("fresh session should not have a stored model")
 	}
-	meta, err := EnsureBranchMeta(path)
+	meta, err := testEnsureBranchMeta(path)
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	if err := SetBranchModelPreserveUpdated(path, "openrouter/anthropic/claude-sonnet"); err != nil {
+	if err := testSetBranchModelPreserveUpdated(path, "openrouter/anthropic/claude-sonnet"); err != nil {
 		t.Fatal(err)
 	}
 	model, ok := LoadSessionModel(path)

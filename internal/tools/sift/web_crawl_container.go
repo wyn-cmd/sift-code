@@ -25,7 +25,7 @@ const zapLabelValue = "zap"
 // runZapContainer runs ZAP's baseline scan once inside a pinned container, approved
 // fresh like Batfish's container start, & removed (--rm) when the run ends. Unlike
 // Batfish there is no standing service: one run, one container, gone.
-func (t *webCrawlTool) runZapContainer(ctx context.Context, target scanTarget, req webCrawlRequest, timeout time.Duration) ([]webCrawlFinding, []byte, error) {
+func (t *webCrawlTool) runZapContainer(ctx context.Context, target scanTarget, req webCrawlRequest, timeout time.Duration, profile string) ([]webCrawlFinding, []byte, error) {
 	runtime, path, err := zapRuntime(t.ep.Runtime)
 	if err != nil {
 		return nil, nil, err
@@ -34,11 +34,15 @@ func (t *webCrawlTool) runZapContainer(ctx context.Context, target scanTarget, r
 	if !ok {
 		return nil, nil, ErrZapApprovalRequired
 	}
+	script := "zap-baseline.py"
+	if profile == "active" {
+		script = "zap-full-scan.py"
+	}
 	allow, err := approver.ApproveContainerStart(ctx, tool.ContainerStartRequest{
 		Runtime: runtime, Image: ZapImage, Name: "sift-code-zap-run",
 		Address: "none (outbound only, to the approved target)",
 		Memory:  t.zapMemory(),
-		Purpose: "web_crawl runs ZAP's baseline scan once against the approved target; the container is removed when the run ends",
+		Purpose: "web_crawl runs ZAP's " + profile + " scan once against the approved target; the container is removed when the run ends",
 	})
 	if err != nil {
 		return nil, nil, fmt.Errorf("%w: %w", ErrZapStartDenied, err)
@@ -64,7 +68,7 @@ func (t *webCrawlTool) runZapContainer(ctx context.Context, target scanTarget, r
 		"--memory", t.zapMemory(),
 		"--volume", workDir + ":/zap/wrk:rw",
 		ZapImage,
-		"zap-baseline.py", "-t", target.arg, "-J", "report.json", "-m", "2", "-I",
+		script, "-t", target.arg, "-J", "report.json", "-m", fmt.Sprintf("%d", zapScanMinutes(profile, timeout)), "-I",
 	}
 	if name, value := webCrawlAuthHeader(req); name != "" {
 		args = append(args, "-z", zapReplacerConfig(name, value))

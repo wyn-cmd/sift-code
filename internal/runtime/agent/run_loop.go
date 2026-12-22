@@ -169,10 +169,11 @@ func (a *Agent) beginRunTurn(ctx context.Context, input string) (rawInput string
 // classified, not a stand-in for it.
 func (a *Agent) openUserTurn(ctx context.Context, providerInput, rawInput string) string {
 	input := a.withTurnPreferences(providerInput)
-	// Persist the short execution-policy block in provider Content; keep the
-	// original user text in RawContent for history/title/rewind stripping.
-	if !strings.Contains(input, "<execution-policy") {
-		input = strings.TrimSpace(input) + "\n\n" + taskpolicy.ExecutionPolicyBlock(a.turn.policy)
+	// Persist the policy block in Content (keep RawContent clean for rewind/UI).
+	// Skip when this exact block is already visible in history before compaction.
+	policyBlock := taskpolicy.ExecutionPolicyBlock(a.turn.policy)
+	if !strings.Contains(input, "<execution-policy") && !a.SeesProjection(policyBlock) {
+		input = strings.TrimSpace(input) + "\n\n" + policyBlock
 	}
 	rawContent := rawInput
 	if rawContent == "" {

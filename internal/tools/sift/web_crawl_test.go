@@ -91,8 +91,16 @@ func TestWebCrawlAsksAboutAnOutOfScopeTargetAndHonoursNo(t *testing.T) {
 // argv and writes a minimal ZAP JSON report to the -J path it was given.
 func writeFakeZapBaseline(t *testing.T, root, reportJSON string) string {
 	t.Helper()
+	return writeFakeZapScript(t, root, "zap-baseline.py", reportJSON)
+}
+
+func writeFakeZapScript(t *testing.T, root, name, reportJSON string) string {
+	t.Helper()
 	dir := testenv.TempDir(t)
-	argsFile := filepath.Join(root, "zap-args")
+	argsFile := filepath.Join(root, name+".args")
+	if name == "zap-baseline.py" {
+		argsFile = filepath.Join(root, "zap-args")
+	}
 	if reportJSON == "" {
 		reportJSON = `{"site":[{"alerts":[{"name":"Cross Site Scripting","riskcode":"3","riskdesc":"High (Medium)","cweid":"79","count":"1","instances":[{"uri":"http://10.20.0.5/x"}]}]}]}`
 	}
@@ -104,11 +112,43 @@ while [ "$1" != "" ]; do
 done
 exit 0
 `
-	if err := os.WriteFile(filepath.Join(dir, "zap-baseline.py"), []byte(script), 0o700); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, name), []byte(script), 0o700); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
 	return argsFile
+}
+
+func TestWebCrawlActiveProfileNeedsFreshApprovalAndUsesFullScan(t *testing.T) {
+	wt, root := confinedWebCrawl(t, "10.20.0.0/24")
+	args := writeFakeZapScript(t, root, "zap-full-scan.py", "")
+	if _, err := wt.Execute(context.Background(), json.RawMessage(`{"target":"http://10.20.0.5/","profile":"active"}`)); !errors.Is(err, ErrWebCrawlApprovalRequired) {
+		t.Fatalf("active in-scope without approver: err=%v, want ErrWebCrawlApprovalRequired", err)
+	}
+	if _, statErr := os.Stat(args); statErr == nil {
+		t.Fatal("zap ran before active approval")
+	}
+	answer := &scanAnswer{allow: true}
+	out, err := wt.Execute(tool.WithActiveScanApprover(context.Background(), answer), json.RawMessage(`{"target":"http://10.20.0.5/","profile":"active"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(answer.asked) != 1 || !strings.Contains(out, "zap (zap-full-scan.py)") {
+		t.Fatalf("asked=%d out=%s", len(answer.asked), out)
+	}
+	if _, err := wt.Execute(context.Background(), json.RawMessage(`{"target":"http://10.20.0.5/","profile":"bogus"}`)); !errors.Is(err, ErrWebCrawlRejected) {
+		t.Fatalf("bogus profile: err=%v, want ErrWebCrawlRejected", err)
+	}
+}
+
+func TestWebCrawlActiveProfileRefusesWithoutZap(t *testing.T) {
+	wt, _ := confinedWebCrawl(t, "10.20.0.0/24")
+	t.Setenv("PATH", testenv.TempDir(t))
+	answer := &scanAnswer{allow: true}
+	_, err := wt.Execute(tool.WithActiveScanApprover(context.Background(), answer), json.RawMessage(`{"target":"http://10.20.0.5/","profile":"active"}`))
+	if !errors.Is(err, ErrZapActiveUnavailable) {
+		t.Fatalf("err=%v, want ErrZapActiveUnavailable", err)
+	}
 }
 
 func TestWebCrawlInScopeRunsZapOnPathAndSavesReport(t *testing.T) {
@@ -265,7 +305,7 @@ func TestWebCrawlRunBackendFallsBackWhenNeitherZapNorRuntimeIsOnPath(t *testing.
 	ctx := tool.WithActiveScanApprover(context.Background(), &scanAnswer{allow: true})
 	// detectZapPath/zapRuntime both fail closed with an empty PATH, so runBackend
 	// must fall through to the native crawler without reaching a real target.
-	if _, ok := wt.detectZapPath(); ok {
+	if _, ok := wt.detectZapPath("baseline"); ok {
 		t.Fatal("detectZapPath found something on an empty PATH")
 	}
 	if _, _, err := zapRuntime(""); err == nil {

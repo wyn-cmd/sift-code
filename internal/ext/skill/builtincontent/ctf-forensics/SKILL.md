@@ -22,7 +22,7 @@ Recover what is hidden in an artifact without altering it. Treat every file as u
    - USB HID captures (`usb.capdata` / `usbhid.data`) encoding keystrokes or mouse coordinates;
    - files reassembled from HTTP/SMB/FTP streams (export & re-triage them).
 3. **Images & audio (stego):**
-   - Images: `file_carve` first, then `binwalk` for anything it maps; `foremost`/`binwalk -e` to carve them; `steghide extract` when a passphrase is given or guessable; check PNG chunk anomalies (IDAT/tEXt/zTXt, manipulated IHDR dimensions), palette indices, & LSBs across bit-planes. An appended ZIP after image EOF is common.
+   - Images: `file_carve` first, then `binwalk` for anything it maps; `foremost`/`binwalk -e` to carve them; `steghide extract` when a passphrase is given or guessable; check PNG chunk anomalies (IDAT/tEXt/zTXt, manipulated IHDR dimensions), palette indices, & LSBs across bit-planes. Appended ZIPs after EOF are common.
    - Audio (WAV/MP3/FLAC): inspect metadata, check for spectrogram text/images, DTMF/Morse tones, reversed tracks, or LSB data in uncompressed PCM samples.
 4. **Archives, documents & git repos (PDF, OOXML, .kdbx, .git):**
    - Carve embedded objects; for a password-protected KeePass `.kdbx` or ZIP, derive the hash & crack with `john` against a wordlist (offline cracking of a provided artifact only).

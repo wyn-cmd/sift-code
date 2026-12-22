@@ -19,6 +19,8 @@ type httpHeader struct {
 // httpRequestFile is the parsed request line, headers & body of a workspace HTTP
 // request file. Sensitive values are collected into secrets & never returned raw.
 type httpRequestFile struct {
+	method  string
+	target  string
 	host    string
 	headers []httpHeader
 	body    string
@@ -35,7 +37,7 @@ func parseHTTPRequestFile(raw []byte) (httpRequestFile, error) {
 	if len(fields) < 2 || !strings.HasPrefix(fields[len(fields)-1], "HTTP/") {
 		return httpRequestFile{}, fmt.Errorf("%w: request file's first line is not an HTTP request", ErrScanRejected)
 	}
-	var req httpRequestFile
+	req := httpRequestFile{method: strings.ToUpper(fields[0]), target: fields[1]}
 	var hostRaw string
 	bodyAt := len(lines)
 	for i := 1; i < len(lines); i++ {
@@ -142,15 +144,21 @@ func requestFileHost(raw string) (string, error) {
 
 var requestANSIPattern = regexp.MustCompile(`\x1b\[[0-9;?]*[ -/]*[@-~]`)
 
-// sanitizeRequestOutput strips terminal escapes & replaces request-file secrets.
-func sanitizeRequestOutput(raw []byte, secrets []string) string {
-	s := strings.ToValidUTF8(string(raw), "")
-	s = requestANSIPattern.ReplaceAllString(s, "")
-	s = strings.ReplaceAll(s, "\r\n", "\n")
+// redactRequestSecrets replaces sensitive request values in a string.
+func redactRequestSecrets(s string, secrets []string) string {
 	for _, secret := range secrets {
 		if len(secret) >= 4 {
 			s = strings.ReplaceAll(s, secret, "[REQUEST DATA REDACTED]")
 		}
 	}
+	return s
+}
+
+// sanitizeRequestOutput strips terminal escapes & replaces request-file secrets.
+func sanitizeRequestOutput(raw []byte, secrets []string) string {
+	s := strings.ToValidUTF8(string(raw), "")
+	s = requestANSIPattern.ReplaceAllString(s, "")
+	s = strings.ReplaceAll(s, "\r\n", "\n")
+	s = redactRequestSecrets(s, secrets)
 	return strings.TrimSpace(s)
 }

@@ -49,7 +49,15 @@ func (b *builder) prepareComposition() error {
 		return fmt.Errorf("%w: workspace changed", agentcomposition.ErrUnavailable)
 	}
 	p := binding.Resolved.Persona
-	b.cfg.Agent.Persona = config.PersonaConfig{Prefix: p.Prefix, Suffix: p.Suffix, IncludeRuntimeContext: &p.IncludeRuntimeContext}
+	suffix := p.Suffix
+	if idx := siftDeferredToolIndexSuffix(binding.Version.Definition.ID, binding.Resolved.Tools); idx != "" {
+		if strings.TrimSpace(suffix) != "" {
+			suffix = strings.TrimRight(suffix, "\n") + "\n\n" + idx
+		} else {
+			suffix = idx
+		}
+	}
+	b.cfg.Agent.Persona = config.PersonaConfig{Prefix: p.Prefix, Suffix: suffix, IncludeRuntimeContext: &p.IncludeRuntimeContext}
 	// Independent MCP connections keep mutable server state out of sibling sessions.
 	b.opts.SharedHost = nil
 	if binding.Live() {
@@ -69,11 +77,110 @@ func compositionAdmits(d agentcomposition.Definition) func(tool.Tool) bool {
 		if d.Tools.Mode == agentcomposition.Inherit || tool.ReachOf(t) == tool.ReachHostControl {
 			return true
 		}
+		if agentcomposition.IsSiftBuiltin(d.ID) && t.Name() == "use_capability" {
+			return true
+		}
 		if member(d.Tools, t.Name()) {
 			return true
 		}
 		return false
 	}
+}
+
+// siftCompositionDirectTools lists the high-frequency signature tools kept
+// directly in req.Tools for each sift composition alongside the shared core
+// tools. Every other admitted tool stays registered and callable via
+// use_capability (target="tool:<name>"), keeping req.Tools static and compact
+// for DeepSeek prefix-cache efficiency without reducing tool capability.
+var siftCompositionDirectTools = map[string][]string{
+	agentcomposition.BuiltinSecTriage: {
+		"grep", "glob", "ls", "spawn_agents", "read_subagent_result",
+		"secret_scan", "log_triage", "config_audit", "engagement_log",
+	},
+	agentcomposition.BuiltinNetDiag: {
+		"grep", "glob", "ls", "spawn_agents", "read_subagent_result",
+		"net_calc", "net_config_lint", "pcap_inspect",
+	},
+	agentcomposition.BuiltinSecActive: {
+		"grep", "glob", "ls", "spawn_agents", "read_subagent_result",
+		"nmap_scan", "nuclei_scan", "sqli_check", "engagement_request", "engagement_log",
+	},
+	agentcomposition.BuiltinWebPentest: {
+		"grep", "glob", "ls", "spawn_agents", "read_subagent_result",
+		"web_crawl", "mitm_proxy", "jwt_inspect", "engagement_request", "engagement_log",
+	},
+	agentcomposition.BuiltinNetChange: {
+		"grep", "glob", "ls", "spawn_agents", "read_subagent_result",
+		"nornir_get", "nornir_change", "batfish_query", "net_config_lint",
+	},
+	agentcomposition.BuiltinOperator: {
+		"grep", "glob", "ls", "spawn_agents", "read_subagent_result",
+		"nmap_scan", "nuclei_scan", "sqli_check", "secret_scan", "engagement_request", "engagement_log",
+	},
+	agentcomposition.BuiltinBlackBox: {
+		"grep", "glob", "ls", "spawn_agents", "read_subagent_result",
+		"blackbox_web", "secret_scan", "engagement_log",
+	},
+}
+
+// siftDeferredProviderTools narrows a large sift composition's provider-visible
+// tool schema list to core + host-control + signature tools + use_capability.
+// Returns (visible, deferredNames, true) when applied.
+func siftDeferredProviderTools(id string, reg *tool.Registry, sel agentcomposition.Selection, goalTurnsUnreachable bool) ([]string, []string, bool) {
+	if !agentcomposition.IsSiftBuiltin(id) || reg == nil {
+		return nil, nil, false
+	}
+	if _, ok := reg.Get("use_capability"); !ok {
+		return nil, nil, false
+	}
+	direct := map[string]bool{"use_capability": true}
+	for _, name := range UnifiedProviderToolNames() {
+		direct[name] = true
+	}
+	for _, name := range siftCompositionDirectTools[id] {
+		direct[name] = true
+	}
+	all := liveSelectedProviderTools(reg, sel, goalTurnsUnreachable)
+	var visible, deferred []string
+	for _, name := range all {
+		if direct[name] {
+			visible = append(visible, name)
+		} else {
+			deferred = append(deferred, name)
+		}
+	}
+	if len(deferred) == 0 {
+		return all, nil, false
+	}
+	slices.Sort(deferred)
+	return visible, deferred, true
+}
+
+// siftDeferredToolIndexSuffix builds a static, deterministic, cache-stable
+// index of deferred sift tools for the system prompt suffix so the model knows
+// every available tool name without shipping 30-60 full JSON schemas per turn.
+func siftDeferredToolIndexSuffix(id string, sel agentcomposition.Selection) string {
+	if !agentcomposition.IsSiftBuiltin(id) || sel.Mode != agentcomposition.Select {
+		return ""
+	}
+	direct := map[string]bool{"use_capability": true}
+	for _, name := range UnifiedProviderToolNames() {
+		direct[name] = true
+	}
+	for _, name := range siftCompositionDirectTools[id] {
+		direct[name] = true
+	}
+	var names []string
+	for _, m := range sel.Members {
+		if !direct[m.ID] {
+			names = append(names, m.ID)
+		}
+	}
+	if len(names) == 0 {
+		return ""
+	}
+	slices.Sort(names)
+	return "Additional specialized tools in this mode are available via use_capability (target=\"tool:<name>\", action=\"describe\" or \"call\"): " + strings.Join(names, ", ") + "."
 }
 
 func liveSelectedProviderTools(reg *tool.Registry, sel agentcomposition.Selection, goalTurnsUnreachable bool) []string {

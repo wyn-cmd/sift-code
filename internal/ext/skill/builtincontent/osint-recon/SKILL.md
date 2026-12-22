@@ -21,7 +21,8 @@ Run structured, passive-first external reconnaissance on an organisation or doma
 
 ### Stage 1: Seed Discovery & Ownership Attribution
 Map the legal & technical perimeter before expanding:
-- **Corporate & ASN footprint:** Identify root domains, subsidiaries, acquisitions, and ASNs. Use `net_probe` (`check: "bgp"` and `check: "rpki"`, noting third-party acknowledgement) for prefix-to-AS ownership, and public RDAP/WHOIS or corporate/LEI registries (via `web_fetch` when permitted) to separate owned assets from third-party SaaS.
+- **Corporate & ASN footprint:** Identify root domains, subsidiaries, acquisitions, and ASNs.
+  - Use `net_probe` (`check: "bgp"` / `check: "rpki"`, with third-party acknowledgement) for prefix-to-AS ownership, and public RDAP/WHOIS or corporate/LEI registries (via `web_fetch` when permitted) to separate owned assets from third-party SaaS.
 - **Baseline artifacts:** If workspace files, logs, or repos are provided, run `ioc_extract` first to harvest seed domains, IPs, emails, and URLs.
 
 ### Stage 2: Passive Asset Expansion

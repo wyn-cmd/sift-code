@@ -23,6 +23,7 @@ const (
 	peDirLoadConfig  = 10
 	peDirSecurity    = 4
 	peDirCLR         = 14
+	peDirDebug       = 6
 )
 
 type peFacts struct {
@@ -37,6 +38,7 @@ type peFacts struct {
 	hasCookie    bool
 	signed       bool
 	dotnet       bool
+	debugPath    string
 	sections     []peSection
 	imports      []string
 	overlayBytes int
@@ -113,6 +115,9 @@ func renderPE(b *strings.Builder, data []byte, maxSymbols int) bool {
 	fmt.Fprintf(b, "format: PE %s %s %s, subsystem %s, entry RVA 0x%x, image base 0x%x\n", peBits(f.is64), peMachine(f.machine), kind, peSubsystem(f.subsystem), f.entryRVA, f.imageBase)
 	if f.timestamp != 0 {
 		fmt.Fprintf(b, "compile timestamp: %s (set by the builder, often forged or zeroed)\n", time.Unix(int64(f.timestamp), 0).UTC().Format("2006-01-02 15:04:05"))
+	}
+	if f.debugPath != "" {
+		fmt.Fprintf(b, "debug PDB: %s\n", f.debugPath)
 	}
 	if f.dotnet {
 		b.WriteString("runtime: .NET assembly (managed code; decompile the IL rather than reading machine code)\n")
@@ -230,6 +235,7 @@ func extractPEFacts(pf *pe.File, data []byte) peFacts {
 	}
 	f.signed = dirs[peDirSecurity].Size > 0
 	f.dotnet = dirs[peDirCLR].Size > 0
+	f.debugPath = peDebugPath(pf, data, dirs[peDirDebug])
 	f.hasCookie = peSecurityCookie(pf, data, dirs[peDirLoadConfig], f.is64)
 	if imps, err := pf.ImportedSymbols(); err == nil {
 		f.imports = imps
@@ -251,6 +257,48 @@ func extractPEFacts(pf *pe.File, data []byte) peFacts {
 		f.overlayBytes = max(over, 0)
 	}
 	return f
+}
+
+// peDebugPath reads the CodeView PDB path from the debug data directory.
+func peDebugPath(pf *pe.File, data []byte, dir pe.DataDirectory) string {
+	if dir.VirtualAddress == 0 || dir.Size < 28 {
+		return ""
+	}
+	off, ok := rvaOffset(pf, dir.VirtualAddress)
+	if !ok {
+		return ""
+	}
+	limit := min(off+int(dir.Size), len(data))
+	for pos := off; pos+28 <= limit; pos += 28 {
+		typ := binary.LittleEndian.Uint32(data[pos+12 : pos+16])
+		size := binary.LittleEndian.Uint32(data[pos+16 : pos+20])
+		raw := binary.LittleEndian.Uint32(data[pos+24 : pos+28])
+		if typ != 2 || size == 0 || uint64(raw)+uint64(size) > uint64(len(data)) {
+			continue
+		}
+		if p := codeViewPath(data[int(raw) : int(raw)+int(size)]); p != "" {
+			return p
+		}
+	}
+	return ""
+}
+
+func codeViewPath(d []byte) string {
+	switch {
+	case bytes.HasPrefix(d, []byte("RSDS")) && len(d) > 24:
+		return cleanDebugPath(d[24:])
+	case bytes.HasPrefix(d, []byte("NB10")) && len(d) > 16:
+		return cleanDebugPath(d[16:])
+	}
+	return ""
+}
+
+func cleanDebugPath(raw []byte) string {
+	raw = bytes.ToValidUTF8(raw, nil)
+	if i := bytes.IndexByte(raw, 0); i >= 0 {
+		raw = raw[:i]
+	}
+	return oneLine(string(raw), 200)
 }
 
 // peSecurityCookie reads the load-config directory's SecurityCookie pointer,

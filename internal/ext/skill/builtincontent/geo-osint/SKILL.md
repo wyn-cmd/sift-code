@@ -45,8 +45,9 @@ Maintain a live candidate table throughout the investigation so competing hypoth
 ## 4. Deterministic Geometric Verification
 
 Prefer verifiable queries and math over guesswork:
-- **OSM Overpass QL:** Express spatial co-occurrence constraints (e.g., a pedestrian bridge within 100 m of a railway and a curved river, or a specific shop name near a bus stop) as a bounded Overpass query (`[out:json][timeout:25]; ... out center;`) against the Overpass API when network access is permitted, or output the exact query for the user to run.
-- **Sun & Shadow Chronolocation:** When an object's vertical height $h$ and horizontal shadow length $L$ are measurable (or approximate), compute solar elevation $\alpha = \arctan(h / L)$ and compare shadow azimuth against map north using a short isolated Python script (`python3 -I -c "..."` with standard `math` solar declination/hour-angle formulas) to constrain latitude band, date window, or UTC time.
+- **OSM Overpass QL:** Express spatial co-occurrence constraints (e.g., a bridge near a railway/river or a shop near a bus stop) as a bounded Overpass query (`[out:json][timeout:25]; ... out center;`) against the Overpass API when network access is permitted, or output the exact query for the user to run.
+- **Sun & Shadow Chronolocation:** With measurable object height $h$ and shadow length $L$, compute solar elevation $\alpha = \arctan(h / L)$ & compare shadow azimuth to map north.
+  - Use a short isolated Python script (`python3 -I -c "..."` with standard `math` solar declination/hour-angle formulas) to constrain latitude band, date window, or UTC time.
 - **Skyline & Bearing Check:** Measure relative horizontal angles between foreground/background landmarks (using camera 35mm-equiv FoV if known) and check bearings from the candidate viewpoint to known peaks, towers, or coastlines.
 - **Stop on environmental block:** If network/API access or an external tool (`exiftool`, `tesseract`) is unavailable, stop retrying and state the exact query or command the user needs.
 

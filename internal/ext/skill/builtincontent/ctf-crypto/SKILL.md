@@ -19,7 +19,8 @@ Read the challenge's own source, work out the scheme, & find the structural weak
 3. **Match a weakness class:**
    - **PRNG/LCG:** a linear congruential or Mersenne-Twister (`MT19937`, 624 outputs) stream whose state is recoverable from enough outputs. Note the modulus & how many samples leak.
    - **LFSR:** output bits are linear in the seed; enough consecutive bits solve the taps via Berlekamp-Massey or linear algebra over GF(2).
-   - **RSA:** small `e` (integer `e`-th root), Hastad's broadcast (same message across `e` moduli via CRT), shared/`gcd` factors across moduli, close primes (Fermat), small `d` (Wiener's / Boneh-Durfee), Franklin-Reiter related-message, Coppersmith (stereotyped message / partial `p` or `d` leak), or Bleichenbacher / LSB parity oracle.
+   - **RSA (basic):** small `e` (integer `e`-th root), Hastad's broadcast (same message across `e` moduli via CRT), shared/`gcd` factors across moduli, close primes (Fermat), & small `d` (Wiener's / Boneh-Durfee).
+   - **RSA (advanced):** Franklin-Reiter related-message, Coppersmith (stereotyped message / partial `p` or `d` leak), or Bleichenbacher / LSB parity oracle.
    - **ECC & Discrete Log:** smooth group order (Pohlig-Hellman), invalid-curve points (missing curve-membership check), singular or anomalous curves (`#E(F_p) == p`, Smart's attack), or ECDSA/DSA nonce reuse & biased-nonce lattice (Hidden Number Problem).
    - **Lattices (LLL / BKZ):** knapsack/Merkle-Hellman, short linear relations, truncated LCGs, or biased signature nonces.
    - **Stream / OTP:** nonce or keystream reuse -> XOR of plaintexts (`c1 ^ c2 = p1 ^ p2`).

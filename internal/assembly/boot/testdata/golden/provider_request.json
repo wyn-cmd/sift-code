@@ -231,7 +231,7 @@
     },
     {
       "name": "edit_file",
-      "description": "Replace an exact string in a file with another. old_string must occur exactly once; add surrounding context to disambiguate. Use for targeted edits instead of rewriting the whole file.",
+      "description": "Replace an exact string in a file with another. old_string must occur exactly once; add surrounding context to disambiguate. Use for targeted edits instead of rewriting the whole file. For 2+ edits to the same file, batch them in one multi_edit call.",
       "parameters": {
         "properties": {
           "new_string": {
@@ -282,6 +282,49 @@
       }
     },
     {
+      "name": "multi_edit",
+      "description": "Apply a list of edits to a single file atomically: each edit runs against the result of the previous one, all in memory; the file is rewritten only if every edit succeeds. Cheaper and safer than chaining edit_file calls — a failure in step 3 leaves the file untouched instead of half-edited.",
+      "parameters": {
+        "properties": {
+          "edits": {
+            "description": "Ordered edits. Each step sees the file as left by the previous step.",
+            "items": {
+              "properties": {
+                "new_string": {
+                  "description": "Replacement text (empty deletes).",
+                  "type": "string"
+                },
+                "old_string": {
+                  "description": "Exact text to find. Without replace_all, must match exactly once.",
+                  "type": "string"
+                },
+                "replace_all": {
+                  "description": "Replace every occurrence instead of requiring uniqueness.",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "new_string",
+                "old_string"
+              ],
+              "type": "object"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "path": {
+            "description": "File path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "edits",
+          "path"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "open_projects",
       "description": "Ask the user to add folders to their project list so tasks can be dispatched to them. Give absolute paths of folders that already exist. The user is shown every path on a card and decides; nothing is added or trusted before they approve, and a folder not on the card is never touched. It is for opening projects, not for reading or writing in them; follow it with dispatch_to_project.",
       "parameters": {
@@ -308,6 +351,10 @@
       "description": "Read a text file with optional line offset/limit. Output prefixes each line with its 1-based number (e.g. `   42→...`) so subsequent edit_file calls can target exact lines. Use `offset` and `limit` to page through large files; the tool reports total length and pagination hints in a trailer.",
       "parameters": {
         "properties": {
+          "force": {
+            "description": "Re-emit full content even if unchanged since an earlier read in this conversation",
+            "type": "boolean"
+          },
           "limit": {
             "description": "Maximum lines to return (default 2000)",
             "minimum": 1,

@@ -82,11 +82,11 @@ type BranchMeta struct {
 	WriterID      string `json:"writer_id,omitempty"`
 	// SchemaVersion records the BranchMeta version that last wrote the listing
 	// fields (Turns/Preview) FROM the session's content. It is stamped only by the
-	// writers that actually derive those counts — Controller.snapshot's
-	// UpdateSessionMeta and Fork/Branch — never by EnsureBranchMeta / TouchBranchMeta
-	// / rename / set-model, which don't know the turn count. ListSessions trusts
-	// positive v1 counts, but revalidates a v1 zero once because old preview errors
-	// could be cached as empty. Current-version zero counts are authoritative.
+	// writers that actually derive those counts, Controller.snapshot's
+	// UpdateSessionMeta and Fork/Branch, never by TouchBranchMeta / rename /
+	// set-model, which don't know the turn count. ListSessions trusts positive v1
+	// counts, but revalidates a v1 zero once because old preview errors could be
+	// cached as empty. Current-version zero counts are authoritative.
 	SchemaVersion int `json:"schema_version,omitempty"`
 	// Turns and Preview are listing-only fields the desktop sidebar and CLI
 	// pickers show ("5 turns · 'help me debug…'") without decoding the whole
@@ -364,15 +364,6 @@ func preserveBranchMetaPersistence(next *BranchMeta, existing BranchMeta) {
 	}
 }
 
-func EnsureBranchMeta(sessionPath string) (BranchMeta, error) {
-	var out BranchMeta
-	err := UpdateBranchMeta(sessionPath, false, func(m *BranchMeta) error {
-		out = *m
-		return nil
-	})
-	return out, err
-}
-
 func ensureBranchMetaUnlocked(sessionPath string) (BranchMeta, error) {
 	if sessionPath == "" {
 		return BranchMeta{}, fmt.Errorf("empty session path")
@@ -416,19 +407,6 @@ func setSessionRank(sessionPath string, rank float64) error {
 		m.ManualRank = rank
 		return nil
 	})
-}
-
-// SetSessionPinned marks a conversation automatic archiving must leave alone.
-func SetSessionPinned(sessionPath string, pinned bool) error {
-	return UpdateBranchMeta(sessionPath, false, func(m *BranchMeta) error {
-		m.Pinned = pinned
-		return nil
-	})
-}
-
-func MarkSessionInFlightTurn(sessionPath string, startMessageIndex int, preserveUser bool) error {
-	_, err := BeginSessionInFlightTurn(sessionPath, startMessageIndex, preserveUser)
-	return err
 }
 
 var inFlightTurnSequence atomic.Uint64
@@ -655,25 +633,6 @@ func LoadSessionModel(sessionPath string) (string, bool) {
 		return "", false
 	}
 	return model, true
-}
-
-// SetBranchModelPreserveUpdated stores the canonical provider/model ref without
-// changing the session activity timestamp.
-func SetBranchModelPreserveUpdated(sessionPath, model string) error {
-	if sessionPath == "" {
-		return fmt.Errorf("empty session path")
-	}
-	unlock, err := LockSessionMetaPath(sessionPath)
-	if err != nil {
-		return err
-	}
-	defer unlock()
-	meta, err := ensureBranchMetaUnlocked(sessionPath)
-	if err != nil {
-		return err
-	}
-	meta.Model = strings.TrimSpace(model)
-	return saveBranchMeta(sessionPath, meta, false)
 }
 
 // UpdateSessionMeta refreshes the listing-only sidecar fields (model, preview,

@@ -70,7 +70,8 @@ func (s *Spawner) Schema() json.RawMessage {
       "properties":{
         "title":{"type":"string","description":"Short label for the task, shown to the user."},
         "task":{"type":"string","description":"What to find out. Be specific about the evidence or summary to return."},
-        "tools":{"type":"array","items":{"type":"string"},"description":"Optional narrowing of the sub-agent tools: any of read_file, write_file, bash."}
+        "tools":{"type":"array","items":{"type":"string"},"description":"Optional narrowing of the sub-agent tools: any of read_file, write_file, bash."},
+        "read_only":{"type":"boolean","description":"Set true for pure search/read/audit tasks that do not modify files; runs faster and cheaper."}
       },
       "required":["title","task"],
       "additionalProperties":false
@@ -99,9 +100,10 @@ func (*Spawner) ResolveProfile(args json.RawMessage) *event.Profile {
 }
 
 type spawnTask struct {
-	Title string   `json:"title"`
-	Task  string   `json:"task"`
-	Tools []string `json:"tools"`
+	Title    string   `json:"title"`
+	Task     string   `json:"task"`
+	Tools    []string `json:"tools"`
+	ReadOnly bool     `json:"read_only"`
 }
 
 type spawnResult struct {
@@ -153,7 +155,7 @@ func (s *Spawner) Execute(ctx context.Context, args json.RawMessage) (string, er
 func (s *Spawner) one(ctx context.Context, index int, t spawnTask, head int) spawnResult {
 	title := truncateRunes(strings.TrimSpace(t.Title), spawnTitleRunes)
 	res := spawnResult{Title: title}
-	out, err := s.runner.Run(ctx, RunSpec{Title: title, Task: t.Task, Kind: "task", Name: title, Tools: t.Tools, Index: index})
+	out, err := s.runner.Run(ctx, RunSpec{Title: title, Task: t.Task, Kind: "task", Name: title, Tools: t.Tools, ReadOnly: t.ReadOnly, Index: index})
 	res.Ref = out.Ref
 	if err != nil {
 		res.Error = err.Error()

@@ -12,6 +12,12 @@ import (
 const maxPostWriteReceiptBytes = 2048
 const maxCapturedReceiptSpanBytes = 896
 
+// Exact unique replacements larger than this threshold already appear verbatim
+// in the caller's tool_use arguments immediately above the receipt, so echoing
+// them back wastes tokens on every subsequent turn. Fuzzy matches, multi-hit
+// replacements, and small exact edits still emit the full -/+ diff.
+const compactExactReceiptBytes = 120
+
 const (
 	postWriteSpanTruncated    = "…[replacement span truncated]…"
 	postWriteReceiptTruncated = "…[replacement receipt truncated; use read_file for complete current contents]…"
@@ -60,11 +66,30 @@ func renderPostWriteReceipts(receipts []editReplacementReceipt) string {
 				fuzzy += ", first matched sample shown"
 			}
 		}
+		if !r.fuzzy && occurrences == 1 && len(r.matched)+len(r.replacement) > compactExactReceiptBytes {
+			fmt.Fprintf(&b, "@@ replacement %d of %d (exact unique match: -%d/+%d lines, -%d/+%d bytes; matches requested old/new text) @@\n",
+				idx+1, len(receipts),
+				countReceiptLines(r.matched), countReceiptLines(r.replacement),
+				len(r.matched), len(r.replacement),
+			)
+			continue
+		}
 		fmt.Fprintf(&b, "@@ replacement %d of %d (%d occurrence(s)%s) @@\n", idx+1, len(receipts), occurrences, fuzzy)
 		appendReceiptSpan(&b, '-', clipPostWriteSpan(r.matched, fieldBudget))
 		appendReceiptSpan(&b, '+', clipPostWriteSpan(r.replacement, fieldBudget))
 	}
 	return clipPostWriteReceipt(b.String())
+}
+
+func countReceiptLines(text string) int {
+	if text == "" {
+		return 0
+	}
+	n := strings.Count(text, "\n")
+	if !strings.HasSuffix(text, "\n") {
+		n++
+	}
+	return n
 }
 
 func receiptIndexes(count int) []int {

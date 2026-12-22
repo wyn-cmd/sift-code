@@ -33,6 +33,8 @@ var (
 	ErrZapApprovalRequired = errors.New("starting the ZAP container needs a person to approve it, and this session has no approver")
 	// ErrZapStartDenied: the user declined to start the ZAP container.
 	ErrZapStartDenied = errors.New("the user declined to start the ZAP container")
+	// ErrZapActiveUnavailable: the active profile needs ZAP full scan, which is not available.
+	ErrZapActiveUnavailable = errors.New("active web_crawl profile needs OWASP ZAP full scan on PATH or an approved ZAP container; the native crawler is passive only")
 )
 
 // zapPathCandidates are tried in order; the first whose --version/-h exits 0 is used.
@@ -61,7 +63,7 @@ func newWebCrawlTool(h scannerHost, ep WebCrawlEndpoint) *webCrawlTool {
 
 func (t *webCrawlTool) Name() string { return "web_crawl" }
 func (t *webCrawlTool) Description() string {
-	return "Crawl one live web application and run an OWASP-style baseline audit. Sends real traffic: a target outside the user's scan scope is put to the user, who may allow it once, for the session, or always. Backend is chosen by the host, never by you: a ZAP installation on PATH or in a pinned container runs ZAP's baseline passive+active scan (injection, XSS, misconfiguration and more, mapped to CWE); with neither available, a native crawler runs instead, which only inventories pages and audits security headers and cookie flags, not a claim of OWASP coverage. The result says which backend answered. Pass a URL with target, or a workspace-relative HTTP request file with request_file (the host reads it so cookies and auth headers stay out of model history). The full report is saved under .sift/scans/ in the workspace."
+	return "Crawl one live web application and run an OWASP-style audit. Sends real traffic: a target outside the user's scan scope is put to the user, who may allow it once, for the session, or always. Backend is chosen by the host: ZAP on PATH or in a pinned container runs its baseline or profile=active full scan mapped to CWE; with neither, a native crawler only inventories pages and audits security headers and cookie flags. The result names the backend. Pass a URL as target or a workspace-relative HTTP request file as request_file (sensitive values stay out of model history). The report is saved under .sift/scans/."
 }
 func (t *webCrawlTool) ReadOnly() bool { return false }
 func (t *webCrawlTool) Schema() json.RawMessage {
@@ -70,6 +72,7 @@ func (t *webCrawlTool) Schema() json.RawMessage {
   "properties": {
     "target": { "type": "string", "description": "One http(s) URL. Required unless request_file is set." },
     "request_file": { "type": "string", "description": "Workspace-relative HTTP request file (method, path, Host header, optional Cookie/Authorization). Host derives the target when target is unset; its sensitive values are never echoed." },
+    "profile": { "type": "string", "enum": ["baseline", "active"], "description": "ZAP scan profile (default baseline). active runs ZAP full scan and asks a person fresh even when the target is in scope." },
     "max_pages": { "type": "integer", "description": "Pages the native fallback crawler visits (default 25, max 100). Ignored by the ZAP backend." },
     "timeout_min": { "type": "integer", "description": "Scan time limit in minutes (default 15, max 60)." }
   }
@@ -79,6 +82,7 @@ func (t *webCrawlTool) Schema() json.RawMessage {
 type webCrawlArgs struct {
 	Target      string `json:"target"`
 	RequestFile string `json:"request_file"`
+	Profile     string `json:"profile"`
 	MaxPages    int    `json:"max_pages"`
 	TimeoutMin  int    `json:"timeout_min"`
 }
@@ -87,6 +91,13 @@ func (t *webCrawlTool) Execute(ctx context.Context, raw json.RawMessage) (string
 	var a webCrawlArgs
 	if err := json.Unmarshal(raw, &a); err != nil {
 		return "", fmt.Errorf("web_crawl: invalid args: %w", err)
+	}
+	profile := strings.ToLower(strings.TrimSpace(a.Profile))
+	if profile == "" {
+		profile = "baseline"
+	}
+	if profile != "baseline" && profile != "active" {
+		return "", fmt.Errorf("web_crawl: %w: profile must be baseline or active", ErrWebCrawlRejected)
 	}
 	var req webCrawlRequest
 	targetArg := strings.TrimSpace(a.Target)
@@ -122,24 +133,28 @@ func (t *webCrawlTool) Execute(ctx context.Context, raw json.RawMessage) (string
 	if err != nil {
 		return "", fmt.Errorf("web_crawl: %w", err)
 	}
-	release, err := t.authorise(ctx, target.host, ips)
+	release, err := t.authorise(ctx, target.host, ips, profile)
 	if err != nil {
 		return "", fmt.Errorf("web_crawl: %w", err)
 	}
 	defer release()
 	timeout := clampTimeout(a.TimeoutMin*60, 15*60, 60*60)
 
-	findings, backend, saved, err := t.runBackend(ctx, target, ips, req, clampCount(a.MaxPages, webCrawlNativeMaxPages, webCrawlNativeMaxPagesCap), timeout)
+	findings, backend, saved, err := t.runBackend(ctx, target, ips, req, clampCount(a.MaxPages, webCrawlNativeMaxPages, webCrawlNativeMaxPagesCap), timeout, profile)
 	if err != nil {
 		return "", fmt.Errorf("web_crawl: %w", err)
 	}
 	return capRender(renderWebCrawlFindings(target.arg, backend, findings, 50, saved, req.secrets)), nil
 }
 
-func (t *webCrawlTool) authorise(ctx context.Context, host string, ips []net.IP) (func(), error) {
+func (t *webCrawlTool) authorise(ctx context.Context, host string, ips []net.IP, profile string) (func(), error) {
 	scope := scopeOf(t.ep.Scope)
-	return authoriseScan(ctx, scanAuth{scanner: "web_crawl", cli: "zap", required: ErrWebCrawlApprovalRequired, denied: ErrWebCrawlDenied, h: t.h},
-		scope, t.rateLimit(), host, ips, "owasp-baseline")
+	action := "owasp-baseline"
+	if profile == "active" {
+		action = "owasp-active"
+	}
+	return authoriseScan(ctx, scanAuth{scanner: "web_crawl", cli: "zap", required: ErrWebCrawlApprovalRequired, denied: ErrWebCrawlDenied, h: t.h, fresh: profile == "active", action: action},
+		scope, t.rateLimit(), host, ips, "owasp-"+profile)
 }
 
 func (t *webCrawlTool) rateLimit() int {
@@ -148,15 +163,33 @@ func (t *webCrawlTool) rateLimit() int {
 
 // runBackend tries the PATH binary, then the pinned container, then the
 // native crawler, in that order, & returns which one answered.
-func (t *webCrawlTool) runBackend(ctx context.Context, target scanTarget, ips []net.IP, req webCrawlRequest, maxPages int, timeout time.Duration) ([]webCrawlFinding, string, string, error) {
-	if bin, ok := t.detectZapPath(); ok {
-		findings, out, err := t.runZapPath(ctx, bin, target, req, timeout)
+func (t *webCrawlTool) runBackend(ctx context.Context, target scanTarget, ips []net.IP, req webCrawlRequest, maxPages int, timeout time.Duration, profile string) ([]webCrawlFinding, string, string, error) {
+	if profile == "active" {
+		if bin, ok := t.detectZapPath(profile); ok {
+			findings, out, err := t.runZapPath(ctx, bin, target, req, timeout, profile)
+			if err == nil {
+				return findings, "zap (" + bin + ")", t.save(ctx, out, target.host, "zap"), nil
+			}
+			return nil, "", "", err
+		}
+		findings, out, err := t.runZapContainer(ctx, target, req, timeout, profile)
+		switch {
+		case err == nil:
+			return findings, "zap (container, full scan)", t.save(ctx, out, target.host, "zap"), nil
+		case errors.Is(err, ErrZapNoRuntime), errors.Is(err, ErrZapStartDenied):
+			return nil, "", "", fmt.Errorf("%w: %v", ErrZapActiveUnavailable, err)
+		default:
+			return nil, "", "", err
+		}
+	}
+	if bin, ok := t.detectZapPath(profile); ok {
+		findings, out, err := t.runZapPath(ctx, bin, target, req, timeout, profile)
 		if err == nil {
 			return findings, "zap (" + bin + ")", t.save(ctx, out, target.host, "zap"), nil
 		}
 		return nil, "", "", err
 	}
-	findings, out, err := t.runZapContainer(ctx, target, req, timeout)
+	findings, out, err := t.runZapContainer(ctx, target, req, timeout, profile)
 	switch {
 	case err == nil:
 		return findings, "zap (container)", t.save(ctx, out, target.host, "zap"), nil
@@ -205,8 +238,12 @@ func renderNativePages(pages []string) string {
 
 // detectZapPath finds a usable ZAP CLI on PATH, verifying it answers -h before
 // anything scans. Not executed blind.
-func (t *webCrawlTool) detectZapPath() (string, bool) {
-	for _, name := range zapPathCandidates {
+func (t *webCrawlTool) detectZapPath(profile string) (string, bool) {
+	candidates := zapPathCandidates
+	if profile == "active" {
+		candidates = []string{"zap-full-scan.py"}
+	}
+	for _, name := range candidates {
 		path, err := t.lookPath(name)
 		if err != nil {
 			continue
@@ -220,9 +257,19 @@ func (t *webCrawlTool) detectZapPath() (string, bool) {
 	return "", false
 }
 
+func zapScanMinutes(profile string, timeout time.Duration) int {
+	if profile == "active" {
+		if m := int(timeout.Minutes()); m >= 5 {
+			return m
+		}
+		return 5
+	}
+	return 2
+}
+
 // runZapPath runs zap-baseline.py (or compatible) once, under the sandbox,
 // confined to the target via the shared scope proxy.
-func (t *webCrawlTool) runZapPath(ctx context.Context, bin string, target scanTarget, req webCrawlRequest, timeout time.Duration) ([]webCrawlFinding, []byte, error) {
+func (t *webCrawlTool) runZapPath(ctx context.Context, bin string, target scanTarget, req webCrawlRequest, timeout time.Duration, profile string) ([]webCrawlFinding, []byte, error) {
 	if !t.h.sb.Enforce() || !sandbox.Available() || !sandbox.EgressSupported() {
 		return nil, nil, ErrWebCrawlUnconfined
 	}
@@ -254,7 +301,7 @@ func (t *webCrawlTool) runZapPath(ctx context.Context, bin string, target scanTa
 	env := append(p.Env(token), "HOME="+state, "XDG_CONFIG_HOME="+state, "XDG_DATA_HOME="+state)
 
 	reportPath := filepath.Join(state, "zap-report.json")
-	args := []string{"-t", target.arg, "-J", reportPath, "-m", "2", "-I"}
+	args := []string{"-t", target.arg, "-J", reportPath, "-m", fmt.Sprintf("%d", zapScanMinutes(profile, timeout)), "-I"}
 	if name, value := webCrawlAuthHeader(req); name != "" {
 		args = append(args, "-z", zapReplacerConfig(name, value))
 	}

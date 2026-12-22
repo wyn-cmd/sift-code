@@ -31,6 +31,7 @@ type machoFacts struct {
 	imports    []string
 	stripped   bool
 	wxSegments []string
+	sections   []sectionInfo
 }
 
 func machoMitigations(f machoFacts) []mitigation {
@@ -95,6 +96,7 @@ func renderMachOFile(b *strings.Builder, mf *macho.File, maxSymbols int) {
 	if len(f.libs) > 0 {
 		fmt.Fprintf(b, "linked libraries (%d): %s\n", len(f.libs), strings.Join(capList(f.libs, 40), ", "))
 	}
+	renderSectionTable(b, f.sections)
 	var unsafe, other []string
 	for _, name := range machoNames(f.imports) {
 		if why, ok := unsafeImports[name]; ok {
@@ -141,6 +143,23 @@ func machoSurface(f machoFacts, unsafe []string) []string {
 
 func extractMachOFacts(mf *macho.File) machoFacts {
 	f := machoFacts{arch: mf.Cpu.String(), typ: mf.Type, flags: mf.Flags, stripped: mf.Symtab == nil || len(mf.Symtab.Syms) == 0}
+	segProt := map[string]uint32{}
+	for _, l := range mf.Loads {
+		if seg, ok := l.(*macho.Segment); ok {
+			segProt[seg.Name] = seg.Prot
+		}
+	}
+	for _, sec := range mf.Sections {
+		entropy := 0.0
+		if sec.Size > 0 {
+			entropy = streamEntropy(sec.Open())
+		}
+		exe := sec.Flags&(machoSecPureInstructions|machoSecSomeInstructions) != 0 || sec.Name == "__text"
+		f.sections = append(f.sections, sectionInfo{
+			name: sec.Name, size: sec.Size, entropy: entropy,
+			write: segProt[sec.Seg]&2 != 0, exe: exe,
+		})
+	}
 	for _, l := range mf.Loads {
 		if seg, ok := l.(*macho.Segment); ok && seg.Maxprot&machoProtWrite != 0 && seg.Maxprot&machoExe != 0 && seg.Prot&machoProtWrite != 0 && seg.Prot&machoExe != 0 {
 			f.wxSegments = append(f.wxSegments, seg.Name)

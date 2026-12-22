@@ -75,12 +75,12 @@ func (r *Runner) steps(own int) int {
 	return steps
 }
 
-func (r *Runner) runtimeFor(ctx context.Context, spec RunSpec) (provider.Provider, *provider.Pricing, int, string, string, error) {
+func (r *Runner) runtimeFor(ctx context.Context, spec RunSpec, effectiveReadOnly bool) (provider.Provider, *provider.Pricing, int, string, string, error) {
 	modelRef, effortRef := agent.VisionRefFor(ctx, spec.Model), agent.VisionEffortFor(ctx, spec.Model, spec.Effort)
 	if modelRef == "" && effortRef == "" {
 		// Read-only exploration subagents default to low effort when the
 		// endpoint supports it, saving reasoning tokens and latency on Flash.
-		if spec.ReadOnly && r.Resolve != nil {
+		if effectiveReadOnly && r.Resolve != nil {
 			if prov, price, window, err := r.Resolve("", "low"); err == nil && prov != nil {
 				return prov, price, window, "", "low", nil
 			}
@@ -97,6 +97,19 @@ func (r *Runner) runtimeFor(ctx context.Context, spec RunSpec) (provider.Provide
 	return prov, price, window, modelRef, effortRef, nil
 }
 
+func allToolsReadOnly(reg *tool.Registry) bool {
+	if reg == nil || reg.Len() == 0 {
+		return false
+	}
+	for _, name := range reg.Names() {
+		t, ok := reg.Get(name)
+		if !ok || !t.ReadOnly() {
+			return false
+		}
+	}
+	return true
+}
+
 func (r *Runner) Run(ctx context.Context, spec RunSpec) (RunOutput, error) {
 	if strings.TrimSpace(spec.Task) == "" {
 		return RunOutput{}, fmt.Errorf("task is required")
@@ -106,10 +119,6 @@ func (r *Runner) Run(ctx context.Context, spec RunSpec) (RunOutput, error) {
 		return RunOutput{}, fmt.Errorf("sub-agents cannot start more sub-agents here (max_subagent_depth=%d)", r.MaxDepth)
 	}
 	ctx = agent.BindTaskImages(ctx, spec.Task)
-	prov, price, window, modelRef, effortRef, err := r.runtimeFor(ctx, spec)
-	if err != nil {
-		return RunOutput{}, fmt.Errorf("sub-agent model: %w", err)
-	}
 	readOnly := spec.ReadOnly || agent.PlanModeFromContext(ctx)
 	defaults := childDefaultTools(ctx)
 	var subReg *tool.Registry
@@ -128,6 +137,11 @@ func (r *Runner) Run(ctx context.Context, spec RunSpec) (RunOutput, error) {
 	}
 	if subReg.Len() == 0 {
 		return RunOutput{}, fmt.Errorf("sub-agent has no tools available")
+	}
+	effectiveReadOnly := readOnly || allToolsReadOnly(subReg)
+	prov, price, window, modelRef, effortRef, err := r.runtimeFor(ctx, spec, effectiveReadOnly)
+	if err != nil {
+		return RunOutput{}, fmt.Errorf("sub-agent model: %w", err)
 	}
 	system := firstNonEmpty(spec.SystemPrompt, r.SystemPrompt)
 	system = agent.ChildCompositionPrompt(ctx, system)

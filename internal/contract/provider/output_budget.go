@@ -13,8 +13,9 @@ type SharedWindowOutputProvider interface {
 // SharedWindowInputPolicy describes adapter-specific text replayed into a
 // shared context window in addition to the fields common to all transports.
 type SharedWindowInputPolicy struct {
-	ReplaysOrdinaryReasoning bool
-	ReplaysResponsesItems    bool
+	ReplaysOrdinaryReasoning   bool
+	ReplaysResponsesItems      bool
+	DiscardsPriorTurnReasoning bool
 }
 
 // SharedWindowInputPolicyProvider reports adapter-specific replay behavior so

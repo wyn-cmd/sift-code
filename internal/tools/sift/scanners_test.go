@@ -93,6 +93,22 @@ func TestSemgrepScanRunsWithMetricsOffAndRendersBySeverity(t *testing.T) {
 	}
 }
 
+func TestSemgrepRendersCWEMetadata(t *testing.T) {
+	var rep semgrepReport
+	fixture := `{"results":[
+	 {"check_id":"r.sqli","path":"db.py","start":{"line":3},"extra":{"message":"SQL injection","severity":"ERROR","metadata":{"cwe":["CWE-89: SQL Injection"],"owasp":["A03:2021 - Injection"],"confidence":"HIGH","category":"security","references":["https://cwe.mitre.org/data/definitions/89.html"]}}},
+	 {"check_id":"r.xss","path":"a.js","start":{"line":1},"extra":{"message":"XSS","severity":"WARNING","metadata":{"cwe":"CWE-79: XSS"}}}]}`
+	if err := json.Unmarshal([]byte(fixture), &rep); err != nil {
+		t.Fatal(err)
+	}
+	out := renderSemgrep(rep, 50)
+	for _, want := range []string{"CWE-89", "A03:2021", "confidence HIGH", "CWE-79"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("semgrep render lacks %q:\n%s", want, out)
+		}
+	}
+}
+
 func TestSemgrepKeepsItsSettingsOutOfHome(t *testing.T) {
 	root := workspace(t, "app.py", ".semgrep.yml")
 	_, envFile := fakeScanner(t, "semgrep", semgrepFixture, 0, "SEMGREP_SETTINGS_FILE", "SEMGREP_LOG_FILE")

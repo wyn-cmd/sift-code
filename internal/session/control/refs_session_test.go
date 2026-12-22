@@ -10,6 +10,7 @@ import (
 	"reasonix/internal/base/testenv"
 	"reasonix/internal/contract/provider"
 	"reasonix/internal/state/sessionstore"
+	"reasonix/internal/state/sessionstore/sessionstoretest"
 )
 
 func savedConversation(t *testing.T, dir string, turns ...string) (path, id string) {
@@ -26,7 +27,7 @@ func savedConversation(t *testing.T, dir string, turns ...string) (path, id stri
 	if err := s.Save(path); err != nil {
 		t.Fatalf("save: %v", err)
 	}
-	if _, err := sessionstore.EnsureBranchMeta(path); err != nil {
+	if _, err := sessionstoretest.EnsureBranchMeta(path); err != nil {
 		t.Fatalf("meta: %v", err)
 	}
 	return path, sessionstore.BranchID(path)

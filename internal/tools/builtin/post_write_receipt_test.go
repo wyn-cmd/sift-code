@@ -74,3 +74,37 @@ func TestMatchedRangeSampleIsCapturedBounded(t *testing.T) {
 		t.Fatalf("captured fuzzy sample should disclose truncation:\n%s", got)
 	}
 }
+
+func TestRenderPostWriteReceiptsCompactsLargeExactUniqueMatchOnly(t *testing.T) {
+	oldText := strings.Repeat("old line content\n", 10)
+	newText := strings.Repeat("new line content\n", 12)
+
+	// Large exact unique match: compact summary, no echoed body.
+	got := renderPostWriteReceipts([]editReplacementReceipt{
+		{matched: oldText, replacement: newText, occurrences: 1, fuzzy: false},
+	})
+	for _, want := range []string{"exact unique match", "-10/+12 lines", "matches requested old/new text"} {
+		if !strings.Contains(got, want) {
+			t.Fatalf("large exact receipt missing %q:\n%s", want, got)
+		}
+	}
+	if strings.Contains(got, "old line content") || strings.Contains(got, "new line content") {
+		t.Fatalf("large exact receipt should not echo requested text:\n%s", got)
+	}
+
+	// Fuzzy match of the same size: full diff preserved.
+	fuzzy := renderPostWriteReceipts([]editReplacementReceipt{
+		{matched: oldText, replacement: newText, occurrences: 1, fuzzy: true},
+	})
+	if !strings.Contains(fuzzy, "fuzzy match") || !strings.Contains(fuzzy, "-old line content") || !strings.Contains(fuzzy, "+new line content") {
+		t.Fatalf("fuzzy receipt should preserve full diff:\n%s", fuzzy)
+	}
+
+	// Multi-occurrence match of the same size: full diff preserved.
+	multi := renderPostWriteReceipts([]editReplacementReceipt{
+		{matched: oldText, replacement: newText, occurrences: 2, fuzzy: false},
+	})
+	if !strings.Contains(multi, "2 occurrence(s)") || !strings.Contains(multi, "-old line content") || !strings.Contains(multi, "+new line content") {
+		t.Fatalf("multi-occurrence receipt should preserve full diff:\n%s", multi)
+	}
+}

@@ -142,7 +142,19 @@ func (a *contextWindow) requestCalibrationShape(req provider.Request) requestCal
 
 func requestCalibrationShapeWithPolicy(req provider.Request, policy provider.SharedWindowInputPolicy) requestCalibrationShape {
 	var shape requestCalibrationShape
-	for _, msg := range req.Messages {
+	lastUserIdx := -1
+	if policy.DiscardsPriorTurnReasoning {
+		for i := len(req.Messages) - 1; i >= 0; i-- {
+			if req.Messages[i].Role == provider.RoleUser && !req.Messages[i].LocalOnly && !req.Messages[i].Derived {
+				lastUserIdx = i
+				break
+			}
+		}
+	}
+	for i, msg := range req.Messages {
+		if policy.DiscardsPriorTurnReasoning && i < lastUserIdx && msg.Role == provider.RoleAssistant {
+			msg.ReasoningContent = ""
+		}
 		shape = shape.plus(messageCalibrationShape(msg, policy))
 	}
 	shape.imageTokens = requestImageTokens(req.Messages)

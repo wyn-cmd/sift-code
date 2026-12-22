@@ -3,6 +3,9 @@ package sift
 import (
 	"context"
 	"encoding/json"
+	"os"
+	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -64,6 +67,51 @@ func TestFfufRefusesOutOfScopeWithoutApprover(t *testing.T) {
 	_, err := tool.Execute(context.Background(), json.RawMessage(`{"target":"http://127.0.0.1:8080/FUZZ","wordlist":"wl.txt"}`))
 	if err == nil {
 		t.Fatal("expected refusal without approver or scope")
+	}
+}
+
+func TestFfufReadsRequestFileAuthAndBuildsArgs(t *testing.T) {
+	root := workspace(t, "req.http")
+	raw := "POST /search?q=1 HTTP/1.1\r\nHost: app.example\r\nAuthorization: Bearer SECRETTOKEN\r\nCookie: session=COOKIEVAL\r\nContent-Type: application/json\r\n\r\n{\"id\":\"BODYSECRET\"}"
+	if err := os.WriteFile(filepath.Join(root, "req.http"), []byte(raw), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	in, err := loadFfufRequestFile(root, "req.http")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if in.target != "https://app.example/search?q=1" || in.method != "POST" || in.body != `{"id":"BODYSECRET"}` || in.cookies != "session=COOKIEVAL" {
+		t.Fatalf("request file input = %+v", in)
+	}
+	for _, secret := range []string{"Bearer SECRETTOKEN", "session=COOKIEVAL", "COOKIEVAL", `{"id":"BODYSECRET"}`} {
+		if !slices.Contains(in.secrets, secret) {
+			t.Errorf("secrets %v lack %q", in.secrets, secret)
+		}
+	}
+	args, err := buildFfufFilterArgs(ffufArgs{
+		Target:  in.target,
+		Method:  in.method,
+		Headers: in.headers,
+		Cookies: in.cookies,
+		Body:    in.body,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	joined := strings.Join(args, " ")
+	for _, want := range []string{"-X POST", "-H Authorization: Bearer SECRETTOKEN", "-H Cookie: session=COOKIEVAL", "-H Content-Type: application/json", `-d {"id":"BODYSECRET"}`} {
+		if !strings.Contains(joined, want) {
+			t.Errorf("args lack %q:\n%s", want, joined)
+		}
+	}
+	if _, err := buildFfufFilterArgs(ffufArgs{Headers: map[string]string{"X-Test": "ok\r\nInjected: 1"}}); err == nil {
+		t.Error("CRLF header value accepted")
+	}
+	if _, err := buildFfufFilterArgs(ffufArgs{Headers: map[string]string{"Bad Header": "x"}}); err == nil {
+		t.Error("invalid header name accepted")
+	}
+	if _, _, err := parseFfufTarget("https://app.example/search?q=1"); err == nil {
+		t.Error("a query target without FUZZ was accepted")
 	}
 }
 

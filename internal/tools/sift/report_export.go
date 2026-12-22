@@ -159,6 +159,16 @@ func (t *reportExportTool) Execute(ctx context.Context, raw json.RawMessage) (st
 			return "", err
 		}
 	}
+	if layer, ok := buildAttackNavigatorLayer(a.Findings, a.Name, stamp); ok {
+		doc, err := json.MarshalIndent(layer, "", "  ")
+		if err != nil {
+			return "", fmt.Errorf("report_export: %w", err)
+		}
+		written = append(written, base+"-attack-navigator.json")
+		if err := t.write(ctx, base+"-attack-navigator.json", doc); err != nil {
+			return "", err
+		}
+	}
 	return t.summary(a.Findings, written)
 }
 

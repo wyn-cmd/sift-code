@@ -25,8 +25,20 @@ var ErrFileNotFullySeen = fmt.Errorf("%w: not read in full", ErrFileChangedSince
 // it so a whole-file overwrite cannot discard a change made since. A nil
 // *FileViews records and checks nothing.
 type FileViews struct {
-	mu   sync.Mutex
-	seen map[string]fileView
+	mu       sync.Mutex
+	seen     map[string]fileView
+	rendered map[renderedKey]renderedEntry
+}
+
+type renderedKey struct {
+	path   string
+	offset int
+	limit  int
+}
+
+type renderedEntry struct {
+	epoch uint64
+	hash  [sha256.Size]byte
 }
 
 type fileView struct {
@@ -36,7 +48,10 @@ type fileView struct {
 
 // NewFileViews returns an empty record.
 func NewFileViews() *FileViews {
-	return &FileViews{seen: map[string]fileView{}}
+	return &FileViews{
+		seen:     map[string]fileView{},
+		rendered: map[renderedKey]renderedEntry{},
+	}
 }
 
 func (v *FileViews) saw(path, content string) {
@@ -45,7 +60,37 @@ func (v *FileViews) saw(path, content string) {
 	}
 	v.mu.Lock()
 	defer v.mu.Unlock()
-	v.seen[filepath.Clean(path)] = fileView{content: sha256.Sum256([]byte(content)), complete: true}
+	clean := filepath.Clean(path)
+	h := sha256.Sum256([]byte(content))
+	if prev, ok := v.seen[clean]; ok && prev.content != h {
+		for k := range v.rendered {
+			if k.path == clean {
+				delete(v.rendered, k)
+			}
+		}
+	}
+	v.seen[clean] = fileView{content: h, complete: true}
+}
+
+// CheckAndRecordRendered reports whether the exact rendered output for
+// (path, offset, limit) was already returned to the model in the same context
+// epoch, recording the new hash otherwise.
+func (v *FileViews) CheckAndRecordRendered(path string, offset, limit int, epoch uint64, output string) bool {
+	if v == nil {
+		return false
+	}
+	key := renderedKey{path: filepath.Clean(path), offset: offset, limit: limit}
+	h := sha256.Sum256([]byte(output))
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	if v.rendered == nil {
+		v.rendered = map[renderedKey]renderedEntry{}
+	}
+	if prev, ok := v.rendered[key]; ok && prev.epoch == epoch && prev.hash == h {
+		return true
+	}
+	v.rendered[key] = renderedEntry{epoch: epoch, hash: h}
+	return false
 }
 
 func (v *FileViews) sawPartial(path string) {

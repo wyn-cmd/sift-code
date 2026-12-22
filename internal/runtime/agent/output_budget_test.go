@@ -410,3 +410,37 @@ func TestTheFoldCeilingStopsWhereTheSendTimeOutputCheckStops(t *testing.T) {
 		t.Fatalf("a provider whose reply does not share the window keeps the protocol reserve only, got %d", got)
 	}
 }
+
+func TestCalibrationDiscardsPriorTurnReasoningForDeepSeek(t *testing.T) {
+	prov := &sharedWindowTestProvider{
+		budget: 32 * 1024,
+		shared: true,
+		policy: provider.SharedWindowInputPolicy{DiscardsPriorTurnReasoning: true},
+	}
+	a := &Agent{agentConfig: agentConfig{contextWindow: 128_000}, svc: agentServices{prov: prov}}
+	msgs := []provider.Message{
+		{Role: provider.RoleUser, Content: "turn 1"},
+		{
+			Role:             provider.RoleAssistant,
+			ReasoningContent: strings.Repeat("r", 200_000),
+			ToolCalls:        []provider.ToolCall{{ID: "c1", Name: "bash", Arguments: `{}`}},
+		},
+		{Role: provider.RoleTool, ToolCallID: "c1", Name: "bash", Content: "ok"},
+		{Role: provider.RoleAssistant, Content: "done 1"},
+		{Role: provider.RoleUser, Content: "turn 2"},
+		{
+			Role:             provider.RoleAssistant,
+			ReasoningContent: strings.Repeat("k", 40_000),
+			ToolCalls:        []provider.ToolCall{{ID: "c2", Name: "bash", Arguments: `{}`}},
+		},
+		{Role: provider.RoleTool, ToolCallID: "c2", Name: "bash", Content: "ok 2"},
+	}
+	shape := a.window().requestCalibrationShape(provider.Request{Messages: msgs})
+	// Prior turn's 200K reasoning must be excluded; current turn's 40K reasoning must stay included.
+	if shape.requestChars >= 100_000 {
+		t.Fatalf("requestChars = %d, want prior-turn 200K reasoning excluded", shape.requestChars)
+	}
+	if shape.requestChars < 40_000 {
+		t.Fatalf("requestChars = %d, want active-turn 40K reasoning kept", shape.requestChars)
+	}
+}

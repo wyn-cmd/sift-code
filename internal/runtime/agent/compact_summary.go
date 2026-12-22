@@ -197,11 +197,9 @@ func (a *contextWindow) buildCompactSummaryRequest(
 }
 
 // buildCachedPrefixSummaryRequest reuses the frozen sampling request's tools,
-// mode, and leading message prefix, extending it with any closed messages in
-// the current visible view up to the fold boundary, then appends a trailing
-// user turn asking for the handoff summary. Keeping the leading prefix
-// byte-identical lets DeepSeek serve the entire prior history from its KV
-// prompt cache even after the last turn's assistant reply has landed.
+// mode, and leading message prefix, extending it up to the fold boundary, then
+// appends a trailing user turn. The byte-identical prefix keeps DeepSeek's KV
+// prompt cache warm even after the last assistant reply has landed.
 func (a *contextWindow) buildCachedPrefixSummaryRequest(
 	fold []provider.Message,
 	instructions, effort string,

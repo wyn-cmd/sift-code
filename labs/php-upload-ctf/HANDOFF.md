@@ -52,7 +52,9 @@ python3 labs/php-upload-ctf/scripts/run_lab.py --variant patched --key-file ~/si
 
 Unsupported requested levels move to the nearest supported level.
 
-Model preflight checks the provider model list (`/models`, fallback `/v1/models`, or `--models-url`) with the key before a non-mock run. A non-flash model is used only if listed, otherwise it falls back to `deepseek-flash`. If the model list is missing or unreadable, flash proceeds while non-flash is refused & falls back to flash.
+Model preflight checks the provider model list (`/models`, fallback `/v1/models`, or `--models-url`) with the key before a non-mock run. A non-flash model is used only if listed, otherwise it falls back to `deepseek-flash`.
+
+If the model list is missing or unreadable, flash proceeds while non-flash is refused & falls back to flash.
 
 ## Latest results
 

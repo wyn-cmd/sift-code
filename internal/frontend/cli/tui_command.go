@@ -127,19 +127,8 @@ func runTUI(args []string, version string) int {
 	adoptFirstPane(hub, ctrl, bc, bc, leases)
 	hub.EnableProviderSetupInProcess()
 
-	if offerStartupUpdate(updateOffer, os.Stdin, os.Stdout) {
-		hub.Shutdown()
-		ctrl.Close()
-		leases.Release()
-		restoreLog()
-		if origWDErr == nil {
-			_ = os.Chdir(origWD)
-		}
-		if err := reexecUpdatedBinary(); err != nil {
-			fmt.Fprintf(os.Stderr, "%s failed to start updated sift-code: %v\n", i18n.M.ErrorPrefix, err)
-			return 1
-		}
-		return 0
+	if code, handled := finishStartupUpdate(updateOffer, origWD, origWDErr, hub, ctrl, leases, restoreLog); handled {
+		return code
 	}
 	err = tui.Run(ctx, tui.Options{
 		Client:        &tui.Client{HTTP: hub.InProcessClient(), Base: tuiBase},
@@ -161,6 +150,34 @@ func runTUI(args []string, version string) int {
 		return 1
 	}
 	return 0
+}
+
+// finishStartupUpdate tears down the TUI runtime & re-execs when the user
+// accepted an offered update; handled reports whether the caller should return.
+func finishStartupUpdate(
+	offer <-chan *startupUpdateOffer,
+	origWD string,
+	origWDErr error,
+	hub *serve.Hub,
+	ctrl *control.Controller,
+	leases *control.SessionLeaseKeeper,
+	restoreLog func(),
+) (code int, handled bool) {
+	if !offerStartupUpdate(offer, os.Stdin, os.Stdout) {
+		return 0, false
+	}
+	hub.Shutdown()
+	ctrl.Close()
+	leases.Release()
+	restoreLog()
+	if origWDErr == nil {
+		_ = os.Chdir(origWD)
+	}
+	if err := reexecUpdatedBinary(); err != nil {
+		fmt.Fprintf(os.Stderr, "%s failed to start updated sift-code: %v\n", i18n.M.ErrorPrefix, err)
+		return 1, true
+	}
+	return 0, true
 }
 
 // tuiResolveResume answers which session the UI starts in. A query several

@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -63,17 +64,20 @@ func newFfufFuzzTool(h scannerHost, ep FfufEndpoint) *ffufFuzzTool {
 
 func (t *ffufFuzzTool) Name() string { return "ffuf_fuzz" }
 func (t *ffufFuzzTool) Description() string {
-	return "Fuzz directories, files, parameters, or virtual hosts on one live HTTP(S) target with ffuf, confined to the approved target and rate-limited. Sends real traffic: a target outside the user's scan scope asks a person for approval. Place FUZZ in target (e.g. https://app.example/FUZZ or https://app.example/?id=FUZZ); if omitted, /FUZZ is appended. Pass a workspace-relative wordlist or omit wordlist to use a built-in starter path list. JSON results are saved under .sift/scans/."
+	return "Fuzz directories, files, parameters, or virtual hosts on one live HTTP(S) target with ffuf, confined to the approved target and rate-limited. Sends real traffic: a target outside the user's scan scope asks a person for approval. Place FUZZ in target (e.g. https://app.example/FUZZ or https://app.example/?id=FUZZ); if omitted, /FUZZ is appended to a path-only URL. Pass a workspace-relative wordlist or omit wordlist to use a built-in starter path list. For authenticated fuzzing use request_file (workspace HTTP request holding Host, Cookie/Authorization, headers & body; sensitive values are never echoed) or pass headers/cookies/body directly. JSON results are saved under .sift/scans/."
 }
 func (t *ffufFuzzTool) ReadOnly() bool { return false }
 func (t *ffufFuzzTool) Schema() json.RawMessage {
 	return json.RawMessage(`{
   "type": "object",
-  "required": ["target"],
   "properties": {
-    "target": { "type": "string", "description": "One http(s) URL, typically containing FUZZ (e.g. http://target/FUZZ). If FUZZ is absent, /FUZZ is appended." },
+    "target": { "type": "string", "description": "One http(s) URL, typically containing FUZZ (e.g. http://target/FUZZ). If FUZZ is absent, /FUZZ is appended to a path-only URL. Optional when request_file is set." },
+    "request_file": { "type": "string", "description": "Workspace-relative raw HTTP request file providing the target, method, headers, Cookie/Authorization & body; sensitive values are redacted from output and saved results." },
     "wordlist": { "type": "string", "description": "Optional workspace-relative wordlist file. Omit to use a small built-in common-paths list." },
-    "method": { "type": "string", "enum": ["GET","POST","HEAD","PUT","OPTIONS"], "description": "HTTP method (default GET)." },
+    "method": { "type": "string", "enum": ["GET","POST","HEAD","PUT","PATCH","DELETE","OPTIONS"], "description": "HTTP method (default GET, or POST when a body is set)." },
+    "headers": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Extra HTTP request headers (for example Authorization or X-API-Key)." },
+    "cookies": { "type": "string", "description": "Raw Cookie header value for authenticated fuzzing." },
+    "body": { "type": "string", "description": "Optional request body sent with every probe." },
     "extensions": { "type": "string", "description": "Comma-separated extensions (e.g. '.php,.bak,.txt')." },
     "match_codes": { "type": "string", "description": "Comma-separated HTTP status codes to match (default '200,204,301,302,307,401,403,405')." },
     "filter_codes": { "type": "string", "description": "Comma-separated HTTP status codes to filter out (e.g. '404')." },
@@ -88,18 +92,85 @@ func (t *ffufFuzzTool) Schema() json.RawMessage {
 }
 
 type ffufArgs struct {
-	Target      string `json:"target"`
-	Wordlist    string `json:"wordlist"`
-	Method      string `json:"method"`
-	Extensions  string `json:"extensions"`
-	MatchCodes  string `json:"match_codes"`
-	FilterCodes string `json:"filter_codes"`
-	FilterSize  string `json:"filter_size"`
-	FilterWords string `json:"filter_words"`
-	FilterLines string `json:"filter_lines"`
-	VhostDomain string `json:"vhost_domain"`
-	MaxResults  int    `json:"max_results"`
-	TimeoutSec  int    `json:"timeout_sec"`
+	Target      string            `json:"target"`
+	RequestFile string            `json:"request_file"`
+	Wordlist    string            `json:"wordlist"`
+	Method      string            `json:"method"`
+	Headers     map[string]string `json:"headers"`
+	Cookies     string            `json:"cookies"`
+	Body        string            `json:"body"`
+	Extensions  string            `json:"extensions"`
+	MatchCodes  string            `json:"match_codes"`
+	FilterCodes string            `json:"filter_codes"`
+	FilterSize  string            `json:"filter_size"`
+	FilterWords string            `json:"filter_words"`
+	FilterLines string            `json:"filter_lines"`
+	VhostDomain string            `json:"vhost_domain"`
+	MaxResults  int               `json:"max_results"`
+	TimeoutSec  int               `json:"timeout_sec"`
+}
+
+type ffufRequestInput struct {
+	target  string
+	method  string
+	headers map[string]string
+	cookies string
+	body    string
+	secrets []string
+}
+
+// loadFfufRequestFile reads a workspace raw HTTP request file into ffuf's
+// target, method, headers, cookie, body & secret redaction set.
+func loadFfufRequestFile(root, rel string) (ffufRequestInput, error) {
+	abs, ok := resolveConfinedPath(root, rel)
+	if !ok {
+		return ffufRequestInput{}, fmt.Errorf("%q: %w", rel, ErrPathOutsideWorkspace)
+	}
+	info, err := os.Stat(abs)
+	if err != nil {
+		return ffufRequestInput{}, err
+	}
+	if !info.Mode().IsRegular() {
+		return ffufRequestInput{}, fmt.Errorf("%w: request_file %q is not a regular file", ErrFfufRejected, rel)
+	}
+	if info.Size() > httpRequestFileMax {
+		return ffufRequestInput{}, fmt.Errorf("%w: request_file is over 2MiB", ErrFfufRejected)
+	}
+	raw, err := os.ReadFile(abs)
+	if err != nil {
+		return ffufRequestInput{}, err
+	}
+	req, err := parseHTTPRequestFile(raw)
+	if err != nil {
+		return ffufRequestInput{}, err
+	}
+	req.addSecretHeaders(sqliSensitiveHeader)
+	req.addSecretBody()
+	req.sortSecrets()
+	target := req.target
+	if strings.HasPrefix(target, "http://") || strings.HasPrefix(target, "https://") {
+		u, perr := url.Parse(target)
+		if perr != nil || u.Host == "" {
+			return ffufRequestInput{}, fmt.Errorf("%w: request_file target is not a valid URL", ErrFfufRejected)
+		}
+	} else {
+		if !strings.HasPrefix(target, "/") {
+			target = "/" + target
+		}
+		target = "https://" + req.host + target
+	}
+	headers := map[string]string{}
+	for _, h := range req.headers {
+		switch h.name {
+		case "host", "content-length", "connection", "transfer-encoding", "proxy-connection", "cookie":
+			continue
+		}
+		headers[http.CanonicalHeaderKey(h.name)] = h.value
+	}
+	return ffufRequestInput{
+		target: target, method: req.method, headers: headers,
+		cookies: req.header("cookie"), body: req.body, secrets: req.secrets,
+	}, nil
 }
 
 type ffufOutput struct {
@@ -120,6 +191,38 @@ func (t *ffufFuzzTool) Execute(ctx context.Context, raw json.RawMessage) (string
 	if err := json.Unmarshal(raw, &a); err != nil {
 		return "", fmt.Errorf("ffuf_fuzz: invalid args: %w", err)
 	}
+	var secrets []string
+	if strings.TrimSpace(a.RequestFile) != "" {
+		in, err := loadFfufRequestFile(t.h.root, a.RequestFile)
+		if err != nil {
+			return "", fmt.Errorf("ffuf_fuzz: %w", err)
+		}
+		if strings.TrimSpace(a.Target) == "" {
+			a.Target = in.target
+		}
+		if strings.TrimSpace(a.Method) == "" {
+			a.Method = in.method
+		}
+		if strings.TrimSpace(a.Cookies) == "" {
+			a.Cookies = in.cookies
+		}
+		if a.Body == "" {
+			a.Body = in.body
+		}
+		merged := map[string]string{}
+		for k, v := range in.headers {
+			merged[k] = v
+		}
+		for k, v := range a.Headers {
+			merged[k] = v
+		}
+		a.Headers = merged
+		secrets = append(secrets, in.secrets...)
+	}
+	if strings.TrimSpace(a.Target) == "" {
+		return "", fmt.Errorf("ffuf_fuzz: %w: target or request_file is required", ErrFfufRejected)
+	}
+	secrets = ffufArgSecrets(a, secrets)
 	targetURL, host, err := parseFfufTarget(a.Target)
 	if err != nil {
 		return "", fmt.Errorf("ffuf_fuzz: %w", err)
@@ -157,9 +260,64 @@ func (t *ffufFuzzTool) Execute(ctx context.Context, raw json.RawMessage) (string
 			return "", fmt.Errorf("ffuf_fuzz: %w (invalid JSON): %v", ErrScannerOutput, err)
 		}
 	}
-	saved := t.save(ctx, outBytes, host)
+	if parsed.Results == nil {
+		parsed.Results = []ffufResult{}
+	}
+	for i := range parsed.Results {
+		parsed.Results[i].URL = redactRequestSecrets(parsed.Results[i].URL, secrets)
+		parsed.Results[i].Host = redactRequestSecrets(parsed.Results[i].Host, secrets)
+	}
+	saved := ""
+	if len(outBytes) > 0 {
+		// Results-only JSON keeps ffuf's command line (which carries headers & cookies) out of the workspace.
+		if clean, merr := json.MarshalIndent(parsed, "", "  "); merr == nil {
+			saved = t.save(ctx, clean, host)
+		}
+	}
 	return capRender(renderFfufResults(host, ips, parsed.Results, saved, refused, clampCount(a.MaxResults, 50, 200))), nil
 }
+
+func ffufArgSecrets(a ffufArgs, secrets []string) []string {
+	add := func(v string) {
+		v = strings.TrimSpace(v)
+		if len(v) >= 4 && !slices.Contains(secrets, v) {
+			secrets = append(secrets, v)
+		}
+	}
+	for k, v := range a.Headers {
+		if !sqliSensitiveHeader(strings.ToLower(k)) {
+			continue
+		}
+		add(v)
+		if strings.EqualFold(k, "Cookie") {
+			ffufAddCookieSecrets(v, add)
+		}
+	}
+	if a.Cookies != "" {
+		add(a.Cookies)
+		ffufAddCookieSecrets(a.Cookies, add)
+	}
+	if a.Body != "" {
+		add(a.Body)
+		for _, pair := range strings.Split(a.Body, "&") {
+			if _, value, ok := strings.Cut(pair, "="); ok {
+				add(value)
+			}
+		}
+	}
+	sort.SliceStable(secrets, func(i, j int) bool { return len(secrets[i]) > len(secrets[j]) })
+	return secrets
+}
+
+func ffufAddCookieSecrets(cookie string, add func(string)) {
+	for _, pair := range strings.Split(cookie, ";") {
+		if _, value, ok := strings.Cut(strings.TrimSpace(pair), "="); ok {
+			add(value)
+		}
+	}
+}
+
+var ffufHeaderName = regexp.MustCompile(`^[A-Za-z0-9-]+$`)
 
 func parseFfufTarget(raw string) (targetURL, host string, err error) {
 	raw = strings.TrimSpace(raw)
@@ -176,6 +334,9 @@ func parseFfufTarget(raw string) (targetURL, host string, err error) {
 	}
 	full := target.arg
 	if !strings.Contains(full, "FUZZ") {
+		if strings.Contains(full, "?") {
+			return "", "", fmt.Errorf("%w: target URL has a query and no FUZZ marker", ErrFfufRejected)
+		}
 		full = strings.TrimRight(full, "/") + "/FUZZ"
 	}
 	return full, target.host, nil
@@ -214,12 +375,43 @@ func buildFfufFilterArgs(a ffufArgs) ([]string, error) {
 	method := strings.ToUpper(strings.TrimSpace(a.Method))
 	if method == "" {
 		method = "GET"
+		if a.Body != "" {
+			method = "POST"
+		}
 	}
 	switch method {
-	case "GET", "POST", "HEAD", "PUT", "OPTIONS":
+	case "GET", "POST", "HEAD", "PUT", "PATCH", "DELETE", "OPTIONS":
 		args = append(args, "-X", method)
 	default:
 		return nil, fmt.Errorf("%w: unsupported method %q", ErrFfufRejected, a.Method)
+	}
+
+	headerNames := make([]string, 0, len(a.Headers))
+	for name := range a.Headers {
+		headerNames = append(headerNames, name)
+	}
+	sort.Strings(headerNames)
+	for _, name := range headerNames {
+		if strings.EqualFold(name, "Cookie") && a.Cookies != "" {
+			continue
+		}
+		if !ffufHeaderName.MatchString(name) {
+			return nil, fmt.Errorf("%w: invalid header name %q", ErrFfufRejected, name)
+		}
+		value := a.Headers[name]
+		if len(value) > 4096 || strings.ContainsAny(value, "\x00\r\n") {
+			return nil, fmt.Errorf("%w: invalid value for header %q", ErrFfufRejected, name)
+		}
+		args = append(args, "-H", name+": "+value)
+	}
+	if a.Cookies != "" {
+		if len(a.Cookies) > 8192 || strings.ContainsAny(a.Cookies, "\x00\r\n") {
+			return nil, fmt.Errorf("%w: invalid cookies value", ErrFfufRejected)
+		}
+		args = append(args, "-H", "Cookie: "+a.Cookies)
+	}
+	if a.Body != "" {
+		args = append(args, "-d", a.Body)
 	}
 
 	matchCodes := strings.TrimSpace(a.MatchCodes)

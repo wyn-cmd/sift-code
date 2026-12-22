@@ -2,6 +2,7 @@ package control
 
 import (
 	"reasonix/internal/state/sessionstore"
+	"reasonix/internal/state/sessionstore/sessionstoretest"
 	"testing"
 
 	"reasonix/internal/base/testenv"
@@ -117,7 +118,7 @@ func TestBranchRebindsProjectionSidecarPath(t *testing.T) {
 	if err := sess.Save(path); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := sessionstore.EnsureBranchMeta(path); err != nil {
+	if _, err := sessionstoretest.EnsureBranchMeta(path); err != nil {
 		t.Fatal(err)
 	}
 	exec := agent.New(nil, nil, sessionstore.NewSession("sys"), agent.Options{SessionPath: path, ContextWindow: 1000}, event.Discard)

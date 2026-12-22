@@ -31,11 +31,39 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 80px;
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
   line-height: 1.6;
+  caret-color: var(--teal);
   -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: rgba(45, 212, 191, 0.24);
+  color: #f0fdfa;
+}
+
+a {
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+table,
+.bench-table {
+  font-variant-numeric: tabular-nums;
 }
 
 body {
@@ -890,14 +918,19 @@ span code {
 }
 
 .card-icon {
-  width: 38px;
-  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  min-width: 38px;
+  height: 36px;
+  padding: 0 11px;
   border-radius: 9px;
-  display: grid;
-  place-items: center;
+  white-space: nowrap;
   font-family: var(--font-mono);
   font-size: 0.82rem;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .icon-teal {

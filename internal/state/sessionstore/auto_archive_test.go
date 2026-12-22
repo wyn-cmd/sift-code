@@ -50,7 +50,7 @@ func TestArchiveInactiveSessionsSkipsWhatMustStay(t *testing.T) {
 	held := writeIdleSession(t, dir, "held")
 	leased := writeIdleSession(t, dir, "leased")
 	midTurn := writeIdleSession(t, dir, "midturn")
-	if err := SetSessionPinned(pinned, true); err != nil {
+	if err := testSetSessionPinned(pinned, true); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := BeginSessionInFlightTurn(midTurn, 0, false); err != nil {
@@ -102,7 +102,7 @@ func TestArchiveInactiveSessionsLeavesRecentAndIsReversible(t *testing.T) {
 func TestPinSessionsKeepsThemFromTheSweep(t *testing.T) {
 	dir := testenv.TempDir(t)
 	path := writeIdleSession(t, dir, "a")
-	if err := SetSessionPinned(path, true); err != nil {
+	if err := testSetSessionPinned(path, true); err != nil {
 		t.Fatal(err)
 	}
 	if n, _ := ArchiveInactiveSessions(dir, time.Now().Add(10*24*time.Hour), time.Hour, nil); n != 0 {
@@ -152,7 +152,7 @@ func TestArchiveInactiveSessionsTrustsTheSidecarClock(t *testing.T) {
 func TestArchiveInactiveSessionsRechecksUnderTheLock(t *testing.T) {
 	later := time.Now().Add(10 * 24 * time.Hour)
 	for name, write := range map[string]func(path string) error{
-		"pinned in between": func(p string) error { return SetSessionPinned(p, true) },
+		"pinned in between": func(p string) error { return testSetSessionPinned(p, true) },
 		"touched in between": func(p string) error {
 			return UpdateBranchMeta(p, false, func(m *BranchMeta) error {
 				m.UpdatedAt = later
