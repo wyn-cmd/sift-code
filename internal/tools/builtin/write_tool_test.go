@@ -355,8 +355,8 @@ func TestEditFileActualDiffIsBounded(t *testing.T) {
 	if len(out) > maxPostWriteReceiptBytes+1024 {
 		t.Fatalf("bounded edit result is too large: %d bytes", len(out))
 	}
-	if !strings.Contains(out, postWriteSpanTruncated) {
-		t.Fatalf("bounded edit result should disclose truncation:\n%s", out)
+	if !strings.Contains(out, "exact unique match") || !strings.Contains(out, "-300/+300 lines") {
+		t.Fatalf("large exact edit should emit compact summary receipt:\n%s", out)
 	}
 }
 

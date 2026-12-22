@@ -174,14 +174,35 @@ func spillFileName(toolName, toolCallID string) string {
 }
 
 // spillPointer is what the model sees: the size, the path, how to get the rest,
-// then as much of the start as the instructions themselves cost.
+// then opening and closing lines bounded to the instructions' own byte budget
+// so both the start and any trailing error summary are visible without growing
+// the pointer's fixed cost.
 func spillPointer(path, body, toolName string) string {
 	instr := spillInstructions(path, body, toolName)
-	head := headWithin(body, len(instr))
-	if head == "" {
+	budget := len(instr)
+	headBudget := budget / 2
+	tailBudget := budget - headBudget
+	head := headWithin(body, headBudget)
+	tail := ""
+	if len(body) > budget {
+		tail = tailWithin(body[len(head):], tailBudget)
+	}
+	if head == "" && tail == "" {
 		return instr
 	}
-	return instr + "\nOpening lines:\n" + head + "\n"
+	var b strings.Builder
+	b.WriteString(instr)
+	if head != "" {
+		b.WriteString("\nOpening lines:\n")
+		b.WriteString(head)
+		b.WriteByte('\n')
+	}
+	if tail != "" {
+		b.WriteString("\nClosing lines:\n")
+		b.WriteString(tail)
+		b.WriteByte('\n')
+	}
+	return b.String()
 }
 
 // spillInstructions is the irreducible part: where the output went and how to
@@ -213,6 +234,24 @@ func headWithin(body string, max int) string {
 		end += nl + 1
 	}
 	return strings.TrimRight(body[:end], "\n")
+}
+
+// tailWithin returns the whole trailing lines of body that fit in max bytes,
+// so a closing preview never cuts mid-line and never exceeds its budget.
+func tailWithin(body string, max int) string {
+	body = strings.TrimRight(body, "\n")
+	if max <= 0 || body == "" {
+		return ""
+	}
+	if len(body) <= max {
+		return body
+	}
+	start := len(body) - max
+	nl := strings.IndexByte(body[start:], '\n')
+	if nl < 0 {
+		return ""
+	}
+	return strings.TrimLeft(body[start+nl+1:], "\n")
 }
 
 func displayToolName(name string) string {

@@ -53,6 +53,7 @@ func CoreProviderToolNames() []string {
 		"wait",
 		"read_file",
 		"edit_file",
+		"multi_edit",
 		"write_file",
 		"recall",
 		"use_capability",

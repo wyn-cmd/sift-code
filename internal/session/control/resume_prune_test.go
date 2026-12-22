@@ -3,6 +3,7 @@ package control
 import (
 	"path/filepath"
 	"reasonix/internal/state/sessionstore"
+	"reasonix/internal/state/sessionstore/sessionstoretest"
 	"strings"
 	"testing"
 	"time"
@@ -30,7 +31,7 @@ func coldResumeFixture(t *testing.T, threshold time.Duration) (*sessionstore.Ses
 	if err := loaded.Save(path); err != nil {
 		t.Fatalf("save: %v", err)
 	}
-	if _, err := sessionstore.EnsureBranchMeta(path); err != nil {
+	if _, err := sessionstoretest.EnsureBranchMeta(path); err != nil {
 		t.Fatalf("meta: %v", err)
 	}
 
@@ -78,7 +79,7 @@ func TestColdResumeAfterClonedHistoryStaysInPlace(t *testing.T) {
 	if err := saved.Save(path); err != nil {
 		t.Fatalf("save: %v", err)
 	}
-	if _, err := sessionstore.EnsureBranchMeta(path); err != nil {
+	if _, err := sessionstoretest.EnsureBranchMeta(path); err != nil {
 		t.Fatalf("meta: %v", err)
 	}
 

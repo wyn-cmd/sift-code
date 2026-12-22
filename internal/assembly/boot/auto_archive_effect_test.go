@@ -12,6 +12,7 @@ import (
 	"reasonix/internal/contract/provider"
 	"reasonix/internal/session/control"
 	"reasonix/internal/state/sessionstore"
+	"reasonix/internal/state/sessionstore/sessionstoretest"
 	"reasonix/internal/state/store"
 )
 
@@ -102,7 +103,7 @@ func TestEffectAutoArchiveArchivesOnlyWhatTheUserAllowed(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := sessionstore.SetSessionPinned(pinned, true); err != nil {
+	if err := sessionstoretest.SetSessionPinned(pinned, true); err != nil {
 		t.Fatal(err)
 	}
 	if n := ctrl.ArchiveInactiveSessions(); n != 1 {

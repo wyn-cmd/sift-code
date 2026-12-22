@@ -64,7 +64,7 @@ func newNetProbeTool(h scannerHost, ep NetProbeEndpoint) *netProbeTool {
 
 func (t *netProbeTool) Name() string { return "net_probe" }
 func (t *netProbeTool) Description() string {
-	return "Check one live host's network posture with a few bounded probes. check=tls handshakes with the server to list the TLS versions and cipher suites it accepts, flags legacy versions, insecure or non-forward-secret suites, and judges the certificate chain. check=dns asks the host's resolver about a domain: NS, MX, SOA, CAA, SPF, DMARC, and DNSSEC records with signature expiry. check=dnssec runs delv to validate the DNSSEC chain for a domain. check=axfr asks a domain's name servers for a zone transfer, only with a fresh user approval. check=tcp_ping measures TCP connect time to a port. check=icmp, traceroute and mtr run the installed ping/traceroute/mtr binaries against one host and need the user's host-network opt-in (sift-code netprobe network on). check=rpki validates a prefix against an origin AS, and check=bgp looks up who announces a prefix; both query RIPE Stat, so they write the queried prefix to a third party and require a fresh user acknowledgement. Sends real traffic: a target outside the user's scan scope is put to the user, who may allow it once, for the session, or always. It dials only the addresses the target resolved to when approved. It is not a port scanner & never sends application data."
+	return "Check one live host's network posture with bounded probes. check=tls audits TLS versions, cipher suites & certificate chain; dns lists NS, MX, SOA, CAA, SPF, DMARC & DNSSEC records; dnssec validates the chain with delv; axfr attempts a zone transfer with fresh approval; tcp_ping measures connect time; banner reads a TCP service banner and probes SSH/SMTP (EHLO, STARTTLS, AUTH) or HTTP (OPTIONS, CORS, redirects); icmp/traceroute/mtr need the host-network opt-in (sift-code netprobe network on); rpki/bgp query RIPE Stat (fresh acknowledgement). Sends real traffic: an out-of-scope target is put to the user; dials only approved resolved addresses; not a port scanner & sends no application data."
 }
 func (t *netProbeTool) ReadOnly() bool { return false }
 func (t *netProbeTool) Schema() json.RawMessage {
@@ -72,11 +72,12 @@ func (t *netProbeTool) Schema() json.RawMessage {
   "type": "object",
   "required": ["check", "target"],
   "properties": {
-    "check": { "type": "string", "enum": ["tls", "dns", "dnssec", "axfr", "tcp_ping", "icmp", "traceroute", "mtr", "rpki", "bgp"], "description": "tls: handshake audit. dns: records & DNSSEC for a domain. dnssec: DNSSEC chain validation with delv. axfr: zone transfer attempt (fresh approval). tcp_ping: TCP connect latency. icmp: ping binary. traceroute: traceroute binary. mtr: mtr report. rpki: prefix/AS origin validation (third-party). bgp: prefix origin lookup (third-party)." },
+    "check": { "type": "string", "enum": ["tls", "dns", "dnssec", "axfr", "tcp_ping", "banner", "icmp", "traceroute", "mtr", "rpki", "bgp"], "description": "tls: handshake audit. dns: records & DNSSEC for a domain. dnssec: DNSSEC chain validation with delv. axfr: zone transfer attempt (fresh approval). tcp_ping: TCP connect latency. banner: TCP service banner & SSH/SMTP/HTTP posture check. icmp: ping binary. traceroute: traceroute binary. mtr: mtr report. rpki: prefix/AS origin validation (third-party). bgp: prefix origin lookup (third-party)." },
     "target": { "type": "string", "description": "One host name or address (a domain for dns/dnssec/axfr, a prefix or address for rpki/bgp). No URLs, ports, lists or ranges." },
     "asn": { "type": "string", "description": "Origin AS number for rpki (e.g. AS13335 or 13335)." },
-    "port": { "type": "integer", "description": "TCP port for tls and tcp_ping (default 443)." },
+    "port": { "type": "integer", "description": "TCP port for tls, tcp_ping and banner (default 443)." },
     "count": { "type": "integer", "description": "tcp_ping, icmp, mtr and axfr attempt count (default 4, max 20)." },
+    "service": { "type": "string", "enum": ["auto", "raw", "smtp", "http"], "description": "banner service mode (default auto by port or greeting; raw reads only the banner)." },
     "timeout_sec": { "type": "integer", "description": "Overall time limit in seconds (default 90, max 300)." }
   }
 }`)
@@ -88,6 +89,7 @@ type netProbeArgs struct {
 	ASN        string `json:"asn"`
 	Port       int    `json:"port"`
 	Count      int    `json:"count"`
+	Service    string `json:"service"`
 	TimeoutSec int    `json:"timeout_sec"`
 }
 
@@ -133,7 +135,7 @@ func (t *netProbeTool) Execute(ctx context.Context, raw json.RawMessage) (string
 
 func (t *netProbeTool) prepareProbe(a *netProbeArgs) (int, error) {
 	if _, ok := netProbeProfiles[a.Check]; !ok {
-		return 0, fmt.Errorf("net_probe: %w: check must be one of tls, dns, dnssec, axfr, tcp_ping, icmp, traceroute, mtr, rpki or bgp, got %q", ErrScanRejected, a.Check)
+		return 0, fmt.Errorf("net_probe: %w: check must be one of tls, dns, dnssec, axfr, tcp_ping, banner, icmp, traceroute, mtr, rpki or bgp, got %q", ErrScanRejected, a.Check)
 	}
 	if a.Check == "icmp" || a.Check == "traceroute" || a.Check == "mtr" {
 		if t.ep.HostNetwork == nil || !t.ep.HostNetwork() {
@@ -191,6 +193,8 @@ func (t *netProbeTool) runProbeCheck(ctx context.Context, a netProbeArgs, host s
 		return t.axfrCheck(ctx, host, pace)
 	case "tcp_ping":
 		return t.tcpPing(ctx, host, first, port, clampCount(a.Count, 4, 20), pace)
+	case "banner":
+		return t.bannerCheck(ctx, host, first, port, a.Service, pace)
 	case "icmp":
 		return t.icmpCheck(ctx, host, first, clampCount(a.Count, 4, 20))
 	case "traceroute":
@@ -202,7 +206,7 @@ func (t *netProbeTool) runProbeCheck(ctx context.Context, a netProbeArgs, host s
 }
 
 var netProbeProfiles = map[string]string{
-	"tls": "tls-handshakes", "dns": "dns-queries", "tcp_ping": "tcp-connects",
+	"tls": "tls-handshakes", "dns": "dns-queries", "tcp_ping": "tcp-connects", "banner": "service-banner",
 	"dnssec": "dnssec-validation", "axfr": "dns-zone-transfer", "icmp": "icmp-echo",
 	"traceroute": "traceroute", "mtr": "mtr-report", "rpki": "rpki-lookup", "bgp": "bgp-prefix-lookup",
 }

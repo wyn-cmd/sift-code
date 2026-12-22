@@ -15,7 +15,7 @@ import (
 	"reasonix/internal/base/testenv"
 	"reasonix/internal/contract/config"
 	"reasonix/internal/contract/event"
-	"reasonix/internal/state/sessionstore"
+	"reasonix/internal/state/sessionstore/sessionstoretest"
 	"reasonix/internal/tools/jobs"
 )
 
@@ -132,7 +132,7 @@ func TestMachineCommandsReadRetainedProjectStore(t *testing.T) {
 			saveMachineTestSession(t, sessionDir, "session", time.Now().UTC())
 			path := filepath.Join(sessionDir, "session.jsonl")
 			sessionID := machineSessionIDWithKey("session", identityKey)
-			if err := sessionstore.MarkSessionInFlightTurn(path, 1, true); err != nil {
+			if err := sessionstoretest.MarkSessionInFlightTurn(path, 1, true); err != nil {
 				t.Fatal(err)
 			}
 			manager := jobs.NewManager(event.Discard)

@@ -363,6 +363,15 @@ func (t *blackboxWebTool) coverageLine(st *blackboxState) string {
 	if st.AuthRuns == 0 {
 		gaps = append(gaps, "auth-boundary matrix not run")
 	}
+	if st.InjectRuns == 0 {
+		gaps = append(gaps, "injection matrix not run")
+	}
+	if st.RedirectRuns == 0 {
+		gaps = append(gaps, "open-redirect matrix not run")
+	}
+	if st.IDORRuns == 0 {
+		gaps = append(gaps, "two-identity IDOR matrix not run")
+	}
 	if len(st.Endpoints) == 0 {
 		gaps = append(gaps, "no endpoint inventory yet")
 	}

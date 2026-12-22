@@ -8,6 +8,7 @@ import (
 	"reasonix/internal/contract/provider"
 	"reasonix/internal/runtime/agent"
 	"reasonix/internal/state/sessionstore"
+	"reasonix/internal/state/sessionstore/sessionstoretest"
 )
 
 func foldNoticeCodes(events []event.Event) []string {
@@ -29,7 +30,7 @@ func foldController(t *testing.T, sink event.Sink, coversHash string) (*Controll
 	if err := saved.Save(path); err != nil {
 		t.Fatalf("save: %v", err)
 	}
-	if _, err := sessionstore.EnsureBranchMeta(path); err != nil {
+	if _, err := sessionstoretest.EnsureBranchMeta(path); err != nil {
 		t.Fatalf("meta: %v", err)
 	}
 	if err := sessionstore.SaveCompactionState(path, sessionstore.CompactionState{

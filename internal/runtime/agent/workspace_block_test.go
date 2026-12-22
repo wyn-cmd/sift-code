@@ -1,6 +1,8 @@
 package agent
 
 import (
+	"reasonix/internal/contract/provider"
+	"reasonix/internal/state/sessionstore"
 	"strings"
 	"testing"
 )
@@ -59,5 +61,28 @@ func TestWorkspaceBlockNamesGrantedFoldersAndIsByteStableWithoutThem(t *testing.
 	}
 	if again := WorkspaceBlock("/w", "git", []string{"/a b", "/c"}); again != got {
 		t.Fatal("the block is not deterministic")
+	}
+}
+
+func TestWithTurnPreferencesDeduplicatesUnchangedWorkspace(t *testing.T) {
+	sess := sessionstore.NewSession("sys")
+	a := &Agent{
+		agentConfig: agentConfig{writeWorkspaceRoot: "/repo", workspaceVCS: "git"},
+		sess:        sessionRuntime{conversation: sess},
+	}
+	first := a.withTurnPreferences("turn 1")
+	if !strings.HasPrefix(first, "<workspace>") {
+		t.Fatalf("first turn missing workspace block: %q", first)
+	}
+	sess.Add(provider.Message{Role: provider.RoleUser, Content: first})
+	second := a.withTurnPreferences("turn 2")
+	if strings.Contains(second, "<workspace>") {
+		t.Fatalf("second turn duplicated unchanged workspace block: %q", second)
+	}
+	// Changing workspace restates the block.
+	a.writeWorkspaceRoot = "/repo2"
+	third := a.withTurnPreferences("turn 3")
+	if !strings.HasPrefix(third, "<workspace>") || !strings.Contains(third, `"/repo2"`) {
+		t.Fatalf("changed workspace was not restated: %q", third)
 	}
 }

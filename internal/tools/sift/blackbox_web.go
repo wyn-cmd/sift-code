@@ -44,7 +44,7 @@ func (*blackboxWebTool) Name() string   { return "blackbox_web" }
 func (*blackboxWebTool) ReadOnly() bool { return false }
 
 func (*blackboxWebTool) Description() string {
-	return "Stateful black-box web recon against hosts listed in .sift/blackbox/scope. Actions: crawl (inventory links, scripts, forms, params, framework hints), request (one HTTP probe), path_matrix (bounded canonicalization/traversal matrix grouped by distinct response), auth_matrix (method, header and cookie boundary probes against a protected path), note (record hypothesis/deadend/finding), status (coverage journal and untested dimensions). Records tested requests under .sift/blackbox/state.json so repeated probes are skipped, and refuses any host outside scope or redirect target."
+	return "Stateful black-box web recon against hosts listed in .sift/blackbox/scope. Actions: crawl (inventory links, scripts, forms, params, framework hints), request (one HTTP probe), path_matrix (bounded canonicalization/traversal matrix grouped by distinct response), auth_matrix (method, header and cookie boundary probes against a protected path), inject_matrix (canary probes for reflection/XSS context, SSTI arithmetic, CRLF and command injection), redirect_matrix (open-redirect parameter sweep), idor_matrix (two-identity object-access comparison using request_file and second_request_file), openapi (import an OpenAPI/Swagger JSON or YAML spec into the endpoint journal), import (convert a workspace raw HTTP request or HAR file into a .sift/requests request file; secrets are redacted from output), note (record hypothesis/deadend/finding), status (coverage journal and untested dimensions). Records tested requests under .sift/blackbox/state.json so repeated probes are skipped, and refuses any host outside scope or redirect target."
 }
 
 func (*blackboxWebTool) Schema() json.RawMessage {
@@ -52,16 +52,20 @@ func (*blackboxWebTool) Schema() json.RawMessage {
   "type": "object",
   "required": ["action"],
   "properties": {
-    "action": { "type": "string", "enum": ["crawl", "request", "path_matrix", "auth_matrix", "note", "status"] },
-    "url": { "type": "string", "description": "Target URL for crawl/request/path_matrix/auth_matrix." },
+    "action": { "type": "string", "enum": ["crawl", "request", "path_matrix", "auth_matrix", "inject_matrix", "redirect_matrix", "idor_matrix", "openapi", "import", "note", "status"] },
+    "url": { "type": "string", "description": "Target URL for crawl/request/path_matrix/auth_matrix/inject_matrix/redirect_matrix/idor_matrix." },
+    "request_file": { "type": "string", "description": "Workspace-relative raw HTTP request file (method, path, Host, Cookie/Authorization, body) for matrix actions or idor_matrix identity A." },
+    "second_request_file": { "type": "string", "description": "Second identity's request file for idor_matrix." },
+    "path": { "type": "string", "description": "Workspace-relative file for openapi (spec) or import (raw HTTP or HAR)." },
+    "har_index": { "type": "integer", "description": "HAR entry index for action=import (default 0)." },
     "method": { "type": "string", "description": "HTTP method (default GET)." },
     "headers": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Request headers." },
     "cookies": { "type": "string", "description": "Raw Cookie header value." },
     "body": { "type": "string", "description": "Optional request body." },
     "body_type": { "type": "string", "enum": ["json", "form", "text"], "description": "Body content type (default text)." },
-    "param": { "type": "string", "description": "Query parameter to mutate in path_matrix (default path)." },
+    "param": { "type": "string", "description": "Query parameter to mutate (default path for path_matrix, first query param or q/id for matrices)." },
     "target_file": { "type": "string", "description": "File path used by path_matrix variants (default /etc/passwd)." },
-    "variants": { "type": "array", "items": { "type": "string" }, "description": "Optional explicit values for path_matrix." },
+    "variants": { "type": "array", "items": { "type": "string" }, "description": "Optional explicit payload or ID values for a matrix." },
     "cookie_value": { "type": "string", "description": "Value to try across common cookie names in auth_matrix." },
     "max_pages": { "type": "integer", "description": "crawl page cap (default 5, max 20)." },
     "max_probes": { "type": "integer", "description": "Matrix probe cap (default 40, max 80)." },
@@ -93,34 +97,44 @@ type blackboxNote struct {
 }
 
 type blackboxState struct {
-	Version    int                          `json:"version"`
-	Requests   int                          `json:"requests"`
-	Endpoints  map[string]*blackboxEndpoint `json:"endpoints"`
-	Tested     map[string]string            `json:"tested"`
-	Classes    map[string]blackboxClass     `json:"classes"`
-	Notes      []blackboxNote               `json:"notes"`
-	PathRuns   int                          `json:"path_runs"`
-	AuthRuns   int                          `json:"auth_runs"`
-	PathProbes int                          `json:"path_probes"`
-	AuthProbes int                          `json:"auth_probes"`
+	Version        int                          `json:"version"`
+	Requests       int                          `json:"requests"`
+	Endpoints      map[string]*blackboxEndpoint `json:"endpoints"`
+	Tested         map[string]string            `json:"tested"`
+	Classes        map[string]blackboxClass     `json:"classes"`
+	Notes          []blackboxNote               `json:"notes"`
+	PathRuns       int                          `json:"path_runs"`
+	AuthRuns       int                          `json:"auth_runs"`
+	PathProbes     int                          `json:"path_probes"`
+	AuthProbes     int                          `json:"auth_probes"`
+	InjectRuns     int                          `json:"inject_runs"`
+	InjectProbes   int                          `json:"inject_probes"`
+	RedirectRuns   int                          `json:"redirect_runs"`
+	RedirectProbes int                          `json:"redirect_probes"`
+	IDORRuns       int                          `json:"idor_runs"`
+	IDORProbes     int                          `json:"idor_probes"`
 }
 
 type blackboxArgs struct {
-	Action      string            `json:"action"`
-	URL         string            `json:"url"`
-	Method      string            `json:"method"`
-	Headers     map[string]string `json:"headers"`
-	Cookies     string            `json:"cookies"`
-	Body        string            `json:"body"`
-	BodyType    string            `json:"body_type"`
-	Param       string            `json:"param"`
-	TargetFile  string            `json:"target_file"`
-	Variants    []string          `json:"variants"`
-	CookieValue string            `json:"cookie_value"`
-	MaxPages    int               `json:"max_pages"`
-	MaxProbes   int               `json:"max_probes"`
-	Kind        string            `json:"kind"`
-	Summary     string            `json:"summary"`
+	Action            string            `json:"action"`
+	URL               string            `json:"url"`
+	RequestFile       string            `json:"request_file"`
+	SecondRequestFile string            `json:"second_request_file"`
+	Path              string            `json:"path"`
+	HarIndex          int               `json:"har_index"`
+	Method            string            `json:"method"`
+	Headers           map[string]string `json:"headers"`
+	Cookies           string            `json:"cookies"`
+	Body              string            `json:"body"`
+	BodyType          string            `json:"body_type"`
+	Param             string            `json:"param"`
+	TargetFile        string            `json:"target_file"`
+	Variants          []string          `json:"variants"`
+	CookieValue       string            `json:"cookie_value"`
+	MaxPages          int               `json:"max_pages"`
+	MaxProbes         int               `json:"max_probes"`
+	Kind              string            `json:"kind"`
+	Summary           string            `json:"summary"`
 }
 
 type blackboxResponse struct {
@@ -319,7 +333,7 @@ func (t *blackboxWebTool) do(ctx context.Context, client *http.Client, scope []s
 		Hash: hex.EncodeToString(sum[:6]), Body: data,
 		Headers: map[string]string{}, Location: resp.Header.Get("Location"),
 	}
-	for _, name := range []string{"server", "content-type", "location", "allow", "www-authenticate", "set-cookie"} {
+	for _, name := range []string{"server", "content-type", "location", "allow", "www-authenticate", "set-cookie", "x-sift-probe"} {
 		if v := resp.Header.Get(name); v != "" {
 			out.Headers[name] = v
 		}
@@ -384,14 +398,26 @@ func (t *blackboxWebTool) Execute(ctx context.Context, raw json.RawMessage) (str
 	if action == "note" {
 		return t.execNote(st, a)
 	}
+	if action == "import" {
+		return t.execImport(ctx, a)
+	}
+	if action == "openapi" {
+		return t.execOpenAPI(a)
+	}
 	if len(scope) == 0 {
 		return "", ErrBlackboxScope
 	}
-	if strings.TrimSpace(a.URL) == "" {
+	needsURL := action == "crawl" || action == "request" || action == "path_matrix" || action == "auth_matrix"
+	if needsURL && strings.TrimSpace(a.URL) == "" {
 		return "", fmt.Errorf("blackbox_web: url is required for action %s", action)
 	}
-	if _, err := url.ParseRequestURI(a.URL); err != nil {
-		return "", fmt.Errorf("blackbox_web: invalid url: %w", err)
+	if !needsURL && strings.TrimSpace(a.URL) == "" && strings.TrimSpace(a.RequestFile) == "" {
+		return "", fmt.Errorf("blackbox_web: url or request_file is required for action %s", action)
+	}
+	if strings.TrimSpace(a.URL) != "" {
+		if _, err := url.ParseRequestURI(a.URL); err != nil {
+			return "", fmt.Errorf("blackbox_web: invalid url: %w", err)
+		}
 	}
 	client := t.client(scope)
 	switch action {
@@ -403,6 +429,12 @@ func (t *blackboxWebTool) Execute(ctx context.Context, raw json.RawMessage) (str
 		return t.execPathMatrix(ctx, client, scope, st, a)
 	case "auth_matrix":
 		return t.execAuthMatrix(ctx, client, scope, st, a)
+	case "inject_matrix":
+		return t.execInjectMatrix(ctx, client, scope, st, a)
+	case "redirect_matrix":
+		return t.execRedirectMatrix(ctx, client, scope, st, a)
+	case "idor_matrix":
+		return t.execIDORMatrix(ctx, client, scope, st, a)
 	default:
 		return "", fmt.Errorf("blackbox_web: unknown action %q", a.Action)
 	}

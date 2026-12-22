@@ -33,7 +33,7 @@ var (
 const (
 	scannerMaxStdout = 16 << 20
 	scannerMaxStderr = 64 << 10
-	scannerMaxRender = 24 << 10
+	scannerMaxRender = 14 << 10
 )
 
 // scannerHost runs allowlisted scanner binaries without a shell, confined to the
@@ -194,7 +194,7 @@ func capRender(s string) string {
 	if len(s) <= scannerMaxRender {
 		return s
 	}
-	return s[:scannerMaxRender] + "\n...[output truncated by host at 24KB]..."
+	return s[:scannerMaxRender] + "\n...[output truncated by host at 14KB]..."
 }
 
 // stderrTail is the last few lines of a scanner's stderr, for failure attribution.

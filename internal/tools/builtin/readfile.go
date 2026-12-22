@@ -60,7 +60,8 @@ func (readFile) Schema() json.RawMessage {
 "properties":{
   "path":{"type":"string","description":"File path"},
   "offset":{"type":"integer","description":"0-based line offset to start reading from (default 0)","minimum":0},
-  "limit":{"type":"integer","description":"Maximum lines to return (default 2000)","minimum":1}
+  "limit":{"type":"integer","description":"Maximum lines to return (default 2000)","minimum":1},
+  "force":{"type":"boolean","description":"Re-emit full content even if unchanged since an earlier read in this conversation"}
 },
 "required":["path"]
 }`)
@@ -115,12 +116,34 @@ func (r readFile) refuse(rp ResolvedPath) error {
 	return err
 }
 
-func (r readFile) read(ctx context.Context, args json.RawMessage) (string, error) {
-	var p struct {
-		Path   string `json:"path"`
-		Offset int    `json:"offset,omitempty"`
-		Limit  int    `json:"limit,omitempty"`
+const readFileDedupMinBytes = 2048
+
+func (r readFile) wrapDedup(ctx context.Context, path, displayPath string, force bool, emit func(io.Reader, int, int) (string, error)) func(io.Reader, int, int) (string, error) {
+	if r.views == nil || force || tool.IsNested(ctx) {
+		return emit
 	}
+	epoch := tool.ContextEpoch(ctx)
+	return func(src io.Reader, offset, lim int) (string, error) {
+		out, err := emit(src, offset, lim)
+		if err != nil || len(out) <= readFileDedupMinBytes {
+			return out, err
+		}
+		if r.views.CheckAndRecordRendered(path, offset, lim, epoch, out) {
+			return fmt.Sprintf("[read_file: %s (offset %d, %d bytes) is unchanged since your earlier read in this context; pass force=true to re-emit]", displayPath, offset, len(out)), nil
+		}
+		return out, nil
+	}
+}
+
+type readFileArgs struct {
+	Path   string `json:"path"`
+	Offset int    `json:"offset,omitempty"`
+	Limit  int    `json:"limit,omitempty"`
+	Force  bool   `json:"force,omitempty"`
+}
+
+func (r readFile) read(ctx context.Context, args json.RawMessage) (string, error) {
+	var p readFileArgs
 	if err := json.Unmarshal(args, &p); err != nil {
 		return "", fmt.Errorf("invalid args: %w", err)
 	}
@@ -137,7 +160,7 @@ func (r readFile) read(ctx context.Context, args json.RawMessage) (string, error
 		p.Offset = 0
 	}
 	emit, limit := r.render(ctx, p.Limit)
-	emit = r.views.captureRead(p.Path, emit)
+	emit = r.wrapDedup(ctx, p.Path, displayPath, p.Force, r.views.captureRead(p.Path, emit))
 	p.Limit = limit
 
 	// The host overlay (unsaved editor buffers) wins over the disk when it can

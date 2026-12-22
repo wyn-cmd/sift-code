@@ -497,7 +497,9 @@ func (b *builder) controller() (*control.Controller, error) {
 		if binding.Digest != "" {
 			t.reg.SetProviderVisibleTools(binding.ToolSurface)
 		} else if binding.Version.Definition.Tools.Mode == agentcomposition.Select {
-			if !binding.Live() {
+			if visible, _, deferred := siftDeferredProviderTools(binding.Version.Definition.ID, t.reg, binding.Resolved.Tools, b.opts.GoalTurnsUnreachable); deferred && b.opts.Observe == nil {
+				t.reg.SetProviderVisibleTools(visible)
+			} else if !binding.Live() {
 				t.reg.SetProviderVisibleTools(nil)
 			} else if b.opts.Observe == nil {
 				t.reg.SetProviderVisibleTools(liveSelectedProviderTools(t.reg, binding.Resolved.Tools, b.opts.GoalTurnsUnreachable))

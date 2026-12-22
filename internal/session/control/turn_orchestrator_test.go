@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"reasonix/internal/state/sessionstore"
+	"reasonix/internal/state/sessionstore/sessionstoretest"
 	"strings"
 	"testing"
 	"time"
@@ -1038,7 +1039,7 @@ func TestResumeRecoversStaleVisibleInFlightTurn(t *testing.T) {
 	if err := sess.Save(path); err != nil {
 		t.Fatal(err)
 	}
-	if err := sessionstore.MarkSessionInFlightTurn(path, start, true); err != nil {
+	if err := sessionstoretest.MarkSessionInFlightTurn(path, start, true); err != nil {
 		t.Fatal(err)
 	}
 
@@ -1089,7 +1090,7 @@ func TestResumeClearsStaleSyntheticInFlightTurn(t *testing.T) {
 	if err := sess.Save(path); err != nil {
 		t.Fatal(err)
 	}
-	if err := sessionstore.MarkSessionInFlightTurn(path, start, false); err != nil {
+	if err := sessionstoretest.MarkSessionInFlightTurn(path, start, false); err != nil {
 		t.Fatal(err)
 	}
 

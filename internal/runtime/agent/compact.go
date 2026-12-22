@@ -23,7 +23,7 @@ const (
 	defaultCompactRatio        = 0.90 // capacity share of the window before maintenance
 	checkpointCeilingRatio     = 0.50 // normal auto-checkpoint acceptance ceiling
 	refoldMinTokensRatio       = 0.10 // recent verbatim tail as a fraction of the window
-	minRefoldTokens            = 32 * 1024
+	minRefoldTokens            = 16 * 1024
 	maxRefoldTokens            = 96 * 1024
 	exceptionalMinSavingsRatio = 0.25 // when fixed prefix alone exceeds 50%, require at least this savings
 	minCompactMessages         = 2    // skip compaction below this many compactable messages

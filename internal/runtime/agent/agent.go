@@ -511,7 +511,11 @@ func (a *Agent) withTurnPreferences(input string) string {
 		}
 	}
 	input = langpref.WithReasoningLanguage(input, lang)
-	input = WithWorkspace(input, a.writeWorkspaceRoot, a.workspaceVCS, a.extraRoots)
+	if wsBlock := WorkspaceBlock(a.writeWorkspaceRoot, a.workspaceVCS, a.extraRoots); wsBlock != "" {
+		if prev, ok := a.NewestStandingBlock("workspace"); !ok || prev != wsBlock {
+			input = WithWorkspace(input, a.writeWorkspaceRoot, a.workspaceVCS, a.extraRoots)
+		}
+	}
 	// The frozen role setting rides the per-turn <execution-policy>, not a marker.
 	return input
 }

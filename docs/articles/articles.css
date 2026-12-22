@@ -1,10 +1,14 @@
+.topbar-inner {
+  max-width: none;
+}
+
 .articles-main {
   position: relative;
   z-index: 1;
 }
 
 .articles-wrap {
-  width: min(56rem, 92vw);
+  width: min(64rem, 94vw);
   margin: 0 auto;
   padding: 3rem 0 5rem;
 }
@@ -28,7 +32,7 @@
 .articles-hero p {
   color: var(--text-muted);
   font-size: 1.08rem;
-  max-width: 44rem;
+  max-width: 52rem;
   margin: 0;
 }
 
@@ -176,16 +180,36 @@
   color: #dbe7f6;
 }
 
+.article-body > p,
+.article-body > ul,
+.article-body > ol {
+  max-width: 72ch;
+  text-wrap: pretty;
+}
+
+.table-wrap {
+  margin: 1rem 0 1.25rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.table-wrap table {
+  margin: 0;
+}
+
 .article-body table {
   width: 100%;
   border-collapse: collapse;
   margin: 1rem 0;
-  font-size: 0.94rem;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .article-body th,
 .article-body td {
-  padding: 0.6rem 0.7rem;
+  padding: 0.6rem 0.75rem;
   border-bottom: 1px solid var(--border);
   text-align: left;
   vertical-align: top;
@@ -193,8 +217,15 @@
 
 .article-body th {
   color: var(--text);
-  font-weight: 650;
-  background: rgba(255, 255, 255, 0.025);
+  font-weight: 600;
+  font-size: 0.8rem;
+  letter-spacing: 0.03em;
+  background: rgba(255, 255, 255, 0.03);
+  white-space: nowrap;
+}
+
+.article-body tbody tr:hover td {
+  background: rgba(255, 255, 255, 0.02);
 }
 
 .article-body td {
@@ -207,11 +238,10 @@
 
 .callout {
   margin: 1.25rem 0;
-  padding: 0.9rem 1rem;
+  padding: 0.95rem 1.1rem;
   border: 1px solid rgba(45, 212, 191, 0.28);
-  border-left: 3px solid var(--teal);
   border-radius: var(--radius-sm);
-  background: var(--teal-soft);
+  background: rgba(45, 212, 191, 0.08);
   color: #d6e9e6;
 }
 

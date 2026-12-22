@@ -61,7 +61,7 @@
         <div class="hero-copy">
           <div class="eyebrow">
             <span class="pulse-dot" aria-hidden="true"></span>
-            Update v1.1.3 &middot; Single Static Go Binary &middot; CGO_ENABLED=0 &middot; Zero Telemetry
+            Update v1.2.0 &middot; Single Static Go Binary &middot; CGO_ENABLED=0 &middot; Zero Telemetry
           </div>
           <h1>Terminal-first AI for <span class="accent-gradient">code, security, &amp; network</span> engineering.</h1>
           <p class="hero-lead">
@@ -303,38 +303,38 @@
     <section class="section section-alt" id="benchmark">
       <div class="container">
         <div class="section-head">
-          <p class="section-kicker">Efficiency Benchmark · DeepSeek V4.1 Flash 1214 · 17 December 2026</p>
-          <h2>10% fewer tokens. Lower total cost. Same workload.</h2>
+          <p class="section-kicker">Efficiency Benchmark &middot; DeepSeek Flash &middot; 22 December 2026</p>
+          <h2>16.3% fewer tokens. 6.1% lower cost. Same workload.</h2>
           <p class="section-sub">
-            sift-code 1.0.4 vs Reasonix v2.61.0 across a 24-prompt Go ledger feature &amp; cleanup suite.
-            Even with a 0.50 pp lower cache-hit rate (94.92% vs 95.42%), sift-code&#39;s token optimisations cut prompt tokens by 10.3%
-            &amp; total cost by 2.1%. <a href="./guide/benchmarks.html">Read the full benchmark -&gt;</a>
+            sift-code 1.2.0 vs Reasonix v2.61.0 in a 65M-token lockstep Go ledger suite on DeepSeek Flash (99.16% vs 99.34% cache hit).
+            After the run, v1.2.0 also shipped compact exact-match edit receipts &amp; promoted <code>multi_edit</code> directly into the core tool surface.
+            <a href="./articles/benchmarks/">Read the v1.2.0 article &rarr;</a> &middot; <a href="./guide/benchmarks.html">1.0.4 baseline &rarr;</a>
           </p>
         </div>
         <div class="pillars-grid">
           <article class="card pillar-card">
-            <div class="card-icon icon-teal" aria-hidden="true">−10.1%</div>
+            <div class="card-icon icon-teal" aria-hidden="true">&minus;16.3%</div>
             <h3>Total Tokens</h3>
-            <p>42.31M total tokens vs 47.08M on the identical 24-prompt workload, saving 4.77M tokens.</p>
-            <div class="card-meta">sift-code 1.0.4 vs Reasonix v2.61.0</div>
+            <p>29.60M total tokens vs 35.37M across 15 matched prompts &times; 2 projects, saving 5.77M tokens.</p>
+            <div class="card-meta">Up from &minus;10.1% in sift-code 1.0.4</div>
           </article>
           <article class="card pillar-card">
-            <div class="card-icon icon-sky" aria-hidden="true">−10.3%</div>
+            <div class="card-icon icon-sky" aria-hidden="true">&minus;16.5%</div>
             <h3>Prompt Tokens</h3>
-            <p>41.46M prompt tokens vs 46.23M. A leaner prompt &amp; tool surface costs less on every turn.</p>
-            <div class="card-meta">Better token optimisations, same task suite</div>
+            <p>29.11M prompt tokens vs 34.86M with 9.5% fewer steps &amp; 11.8% fewer tool calls.</p>
+            <div class="card-meta">181 steps vs 200 &middot; 335 tool calls vs 380</div>
           </article>
           <article class="card pillar-card">
-            <div class="card-icon icon-rose" aria-hidden="true">−2.1%</div>
+            <div class="card-icon icon-rose" aria-hidden="true">&minus;6.1%</div>
             <h3>Total Cost</h3>
-            <p>$0.936831 vs $0.957222, cheaper even with a slightly lower cache-hit rate (94.92% vs 95.42%).</p>
-            <div class="card-meta">Cost savings outweigh the 0.50 pp cache-hit difference</div>
+            <p>$0.419039 vs $0.446267, cutting output tokens by 4.1% &amp; narrowing the cache-hit gap to 0.18 pp.</p>
+            <div class="card-meta">Up from &minus;2.1% cost savings in 1.0.4</div>
           </article>
           <article class="card pillar-card">
-            <div class="card-icon icon-amber" aria-hidden="true">V4.1</div>
-            <h3>DeepSeek V4.1 Flash 1214</h3>
-            <p>Tested on 17 December 2026 with the same API key &amp; isolated project homes for both variants.</p>
-            <div class="card-meta">26/26 resumed runs passed tests for both variants</div>
+            <div class="card-icon icon-amber" aria-hidden="true">v1.2.0</div>
+            <h3>DeepSeek Flash Verified</h3>
+            <p>Tested on 22 December 2026 under a 65M combined token cap with isolated homes &amp; the same API key.</p>
+            <div class="card-meta">30/30 runs passed go test ./... on both</div>
           </article>
         </div>
       </div>

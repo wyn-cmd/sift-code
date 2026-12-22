@@ -2,6 +2,7 @@ package control
 
 import (
 	"reasonix/internal/state/sessionstore"
+	"reasonix/internal/state/sessionstore/sessionstoretest"
 	"strings"
 	"testing"
 
@@ -21,7 +22,7 @@ func coldNoticeController(t *testing.T, sink event.Sink) (*Controller, string) {
 	if err := saved.Save(path); err != nil {
 		t.Fatalf("save: %v", err)
 	}
-	if _, err := sessionstore.EnsureBranchMeta(path); err != nil {
+	if _, err := sessionstoretest.EnsureBranchMeta(path); err != nil {
 		t.Fatalf("meta: %v", err)
 	}
 	exec := agent.New(nil, nil, sessionstore.NewSession("sys"), agent.Options{ContextWindow: 1000, ArchiveDir: dir}, event.Discard)

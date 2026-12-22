@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"debug/elf"
+	"encoding/binary"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -24,7 +25,7 @@ func newBinaryTriageTool(root string) *binaryTriageTool { return &binaryTriageTo
 func (t *binaryTriageTool) Name() string   { return "binary_triage" }
 func (t *binaryTriageTool) ReadOnly() bool { return true }
 func (t *binaryTriageTool) Description() string {
-	return "Static reverse-engineering triage of a workspace binary, parsed natively & never executed. For an ELF: class/arch/type, security mitigations (NX, PIE, RELRO, stack canary, FORTIFY, RPATH, stripped); for a Windows PE: ASLR, DEP, CFG, /GS cookie, signing, imports of injection & execution APIs, packed sections, overlay; for a Mach-O (thin or universal): PIE, canary, code signature, encryption, W+X segments. For all, whole-file entropy & known packer signatures (UPX, ASPack, VMProtect, Themida, MPRESS, etc.), memory-unsafe imports are flagged; for an ELF also defined symbols, sections (W+X noted), printable strings bucketed (flag-like, format, paths, commands), & a factual attack-surface summary naming the vulnerability classes the evidence suggests. x86/x86-64 binaries also get raw RET-terminated ROP gadget candidate windows with file offsets (not decoded instructions). Other files get magic detection (including WebAssembly) & strings. Use for CTF rev/pwn triage, firmware & malware static analysis; it explains the surface, it does not exploit it."
+	return "Static reverse-engineering triage of a workspace binary, parsed natively & never executed. Covers ELF (mitigations including x86 CET IBT/SHSTK, dynamic libraries, compiler comment, sections with per-section entropy, W+X, symbols & imports), Windows PE (ASLR, DEP, CFG, /GS cookie, signing, imports of injection & execution APIs, packed sections, overlay, debug PDB path), & Mach-O thin/universal (PIE, canary, code signature, encryption, linked libraries, W+X segments, sections). For all binaries: Go build info (toolchain, module, build settings, VCS, module dependency versions), whole-file entropy, known packer signatures, & memory-unsafe imports. ELF/Mach-O also list sections & strings bucketed (flag-like, format, paths, commands), with a factual attack-surface summary naming the vulnerability classes the evidence suggests. x86/x86-64 binaries get decoded common ROP gadget patterns & raw RET candidate windows restricted to executable sections, with file offsets (pattern matches, not full disassembly). Other files get magic detection (including WebAssembly) & strings. Use for CTF rev/pwn triage, firmware & malware static analysis, & dependency-version CVE lookup; it explains the surface, it does not exploit it."
 }
 
 func (t *binaryTriageTool) Schema() json.RawMessage {
@@ -93,8 +94,9 @@ func (t *binaryTriageTool) Execute(_ context.Context, raw json.RawMessage) (stri
 		fmt.Fprintf(&b, "format: %s (not an ELF, PE or Mach-O: %v)\n", sniffMagic(data), elfErr)
 	}
 	renderFileHeuristics(&b, data)
-	if isX86Binary(data) {
-		renderROPCandidates(&b, data)
+	renderGoBuildInfo(&b, data)
+	if bits := x86Bits(data); bits != 0 {
+		renderROPCandidatesIn(&b, data, executableRanges(data), bits == 64)
 	}
 	renderStrings(&b, data, minStr, maxStrings)
 	return capRender(b.String()), nil
@@ -103,6 +105,7 @@ func (t *binaryTriageTool) Execute(_ context.Context, raw json.RawMessage) (stri
 type sectionInfo struct {
 	name       string
 	size       uint64
+	entropy    float64
 	write, exe bool
 }
 
@@ -116,6 +119,10 @@ type elfFacts struct {
 	progTypes   map[elf.ProgType]elf.ProgFlag
 	dynTags     map[elf.DynTag][]uint64
 	runpath     string
+	needed      []string
+	comment     string
+	cetIBT      bool
+	cetSHSTK    bool
 	symbolNames []string
 	imports     []string
 	bytesText   []byte
@@ -148,6 +155,15 @@ func extractFacts(ef *elf.File) elfFacts {
 	} else if rp, err := ef.DynString(elf.DT_RPATH); err == nil && len(rp) > 0 {
 		f.runpath = rp[0]
 	}
+	if needed, err := ef.DynString(elf.DT_NEEDED); err == nil {
+		f.needed = needed
+	}
+	if sec := ef.Section(".comment"); sec != nil {
+		if d, err := sec.Data(); err == nil {
+			f.comment = oneLine(strings.Join(strings.Split(string(d), "\x00"), " "), 200)
+		}
+	}
+	f.cetIBT, f.cetSHSTK = elfCET(ef)
 	seen := map[string]bool{}
 	if syms, err := ef.Symbols(); err == nil {
 		f.hasSymtab = true
@@ -172,10 +188,14 @@ func extractFacts(ef *elf.File) elfFacts {
 		}
 	}
 	for _, s := range ef.Sections {
-		f.sections = append(f.sections, sectionInfo{
+		info := sectionInfo{
 			name: s.Name, size: s.Size,
 			write: s.Flags&elf.SHF_WRITE != 0, exe: s.Flags&elf.SHF_EXECINSTR != 0,
-		})
+		}
+		if s.Type != elf.SHT_NOBITS {
+			info.entropy = elfSectionEntropy(s)
+		}
+		f.sections = append(f.sections, info)
 	}
 	if sec := ef.Section(".rodata"); sec != nil {
 		if d, err := sec.Data(); err == nil {
@@ -220,10 +240,132 @@ func mitigations(f elfFacts) []mitigation {
 		{"NX", nx}, {"PIE", pie}, {"RELRO", relro}, {"Stack canary", canary}, {"FORTIFY", fortify},
 		{"Stripped", boolState(!f.hasSymtab, "yes", "no (has .symtab)")},
 	}
+	if f.machine == elf.EM_X86_64 || f.machine == elf.EM_386 {
+		out = append(out,
+			mitigation{"CET IBT", boolState(f.cetIBT, "declared (indirect branch tracking)", "not declared")},
+			mitigation{"CET SHSTK", boolState(f.cetSHSTK, "declared (shadow stack)", "not declared")},
+		)
+	}
 	if f.runpath != "" {
 		out = append(out, mitigation{"RUNPATH/RPATH", f.runpath})
 	}
 	return out
+}
+
+// elfCET reads the GNU property note's x86 feature bits: IBT & shadow stack.
+func elfCET(ef *elf.File) (bool, bool) {
+	if ef.Machine != elf.EM_X86_64 && ef.Machine != elf.EM_386 {
+		return false, false
+	}
+	sec := ef.Section(".note.gnu.property")
+	if sec == nil {
+		return false, false
+	}
+	data, err := sec.Data()
+	if err != nil {
+		return false, false
+	}
+	order := ef.ByteOrder
+	if order == nil {
+		order = binary.LittleEndian
+	}
+	return parseGNUPropertyNote(data, order, ef.Class == elf.ELFCLASS64)
+}
+
+func parseGNUPropertyNote(data []byte, order binary.ByteOrder, is64 bool) (ibt, shstk bool) {
+	const (
+		gnuPropertyType0 = 5
+		x86Feature1And   = 0xc0000002
+	)
+	align4 := func(n int) int { return (n + 3) &^ 3 }
+	for len(data) >= 12 {
+		namesz := int(order.Uint32(data[0:4]))
+		descsz := int(order.Uint32(data[4:8]))
+		typ := order.Uint32(data[8:12])
+		if namesz < 0 || descsz < 0 || 12+namesz > len(data) {
+			return
+		}
+		name := strings.TrimRight(string(data[12:12+namesz]), "\x00")
+		descStart := align4(12 + namesz)
+		if descStart+descsz > len(data) {
+			return
+		}
+		desc := data[descStart : descStart+descsz]
+		rest := align4(descStart + descsz)
+		if rest > len(data) {
+			rest = len(data)
+		}
+		data = data[rest:]
+		if typ != gnuPropertyType0 || name != "GNU" {
+			continue
+		}
+		for len(desc) >= 8 {
+			ptype := order.Uint32(desc[0:4])
+			datasz := int(order.Uint32(desc[4:8]))
+			if datasz < 0 || 8+datasz > len(desc) {
+				break
+			}
+			if ptype == x86Feature1And && datasz >= 4 {
+				flags := order.Uint32(desc[8:12])
+				if flags&1 != 0 {
+					ibt = true
+				}
+				if flags&2 != 0 {
+					shstk = true
+				}
+			}
+			align := 4
+			if is64 {
+				align = 8
+			}
+			step := (8 + datasz + align - 1) &^ (align - 1)
+			if step <= 0 || step > len(desc) {
+				break
+			}
+			desc = desc[step:]
+		}
+	}
+	return
+}
+
+func renderSectionTable(b *strings.Builder, sections []sectionInfo) {
+	if len(sections) == 0 {
+		return
+	}
+	b.WriteString("\nsections:\n")
+	shown := 0
+	for _, s := range sections {
+		if s.size == 0 {
+			continue
+		}
+		if shown == 60 {
+			fmt.Fprintf(b, "  ... %d more sections\n", len(sections)-shown)
+			break
+		}
+		shown++
+		note := ""
+		if s.write && s.exe {
+			note = " W+X"
+		} else if s.entropy > 7.2 && s.size > 1024 {
+			note = " high entropy"
+		}
+		fmt.Fprintf(b, "  %-20s %8d bytes, entropy %.2f%s\n", s.name, s.size, s.entropy, note)
+	}
+}
+
+func elfSectionEntropy(s *elf.Section) float64 {
+	if s == nil || s.Size == 0 {
+		return 0
+	}
+	return streamEntropy(s.Open())
+}
+
+func streamEntropy(r io.Reader) float64 {
+	d, err := io.ReadAll(io.LimitReader(r, 4<<20))
+	if err != nil {
+		return 0
+	}
+	return byteEntropy(d)
 }
 
 func bindsNow(f elfFacts) bool {
@@ -266,6 +408,12 @@ func renderELF(b *strings.Builder, ef *elf.File, maxSymbols int) {
 	} else if f.etype == elf.ET_EXEC || f.etype == elf.ET_DYN {
 		b.WriteString("interpreter: none (statically linked)\n")
 	}
+	if len(f.needed) > 0 {
+		fmt.Fprintf(b, "dynamic libraries (DT_NEEDED, %d): %s\n", len(f.needed), strings.Join(capList(f.needed, 40), ", "))
+	}
+	if f.comment != "" {
+		fmt.Fprintf(b, "compiler comment: %s\n", f.comment)
+	}
 	b.WriteString("\nmitigations:\n")
 	for _, m := range mitigations(f) {
 		fmt.Fprintf(b, "  %-14s %s\n", m.name+":", m.state)
@@ -296,6 +444,7 @@ func renderELF(b *strings.Builder, ef *elf.File, maxSymbols int) {
 	writeSymGroup(b, "interesting symbols", intriguing, maxSymbols)
 
 	var wx []string
+	renderSectionTable(b, f.sections)
 	for _, s := range f.sections {
 		if s.write && s.exe {
 			wx = append(wx, s.name)

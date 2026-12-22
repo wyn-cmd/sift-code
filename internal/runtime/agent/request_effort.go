@@ -2,6 +2,8 @@ package agent
 
 import (
 	"context"
+	"encoding/json"
+	"slices"
 	"strings"
 	"sync/atomic"
 
@@ -58,4 +60,66 @@ func WithRequestEffort(ctx context.Context, level string) context.Context {
 		return ctx
 	}
 	return context.WithValue(ctx, requestEffortKey{}, level)
+}
+
+// mechanicalLowEffortEligible reports whether this round follows a purely
+// mechanical discovery/bookkeeping tool batch on a DeepSeek endpoint that
+// accepts "low" effort. Coding, editing, shell, security scanner, and error
+// rounds always keep the provider's full configured effort.
+func (a *Agent) mechanicalLowEffortEligible(msgs []provider.Message) bool {
+	if a == nil || !sharedWindowInputPolicyOf(a.svc.prov).DiscardsPriorTurnReasoning {
+		return false
+	}
+	if !slices.Contains(a.RequestEffortLevels(), "low") {
+		return false
+	}
+	// Walk backwards over trailing tool results (skipping derived host notes)
+	// to find the immediately preceding assistant tool-call message.
+	i := len(msgs) - 1
+	for i >= 0 && msgs[i].Derived {
+		i--
+	}
+	toolCount := 0
+	for i >= 0 && msgs[i].Role == provider.RoleTool {
+		if looksLikeToolError(msgs[i].Content) {
+			return false
+		}
+		toolCount++
+		i--
+	}
+	if toolCount == 0 || i < 0 || msgs[i].Role != provider.RoleAssistant || len(msgs[i].ToolCalls) == 0 {
+		return false
+	}
+	for _, tc := range msgs[i].ToolCalls {
+		if !isMechanicalToolCall(tc) {
+			return false
+		}
+	}
+	return true
+}
+
+func isMechanicalToolCall(tc provider.ToolCall) bool {
+	switch tc.Name {
+	case "todo_write", "engagement_log", "glob", "ls":
+		return true
+	case "use_capability":
+		var args struct {
+			Action string `json:"action"`
+		}
+		if json.Unmarshal([]byte(tc.Arguments), &args) != nil {
+			return false
+		}
+		switch strings.ToLower(strings.TrimSpace(args.Action)) {
+		case "list", "describe", "search":
+			return true
+		}
+	}
+	return false
+}
+
+func looksLikeToolError(body string) bool {
+	lower := strings.ToLower(strings.TrimSpace(body))
+	return strings.HasPrefix(lower, "error:") ||
+		strings.HasPrefix(lower, "failed:") ||
+		strings.Contains(lower, "\nerror:")
 }

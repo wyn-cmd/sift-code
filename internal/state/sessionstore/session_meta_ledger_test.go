@@ -300,7 +300,7 @@ func TestSessionMetaConcurrentWritersKeepRevisionMonotonic(t *testing.T) {
 	if err := RenameSession(path, "seed-title"); err != nil {
 		t.Fatalf("RenameSession seed: %v", err)
 	}
-	if err := SetBranchModelPreserveUpdated(path, "prov/model-seed"); err != nil {
+	if err := testSetBranchModelPreserveUpdated(path, "prov/model-seed"); err != nil {
 		t.Fatalf("SetBranchModelPreserveUpdated seed: %v", err)
 	}
 
@@ -330,7 +330,7 @@ func TestSessionMetaConcurrentWritersKeepRevisionMonotonic(t *testing.T) {
 				}
 				return
 			}
-			if err := SetBranchModelPreserveUpdated(path, fmt.Sprintf("prov/model-%d", i)); err != nil {
+			if err := testSetBranchModelPreserveUpdated(path, fmt.Sprintf("prov/model-%d", i)); err != nil {
 				select {
 				case metaErrCh <- err:
 				default:

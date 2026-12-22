@@ -62,26 +62,7 @@ type ropSample struct {
 // scanROPCandidates counts RET-terminated byte windows. It is a raw byte scan,
 // not instruction decoding; offsets are the RET byte's file offset.
 func scanROPCandidates(data []byte) (count int, samples []ropSample) {
-	const maxWindow = 6
-	seen := map[string]bool{}
-	for i, c := range data {
-		if c != 0xc3 && c != 0xc2 && c != 0xcb && c != 0xca {
-			continue
-		}
-		count++
-		if len(samples) >= 8 {
-			continue
-		}
-		start := max(0, i-maxWindow+1)
-		window := data[start : i+1]
-		key := string(window)
-		if seen[key] {
-			continue
-		}
-		seen[key] = true
-		samples = append(samples, ropSample{offset: i, bytes: append([]byte(nil), window...)})
-	}
-	return count, samples
+	return scanROPCandidatesIn(data, nil)
 }
 
 func renderROPCandidates(b *strings.Builder, data []byte) {
@@ -96,26 +77,99 @@ func renderROPCandidates(b *strings.Builder, data []byte) {
 	}
 }
 
-// isX86Binary reports whether the header names an x86 or x86-64 target.
-func isX86Binary(data []byte) bool {
+func renderROPCandidatesIn(b *strings.Builder, data []byte, ranges []byteRange, is64 bool) {
+	if len(ranges) == 0 {
+		renderROPCandidates(b, data)
+		return
+	}
+	arch := "x86"
+	if is64 {
+		arch = "x86-64"
+	}
+	gadgets := scanROPGadgets(data, ranges, is64)
+	fmt.Fprintf(b, "ROP gadgets (%s byte patterns in executable sections, not full instruction decode): ", arch)
+	if len(gadgets) == 0 {
+		b.WriteString("no common patterns matched\n")
+	} else {
+		b.WriteString("\n")
+		for _, g := range gadgets {
+			offs := make([]string, 0, len(g.offsets))
+			for _, off := range g.offsets {
+				offs = append(offs, fmt.Sprintf("0x%x", off))
+			}
+			more := ""
+			if g.count > len(g.offsets) {
+				more = ", ..."
+			}
+			fmt.Fprintf(b, "  %-18s %d at %s%s\n", g.name, g.count, strings.Join(offs, ", "), more)
+		}
+	}
+	count, samples := scanROPCandidatesIn(data, ranges)
+	if count == 0 {
+		fmt.Fprintf(b, "ROP candidates (%s raw RET byte scan in executable sections): no RET opcode bytes found\n", arch)
+		return
+	}
+	fmt.Fprintf(b, "ROP candidates (%s raw RET byte scan in executable sections, not decoded instructions): %d RET-terminated byte windows\n", arch, count)
+	for _, s := range samples {
+		fmt.Fprintf(b, "  0x%x: % x\n", s.offset, s.bytes)
+	}
+}
+
+// x86Bits reports 64 or 32 for an x86/x86-64 binary header, else 0.
+func x86Bits(data []byte) int {
 	if len(data) >= 20 && bytes.HasPrefix(data, []byte("\x7fELF")) {
 		var order binary.ByteOrder = binary.LittleEndian
 		if data[5] == 2 {
 			order = binary.BigEndian
 		}
-		m := elf.Machine(order.Uint16(data[18:20]))
-		return m == elf.EM_X86_64 || m == elf.EM_386
+		switch elf.Machine(order.Uint16(data[18:20])) {
+		case elf.EM_X86_64:
+			return 64
+		case elf.EM_386:
+			return 32
+		}
+		return 0
 	}
 	if len(data) >= 0x40 && bytes.HasPrefix(data, []byte("MZ")) {
 		off := int(binary.LittleEndian.Uint32(data[0x3c:0x40]))
 		if off+6 <= len(data) && bytes.Equal(data[off:off+4], []byte("PE\x00\x00")) {
-			m := binary.LittleEndian.Uint16(data[off+4 : off+6])
-			return m == 0x8664 || m == 0x014c
+			switch binary.LittleEndian.Uint16(data[off+4 : off+6]) {
+			case 0x8664:
+				return 64
+			case 0x014c:
+				return 32
+			}
 		}
+		return 0
 	}
-	if len(data) >= 8 && bytes.HasPrefix(data, []byte{0xcf, 0xfa, 0xed, 0xfe}) {
-		cpu := binary.LittleEndian.Uint32(data[4:8])
-		return cpu == 0x01000007 || cpu == 0x00000007
+	if len(data) >= 8 {
+		var order binary.ByteOrder
+		var is64 bool
+		switch {
+		case bytes.HasPrefix(data, []byte{0xcf, 0xfa, 0xed, 0xfe}):
+			order, is64 = binary.LittleEndian, true
+		case bytes.HasPrefix(data, []byte{0xce, 0xfa, 0xed, 0xfe}):
+			order = binary.LittleEndian
+		case bytes.HasPrefix(data, []byte{0xfe, 0xed, 0xfa, 0xcf}):
+			order, is64 = binary.BigEndian, true
+		case bytes.HasPrefix(data, []byte{0xfe, 0xed, 0xfa, 0xce}):
+			order = binary.BigEndian
+		default:
+			return 0
+		}
+		cpu := order.Uint32(data[4:8])
+		if cpu != 0x01000007 && cpu != 0x00000007 {
+			return 0
+		}
+		if is64 || cpu == 0x01000007 {
+			return 64
+		}
+		return 32
 	}
-	return false
+	return 0
+}
+
+// isX86Binary reports whether the header names an x86 or x86-64 target.
+func isX86Binary(data []byte) bool {
+	return x86Bits(data) != 0
 }

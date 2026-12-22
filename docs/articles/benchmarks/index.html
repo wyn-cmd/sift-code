@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>sift-code 1.2.0 vs Reasonix v2.61.0 on DeepSeek Flash | sift-code Articles</title>
+  <meta name="description" content="65M-token DeepSeek Flash benchmark: sift-code 1.2.0 cuts tokens by 16.31% &amp; cost by 6.10% vs Reasonix v2.61.0, plus why p1 diverged from p2.">
+  <meta property="og:title" content="sift-code 1.2.0 vs Reasonix v2.61.0 on DeepSeek Flash | sift-code Articles">
+  <meta property="og:type" content="article">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f14'/%3E%3Cpath d='M6 8h20l-7.5 8.5V24l-5-2.5v-5L6 8z' fill='none' stroke='%232dd4bf' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../site.css">
+  <link rel="stylesheet" href="../articles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="../../index.html" aria-label="sift-code home">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="#0e141b" stroke="rgba(45,212,191,0.35)" stroke-width="1.2"/>
+          <path d="M7 9h18l-6.8 7.6V23.5l-4.4-2.2v-4.7L7 9z" fill="none" stroke="#2dd4bf" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="16" cy="12" r="1.4" fill="#38bdf8"/>
+        </svg>
+        <span class="brand-name">sift-code</span>
+        <span class="brand-tag">Articles</span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="../../index.html">Home</a>
+        <a href="../../guide/index.html">Guide</a>
+        <a href="../index.html" aria-current="page">Articles</a>
+      </nav>
+      <div class="topbar-actions">
+        <a class="btn btn-primary" href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="articles-main">
+    <div class="articles-wrap">
+      <article class="article-shell article-body">
+        <h1>sift-code 1.2.0 vs Reasonix v2.61.0 on DeepSeek Flash</h1>
+        <div class="article-meta">
+          <span>Tag: <code>v1.2.0</code></span>
+          <span>Model: <code>deepseek-flash</code></span>
+          <span>Cap: <code>65,000,000</code> combined tokens</span>
+          <span>Tested 2026-12-22</span>
+        </div>
+        <p class="article-lead">In a 65M-token lockstep Go coding benchmark on DeepSeek Flash, <strong>sift-code 1.2.0</strong> used <strong>16.31% fewer total tokens</strong>, <strong>9.50% fewer steps</strong>, <strong>11.84% fewer tool calls</strong>, and <strong>6.10% lower USD cost</strong> than upstream <strong>Reasonix v2.61.0</strong>, widening the savings over <code>sift-code 1.0.4</code> while passing 30/30 <code>go test ./...</code> checks on both variants.</p>
+
+        <h2 id="headline-results">Headline results</h2>
+        <p>Both binaries ran the same 11-package Go ledger base project (~1,689 Go lines before agent work) across 2 independent projects per variant (4 total), with <code>--preset balanced</code>, <code>--yolo</code>, <code>--max-steps 50</code>, isolated <code>REASONIX_HOME</code> directories, &amp; the same DeepSeek API key. The harness stopped cleanly after Prompt 15 once combined usage reached <strong>64,973,877 / 65,000,000 tokens</strong>.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Metric</th><th>sift-code 1.2.0</th><th>Reasonix v2.61.0</th><th>Difference (sift &minus; Reasonix)</th></tr></thead>
+          <tbody>
+            <tr><td>Completed runs (<code>go test ./...</code>)</td><td>30/30 (30 PASS)</td><td>30/30 (30 PASS)</td><td>0</td></tr>
+            <tr><td>Prompt tokens</td><td>29,109,378</td><td>34,858,470</td><td><strong>&minus;5,749,092 (&minus;16.49%)</strong></td></tr>
+            <tr><td>Completion tokens</td><td>492,608</td><td>513,421</td><td><strong>&minus;20,813 (&minus;4.05%)</strong></td></tr>
+            <tr><td><strong>Total tokens</strong></td><td><strong>29,601,986</strong></td><td><strong>35,371,891</strong></td><td><strong>&minus;5,769,905 (&minus;16.31%)</strong></td></tr>
+            <tr><td>Cache-hit tokens</td><td>28,863,488</td><td>34,629,632</td><td>&minus;5,766,144 (&minus;16.65%)</td></tr>
+            <tr><td>Cache-hit rate</td><td>99.16%</td><td>99.34%</td><td>&minus;0.18 pp</td></tr>
+            <tr><td>Cache-miss tokens</td><td>245,890</td><td>228,838</td><td>+17,052 (+7.45%)</td></tr>
+            <tr><td>Steps</td><td>181</td><td>200</td><td><strong>&minus;19 (&minus;9.50%)</strong></td></tr>
+            <tr><td>Tool calls</td><td>335</td><td>380</td><td><strong>&minus;45 (&minus;11.84%)</strong></td></tr>
+            <tr><td>Compactions</td><td>0</td><td>0</td><td>0</td></tr>
+            <tr><td>Wall time (sum)</td><td>1,501.0s</td><td>1,553.0s</td><td>&minus;52.0s (&minus;3.35%)</td></tr>
+            <tr><td><strong>Total cost (USD)</strong></td><td><strong>$0.419039</strong></td><td><strong>$0.446267</strong></td><td><strong>&minus;$0.027228 (&minus;6.10%)</strong></td></tr>
+          </tbody>
+        </table></div>
+        <p>Combined across both variants: 64,973,877 total tokens (63,967,848 prompt + 1,006,029 completion), 63,493,120 cache-hit tokens (99.26%), &amp; $0.865306 in total USD cost.</p>
+
+        <h2 id="vs-104">Compared to sift-code 1.0.4</h2>
+        <p>Measured against the same upstream baseline (<code>Reasonix v2.61.0</code>), every primary efficiency metric moved in the right direction compared with the earlier <a href="../../guide/benchmarks.html">sift-code 1.0.4 benchmark</a>:</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Metric (vs Reasonix v2.61.0)</th><th>sift-code 1.0.4</th><th>sift-code 1.2.0</th><th>Change</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Cost savings (%)</strong></td><td>&minus;2.13%</td><td><strong>&minus;6.10%</strong></td><td><strong>+3.97 pp (~2.9&times; larger)</strong></td></tr>
+            <tr><td>Cost savings (USD)</td><td>&minus;$0.020391</td><td>&minus;$0.027228</td><td>+$0.006837 more saved</td></tr>
+            <tr><td>Total token savings (%)</td><td>&minus;10.14%</td><td><strong>&minus;16.31%</strong></td><td>+6.17 pp</td></tr>
+            <tr><td>Completion token diff</td><td>+0.26%</td><td>&minus;4.05%</td><td>&minus;4.31 pp</td></tr>
+            <tr><td>Steps reduction</td><td>&minus;5.20%</td><td>&minus;9.50%</td><td>+4.30 pp</td></tr>
+            <tr><td>Cache-hit rate gap</td><td>&minus;0.50 pp</td><td>&minus;0.18 pp</td><td>0.32 pp narrower</td></tr>
+            <tr><td>Cache-miss token diff</td><td>&minus;0.54%</td><td>+7.45%</td><td>+7.99 pp</td></tr>
+          </tbody>
+        </table></div>
+        <p>On <code>deepseek-flash</code> ($0.003 cache hit / $0.15 cache miss / $0.60 output per 1M tokens), output tokens dominate per-token cost at 200&times; the hit rate &amp; 4&times; the miss rate. The extra 17,052 cache-miss tokens in 1.2.0 added ~$0.0026, while cutting 5.77M cache-hit tokens (&minus;$0.0173) &amp; 20.8K completion tokens (&minus;$0.0125) produced the net 6.10% bill reduction.</p>
+
+        <h2 id="why-p1-diverged">Why sift-code p1 used more tokens than Reasonix p1</h2>
+        <p>Looking only at the per-project totals reveals an apparent surprise: <code>sift-code p1</code> used <strong>15.78M tokens</strong> while <code>Reasonix p1</code> used <strong>12.82M tokens</strong> (+2.96M). On <code>p2</code>, the gap flipped dramatically in the other direction: <code>sift-code p2</code> used <strong>13.83M</strong> while <code>Reasonix p2</code> ballooned to <strong>22.55M</strong> (&minus;8.73M).</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Run</th><th>Total tokens</th><th>Out tokens</th><th>Steps</th><th>Tool calls</th><th>Failures</th><th>Primary strategy</th><th>Cost (USD)</th></tr></thead>
+          <tbody>
+            <tr><td><code>sift-code 1.2.0</code> p1</td><td>15,776,144</td><td>245,703</td><td>93</td><td>249</td><td>7</td><td><code>edit_file</code> (172) / <code>read_file</code> (30) / <code>bash</code> (33)</td><td>$0.216678</td></tr>
+            <tr><td><code>Reasonix v2.61.0</code> p1</td><td>12,817,041</td><td>189,483</td><td>101</td><td>100</td><td>14</td><td><code>bash</code> (79) / <code>read_file</code> (21) / <code>edit_file</code> (0)</td><td>$0.160920</td></tr>
+            <tr><td><code>sift-code 1.2.0</code> p2</td><td>13,825,842</td><td>246,905</td><td>88</td><td>86</td><td>13</td><td><code>bash</code> (75) / <code>read_file</code> (7) / <code>edit_file</code> (4)</td><td>$0.202360</td></tr>
+            <tr><td><code>Reasonix v2.61.0</code> p2</td><td>22,554,850</td><td>323,938</td><td>99</td><td>280</td><td>11</td><td><code>edit_file</code> (190) / <code>read_file</code> (32) / <code>bash</code> (46)</td><td>$0.285347</td></tr>
+          </tbody>
+        </table></div>
+        <p>Tool-call telemetry explains the split completely. On Prompt 1, the model committed to one of two editing styles and kept using it for the rest of the 15-prompt session, symmetrically across both binaries.</p>
+        <ul>
+          <li><strong>Granular <code>edit_file</code> strategy</strong> (<code>sift-code p1</code> and <code>Reasonix p2</code>), 249 to 280 tool calls, mostly individual <code>edit_file</code> operations (172 to 190). Each call adds structured JSON arguments and diff receipts to the append-only conversation history, inflating context across every subsequent turn while keeping tool failures lower (7 to 11).</li>
+          <li><strong>Compact <code>bash</code>-first strategy</strong> (<code>Reasonix p1</code> and <code>sift-code p2</code>), 86 to 100 tool calls, almost entirely <code>bash</code> commands writing and patching files directly (75 to 79 calls, 0 to 4 <code>edit_file</code> calls). That keeps history compact and nearly halves token volume, at the cost of more retries and failures (13 to 14).</li>
+        </ul>
+        <p>When comparing like-for-like strategies, <strong>sift-code 1.2.0 outperformed Reasonix v2.61.0 by a wide margin on the <code>edit_file</code> path</strong>: <code>sift-code p1</code> (15.78M tokens, $0.216678) used <strong>30.1% fewer tokens</strong> &amp; <strong>24.1% less cost</strong> than <code>Reasonix p2</code> (22.55M tokens, $0.285347), with fewer tool failures (7 vs 11). On the <code>bash</code>-first path, the two binaries stayed close (13.83M vs 12.82M).</p>
+
+        <h2 id="prompt-11">The Prompt 11 spike &amp; late-session reversal</h2>
+        <p>Most of the gap between <code>sift-code p1</code> and <code>Reasonix p1</code> came from a single prompt, <strong>Prompt 11 (codebase cleanup #1)</strong>.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Run (Prompt 11)</th><th>Total tokens</th><th>Out tokens</th><th>Steps</th><th>Tool calls</th><th>Cost (USD)</th></tr></thead>
+          <tbody>
+            <tr><td><code>sift-code 1.2.0</code> p1</td><td>4,030,354</td><td>36,747</td><td>15</td><td>53 (34 <code>edit_file</code>, 10 <code>read_file</code>, 5 <code>bash</code>, 4 <code>use_capability</code>)</td><td>$0.04376</td></tr>
+            <tr><td><code>Reasonix v2.61.0</code> p1</td><td>1,444,473</td><td>10,433</td><td>9</td><td>9 (8 <code>bash</code>, 1 <code>read_file</code>)</td><td>$0.01335</td></tr>
+            <tr><td><code>sift-code 1.2.0</code> p2</td><td>3,521,893</td><td>14,129</td><td>17</td><td>19 (19 <code>bash</code>)</td><td>$0.02648</td></tr>
+            <tr><td><code>Reasonix v2.61.0</code> p2</td><td>5,615,420</td><td>31,368</td><td>17</td><td>52 (26 <code>edit_file</code>, 13 <code>bash</code>, 8 <code>read_file</code>, 3 <code>write_file</code>, 2 <code>use_capability</code>)</td><td>$0.04209</td></tr>
+          </tbody>
+        </table></div>
+        <p>Prompt 11 alone accounted for <strong>+2,585,881 tokens</strong> of the +2,959,103 total gap between <code>sift-code p1</code> and <code>Reasonix p1</code> (87%). Across the final four prompts (<strong>Prompts 12 to 15</strong>), <code>sift-code p1</code> beat <code>Reasonix p1</code> on every single prompt, saving <strong>1,211,229 tokens</strong> (16 steps vs 33 steps), while <code>sift-code p2</code> beat <code>Reasonix p2</code> on all 15 prompts (15/15).</p>
+
+        <h2 id="v120-fixes">Follow-up fixes shipping in v1.2.0</h2>
+        <p>Inspecting the Prompt 11 <code>edit_file</code> spike uncovered two concrete sources of avoidable token growth in the pre-fix <code>1.2.0</code> build:</p>
+        <ol>
+          <li><strong>Echoed exact-match diffs:</strong> <code>post_write_receipt</code> appended up to 2,048 bytes of <code>-/+</code> text even on exact unique matches, duplicating text the model had just sent in its own <code>tool_use</code> call immediately above.</li>
+          <li><strong>Deferred <code>multi_edit</code>.</strong> <code>multi_edit</code> was not in <code>CoreProviderToolNames()</code>, so the model could not batch multiple edits to the same file without calling <code>use_capability</code> first, resulting in 0 <code>multi_edit</code> calls across the entire 65M benchmark.</li>
+        </ol>
+        <p>Both are fixed in <strong>v1.2.0</strong> without breaking DeepSeek&rsquo;s prefix cache or reducing edit accuracy:</p>
+        <ul>
+          <li><strong>Compact exact-unique receipts:</strong> when <code>fuzzy == false</code>, <code>occurrences == 1</code>, &amp; <code>len(matched)+len(replacement) &gt; 120</code> bytes, <code>post_write_receipt</code> emits a single confirmation line with line &amp; byte deltas instead of echoing up to 2 KB back into history. Fuzzy matches, <code>replace_all</code> edits, &amp; small exact edits (&le; 120 bytes) keep the full <code>-/+</code> diff.</li>
+          <li><strong>Promoted <code>multi_edit</code>:</strong> added <code>multi_edit</code> directly to <code>CoreProviderToolNames()</code> (+1,485 bytes / ~370 tokens once in the static cached prefix) &amp; added a one-sentence batching hint to <code>edit_file</code>&rsquo;s description. Write tools remain excluded in <code>sec-triage</code>.</li>
+        </ul>
+        <p>A live 2-project &times; 3-prompt DeepSeek Flash A/B verification (<code>before</code> vs <code>after</code>, 4/4 runs passing <code>go test ./...</code>) confirmed both fixes work &amp; preserve the prefix cache:</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Metric (2 projects &times; 3 prompts)</th><th>Before fixes</th><th>After v1.2.0 fixes</th><th>Delta</th></tr></thead>
+          <tbody>
+            <tr><td>Prompt tokens</td><td>966,979</td><td>926,888</td><td><strong>&minus;40,091 (&minus;4.15%)</strong></td></tr>
+            <tr><td>Total tokens</td><td>992,207</td><td>953,616</td><td><strong>&minus;38,591 (&minus;3.89%)</strong></td></tr>
+            <tr><td>Cache-hit rate</td><td>95.33%</td><td>95.16%</td><td>&minus;0.17 pp</td></tr>
+            <tr><td>Cache-miss tokens</td><td>45,123</td><td>44,840</td><td><strong>&minus;283 (&minus;0.63%)</strong></td></tr>
+            <tr><td><code>multi_edit</code> calls</td><td>0</td><td><strong>15</strong></td><td>+15 (actively adopted)</td></tr>
+            <tr><td><code>edit_file</code> calls</td><td>33</td><td><strong>9</strong></td><td>&minus;24 (&minus;72.7%)</td></tr>
+            <tr><td><code>bash</code> calls</td><td>18</td><td><strong>12</strong></td><td>&minus;6 (&minus;33.3%)</td></tr>
+            <tr><td>Completion tokens</td><td>25,228</td><td>26,728</td><td>+1,500 (+5.95%)</td></tr>
+            <tr><td>Total cost (USD)</td><td>$0.024671</td><td>$0.025409</td><td>+$0.000738 (+2.99%)*</td></tr>
+          </tbody>
+        </table></div>
+        <div class="callout"><p><strong>*Why short-run cost was flat despite &minus;4.15% fewer prompt tokens.</strong> One project in the <code>after</code> arm hit 3 tool retries vs 1 total in <code>before</code> (+1,500 completion tokens &asymp; +$0.00090). Over longer 10 to 15+ prompt sessions, cutting <code>edit_file</code> calls by 72.7% and shrinking prompt growth by ~4% compounds across every subsequent turn, so expected v1.2.0 savings are higher than the pre-fix 6.10% headline.</p></div>
+
+        <h2 id="caveats">Methodology and caveats</h2>
+        <ul>
+          <li><strong>Not strictly apples-to-apples with 1.0.4.</strong> The 1.0.4 benchmark ran across two phases (interrupted and resumed by a spending cap) to 89.4M combined tokens with a ~95% cache-hit rate and 675 to 712 steps. This 1.2.0 run completed uninterrupted to 65.0M combined tokens with a 99.26% combined cache-hit rate and 181 to 200 steps.</li>
+          <li><strong>No compactions triggered.</strong> DeepSeek's 1M-token context window was not exhausted within 15 prompts, so compaction-tail savings were not exercised in this run.</li>
+          <li><strong>What the tool-strategy split means.</strong> Future benchmarks should report per-project tool mix alongside totals, because whether the model chooses granular <code>edit_file</code> calls or batched <code>bash</code> scripts swings single-project token usage by 30 to 75%.</li>
+        </ul>
+
+        <h2 id="reproduce">Reproducing the run</h2>
+        <div class="code-block"><pre><code>sift-code run --print --yolo --preset balanced --max-steps 50 \
+  --output-format json --metrics metrics.json --dir &lt;project&gt; \
+  --continue "&lt;feature prompt&gt;"</code></pre></div>
+        <p>See the <a href="../../guide/benchmarks.html">Benchmarks &amp; efficiency guide</a> for the 1.0.4 baseline table &amp; metric definitions.</p>
+      </article>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>sift-code</strong>
+        <span>MIT License &middot; Independent terminal-only continuation forked from <a href="https://github.com/esengine/DeepSeek-Reasonix" target="_blank" rel="noopener">esengine/DeepSeek-Reasonix</a> (<code>v2.61.0</code>).</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/wyn-cmd/sift-code" target="_blank" rel="noopener">Repository</a>
+        <a href="https://github.com/wyn-cmd/sift-code/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="../../guide/benchmarks.html">Benchmarks guide</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../../site.js"></script>
+</body>
+</html>

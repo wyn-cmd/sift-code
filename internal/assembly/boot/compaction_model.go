@@ -11,11 +11,8 @@ import (
 )
 
 // resolveCompactionSummarizer chooses the model that writes the natural-language
-// handoff summary alongside a compaction archive:
-//   - DeepSeek sessions prefer deepseek-flash when available (else main model),
-//     carrying whether the user disabled DeepSeek reasoning.
-//   - Claude sessions prefer Haiku 5.5 when available (else main model).
-//   - All other sessions use the session's main model.
+// handoff summary alongside a compaction archive: deepseek-flash for DeepSeek,
+// Haiku 5.5 for Claude when available, else the session's main model.
 func resolveCompactionSummarizer(
 	cfg *config.Config,
 	mainRef string,

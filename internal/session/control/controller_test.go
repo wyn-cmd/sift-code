@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"reasonix/internal/state/sessionstore"
+	"reasonix/internal/state/sessionstore/sessionstoretest"
 	"reflect"
 	"slices"
 	"strings"
@@ -925,7 +926,7 @@ func TestSnapshotConflictRecoveryTransplantsInFlightTurnMarker(t *testing.T) {
 	}
 
 	// The stale runtime had a foreground turn running when the conflict fired.
-	if err := sessionstore.MarkSessionInFlightTurn(path, 2, true); err != nil {
+	if err := sessionstoretest.MarkSessionInFlightTurn(path, 2, true); err != nil {
 		t.Fatalf("MarkSessionInFlightTurn: %v", err)
 	}
 	markedMeta, ok, err := sessionstore.LoadBranchMeta(path)
@@ -979,7 +980,7 @@ func TestRecoverInterruptedTurnSparesTurnContinuedOnRecoveryBranch(t *testing.T)
 	if err := orig.Save(path); err != nil {
 		t.Fatalf("Save original: %v", err)
 	}
-	if err := sessionstore.MarkSessionInFlightTurn(path, 1, true); err != nil {
+	if err := sessionstoretest.MarkSessionInFlightTurn(path, 1, true); err != nil {
 		t.Fatalf("MarkSessionInFlightTurn: %v", err)
 	}
 	// A legacy runtime forked the running turn onto a recovery branch and
@@ -1025,7 +1026,7 @@ func TestRecoverInterruptedTurnPreservesGenuineCrashDisplay(t *testing.T) {
 	if err := orig.Save(path); err != nil {
 		t.Fatalf("Save original: %v", err)
 	}
-	if err := sessionstore.MarkSessionInFlightTurn(path, 1, true); err != nil {
+	if err := sessionstoretest.MarkSessionInFlightTurn(path, 1, true); err != nil {
 		t.Fatalf("MarkSessionInFlightTurn: %v", err)
 	}
 
@@ -1066,7 +1067,7 @@ func TestRecoverInterruptedTurnAfterCompactionRelocatesVisibleTurn(t *testing.T)
 	if err := orig.Save(path); err != nil {
 		t.Fatalf("Save original: %v", err)
 	}
-	if err := sessionstore.MarkSessionInFlightTurn(path, staleStart, true); err != nil {
+	if err := sessionstoretest.MarkSessionInFlightTurn(path, staleStart, true); err != nil {
 		t.Fatalf("MarkSessionInFlightTurn: %v", err)
 	}
 	meta, ok, err := sessionstore.LoadBranchMeta(path)
@@ -1150,7 +1151,7 @@ func TestResumePreservesNewerWALAfterStaleMarker(t *testing.T) {
 	if err := sess.Save(path); err != nil {
 		t.Fatalf("Save anchor: %v", err)
 	}
-	if err := sessionstore.MarkSessionInFlightTurn(path, 1149, false); err != nil {
+	if err := sessionstoretest.MarkSessionInFlightTurn(path, 1149, false); err != nil {
 		t.Fatalf("MarkSessionInFlightTurn: %v", err)
 	}
 

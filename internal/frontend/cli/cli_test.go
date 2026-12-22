@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"reasonix/internal/state/sessionstore"
+	"reasonix/internal/state/sessionstore/sessionstoretest"
 	"reflect"
 	"strings"
 	"sync/atomic"
@@ -64,7 +65,7 @@ func TestModelForResumePathUsesStoredModelWhenAvailable(t *testing.T) {
 	if err := session.Save(path); err != nil {
 		t.Fatal(err)
 	}
-	if err := sessionstore.SetBranchModelPreserveUpdated(path, "saved/model"); err != nil {
+	if err := sessionstoretest.SetBranchModelPreserveUpdated(path, "saved/model"); err != nil {
 		t.Fatal(err)
 	}
 	cfg := &config.Config{

@@ -57,6 +57,11 @@ type mitmExchange struct {
 	Error       string              `json:"error,omitempty"`
 }
 
+type mitmTamperRule struct {
+	Match   string `json:"match"`
+	Replace string `json:"replace"`
+}
+
 type mitmProxyTool struct {
 	h        scannerHost
 	ep       WebCrawlEndpoint
@@ -64,18 +69,19 @@ type mitmProxyTool struct {
 	resolve  func(context.Context, string) ([]net.IP, error)
 	upstream *http.Transport // optional override for tests (e.g. local TLS test server)
 
-	mu       sync.Mutex
-	running  bool
-	ln       net.Listener
-	srv      *http.Server
-	addr     string
-	ca       *mitmCA
-	caPath   string
-	allowed  map[string]bool
-	releases []func()
-	nextID   int
-	history  []mitmExchange
-	refused  int
+	mu          sync.Mutex
+	running     bool
+	ln          net.Listener
+	srv         *http.Server
+	addr        string
+	ca          *mitmCA
+	caPath      string
+	allowed     map[string]bool
+	releases    []func()
+	nextID      int
+	history     []mitmExchange
+	refused     int
+	tamperRules []mitmTamperRule
 }
 
 func newMITMProxyTool(h scannerHost, ep WebCrawlEndpoint) *mitmProxyTool {
@@ -91,13 +97,13 @@ func newMITMProxyTool(h scannerHost, ep WebCrawlEndpoint) *mitmProxyTool {
 func (t *mitmProxyTool) Name() string { return "mitm_proxy" }
 
 func (t *mitmProxyTool) Description() string {
-	return "Scoped loopback HTTP/HTTPS MITM proxy (127.0.0.1): start/status/list/inspect/replay/stop. Writes .sift/proxy/ca.pem & req-<id>.http; redacts sensitive headers."
+	return "Scoped loopback HTTP/HTTPS MITM proxy (127.0.0.1): start/status/list/inspect/replay/rules/export/stop. Writes .sift/proxy/ca.pem & req-<id>.http; redacts sensitive headers. rules adds session match/replace tamper rules for outbound requests; export copies an exchange's request file to .sift/requests/."
 }
 
 func (t *mitmProxyTool) ReadOnly() bool { return false }
 
 func (t *mitmProxyTool) Schema() json.RawMessage {
-	return json.RawMessage(`{"type":"object","required":["action"],"properties":{"action":{"type":"string","enum":["start","status","list","inspect","replay","stop"]},"target":{"type":"string"},"port":{"type":"integer"},"id":{"type":"integer"},"host":{"type":"string"},"method":{"type":"string"},"path_contains":{"type":"string"},"status":{"type":"integer"},"limit":{"type":"integer"},"path":{"type":"string"},"headers":{"type":"object","additionalProperties":{"type":"string"}},"body":{"type":"string"}}}`)
+	return json.RawMessage(`{"type":"object","required":["action"],"properties":{"action":{"type":"string","enum":["start","status","list","inspect","replay","rules","export","stop"]},"target":{"type":"string"},"port":{"type":"integer"},"id":{"type":"integer"},"host":{"type":"string"},"method":{"type":"string"},"path_contains":{"type":"string"},"status":{"type":"integer"},"limit":{"type":"integer"},"path":{"type":"string"},"headers":{"type":"object","additionalProperties":{"type":"string"}},"body":{"type":"string"},"match":{"type":"string"},"replace":{"type":"string"},"clear":{"type":"boolean"}}}`)
 }
 
 type mitmProxyArgs struct {
@@ -113,6 +119,9 @@ type mitmProxyArgs struct {
 	Path         string            `json:"path"`
 	Headers      map[string]string `json:"headers"`
 	Body         *string           `json:"body"`
+	Match        string            `json:"match"`
+	Replace      string            `json:"replace"`
+	Clear        bool              `json:"clear"`
 }
 
 func (t *mitmProxyTool) Execute(ctx context.Context, raw json.RawMessage) (string, error) {
@@ -131,11 +140,79 @@ func (t *mitmProxyTool) Execute(ctx context.Context, raw json.RawMessage) (strin
 		return t.inspect(a.ID)
 	case "replay":
 		return t.replay(ctx, a)
+	case "rules":
+		return t.rules(a)
+	case "export":
+		return t.exportRequest(ctx, a)
 	case "stop":
 		return t.stop(), nil
 	default:
-		return "", fmt.Errorf("mitm_proxy: unknown action %q (want start, status, list, inspect, replay, stop)", a.Action)
+		return "", fmt.Errorf("mitm_proxy: unknown action %q (want start, status, list, inspect, replay, rules, export, stop)", a.Action)
 	}
+}
+
+func (t *mitmProxyTool) rules(a mitmProxyArgs) (string, error) {
+	if a.Clear {
+		t.mu.Lock()
+		t.tamperRules = nil
+		t.mu.Unlock()
+		return "MITM tamper rules cleared.\n", nil
+	}
+	match := a.Match
+	if match != "" {
+		if len(match) > 200 || len(a.Replace) > 500 || strings.ContainsAny(match, "\x00") || strings.ContainsAny(a.Replace, "\x00") {
+			return "", fmt.Errorf("%w: tamper rule is too long or contains NUL", ErrScanRejected)
+		}
+		t.mu.Lock()
+		if len(t.tamperRules) >= 32 {
+			t.mu.Unlock()
+			return "", fmt.Errorf("%w: at most 32 tamper rules", ErrScanRejected)
+		}
+		t.tamperRules = append(t.tamperRules, mitmTamperRule{Match: match, Replace: a.Replace})
+		idx := len(t.tamperRules)
+		t.mu.Unlock()
+		return fmt.Sprintf("Added tamper rule #%d: match=%q replace=%q\n%s", idx, match, a.Replace, t.rulesSummary()), nil
+	}
+	return t.rulesSummary(), nil
+}
+
+func (t *mitmProxyTool) rulesSummary() string {
+	t.mu.Lock()
+	rules := slices.Clone(t.tamperRules)
+	t.mu.Unlock()
+	if len(rules) == 0 {
+		return "MITM tamper rules: none\n"
+	}
+	var b strings.Builder
+	fmt.Fprintf(&b, "MITM tamper rules (%d):\n", len(rules))
+	for i, r := range rules {
+		fmt.Fprintf(&b, "#%d match=%q replace=%q\n", i+1, r.Match, r.Replace)
+	}
+	return b.String()
+}
+
+func (t *mitmProxyTool) exportRequest(ctx context.Context, a mitmProxyArgs) (string, error) {
+	if a.ID <= 0 {
+		return "", fmt.Errorf("mitm_proxy: export requires id > 0")
+	}
+	orig, ok := t.findExchange(a.ID)
+	if !ok {
+		return "", fmt.Errorf("mitm_proxy: exchange #%d not found", a.ID)
+	}
+	raw, err := os.ReadFile(filepath.Join(t.h.root, orig.ReqFile))
+	if err != nil {
+		return "", fmt.Errorf("mitm_proxy: reading host-side request file: %w", err)
+	}
+	rel := filepath.ToSlash(filepath.Join(".sift", "requests", fmt.Sprintf("export-%d.http", orig.ID)))
+	abs := filepath.Join(t.h.root, filepath.FromSlash(rel))
+	if err := os.MkdirAll(filepath.Dir(abs), 0o700); err != nil {
+		return "", fmt.Errorf("mitm_proxy: %w", err)
+	}
+	if err := os.WriteFile(abs, raw, 0o600); err != nil {
+		return "", fmt.Errorf("mitm_proxy: %w", err)
+	}
+	t.h.ledger().artifactFor(ctx, "mitm_proxy", orig.Host, rel, raw)
+	return fmt.Sprintf("exported exchange #%d -> %s (0600; host=%s method=%s; sensitive values stay in the file)\n", orig.ID, rel, orig.Host, orig.Method), nil
 }
 
 func normalizeProxyTargetHost(raw string) (string, error) {
@@ -432,6 +509,16 @@ func (t *mitmProxyTool) roundTripAndRecord(r *http.Request, scheme, targetHost s
 	if reqURI == "" {
 		reqURI = "/"
 	}
+	t.mu.Lock()
+	rules := slices.Clone(t.tamperRules)
+	t.mu.Unlock()
+	for _, rule := range rules {
+		if rule.Match == "" {
+			continue
+		}
+		reqURI = strings.ReplaceAll(reqURI, rule.Match, rule.Replace)
+		reqBody = bytes.ReplaceAll(reqBody, []byte(rule.Match), []byte(rule.Replace))
+	}
 	fullURL := fmt.Sprintf("%s://%s%s", scheme, targetHost, reqURI)
 
 	outReq, err := http.NewRequestWithContext(r.Context(), r.Method, fullURL, bytes.NewReader(reqBody))
@@ -444,6 +531,17 @@ func (t *mitmProxyTool) roundTripAndRecord(r *http.Request, scheme, targetHost s
 		return nil, ex
 	}
 	copyHeadersForUpstream(outReq.Header, r.Header)
+	for _, rule := range rules {
+		if rule.Match == "" {
+			continue
+		}
+		for k, vals := range outReq.Header {
+			for i, v := range vals {
+				vals[i] = strings.ReplaceAll(v, rule.Match, rule.Replace)
+			}
+			outReq.Header[k] = vals
+		}
+	}
 	outReq.Host = targetHost
 
 	resp, err := t.transport().RoundTrip(outReq)

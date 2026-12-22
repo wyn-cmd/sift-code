@@ -60,6 +60,7 @@ try:
                 else:
                     source = "decompile failed: " + str(res.getErrorMessage())
                 result = {
+                    "program_name": str(program.getName()),
                     "function_name": str(func.getName()),
                     "address": str(func.getEntryPoint()),
                     "return_type": str(func.getReturnType()),
@@ -95,7 +96,7 @@ try:
                     })
                     if len(refs) >= 500:
                         break
-                result.update({"address": str(addr), "xrefs": refs})
+                result.update({"program_name": str(program.getName()), "address": str(addr), "xrefs": refs})
     else:
         functions = []
         total = int(fm.getFunctionCount())

@@ -1,6 +1,8 @@
 package boot
 
 import (
+	"path/filepath"
+
 	"reasonix/internal/contract/config"
 	"reasonix/internal/contract/tool"
 	"reasonix/internal/safety/sandbox"
@@ -12,6 +14,10 @@ import (
 // edited mid-session applies to the next call.
 func registerSift(reg *tool.Registry, cfg *config.Config, root string, bash sandbox.Spec, roots config.Roots) {
 	sift.UseLedgerKeyDir(root, roots.EngagementDir())
+	ghidraCacheDir := ""
+	if base := roots.CacheDir(); base != "" {
+		ghidraCacheDir = filepath.Join(base, "ghidra")
+	}
 	sq, nr := cfg.Sift.SuzieQ, cfg.Sift.Nornir
 	userEnv, passEnv, secretEnv := nr.CredentialEnvs()
 	keyEnv, awsSecretEnv, tokenEnv := cfg.Sift.Cloud.CredentialEnvs()
@@ -61,7 +67,7 @@ func registerSift(reg *tool.Registry, cfg *config.Config, root string, bash sand
 		Trivy:    sift.TrivyEndpoint{CacheDir: sift.ResolveTrivyCacheDir(sandbox.EffectiveGetenv(cfg.Tools.Shell.Env))},
 		OSV:      sift.OSVEndpoint{CacheDir: sift.ResolveOSVCacheDir(sandbox.EffectiveGetenv(cfg.Tools.Shell.Env))},
 		Hayabusa: sift.HayabusaEndpoint{RulesDir: sift.ResolveHayabusaRulesDir(sandbox.EffectiveGetenv(cfg.Tools.Shell.Env))},
-		Ghidra:   sift.GhidraEndpoint{Getenv: sandbox.EffectiveGetenv(cfg.Tools.Shell.Env)},
+		Ghidra:   sift.GhidraEndpoint{Getenv: sandbox.EffectiveGetenv(cfg.Tools.Shell.Env), CacheDir: ghidraCacheDir},
 		Volatility: sift.VolatilityEndpoint{
 			Runtime:    cfg.Sift.Volatility.Runtime,
 			Image:      cfg.Sift.Volatility.Image,

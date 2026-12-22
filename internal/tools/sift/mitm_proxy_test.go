@@ -297,3 +297,63 @@ func TestMITMProxyEdgeCasesReplayHostBinaryFiltersAndConcurrency(t *testing.T) {
 		t.Errorf("expected stopped status, got:\n%s", statOut)
 	}
 }
+
+func TestMITMProxyTamperRulesAndExportRequestFile(t *testing.T) {
+	type seenReq struct {
+		path, trace, body string
+	}
+	seen := make(chan seenReq, 4)
+	backend := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		seen <- seenReq{path: r.URL.RequestURI(), trace: r.Header.Get("X-Trace"), body: string(b)}
+		_, _ = w.Write([]byte("ok"))
+	}))
+	defer backend.Close()
+	bu, _ := url.Parse(backend.URL)
+	tool := newTestMITMProxy(t, []string{bu.Hostname()}, nil)
+	if _, err := tool.Execute(t.Context(), json.RawMessage(`{"action":"start","target":"`+backend.URL+`"}`)); err != nil {
+		t.Fatalf("start: %v", err)
+	}
+	rulesOut, err := tool.Execute(t.Context(), json.RawMessage(`{"action":"rules","match":"user","replace":"admin"}`))
+	if err != nil || !strings.Contains(rulesOut, "admin") {
+		t.Fatalf("add rule: %v %s", err, rulesOut)
+	}
+	if _, err := tool.Execute(t.Context(), json.RawMessage(`{"action":"rules","match":"trace-low","replace":"trace-high"}`)); err != nil {
+		t.Fatalf("add header rule: %v", err)
+	}
+	proxyURL, _ := url.Parse("http://" + tool.addr)
+	client := &http.Client{Transport: &http.Transport{Proxy: http.ProxyURL(proxyURL)}}
+	req, _ := http.NewRequest("POST", backend.URL+"/api?role=user", strings.NewReader(`{"role":"user"}`))
+	req.Header.Set("X-Trace", "trace-low")
+	resp, err := client.Do(req)
+	if err != nil {
+		t.Fatalf("proxied request: %v", err)
+	}
+	resp.Body.Close()
+	got := <-seen
+	if got.path != "/api?role=admin" || got.trace != "trace-high" || got.body != `{"role":"admin"}` {
+		t.Fatalf("outbound request was not rewritten: %+v", got)
+	}
+	listOut, _ := tool.Execute(t.Context(), json.RawMessage(`{"action":"rules"}`))
+	if !strings.Contains(listOut, "user") || !strings.Contains(listOut, "trace-low") {
+		t.Errorf("rules list:\n%s", listOut)
+	}
+	clearOut, _ := tool.Execute(t.Context(), json.RawMessage(`{"action":"rules","clear":true}`))
+	if !strings.Contains(clearOut, "cleared") {
+		t.Errorf("clear output:\n%s", clearOut)
+	}
+	exportOut, err := tool.Execute(t.Context(), json.RawMessage(`{"action":"export","id":1}`))
+	if err != nil {
+		t.Fatalf("export: %v", err)
+	}
+	if !strings.Contains(exportOut, ".sift/requests/export-1.http") || strings.Contains(exportOut, "role=admin") {
+		t.Errorf("export output unexpected:\n%s", exportOut)
+	}
+	raw, err := os.ReadFile(filepath.Join(tool.h.root, ".sift", "requests", "export-1.http"))
+	if err != nil {
+		t.Fatalf("reading exported request: %v", err)
+	}
+	if _, err := parseHTTPRequestFile(raw); err != nil {
+		t.Fatalf("exported request unparsable: %v", err)
+	}
+}

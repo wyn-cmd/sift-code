@@ -64,13 +64,31 @@ func TestBinaryTriageReadsAMachO(t *testing.T) {
 	root := workspace(t)
 	crossBuild(t, root, "darwin", "arm64", "app")
 	out := triage(t, root, "app")
-	for _, want := range []string{"Mach-O Cpu", "executable", "PIE:", "Stack canary:", "Code signature:", "linked libraries"} {
+	for _, want := range []string{"Mach-O Cpu", "executable", "PIE:", "Stack canary:", "Code signature:", "linked libraries", "sections:", "__text", "entropy"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("Mach-O triage lacks %q:\n%s", want, out)
 		}
 	}
 	if strings.Contains(out, "format: Mach-O 64 (not") {
 		t.Errorf("a Mach-O was treated as unknown:\n%s", out)
+	}
+}
+
+func TestCodeViewDebugPathReadsRSDSAndNB10(t *testing.T) {
+	rsds := append([]byte("RSDS"), make([]byte, 20)...)
+	rsds = append(rsds, []byte("C:\\build\\app.pdb\x00junk")...)
+	if got := codeViewPath(rsds); got != "C:\\build\\app.pdb" {
+		t.Errorf("RSDS path = %q", got)
+	}
+	nb10 := append([]byte("NB10"), make([]byte, 12)...)
+	nb10 = append(nb10, []byte("\\\\server\\out.pdb\x00")...)
+	if got := codeViewPath(nb10); got != "\\\\server\\out.pdb" {
+		t.Errorf("NB10 path = %q", got)
+	}
+	for _, bad := range [][]byte{nil, []byte("RSDS"), []byte("RSDSshort"), []byte("XXXX" + strings.Repeat("a", 40))} {
+		if got := codeViewPath(bad); got != "" {
+			t.Errorf("codeViewPath(%q) = %q, want empty", bad, got)
+		}
 	}
 }
 

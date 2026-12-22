@@ -1,6 +1,7 @@
 package sift
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -39,6 +40,39 @@ func (t *semgrepScanTool) Schema() json.RawMessage {
 }`)
 }
 
+type semgrepStringList []string
+
+func (l *semgrepStringList) UnmarshalJSON(b []byte) error {
+	b = bytes.TrimSpace(b)
+	if len(b) == 0 || bytes.Equal(b, []byte("null")) {
+		*l = nil
+		return nil
+	}
+	if b[0] == '"' {
+		var s string
+		if err := json.Unmarshal(b, &s); err != nil {
+			return err
+		}
+		if s != "" {
+			*l = []string{s}
+		}
+		return nil
+	}
+	var list []string
+	if err := json.Unmarshal(b, &list); err != nil {
+		return err
+	}
+	*l = list
+	return nil
+}
+
+type semgrepMetadata struct {
+	CWE        semgrepStringList `json:"cwe"`
+	OWASP      semgrepStringList `json:"owasp"`
+	Confidence string            `json:"confidence"`
+	Category   string            `json:"category"`
+}
+
 type semgrepReport struct {
 	Results []struct {
 		CheckID string `json:"check_id"`
@@ -47,8 +81,9 @@ type semgrepReport struct {
 			Line int `json:"line"`
 		} `json:"start"`
 		Extra struct {
-			Message  string `json:"message"`
-			Severity string `json:"severity"`
+			Message  string          `json:"message"`
+			Severity string          `json:"severity"`
+			Metadata semgrepMetadata `json:"metadata"`
 		} `json:"extra"`
 	} `json:"results"`
 	Errors []struct {
@@ -148,7 +183,7 @@ func renderSemgrep(rep semgrepReport, max int) string {
 			fmt.Fprintf(&b, "... %d more findings not listed (raise max_findings or narrow path)\n", len(rep.Results)-max)
 			break
 		}
-		fmt.Fprintf(&b, "- [%s] %s %s:%d: %s\n", strings.ToUpper(r.Extra.Severity), r.CheckID, r.Path, r.Start.Line, oneLine(r.Extra.Message, 240))
+		fmt.Fprintf(&b, "- [%s] %s%s %s:%d: %s\n", strings.ToUpper(r.Extra.Severity), r.CheckID, semgrepMetaNote(r.Extra.Metadata), r.Path, r.Start.Line, oneLine(r.Extra.Message, 240))
 	}
 	for i, e := range rep.Errors {
 		if i == 5 {
@@ -158,6 +193,41 @@ func renderSemgrep(rep semgrepReport, max int) string {
 		fmt.Fprintf(&b, "- scan error (%s): %s\n", e.Level, oneLine(e.Message, 240))
 	}
 	return b.String()
+}
+
+func semgrepMetaNote(m semgrepMetadata) string {
+	var parts []string
+	if len(m.CWE) > 0 {
+		cwes := make([]string, 0, len(m.CWE))
+		for _, c := range m.CWE {
+			cwes = append(cwes, shortCWE(c))
+		}
+		parts = append(parts, strings.Join(cwes, ", "))
+	}
+	if len(m.OWASP) > 0 {
+		parts = append(parts, strings.Join(m.OWASP, ", "))
+	}
+	if m.Confidence != "" {
+		parts = append(parts, "confidence "+strings.ToUpper(m.Confidence))
+	}
+	if m.Category != "" {
+		parts = append(parts, "category "+m.Category)
+	}
+	if len(parts) == 0 {
+		return ""
+	}
+	return " [" + strings.Join(parts, "; ") + "]"
+}
+
+func shortCWE(s string) string {
+	s = strings.TrimSpace(s)
+	if !strings.HasPrefix(strings.ToUpper(s), "CWE-") {
+		return s
+	}
+	if i := strings.Index(s, ":"); i > 0 {
+		return strings.TrimSpace(s[:i])
+	}
+	return s
 }
 
 func severityRank(s string) int {

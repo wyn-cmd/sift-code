@@ -32,7 +32,8 @@ It does not produce a working exploit: no payload, no ROP chain, no shellcode. E
    - Note stack buffer sizes, comparisons against a key, & any check gating a `win`/`system` call.
    - **Obfuscation & anti-analysis cues:** flag `ptrace(PTRACE_TRACEME)` / `IsDebuggerPresent`, timing checks, opaque predicates, control-flow flattening, or custom VM dispatch loops (identify the bytecode array, opcode table, & virtual registers).
    - **Constraint-based checks:** when the binary validates input via a system of arithmetic/XOR/bitmask equations or a maze, extract the exact equations & recommend solving them with `z3` (or symbolic execution with `angr`).
-5. **Explain the bug** (if any): the class (stack/heap overflow, UAF, double-free, format string, off-by-one, integer overflow, OOB index), the exact function & line/offset, which mitigation is absent, & in one or two sentences why that combination is exploitable. For Go or statically linked binaries, note the toolchain & that symbols may be in `.gopclntab`.
+5. **Explain the bug** (if any): the class (stack/heap overflow, UAF, double-free, format string, off-by-one, integer overflow, OOB index), the exact function & line/offset, which mitigation is absent, & why that combination is exploitable.
+   - For Go or statically linked binaries, note the toolchain & that symbols may be in `.gopclntab`.
 6. **Gadgets** (for pwn binaries): the `ROP candidates` section lists raw RET-terminated byte windows & offsets; they are candidates, not decoded instructions. Confirm promising ones with `ROPgadget` or `radare2 -qc "/R"` when installed, & remember this playbook explains the path to the bug, not a working chain.
 
 ## Report

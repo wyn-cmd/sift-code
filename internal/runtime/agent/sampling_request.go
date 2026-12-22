@@ -150,6 +150,8 @@ func (a *Agent) buildSamplingRequest(ctx context.Context, trigger string) (sampl
 	// The same rule for the session's switched depth; an unset one leaves any override an extension set.
 	if level := a.sess.effort.get(); level != "" {
 		req.EffortOverride = level
+	} else if req.EffortOverride == "" && a.mechanicalLowEffortEligible(req.Messages) {
+		req.EffortOverride = "low"
 	}
 	sent := usageAnchor{
 		visible:           a.window().visibleRequestShape(prepared.Messages),

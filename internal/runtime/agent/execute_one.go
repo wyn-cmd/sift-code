@@ -749,6 +749,7 @@ func (a *Agent) finishToolExecution(ctx context.Context, plan *toolCallPlan) too
 // executeStoppable runs the call under a context CancelToolCall can end alone.
 func (a *Agent) executeStoppable(turn, cctx context.Context, plan *toolCallPlan) (result string, media toolMedia, execution *tool.ShellExecution, err error) {
 	runTool, runArgs := plan.runTool, plan.runArgs
+	cctx = tool.WithContextEpoch(cctx, a.ProjectionVersion())
 	cctx, endCall := a.stops.begin(cctx, plan.call.ID)
 	defer endCall()
 	started := time.Now()
