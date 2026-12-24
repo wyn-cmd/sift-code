@@ -114,3 +114,31 @@ func TestOsintClassifyRDAPTarget(t *testing.T) {
 		}
 	}
 }
+
+func TestOsintSPFRedirectAndLoop(t *testing.T) {
+	records := map[string]string{
+		"_spf.example.com": "v=spf1 a mx include:example.com -all",
+		"loop.example.com": "v=spf1 redirect=loop.example.com",
+	}
+	tool := &osintLookupTool{txtLookup: func(_ context.Context, name string) ([]string, error) {
+		if r, ok := records[name]; ok {
+			return []string{r}, nil
+		}
+		return nil, &net.DNSError{Err: "no such host", Name: name, IsNotFound: true}
+	}}
+	for _, tc := range []struct {
+		record    string
+		lookups   int
+		qualifier string
+	}{
+		{"v=spf1 redirect=_spf.example.com", 4, "-all"},
+		{"v=spf1 redirect=missing.example.com", 1, "redirect=missing.example.com"},
+		{"v=spf1 include:_spf.example.com. ip4:192.0.2.0/24 ?all", 4, "?all"},
+		{"v=spf1 include:loop.example.com exists:%{i}.example.com ~all", 3, "~all"},
+	} {
+		n, _, q := tool.countSPFLookups(context.Background(), "example.com", tc.record, 0, map[string]bool{"example.com": true})
+		if n != tc.lookups || q != tc.qualifier {
+			t.Errorf("%s = %d %q, want %d %q", tc.record, n, q, tc.lookups, tc.qualifier)
+		}
+	}
+}

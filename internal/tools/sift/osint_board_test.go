@@ -7,10 +7,12 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"reasonix/internal/base/testenv"
 )
 
 func TestOsintBoardLifecycle(t *testing.T) {
-	root := t.TempDir()
+	root := testenv.TempDir(t)
 	tool := newOsintBoardTool(root)
 	ctx := context.Background()
 

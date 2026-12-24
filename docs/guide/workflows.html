@@ -195,6 +195,35 @@ sift-code nornir scope add leaf-01</code></pre></div></li>
   <li><p>The skill reads current state with <code>nornir_get</code>, can model the change with Batfish, &amp; then calls <code>nornir_change</code>. You see the diff each device computed in an approval card, &amp; nothing is committed until you approve it. An automatic rollback timer is on unless you turn it off.</p></li>
 </ol>
 
+<h2 id="git-github">Commit your work and open a pull request<a class="anchor" href="#git-github" aria-hidden="true" tabindex="-1">#</a></h2>
+<ol class="steps">
+  <li><p>Work in the default mode as usual. When you are ready, commit. sift-code drafts the message and shows it to you with the files before anything is saved.</p><div class="code-block"><span class="code-label">TUI</span><button class="code-copy" type="button">COPY</button><pre><code>/commit</code></pre></div></li>
+  <li><p>Send the commits to GitHub. You see how many commits go where, then confirm.</p><div class="code-block"><span class="code-label">TUI</span><button class="code-copy" type="button">COPY</button><pre><code>/push</code></pre></div></li>
+  <li><p>Ask for the pull request in your own words. This needs the <a href="https://cli.github.com">GitHub CLI</a> installed and signed in with <code>gh auth login</code>.</p><div class="code-block"><span class="code-label">TUI</span><button class="code-copy" type="button">COPY</button><pre><code>open a PR for this branch</code></pre></div></li>
+  <li><p>Come back later to check on it.</p><div class="code-block"><span class="code-label">TUI</span><button class="code-copy" type="button">COPY</button><pre><code>why did CI fail on my PR?</code></pre></div></li>
+</ol>
+<div class="callout callout-tip"><span class="callout-title">Fewer steps</span><p>Choose <strong>Commit, then push</strong> in the review to do both at once. If you already know the message, type <code>/commit fix: handle empty input</code> and staged changes are committed straight away with no model call. New to git? Ask what a step does and the <a href="./skills.html#skill-github"><code>/github</code></a> skill explains it in plain words.</p></div>
+
+<h2 id="osint-recon">See what is public about your domain<a class="anchor" href="#osint-recon" aria-hidden="true" tabindex="-1">#</a></h2>
+<ol class="steps">
+  <li><p>Record that you are allowed to look, and add the domain.</p><div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code engagement set self_owned true
+sift-code osint scope add example.com</code></pre></div></li>
+  <li><p>Start in OSINT mode.</p><div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code --agent-composition builtin:osint</code></pre></div></li>
+  <li><p>Ask for the inventory. Each lookup that goes to an outside service shows you a card first.</p><div class="code-block"><span class="code-label">TUI</span><button class="code-copy" type="button">COPY</button><pre><code>list the subdomains of example.com from certificate logs, check its email security, and record it all on the OSINT board</code></pre></div></li>
+  <li><p>Export the result to <code>.sift/osint/inventory.md</code>.</p><div class="code-block"><span class="code-label">TUI</span><button class="code-copy" type="button">COPY</button><pre><code>export the board</code></pre></div></li>
+</ol>
+
+<h2 id="ai-endpoint">Test an AI endpoint you run<a class="anchor" href="#ai-endpoint" aria-hidden="true" tabindex="-1">#</a></h2>
+<ol class="steps">
+  <li><p>Install Garak once, record the authorisation, and add the host.</p><div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code garak setup
+sift-code engagement set self_owned true
+sift-code garak scope add staging-ai.example.com
+export SIFT_GARAK_API_KEY=...</code></pre></div></li>
+  <li><p>Start in the active testing mode.</p><div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code --agent-composition builtin:sec-active</code></pre></div></li>
+  <li><p>Run a quick scan first. Real requests are sent, so a paid endpoint will bill you.</p><div class="code-block"><span class="code-label">TUI</span><button class="code-copy" type="button">COPY</button><pre><code>run a quick garak scan of https://staging-ai.example.com/v1/chat/completions using model support-bot</code></pre></div></li>
+  <li><p>Read the failure rates from the top, then ask for a report. A failed probe is a lead, so confirm it by hand before you report it.</p></li>
+</ol>
+
 <h2 id="ctf">Work a CTF challenge<a class="anchor" href="#ctf" aria-hidden="true" tabindex="-1">#</a></h2>
 <div class="code-block"><span class="code-label">shell + TUI</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code --agent-composition builtin:sec-triage
 /ctf challenges/baby-rev/</code></pre></div>
@@ -220,6 +249,9 @@ sift-code nornir scope add leaf-01</code></pre></div></li>
           <li><a class="toc-h2" href="#web-pentest">Run a web application penetration test</a></li>
           <li><a class="toc-h2" href="#cloud-audit">Audit an AWS account</a></li>
           <li><a class="toc-h2" href="#device-change">Make one device change with a safety net</a></li>
+          <li><a class="toc-h2" href="#git-github">Commit your work and open a pull request</a></li>
+          <li><a class="toc-h2" href="#osint-recon">See what is public about your domain</a></li>
+          <li><a class="toc-h2" href="#ai-endpoint">Test an AI endpoint you run</a></li>
           <li><a class="toc-h2" href="#ctf">Work a CTF challenge</a></li>
         </ul>
     </aside>

@@ -70,6 +70,8 @@ func builtinSlashSpecs() []builtinSlashSpec {
 		{name: "/quit", aliases: []string{"/exit"}, insert: "/quit", hint: i18n.M.CmdQuit},
 		{name: "/copy", insert: "/copy", hint: i18n.M.CmdCopy, showInHelp: true},
 		{name: "/export", insert: "/export", hint: i18n.M.CmdExport, showInHelp: true},
+		{name: "/commit", insert: "/commit", hint: i18n.M.CmdCommit, showInHelp: true},
+		{name: "/push", insert: "/push", hint: i18n.M.CmdPush, showInHelp: true},
 		{name: "/btw", insert: "/btw ", hint: i18n.M.CmdBtw, showInHelp: true},
 	}
 }

@@ -93,7 +93,7 @@ func TestOSINTAndCTFSkillsLoad(t *testing.T) {
 		if sk.Frontmatter["invocation"] != "manual" {
 			t.Errorf("%s: invocation = %q, want manual", tc.name, sk.Frontmatter["invocation"])
 		}
-		if tc.name != "ctf" && tc.name != "ctf-pwn" && sk.Frontmatter["read-only"] != "true" {
+		if tc.name != "ctf" && tc.name != "ctf-pwn" && sk.Frontmatter["allowed-tools"] == "" && sk.Frontmatter["read-only"] != "true" {
 			t.Errorf("%s: read-only = %q, want true", tc.name, sk.Frontmatter["read-only"])
 		}
 		if !strings.Contains(sk.Body, tc.wantText) {

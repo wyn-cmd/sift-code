@@ -154,6 +154,7 @@ func (c *Controller) EnableInteractiveApproval() {
 	if c.observe != nil {
 		return
 	}
+	c.asksUser = true
 	escapeApprover := sandboxEscapeApprover{c}
 	configApprover := managedConfigWriteApprover{c}
 	paidApprover := paidSearchApprover{c}

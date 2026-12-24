@@ -170,7 +170,7 @@ func (c *Controller) runPreparedInvocationTurn(
 			input: prepared.composed, raw: raw, display: display, images: c.frozenTurnImages(frozenImages),
 		})
 	}
-	runner := c.skillRunner
+	runner := c.typedSkillRunner()
 	if runner == nil {
 		return fmt.Errorf("subagent skill runner is unavailable")
 	}

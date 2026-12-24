@@ -195,6 +195,35 @@ sift-code nornir scope add leaf-01</code></pre></div></li>
   <li><p>该技能用 <code>nornir_get</code> 读取当前状态，可用 Batfish 对变更建模，然后调用 <code>nornir_change</code>。你会在审批卡片中看到每台设备计算出的差异，在你批准之前不会提交任何内容。自动回滚计时器默认开启，除非你将其关闭。</p></li>
 </ol>
 
+<h2 id="git-github">提交改动并创建拉取请求<a class="anchor" href="#git-github" aria-hidden="true" tabindex="-1">#</a></h2>
+<ol class="steps">
+  <li><p>照常在默认模式中工作。准备好后提交。sift-code 会起草提交说明，并在保存前连同文件一起展示给你。</p><div class="code-block"><span class="code-label">TUI</span><button class="code-copy" type="button">COPY</button><pre><code>/commit</code></pre></div></li>
+  <li><p>把提交推送到 GitHub。你会看到推送的提交数量与目的地，然后确认。</p><div class="code-block"><span class="code-label">TUI</span><button class="code-copy" type="button">COPY</button><pre><code>/push</code></pre></div></li>
+  <li><p>用自己的话要求创建拉取请求。这需要安装 <a href="https://cli.github.com">GitHub CLI</a> 并用 <code>gh auth login</code> 登录。</p><div class="code-block"><span class="code-label">TUI</span><button class="code-copy" type="button">COPY</button><pre><code>为这个分支创建 PR</code></pre></div></li>
+  <li><p>稍后回来查看状态。</p><div class="code-block"><span class="code-label">TUI</span><button class="code-copy" type="button">COPY</button><pre><code>我的 PR 为什么 CI 失败？</code></pre></div></li>
+</ol>
+<div class="callout callout-tip"><span class="callout-title">更少步骤</span><p>在审阅界面选择提交并推送，可一次完成两步。如果已想好说明，输入 <code>/commit fix: handle empty input</code>，已暂存的改动会直接提交，不调用模型。不熟悉 git？直接问某一步的作用，<a href="./skills.html#skill-github"><code>/github</code></a> 技能会用通俗的话解释。</p></div>
+
+<h2 id="osint-recon">查看你的域名有哪些公开信息<a class="anchor" href="#osint-recon" aria-hidden="true" tabindex="-1">#</a></h2>
+<ol class="steps">
+  <li><p>记录你有权调查，并加入域名。</p><div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code engagement set self_owned true
+sift-code osint scope add example.com</code></pre></div></li>
+  <li><p>以 OSINT 模式启动。</p><div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code --agent-composition builtin:osint</code></pre></div></li>
+  <li><p>要求生成清单。每次发往外部服务的查询都会先向你显示卡片。</p><div class="code-block"><span class="code-label">TUI</span><button class="code-copy" type="button">COPY</button><pre><code>从证书日志列出 example.com 的子域名，检查邮件安全，并全部记录到 OSINT 看板</code></pre></div></li>
+  <li><p>把结果导出到 <code>.sift/osint/inventory.md</code>。</p><div class="code-block"><span class="code-label">TUI</span><button class="code-copy" type="button">COPY</button><pre><code>导出看板</code></pre></div></li>
+</ol>
+
+<h2 id="ai-endpoint">测试你运行的 AI 端点<a class="anchor" href="#ai-endpoint" aria-hidden="true" tabindex="-1">#</a></h2>
+<ol class="steps">
+  <li><p>安装一次 Garak，记录授权，并加入主机。</p><div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code garak setup
+sift-code engagement set self_owned true
+sift-code garak scope add staging-ai.example.com
+export SIFT_GARAK_API_KEY=...</code></pre></div></li>
+  <li><p>以主动测试模式启动。</p><div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code --agent-composition builtin:sec-active</code></pre></div></li>
+  <li><p>先做一次快速扫描。它会发送真实请求，付费端点会产生费用。</p><div class="code-block"><span class="code-label">TUI</span><button class="code-copy" type="button">COPY</button><pre><code>用模型 support-bot 对 https://staging-ai.example.com/v1/chat/completions 做一次快速 garak 扫描</code></pre></div></li>
+  <li><p>从失败率最高的行看起，然后要求出报告。探测失败只是线索，报告前请人工确认。</p></li>
+</ol>
+
 <h2 id="ctf">解 CTF 题目<a class="anchor" href="#ctf" aria-hidden="true" tabindex="-1">#</a></h2>
 <div class="code-block"><span class="code-label">shell + TUI</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code --agent-composition builtin:sec-triage
 /ctf challenges/baby-rev/</code></pre></div>
@@ -220,6 +249,9 @@ sift-code nornir scope add leaf-01</code></pre></div></li>
           <li><a class="toc-h2" href="#web-pentest">进行 Web 应用渗透测试</a></li>
           <li><a class="toc-h2" href="#cloud-audit">审计 AWS 账号</a></li>
           <li><a class="toc-h2" href="#device-change">在有安全保障的前提下变更一台设备</a></li>
+          <li><a class="toc-h2" href="#git-github">提交改动并创建拉取请求</a></li>
+          <li><a class="toc-h2" href="#osint-recon">查看你的域名有哪些公开信息</a></li>
+          <li><a class="toc-h2" href="#ai-endpoint">测试你运行的 AI 端点</a></li>
           <li><a class="toc-h2" href="#ctf">解 CTF 题目</a></li>
         </ul>
     </aside>

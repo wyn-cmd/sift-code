@@ -18,6 +18,7 @@ const (
 	BuiltinNetChange  = "builtin:net-change"
 	BuiltinOperator   = "builtin:operator"
 	BuiltinBlackBox   = "builtin:black-box"
+	BuiltinOSINT      = "builtin:osint"
 )
 
 func Builtins() []Definition {
@@ -29,7 +30,7 @@ func Builtins() []Definition {
 // IsSiftBuiltin reports whether id registers the sift tools & redacts egress by
 // default. Operator does, but it keeps file-mutation tools, so it is not hardened.
 func IsSiftBuiltin(id string) bool {
-	return IsHardenedBuiltin(id) || id == BuiltinOperator || id == BuiltinBlackBox
+	return IsHardenedBuiltin(id) || id == BuiltinOperator || id == BuiltinBlackBox || id == BuiltinOSINT
 }
 
 // IsHardenedBuiltin reports whether id is a built-in composition that defaults

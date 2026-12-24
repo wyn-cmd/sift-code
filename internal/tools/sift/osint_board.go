@@ -304,7 +304,7 @@ func renderOsintAssets(st *osintBoardState, kindFilter, statusFilter string) str
 			fmt.Fprintf(&b, " (source: %s)", a.Source)
 		}
 		if a.Evidence != "" {
-			fmt.Fprintf(&b, " — %s", a.Evidence)
+			fmt.Fprintf(&b, " (%s)", a.Evidence)
 		}
 		b.WriteByte('\n')
 	}

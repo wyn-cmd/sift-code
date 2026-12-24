@@ -15,10 +15,16 @@ import (
 type compositionContextKey struct{}
 
 func (a *Agent) compositionContext(ctx context.Context) context.Context {
-	if b := a.Session().Composition(); b != nil {
-		return context.WithValue(ctx, compositionContextKey{}, b)
+	return WithComposition(ctx, a.Session().Composition())
+}
+
+// WithComposition binds b for a child started outside a parent's turn, so it gets
+// the same tools, limits and persona as one the parent delegates to.
+func WithComposition(ctx context.Context, b *agentcomposition.Binding) context.Context {
+	if b == nil {
+		return ctx
 	}
-	return ctx
+	return context.WithValue(ctx, compositionContextKey{}, b)
 }
 
 // CompositionChildTools is what a sub-agent starts with under a composition that names its own

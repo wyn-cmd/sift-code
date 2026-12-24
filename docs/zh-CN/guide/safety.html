@@ -144,7 +144,7 @@ egress_redaction   = &quot;auto&quot;   # auto | always | off
 redact_private_ips = true
 redact_emails      = true</code></pre></div>
 <ul>
-  <li><code>auto</code>（默认）在五个加固模式与 <code>operator</code> 中开启脱敏，在 <code>general</code> 和 <code>minimal</code> 中关闭。</li>
+  <li><code>auto</code>（默认）在五个加固模式以及 <code>black-box</code>、<code>osint</code> 与 <code>operator</code> 中开启脱敏，在 <code>general</code> 和 <code>minimal</code> 中关闭。</li>
   <li><code>--redact</code> 或 <code>--redact=false</code> 可在单个会话中覆盖该设置。</li>
   <li>在 TUI 中，<code>/redact</code> 显示当前状态和已脱敏的条目数；<code>/redact on</code> 和 <code>/redact off</code> 会对之后的工具结果更改设置。</li>
   <li><code>--events-jsonl</code> 输出和 <code>doctor</code> 输出始终会对凭据脱敏，与此设置无关。</li>
@@ -158,6 +158,10 @@ redact_emails      = true</code></pre></div>
   <li><strong>sqlmap：</strong><code>sqli_check</code> 会根据 <code>sift.sqli.scope</code> 检查每个目标；其他目标都需要你批准。每个攻击操作（列出数据库、导出、SQL 查询、系统命令、文件读写）即使目标在范围内也会再次询问用户。流量被限制在已批准的主机上，没有能限制出站网络的操作系统沙盒时，该工具拒绝运行。</li>
   <li><strong>Web 爬虫：</strong><code>web_crawl</code> 会根据 <code>sift.zap.scope</code> 检查每个目标。启动 ZAP 容器是另一次单独的审批，拒绝后会退回到内置爬虫。容器后端运行在容器自己的网络上，不在范围代理之后，这是已知缺口。</li>
   <li><strong>网络探测：</strong><code>net_probe</code> 会根据 <code>sift.netprobe.scope</code> 检查每个目标。它在进程内运行，因此范围与已解析地址的固定是它仅有的网络限制；回环、链路本地与元数据目标仅在用户明确加入范围或经审批卡片批准后才可用；<code>icmp</code>、<code>traceroute</code> 与 <code>mtr</code> 仅在 <code>sift-code netprobe network on</code> 后于操作系统沙盒内使用主机网络运行已安装二进制；<code>axfr</code> 需要重新批准；<code>rpki</code>/<code>bgp</code> 需要重新确认并查询 RIPE Stat。它不发送应用数据，也从不自行选择 DNS 解析器。</li>
+  <li><strong>Web 模糊测试：</strong> <code>ffuf_fuzz</code> 会根据 <code>sift.ffuf.scope</code> 检查每个目标。流量被限制在已批准的主机上，没有能做到这一点的操作系统沙盒时拒绝运行。</li>
+  <li><strong>本地代理：</strong> <code>mitm_proxy</code> 只监听 <code>127.0.0.1</code>，并使用 <code>sift.zap.scope</code>。发往未批准主机的请求会得到 <code>403</code>。保存的请求文件包含真实 Cookie，请不要把 <code>.sift/</code> 提交到 git。</li>
+  <li><strong>AI 端点：</strong> <code>garak_scan</code> 会根据 <code>sift.garak.scope</code> 检查每个目标。API 密钥从环境变量读取，不会展示给模型，目标的原始回复也不会。</li>
+  <li><strong>公开记录：</strong> <code>osint_lookup</code> 在把目标名称发送给外部服务之前每次都会询问，即使目标在范围内。<code>subfinder_scan</code> 只能访问固定列表中的公开服务。</li>
   <li><strong>云安全态势：</strong><code>prowler_scan</code> 会根据 <code>sift.cloud.scope</code> 检查每个 AWS 账号（条目形如 <code>aws:&lt;账号 ID&gt;</code>），其余账号需要你批准。凭据由主机从环境变量读取，模型接触不到，并且会拒绝 root 凭据以及不属于已批准账号的凭据。容器没有自身网络，只能通过主机带白名单的代理访问 AWS API 域名。Prowler 的 fixer 与所有上传选项都不会传入。仅支持 Linux。</li>
   <li><strong>项目：</strong>可选的测试时间窗口会拒绝窗口之外的主动扫描。主机会为每一次 sift 工具调用和授权决定保存哈希链账本，并用保存在工作区之外的 HMAC 密钥加密钥，无法记录的操作会被拒绝。参见<a href="./engagement.html">授权与报告</a>。</li>
   <li><strong>Nornir：</strong><code>sift.nornir.scope</code> 为空表示无法访问任何设备。<code>nornir_change</code> 会显示每台设备计算出的差异，未经你批准不会提交任何内容，并带有自动回滚计时器。</li>

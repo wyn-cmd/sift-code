@@ -84,6 +84,7 @@ type controllerDeps struct {
 	date                dateAnchor
 	scratch             scratchAnchor
 	skillRunner         skill.SubagentRunner
+	asksUser            bool    // set by EnableInteractiveApproval; see typed_skill_runner.go
 	side                sideSet // see side_session.go
 	readOnlySkillRunner skill.SubagentRunner
 	skillProfile        skill.ProfileResolver

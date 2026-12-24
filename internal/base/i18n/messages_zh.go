@@ -161,6 +161,7 @@ var Chinese = Messages{
 	ResumePickerMessages:            resumePickerZH,
 	GoalMessages:                    goalZH,
 	UsageMessages:                   usageZH,
+	CommitMessages:                  commitZH,
 	SettingMessages:                 settingZH,
 	ApprovalNeededFmt:               "需要审批：%s",
 	ApprovalNeededWithSubjectFmt:    "需要审批：%s %s",

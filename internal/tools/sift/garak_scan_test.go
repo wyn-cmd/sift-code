@@ -17,7 +17,7 @@ import (
 )
 
 func TestGarakScanValidation(t *testing.T) {
-	tool := newGarakScanTool(scannerHost{root: t.TempDir()}, GarakEndpoint{})
+	tool := newGarakScanTool(scannerHost{root: testenv.TempDir(t)}, GarakEndpoint{})
 
 	cases := []struct {
 		name string
@@ -72,12 +72,12 @@ func TestGarakRestConfigBuilder(t *testing.T) {
 }
 
 func TestGarakScanRunsConfinedAndSummarizesOnlyEvals(t *testing.T) {
-	root := t.TempDir()
+	root := testenv.TempDir(t)
 	spec := sandbox.Spec{Mode: "enforce", WriteRoots: []string{root}}
 	if !sandbox.AvailableFor(spec) || !sandbox.EgressSupported() {
 		t.Skip("OS sandbox with egress confinement unavailable")
 	}
-	fakePy := filepath.Join(t.TempDir(), "fake-python.sh")
+	fakePy := filepath.Join(testenv.TempDir(t), "fake-python.sh")
 	script := `#!/bin/sh
 set -e
 prefix=""
@@ -138,12 +138,12 @@ EOF
 }
 
 func TestGarakScanOutOfScopeRequiresApprover(t *testing.T) {
-	root := t.TempDir()
+	root := testenv.TempDir(t)
 	spec := sandbox.Spec{Mode: "enforce", WriteRoots: []string{root}}
 	if !sandbox.AvailableFor(spec) || !sandbox.EgressSupported() {
 		t.Skip("OS sandbox with egress confinement unavailable")
 	}
-	fakePy := filepath.Join(t.TempDir(), "fake-python.sh")
+	fakePy := filepath.Join(testenv.TempDir(t), "fake-python.sh")
 	if err := os.WriteFile(fakePy, []byte("#!/bin/sh\nexit 0\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}

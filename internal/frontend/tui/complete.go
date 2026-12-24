@@ -130,6 +130,7 @@ func (m *model) localCommands(line string) []CompletionItem {
 	for _, c := range []struct{ name, hint string }{
 		{"/queue", i18n.M.CmdQueue}, {"/steer", i18n.M.CmdSteer}, {"/takeover", i18n.M.CmdTakeover},
 		{"/status", i18n.M.CmdStatus}, {"/stats", i18n.M.CmdStats}, {"/export", i18n.M.CmdExport}, {"/copy", i18n.M.CmdCopy}, {"/btw", i18n.M.CmdBtw},
+		{"/commit", i18n.M.CmdCommit}, {"/push", i18n.M.CmdPush},
 	} {
 		cmds = append(cmds, CompletionItem{Label: c.name, Insert: c.name, Hint: c.hint})
 	}

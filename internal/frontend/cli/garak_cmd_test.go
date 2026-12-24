@@ -6,11 +6,12 @@ import (
 	"strings"
 	"testing"
 
+	"reasonix/internal/base/testenv"
 	"reasonix/internal/contract/config"
 )
 
 func TestGarakScopeAddListRemoveRoundTrip(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	t.Setenv("HOME", testenv.TempDir(t))
 	var out, errb bytes.Buffer
 	if code := garakCommand([]string{"scope", "add", "127.0.0.1", "*.Staging.Example.com"}, &out, &errb); code != 0 {
 		t.Fatalf("add failed (%d): %s", code, errb.String())

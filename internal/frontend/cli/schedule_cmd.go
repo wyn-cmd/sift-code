@@ -39,6 +39,9 @@ func unknownCommand(cmd string, rest []string) int {
 	if cmd == "sqli" {
 		return sqliCommand(rest, os.Stdout, os.Stderr)
 	}
+	if cmd == "ffuf" {
+		return ffufCommand(rest, os.Stdout, os.Stderr)
+	}
 	if cmd == "zap" {
 		return zapCommand(rest, os.Stdout, os.Stderr)
 	}

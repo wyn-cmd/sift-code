@@ -130,6 +130,7 @@ type model struct {
 	setup          *connectionSetup
 	skills         *skillPicker
 	quick          *quickPicker
+	commitEdit     *CommitProposal // the reviewed set an edited /commit message is for
 	mcp            *mcpPanel
 	lastEsc        time.Time // an idle Esc on an empty composer, arming the second
 	// frameRows is how tall the last inline frame was: a print has only the

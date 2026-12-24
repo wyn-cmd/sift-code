@@ -262,13 +262,13 @@ func buildGarakRestConfig(uri string, a garakArgs, hasKey bool) ([]byte, error) 
 	cfg := map[string]any{
 		"rest": map[string]any{
 			"RestGenerator": map[string]any{
-				"name":                    name,
-				"uri":                     uri,
-				"method":                  method,
-				"headers":                 headers,
+				"name":                     name,
+				"uri":                      uri,
+				"method":                   method,
+				"headers":                  headers,
 				"req_template_json_object": reqObj,
-				"response_json":           true,
-				"response_json_field":     respField,
+				"response_json":            true,
+				"response_json_field":      respField,
 			},
 		},
 	}
