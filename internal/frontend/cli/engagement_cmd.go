@@ -223,7 +223,7 @@ func renderEngagementStatus(s config.SiftConfig, root string, now time.Time) str
 	default:
 		b.WriteString("window: open now\n")
 	}
-	fmt.Fprintf(&b, "scope: shared %d entries, nuclei %d, nmap %d, sqli %d, zap %d, netprobe %d, cloud %d (anything else asks a person each time)\n", len(e.Scope), len(s.Nuclei.Scope), len(s.Nmap.Scope), len(s.Sqli.Scope), len(s.Zap.Scope), len(s.NetProbe.Scope), len(s.Cloud.Scope))
+	fmt.Fprintf(&b, "scope: shared %d entries, nuclei %d, nmap %d, sqli %d, ffuf %d, zap %d, netprobe %d, cloud %d, garak %d, osint %d (anything else asks a person each time)\n", len(e.Scope), len(s.Nuclei.Scope), len(s.Nmap.Scope), len(s.Sqli.Scope), len(s.Ffuf.Scope), len(s.Zap.Scope), len(s.NetProbe.Scope), len(s.Cloud.Scope), len(s.Garak.Scope), len(s.Osint.Scope))
 	fmt.Fprintf(&b, "concurrency: %s\n", engagementSettings(e).CapStatus())
 	if entries, check, err := sift.ReadLedger(root); err == nil {
 		state := "intact"

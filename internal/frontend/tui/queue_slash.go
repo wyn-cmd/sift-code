@@ -74,6 +74,10 @@ func (m *model) queueSlash(display string) (tea.Cmd, bool) {
 			}
 			return slashDoneMsg{level: "info", text: formatTimingStats(t)}
 		}
+	case "/commit":
+		run = m.commitRun(rest)
+	case "/push":
+		run = m.readPush
 	case "/btw":
 		run = m.btwRun(rest)
 	case "/export":
@@ -208,5 +212,5 @@ func (m *model) onQueueMsg(msg tea.Msg) (tea.Cmd, bool) {
 	case btwMsg:
 		return m.onBtw(msg), true
 	}
-	return nil, false
+	return m.onGitMsg(msg)
 }

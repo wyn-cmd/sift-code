@@ -18,7 +18,7 @@ Pinpoint where (and optionally when) a photo or scene was captured using **tool-
 ## 1. Intake & Metadata Triage
 
 Extract every deterministic clue from the file before interpreting the scene:
-- **Metadata:** Run `exiftool <image>` (if installed) for GPS tags, timestamps (with timezone/subsec), camera make/model, focal length (35mm-equivalent for FoV math), and software history.
+- **Metadata:** Run `media_metadata` first (pure-Go EXIF/GPS decimal conversion, camera/lens, timestamps, XMP); run `exiftool <image>` (if installed) for extended vendor tags.
 - **Hidden payloads:** Run `file_carve` to check for embedded thumbnails (which may retain uncropped/original context) or appended data; run `ioc_extract` on extracted strings/OCR text.
 - **Text & OCR:** Transcribe all visible signs, street names, business names, transit codes, phone formats, domain TLDs, and vehicle plates verbatim (preserve original script/diacritics).
 

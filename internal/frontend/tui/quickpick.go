@@ -30,6 +30,8 @@ type quickPicker struct {
 	// onCancel runs when the picker closes without a choice: a live preview.
 	onMove   func(chooseItem)
 	onCancel func()
+	// cancelCmd, when set, is what closing without a choice has to undo.
+	cancelCmd func() tea.Cmd
 }
 
 func newQuickPicker(title string, items []chooseItem, pick func(chooseItem) tea.Cmd) *quickPicker {
@@ -67,6 +69,9 @@ func (m *model) quickKey(msg tea.KeyPressMsg) (tea.Cmd, bool) {
 		m.quick = nil
 		if p.onCancel != nil {
 			p.onCancel()
+		}
+		if p.cancelCmd != nil {
+			return p.cancelCmd(), true
 		}
 		return nil, true
 	case "up", "ctrl+p":

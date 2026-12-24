@@ -1,11 +1,12 @@
 {
   "builtin:general": "90d6a645648f1767371fedc2c01a487428dc847417c77bddd82a365520a65dfb",
   "builtin:minimal": "b25962a98543abdb021332dcb2216d66a59ad90a3395c3d2f7d9cc30186a7a5b",
-  "builtin:sec-triage": "4ae358c45152b02bc0d625a67ba4615f0463cbcaa590a28fddb2fe77c74bc601",
+  "builtin:sec-triage": "10d0cc581e236dd6d3926900ab0ccda6a1caeacc09fa72e2d14bc31a6bfd34cd",
   "builtin:net-diag": "767e1b2bc9afbb5bce6636865664566fdbc00f87a013fb521dcb3aa705bba6b6",
-  "builtin:sec-active": "774c24c9ac3344546f41a9f162b70ad15163e21ae1ba5306939e09622ac42b0d",
+  "builtin:sec-active": "0cc3cf168d20bc87340a0854108afb54768d2097279d38b0360d328ee3d2aec3",
   "builtin:net-change": "f8baf025434c1d77140c33b0416f40832131163372502e7e27bb59959d10905d",
-  "builtin:operator": "f3bb3a1d48ce8a40155c2f2c6a1c989eb5d7c43330f779474b4d5470ec35d9ac",
+  "builtin:operator": "d1310e047433b907a0d601251a8ddcd588f3c9fa092f3e73d1049fa5712ab89d",
   "builtin:web-pentest": "271d20d3a8e2dbec3deaaff3ee50f547c5cf2e4a3b51390f7803ef55fd00621f",
-  "builtin:black-box": "f6cc9b58ae42b394ffcc335fab9995492ad73d7b263b275b8f17a6f408e23a7c"
+  "builtin:black-box": "f6cc9b58ae42b394ffcc335fab9995492ad73d7b263b275b8f17a6f408e23a7c",
+  "builtin:osint": "0d108c07e202dfddbc38eb6d63025d70fe21b6c6328d26ca903a5a2d4c73ce12"
 }

@@ -126,7 +126,7 @@ func (c *Controller) runSubagentSkillSlash(sk skill.Skill, task, raw, display st
 	sk = c.skills.prepare(sk)
 	return c.runGuarded(func(ctx context.Context) error {
 		planMode := c.PlanMode()
-		runner := c.skillRunner
+		runner := c.typedSkillRunner()
 		if runner == nil {
 			return fmt.Errorf("subagent skill runner is unavailable for /%s", sk.Name)
 		}

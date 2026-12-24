@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>基准测试与效率 | sift-code 指南</title>
-  <meta name="description" content="sift-code 1.0.4 对比 Reasonix v2.61.0：在相同 Go 编程工作负载下减少 10.1% tokens、成本降低 2.1%，使用 DeepSeek V4.1 Flash 1214 于 2026 年 12 月 17 日测试。">
+  <meta name="description" content="sift-code 1.2.0 对比 Reasonix v2.61.0：在相同 Go 编程工作负载下减少 16.31% tokens、成本降低 6.10%，使用 DeepSeek Flash 于 2026 年 12 月 22 日测试。">
   <meta property="og:title" content="基准测试与效率 | sift-code 指南">
   <meta property="og:type" content="article">
   <link rel="alternate" hreflang="en" href="../../guide/benchmarks.html">
@@ -107,43 +107,57 @@
         <header>
           <p class="section-kicker">基准测试</p>
           <h1>效率与成本基准测试</h1>
-          <p class="guide-lead">sift-code 1.0.4 与 Reasonix v2.61.0 在相同 Go 编程工作负载上的对比：使用 DeepSeek V4.1 Flash 1214 于 2026 年 12 月 17 日测试，<strong>减少 10.1% tokens</strong>、<strong>成本降低 2.1%</strong>。</p>
+          <p class="guide-lead">sift-code 1.2.0 与 Reasonix v2.61.0 在相同 Go 编程工作负载上的对比：使用 DeepSeek Flash 于 2026 年 12 月 22 日测试，<strong>减少 16.31% tokens</strong>、<strong>成本降低 6.10%</strong>。</p>
         </header>
-<h2 id="at-a-glance">概览：sift-code 1.0.4 对比 Reasonix v2.61.0<a class="anchor" href="#at-a-glance" aria-hidden="true" tabindex="-1">#</a></h2>
-<div class="callout callout-tip"><span class="callout-title">测试配置</span><p>使用 <strong>DeepSeek V4.1 Flash 1214</strong> 于 <strong>2026 年 12 月 17 日</strong>测试。sift-code 1.0.4 与上游最新 Reasonix 版本 <code>v2.61.0</code> 在相同编程工作负载、相同 API key 下进行对比。</p></div>
-<div class="table-wrap"><table><thead><tr><th>指标</th><th>sift-code 1.0.4</th><th>Reasonix v2.61.0</th><th>sift-code 差异</th></tr></thead><tbody>
-<tr><td>提示词 tokens</td><td>41,457,825</td><td>46,232,936</td><td><strong>−4,775,111（−10.3%）</strong></td></tr>
-<tr><td>补全 tokens</td><td>847,911</td><td>845,681</td><td>+2,230（+0.3%）</td></tr>
-<tr><td><strong>总 tokens</strong></td><td><strong>42,305,736</strong></td><td><strong>47,078,617</strong></td><td><strong>−4,772,881（−10.1%）</strong></td></tr>
-<tr><td>缓存命中 tokens</td><td>39,351,936</td><td>44,115,712</td><td>-</td></tr>
-<tr><td>缓存命中率</td><td>94.92%</td><td>95.42%</td><td>−0.50 个百分点</td></tr>
-<tr><td>缓存未命中 tokens</td><td>2,105,889</td><td>2,117,224</td><td>−11,335（−0.5%）</td></tr>
-<tr><td>步骤数</td><td>675</td><td>712</td><td>−37</td></tr>
-<tr><td><strong>总成本（USD）</strong></td><td><strong>$0.936831</strong></td><td><strong>$0.957222</strong></td><td><strong>−$0.020391（−2.1%）</strong></td></tr>
+<h2 id="at-a-glance">概览：sift-code 1.2.0 对比 Reasonix v2.61.0<a class="anchor" href="#at-a-glance" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="callout callout-tip"><span class="callout-title">测试配置</span><p>使用 <strong>DeepSeek Flash</strong> 于 <strong>2026 年 12 月 22 日</strong>测试，总 token 上限为 65,000,000。sift-code 1.2.0 与上游 Reasonix <code>v2.61.0</code> 在相同的 Go 记账工作负载、隔离目录与同一 API key 下对比。完整的单项目拆分、Prompt 11 分析与后续回执 A/B 测试见 <a href="../../articles/benchmarks/">v1.2.0 DeepSeek Flash 基准测试文章</a>。</p></div>
+<div class="table-wrap"><table><thead><tr><th>指标</th><th>sift-code 1.2.0</th><th>Reasonix v2.61.0</th><th>sift-code 差异</th></tr></thead><tbody>
+<tr><td>完成测试（<code>go test ./...</code>）</td><td>30/30（30 PASS）</td><td>30/30（30 PASS）</td><td>0</td></tr>
+<tr><td>提示词 tokens</td><td>29,109,378</td><td>34,858,470</td><td><strong>−5,749,092（−16.49%）</strong></td></tr>
+<tr><td>补全 tokens</td><td>492,608</td><td>513,421</td><td><strong>−20,813（−4.05%）</strong></td></tr>
+<tr><td><strong>总 tokens</strong></td><td><strong>29,601,986</strong></td><td><strong>35,371,891</strong></td><td><strong>−5,769,905（−16.31%）</strong></td></tr>
+<tr><td>缓存命中 tokens</td><td>28,863,488</td><td>34,629,632</td><td>−5,766,144（−16.65%）</td></tr>
+<tr><td>缓存命中率</td><td>99.16%</td><td>99.34%</td><td>−0.18 个百分点</td></tr>
+<tr><td>缓存未命中 tokens</td><td>245,890</td><td>228,838</td><td>+17,052（+7.45%）</td></tr>
+<tr><td>步骤数</td><td>181</td><td>200</td><td><strong>−19（−9.50%）</strong></td></tr>
+<tr><td>工具调用数</td><td>335</td><td>380</td><td><strong>−45（−11.84%）</strong></td></tr>
+<tr><td>压缩次数</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>总耗时</td><td>1,501.0s</td><td>1,553.0s</td><td>−52.0s（−3.35%）</td></tr>
+<tr><td><strong>总成本（USD）</strong></td><td><strong>$0.419039</strong></td><td><strong>$0.446267</strong></td><td><strong>−$0.027228（−6.10%）</strong></td></tr>
 </tbody></table></div>
-<p>两个版本合计记录 89,384,353 tokens（提示词 87,690,761 + 补全 1,693,592），缓存命中 83,467,648 tokens（95.18%），总成本 $1.894052。以上包含两个阶段的全部已记录 token 用量；第一阶段因服务商支出上限中断，解除上限后继续完成。</p>
+<p>两个版本合计记录 64,973,877 tokens（提示词 63,967,848 + 补全 1,006,029），缓存命中 63,493,120 tokens（99.26%），总成本 $0.865306。测试在 Prompt 15 后接近 65M 上限时正常停止。</p>
 
 <h2 id="why-cheaper">为什么缓存命中率略低，sift-code 仍然更省钱<a class="anchor" href="#why-cheaper" aria-hidden="true" tabindex="-1">#</a></h2>
-<p>sift-code 的缓存命中率比 Reasonix 低 0.50 个百分点（94.92% 对 95.42%）。但 sift-code 的 token 优化让相同工作负载发送了 <strong>少 10.3% 的提示词 tokens</strong> 与 <strong>少 10.1% 的总 tokens</strong>。更小的 token 体积足以抵消略低的缓存命中率，使总成本降低 <strong>2.1%</strong>，缓存未命中 tokens 总量也更少（2,105,889 对 2,117,224）。</p>
+<p>sift-code 的缓存命中率比 Reasonix 低 0.18 个百分点（99.16% 对 99.34%），较 1.0.4 的 0.50 个百分点明显收窄。在 <code>deepseek-flash</code>（命中 $0.003、未命中 $0.15、输出 $0.60 / 1M tokens）计费下，输出 token 单价最高。额外的 17,052 未命中 tokens 仅增加约 $0.0026，而减少 5.77M 命中 tokens（−$0.0173）和 20.8K 输出 tokens（−$0.0125）带来了净 <strong>6.10%</strong> 的成本下降。</p>
+
+<h2 id="vs-104">与 sift-code 1.0.4 基线对比<a class="anchor" href="#vs-104" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>指标（对比 Reasonix v2.61.0）</th><th>sift-code 1.0.4（2026-12-17）</th><th>sift-code 1.2.0（2026-12-22）</th><th>变化</th></tr></thead><tbody>
+<tr><td>总 tokens</td><td>42,305,736 对 47,078,617（−10.14%）</td><td>29,601,986 对 35,371,891（−16.31%）</td><td><strong>+6.17 个百分点</strong></td></tr>
+<tr><td>提示词 tokens</td><td>41,457,825 对 46,232,936（−10.33%）</td><td>29,109,378 对 34,858,470（−16.49%）</td><td><strong>+6.16 个百分点</strong></td></tr>
+<tr><td>补全 tokens</td><td>847,911 对 845,681（+0.26%）</td><td>492,608 对 513,421（−4.05%）</td><td><strong>−4.31 个百分点</strong></td></tr>
+<tr><td>缓存命中率差距</td><td>94.92% 对 95.42%（−0.50 个百分点）</td><td>99.16% 对 99.34%（−0.18 个百分点）</td><td><strong>收窄 0.32 个百分点</strong></td></tr>
+<tr><td>步骤数变化</td><td>675 对 712（−5.20%）</td><td>181 对 200（−9.50%）</td><td><strong>+4.30 个百分点</strong></td></tr>
+<tr><td><strong>总成本（USD）</strong></td><td>$0.936831 对 $0.957222（−2.13%）</td><td>$0.419039 对 $0.446267（−6.10%）</td><td><strong>+3.97 个百分点</strong></td></tr>
+</tbody></table></div>
 
 <h2 id="setup">基准测试设置<a class="anchor" href="#setup" aria-hidden="true" tabindex="-1">#</a></h2>
 <div class="table-wrap"><table><thead><tr><th>项目</th><th>说明</th></tr></thead><tbody>
-<tr><td>模型</td><td>DeepSeek V4.1 Flash 1214</td></tr>
-<tr><td>测试日期</td><td>2026 年 12 月 17 日</td></tr>
-<tr><td>对比版本</td><td><code>sift-code 1.0.4</code> 对比 <code>Reasonix v2.61.0</code>（上游最新版本）</td></tr>
-<tr><td>基础项目</td><td>Go 记账项目，11 个包（智能体修改前约 1,860 行 Go 代码），包含日期、文本、统计、标签与货币目录工具</td></tr>
-<tr><td>提示词套件</td><td>24 个功能与清理提示词：预算、周期条目、CSV 导入导出、筛选、储蓄目标、月度趋势、转账、搜索、预算提醒、备份恢复、多币种、对账、预测、结构化查询、安全审计、文档示例、支出规则、审计日志撤销与反复代码库清理</td></tr>
-<tr><td>测试方式</td><td>每个版本 2 个独立项目（共 4 个），<code>--preset balanced</code>、<code>--yolo</code>、每个提示词最多 50 步，独立 <code>REASONIX_HOME</code>，共用同一个 DeepSeek API key</td></tr>
-<tr><td>验证结果</td><td>续测阶段每个版本 26/26 次运行均通过 <code>go test ./...</code>；0 次失败尝试</td></tr>
+<tr><td>模型</td><td>DeepSeek Flash（<code>deepseek/deepseek-flash</code>）</td></tr>
+<tr><td>测试日期</td><td>2026 年 12 月 22 日</td></tr>
+<tr><td>对比版本</td><td><code>sift-code 1.2.0</code> 对比 <code>Reasonix v2.61.0</code>（上游最新版本）</td></tr>
+<tr><td>基础项目</td><td>Go 记账项目，11 个包（22 个 Go 文件，修改前 1,689 行），通过 <code>go test ./...</code> 与 <code>go vet ./...</code></td></tr>
+<tr><td>提示词套件</td><td>15 个同步功能与清理提示词，每个版本 2 个独立项目（共 4 个）</td></tr>
+<tr><td>测试方式</td><td><code>--preset balanced</code>、<code>--yolo</code>、<code>--max-steps 50</code>、独立 <code>REASONIX_HOME</code>、65M 总 token 上限、共用同一个 DeepSeek API key</td></tr>
+<tr><td>验证结果</td><td>每个版本 30/30 次运行均通过 <code>go test ./...</code></td></tr>
 </tbody></table></div>
 
 <h2 id="methodology">方法与数据定义<a class="anchor" href="#methodology" aria-hidden="true" tabindex="-1">#</a></h2>
 <ul>
-  <li><strong>提示词 tokens</strong> = 缓存命中 tokens + 缓存未命中 tokens；<strong>补全 tokens</strong> = 模型输出 tokens。<strong>总 tokens</strong> = 提示词 + 补全。</li>
-  <li><strong>缓存命中率</strong> = 缓存命中 tokens / 提示词 tokens。</li>
+  <li><strong>提示词 tokens</strong> 等于缓存命中 tokens 加缓存未命中 tokens，<strong>补全 tokens</strong> 为模型输出 tokens。<strong>总 tokens</strong> 等于提示词加补全。</li>
+  <li><strong>缓存命中率</strong> 等于缓存命中 tokens 除以提示词 tokens。</li>
   <li><strong>总成本</strong>为 CLI <code>--metrics</code> 输出中按 DeepSeek 公开定价计算的美元成本。</li>
-  <li>每个版本的数据汇总其两个独立项目及两个阶段的全部记录，包含中断但产生 token 的尝试。</li>
-  <li>基准测试对两个版本使用完全相同的基础项目与提示词序列；结果仅代表此配置与模型版本下的快照，不保证其他工作负载。</li>
+  <li>每个版本的数据汇总其两个独立项目全部 15 个已完成提示词的记录。</li>
+  <li>1.0.4 基线分两阶段完成（合计 89.4M tokens，命中率约 95%），1.2.0 为单次连续运行（合计 65.0M tokens，命中率 99.26%）。结果仅代表此配置与模型版本下的快照，不保证其他工作负载。</li>
 </ul>
 
       </article>
@@ -158,6 +172,7 @@
         <ul>
           <li><a class="toc-h2" href="#at-a-glance">概览</a></li>
           <li><a class="toc-h2" href="#why-cheaper">为什么更省钱</a></li>
+          <li><a class="toc-h2" href="#vs-104">与 1.0.4 对比</a></li>
           <li><a class="toc-h2" href="#setup">基准测试设置</a></li>
           <li><a class="toc-h2" href="#methodology">方法与数据定义</a></li>
         </ul>

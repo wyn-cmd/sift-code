@@ -121,6 +121,10 @@ var siftCompositionDirectTools = map[string][]string{
 		"grep", "glob", "ls", "spawn_agents", "read_subagent_result",
 		"blackbox_web", "secret_scan", "engagement_log",
 	},
+	agentcomposition.BuiltinOSINT: {
+		"grep", "glob", "ls", "spawn_agents", "read_subagent_result",
+		"osint_lookup", "osint_board", "media_metadata", "engagement_request", "engagement_log",
+	},
 }
 
 // siftDeferredProviderTools narrows a large sift composition's provider-visible

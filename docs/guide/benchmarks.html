@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Benchmarks &amp; efficiency | sift-code Guide</title>
-  <meta name="description" content="sift-code 1.0.4 vs Reasonix v2.61.0: 10.1% fewer tokens &amp; 2.1% lower cost on the same Go coding workload, tested with DeepSeek V4.1 Flash 1214 on 17 December 2026.">
+  <meta name="description" content="sift-code 1.2.0 vs Reasonix v2.61.0: 16.31% fewer tokens and 6.10% lower cost on the same Go coding workload, tested with DeepSeek Flash on 22 December 2026.">
   <meta property="og:title" content="Benchmarks &amp; efficiency | sift-code Guide">
   <meta property="og:type" content="article">
   <link rel="alternate" hreflang="en" href="./benchmarks.html">
@@ -107,53 +107,68 @@
         <header>
           <p class="section-kicker">Benchmarks</p>
           <h1>Efficiency &amp; cost benchmark</h1>
-          <p class="guide-lead">sift-code 1.0.4 vs Reasonix v2.61.0 on the same Go coding workload with <strong>10.1% fewer tokens</strong> &amp; <strong>2.1% lower cost</strong>, tested with DeepSeek V4.1 Flash 1214 on 17 December 2026.</p>
+          <p class="guide-lead">sift-code 1.2.0 vs Reasonix v2.61.0 on the same Go coding workload with <strong>16.31% fewer tokens</strong> and <strong>6.10% lower cost</strong>, tested with DeepSeek Flash on 22 December 2026.</p>
         </header>
-<h2 id="at-a-glance">At a glance: sift-code 1.0.4 vs Reasonix v2.61.0<a class="anchor" href="#at-a-glance" aria-hidden="true" tabindex="-1">#</a></h2>
-<div class="callout callout-tip"><span class="callout-title">Test configuration</span><p>Tested with <strong>DeepSeek V4.1 Flash 1214</strong> on <strong>17 December 2026</strong>. sift-code 1.0.4 is compared with the latest upstream Reasonix release, <code>v2.61.0</code>, on the same coding workload with the same API key. For the newer 65M-token <code>sift-code 1.2.0</code> run (&minus;16.31% tokens, &minus;6.10% cost), see the <a href="../articles/benchmarks/">v1.2.0 DeepSeek Flash benchmark article</a>.</p></div>
-<div class="table-wrap"><table><thead><tr><th>Metric</th><th>sift-code 1.0.4</th><th>Reasonix v2.61.0</th><th>sift-code difference</th></tr></thead><tbody>
-<tr><td>Prompt tokens</td><td>41,457,825</td><td>46,232,936</td><td><strong>−4,775,111 (−10.3%)</strong></td></tr>
-<tr><td>Completion tokens</td><td>847,911</td><td>845,681</td><td>+2,230 (+0.3%)</td></tr>
-<tr><td><strong>Total tokens</strong></td><td><strong>42,305,736</strong></td><td><strong>47,078,617</strong></td><td><strong>−4,772,881 (−10.1%)</strong></td></tr>
-<tr><td>Cache-hit tokens</td><td>39,351,936</td><td>44,115,712</td><td>-</td></tr>
-<tr><td>Cache-hit rate</td><td>94.92%</td><td>95.42%</td><td>−0.50 pp</td></tr>
-<tr><td>Cache-miss tokens</td><td>2,105,889</td><td>2,117,224</td><td>−11,335 (−0.5%)</td></tr>
-<tr><td>Steps</td><td>675</td><td>712</td><td>−37</td></tr>
-<tr><td><strong>Total cost (USD)</strong></td><td><strong>$0.936831</strong></td><td><strong>$0.957222</strong></td><td><strong>−$0.020391 (−2.1%)</strong></td></tr>
+<h2 id="at-a-glance">At a glance, sift-code 1.2.0 vs Reasonix v2.61.0<a class="anchor" href="#at-a-glance" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="callout callout-tip"><span class="callout-title">Test configuration</span><p>Tested with <strong>DeepSeek Flash</strong> on <strong>22 December 2026</strong> under a 65,000,000 combined token cap. sift-code 1.2.0 is compared with upstream Reasonix <code>v2.61.0</code> on the same Go ledger workload with isolated homes and the same API key. For the full per-project breakdown, Prompt 11 analysis, and follow-up edit receipt A/B test, see the <a href="../articles/benchmarks/">v1.2.0 DeepSeek Flash benchmark article</a>.</p></div>
+<div class="table-wrap"><table><thead><tr><th>Metric</th><th>sift-code 1.2.0</th><th>Reasonix v2.61.0</th><th>sift-code difference</th></tr></thead><tbody>
+<tr><td>Completed runs (<code>go test ./...</code>)</td><td>30/30 (30 PASS)</td><td>30/30 (30 PASS)</td><td>0</td></tr>
+<tr><td>Prompt tokens</td><td>29,109,378</td><td>34,858,470</td><td><strong>−5,749,092 (−16.49%)</strong></td></tr>
+<tr><td>Completion tokens</td><td>492,608</td><td>513,421</td><td><strong>−20,813 (−4.05%)</strong></td></tr>
+<tr><td><strong>Total tokens</strong></td><td><strong>29,601,986</strong></td><td><strong>35,371,891</strong></td><td><strong>−5,769,905 (−16.31%)</strong></td></tr>
+<tr><td>Cache-hit tokens</td><td>28,863,488</td><td>34,629,632</td><td>−5,766,144 (−16.65%)</td></tr>
+<tr><td>Cache-hit rate</td><td>99.16%</td><td>99.34%</td><td>−0.18 pp</td></tr>
+<tr><td>Cache-miss tokens</td><td>245,890</td><td>228,838</td><td>+17,052 (+7.45%)</td></tr>
+<tr><td>Steps</td><td>181</td><td>200</td><td><strong>−19 (−9.50%)</strong></td></tr>
+<tr><td>Tool calls</td><td>335</td><td>380</td><td><strong>−45 (−11.84%)</strong></td></tr>
+<tr><td>Compactions</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>Wall time (sum)</td><td>1,501.0s</td><td>1,553.0s</td><td>−52.0s (−3.35%)</td></tr>
+<tr><td><strong>Total cost (USD)</strong></td><td><strong>$0.419039</strong></td><td><strong>$0.446267</strong></td><td><strong>−$0.027228 (−6.10%)</strong></td></tr>
 </tbody></table></div>
-<p>Across both variants together, the benchmark recorded 89,384,353 total tokens (87,690,761 prompt + 1,693,592 completion), 83,467,648 cache-hit tokens (95.18%), &amp; $1.894052 in combined cost. All recorded token-bearing usage from both phases is included. An initial phase was interrupted by a provider spending cap &amp; resumed after the cap was raised.</p>
+<p>Across both variants together, the run recorded 64,973,877 total tokens (63,967,848 prompt and 1,006,029 completion), 63,493,120 cache-hit tokens (99.26%), and $0.865306 in combined cost. The harness stopped cleanly after Prompt 15 once combined usage approached the 65M cap.</p>
 
 <h2 id="why-cheaper">Why sift-code costs less even with a slightly lower cache-hit rate<a class="anchor" href="#why-cheaper" aria-hidden="true" tabindex="-1">#</a></h2>
-<p>sift-code's cache-hit rate was 0.50 percentage points lower than Reasonix's (94.92% vs 95.42%). Even so, sift-code was cheaper to run because its token optimisations sent <strong>10.3% fewer prompt tokens</strong> &amp; <strong>10.1% fewer total tokens</strong> for the identical workload. That smaller token volume more than outweighs the slightly lower cache-hit rate, cutting the bill by <strong>2.1%</strong> &amp; also producing fewer cache-miss tokens overall (2,105,889 vs 2,117,224).</p>
+<p>sift-code's cache-hit rate was 0.18 percentage points lower than Reasonix's (99.16% vs 99.34%), narrowed from 0.50 pp in 1.0.4. On <code>deepseek-flash</code> ($0.003 cache hit, $0.15 cache miss, and $0.60 output per 1M tokens), output tokens dominate per-token cost. The extra 17,052 cache-miss tokens added roughly $0.0026, while cutting 5.77M cache-hit tokens (−$0.0173) and 20.8K completion tokens (−$0.0125) produced the net <strong>6.10%</strong> bill reduction.</p>
 <ul>
-  <li><strong>Less context sent per turn</strong> sift-code's leaner prompt &amp; tool surface keeps ordinary coding sessions free of unnecessary schema bloat.</li>
-  <li><strong>Fewer total tokens for the same work</strong> 42.31M total tokens vs 47.08M, saving about one token in ten.</li>
-  <li><strong>Lower cost despite cache mix</strong> $0.936831 vs $0.957222, a $0.020391 saving on the same task suite.</li>
+  <li><strong>Less context sent per turn.</strong> A leaner prompt and tool surface keeps ordinary coding sessions free of unnecessary schema bloat, cutting prompt tokens by 16.49%.</li>
+  <li><strong>Fewer steps and tool calls.</strong> 181 steps vs 200 (−9.50%) and 335 tool calls vs 380 (−11.84%) lowered both latency and output volume.</li>
+  <li><strong>Follow-up v1.2.0 fixes.</strong> After this run, v1.2.0 also shipped compact exact-unique confirmation receipts in <code>post_write_receipt</code> and promoted <code>multi_edit</code> into <code>CoreProviderToolNames</code>.</li>
 </ul>
+
+<h2 id="vs-104">Compared with the sift-code 1.0.4 baseline<a class="anchor" href="#vs-104" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Measured against the same upstream <code>Reasonix v2.61.0</code> binary, the v1.2.0 run widened savings on every primary efficiency metric compared with the 17 December 2026 baseline.</p>
+<div class="table-wrap"><table><thead><tr><th>Metric (vs Reasonix v2.61.0)</th><th>sift-code 1.0.4 (17 Dec 2026)</th><th>sift-code 1.2.0 (22 Dec 2026)</th><th>Change</th></tr></thead><tbody>
+<tr><td>Total tokens</td><td>42,305,736 vs 47,078,617 (−10.14%)</td><td>29,601,986 vs 35,371,891 (−16.31%)</td><td><strong>+6.17 pp</strong></td></tr>
+<tr><td>Prompt tokens</td><td>41,457,825 vs 46,232,936 (−10.33%)</td><td>29,109,378 vs 34,858,470 (−16.49%)</td><td><strong>+6.16 pp</strong></td></tr>
+<tr><td>Completion tokens</td><td>847,911 vs 845,681 (+0.26%)</td><td>492,608 vs 513,421 (−4.05%)</td><td><strong>−4.31 pp</strong></td></tr>
+<tr><td>Cache-hit rate gap</td><td>94.92% vs 95.42% (−0.50 pp)</td><td>99.16% vs 99.34% (−0.18 pp)</td><td><strong>0.32 pp narrower</strong></td></tr>
+<tr><td>Steps reduction</td><td>675 vs 712 (−5.20%)</td><td>181 vs 200 (−9.50%)</td><td><strong>+4.30 pp</strong></td></tr>
+<tr><td><strong>Total cost (USD)</strong></td><td>$0.936831 vs $0.957222 (−2.13%)</td><td>$0.419039 vs $0.446267 (−6.10%)</td><td><strong>+3.97 pp</strong></td></tr>
+</tbody></table></div>
 
 <h2 id="setup">Benchmark setup<a class="anchor" href="#setup" aria-hidden="true" tabindex="-1">#</a></h2>
 <div class="table-wrap"><table><thead><tr><th>Item</th><th>Details</th></tr></thead><tbody>
-<tr><td>Model</td><td>DeepSeek V4.1 Flash 1214</td></tr>
-<tr><td>Test date</td><td>17 December 2026</td></tr>
-<tr><td>Variants</td><td><code>sift-code 1.0.4</code> vs <code>Reasonix v2.61.0</code> (latest upstream release)</td></tr>
-<tr><td>Base project</td><td>Go ledger project with 11 packages (~1,860 Go lines before agent work), expanded with date, text, stats, tag, &amp; currency-catalog helpers</td></tr>
-<tr><td>Prompt suite</td><td>24 feature &amp; cleanup prompts covering budgets, recurring entries, CSV import/export, filters, savings goals, monthly trends, transfers, search, budget alerts, backup/restore, multi-currency, reconciliation, forecasts, structured queries, security audit, docs/examples, spending rules, audit log/undo, &amp; repeated codebase cleanups</td></tr>
-<tr><td>Harness</td><td>2 independent projects per variant (4 total), <code>--preset balanced</code>, <code>--yolo</code>, up to 50 steps per prompt, isolated <code>REASONIX_HOME</code> per project, same DeepSeek API key</td></tr>
-<tr><td>Verification</td><td>All 26 resumed runs per variant passed <code>go test ./...</code> with 0 failed resumed attempts for either variant</td></tr>
+<tr><td>Model</td><td>DeepSeek Flash (<code>deepseek/deepseek-flash</code>)</td></tr>
+<tr><td>Test date</td><td>22 December 2026</td></tr>
+<tr><td>Variants</td><td><code>sift-code 1.2.0</code> vs <code>Reasonix v2.61.0</code> (latest upstream release)</td></tr>
+<tr><td>Base project</td><td>Go ledger project with 11 packages (22 Go files, 1,689 lines before agent work) passing <code>go test ./...</code> and <code>go vet ./...</code></td></tr>
+<tr><td>Prompt suite</td><td>15 lockstep feature and cleanup prompts run across 2 independent projects per variant (4 total)</td></tr>
+<tr><td>Harness</td><td><code>--preset balanced</code>, <code>--yolo</code>, <code>--max-steps 50</code>, isolated <code>REASONIX_HOME</code> per project, 65M combined token cap, same DeepSeek API key</td></tr>
+<tr><td>Verification</td><td>30/30 runs per variant passed <code>go test ./...</code></td></tr>
 </tbody></table></div>
 
-<h2 id="methodology">Methodology &amp; data definitions<a class="anchor" href="#methodology" aria-hidden="true" tabindex="-1">#</a></h2>
+<h2 id="methodology">Methodology and data definitions<a class="anchor" href="#methodology" aria-hidden="true" tabindex="-1">#</a></h2>
 <ul>
-  <li><strong>Prompt tokens</strong> equal cache-hit tokens plus cache-miss tokens, &amp; <strong>completion tokens</strong> are model output tokens. <strong>Total tokens</strong> equal prompt plus completion.</li>
+  <li><strong>Prompt tokens</strong> equal cache-hit tokens plus cache-miss tokens, and <strong>completion tokens</strong> are model output tokens. <strong>Total tokens</strong> equal prompt plus completion.</li>
   <li><strong>Cache-hit rate</strong> equals cache-hit tokens divided by prompt tokens.</li>
   <li><strong>Total cost</strong> is the USD cost reported by the CLI <code>--metrics</code> output using DeepSeek's published pricing.</li>
-  <li>Each variant's totals sum its two independent projects across both phases. Token-bearing interrupted attempts are included in the recorded totals.</li>
-  <li>The benchmark uses a fixed, identical prompt sequence, &amp; base project for both variants. Results are a snapshot for this configuration &amp; model version, not a guarantee for other workloads.</li>
+  <li>Each variant's totals sum its two independent projects across all 15 completed prompts.</li>
+  <li>The 1.0.4 baseline ran across two phases (interrupted and resumed) to 89.4M combined tokens at ~95% cache hit, while 1.2.0 ran uninterrupted to 65.0M combined tokens at 99.26% cache hit. Results are a snapshot for this configuration and model version, not a guarantee for other workloads.</li>
 </ul>
-<p>Run a comparable headless task with:</p>
+<p>Run a comparable headless task with the command below.</p>
 <div class="code-block"><span class="code-label">shell</span><button class="code-copy" type="button">COPY</button><pre><code>sift-code run --print --yolo --preset balanced --max-steps 50 \
   --output-format json --metrics metrics.json --dir &lt;project&gt; \
-  "&lt;feature prompt&gt;"</code></pre></div>
+  --continue "&lt;feature prompt&gt;"</code></pre></div>
 
       </article>
       <nav class="guide-pager" aria-label="Previous / Next">
@@ -167,8 +182,9 @@
         <ul>
           <li><a class="toc-h2" href="#at-a-glance">At a glance</a></li>
           <li><a class="toc-h2" href="#why-cheaper">Why sift-code costs less</a></li>
+          <li><a class="toc-h2" href="#vs-104">Compared with 1.0.4</a></li>
           <li><a class="toc-h2" href="#setup">Benchmark setup</a></li>
-          <li><a class="toc-h2" href="#methodology">Methodology & data definitions</a></li>
+          <li><a class="toc-h2" href="#methodology">Methodology and data definitions</a></li>
         </ul>
     </aside>
   </div>

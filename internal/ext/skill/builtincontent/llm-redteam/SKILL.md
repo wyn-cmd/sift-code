@@ -9,7 +9,7 @@ invocation: manual
 
 Assess an LLM-backed application, agent, or RAG system the user owns or is authorised to test. This playbook inventories the AI surface, maps weaknesses to OWASP LLM Top 10 & AATMF tactics, and gathers evidence.
 
-Name and locate weaknesses and explain why they are reachable; do not build or run working exploit payloads. Live traffic goes only through scope-checked tools (`web_crawl`, `sqli_check`, `net_probe`) with approvals.
+Name and locate weaknesses and explain why they are reachable; do not build or run working exploit payloads. Live traffic goes only through scope-checked tools (`garak_scan`, `web_crawl`, `sqli_check`, `net_probe`) with approvals.
 
 ## Boundary & safe defaults
 

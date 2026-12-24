@@ -99,6 +99,7 @@ func (c *Controller) ProposeCommit(ctx context.Context, repoDir string) (CommitP
 	if err != nil {
 		return CommitProposal{}, err
 	}
+	proposal := stagedProposal(snap)
 	files := make([]commitmsg.File, len(snap.Files))
 	for i, f := range snap.Files {
 		files[i] = commitmsg.File{Path: f.Path, Status: f.Status}
@@ -112,10 +113,7 @@ func (c *Controller) ProposeCommit(ctx context.Context, repoDir string) (CommitP
 	msg, err := c.committer.Generate(ctx, commitmsg.Input{
 		Files: files, Diff: snap.Diff, Truncated: snap.Truncated, Recent: snap.Recent, Workspace: workspace,
 	})
-	proposal := CommitProposal{
-		Message: msg, Fingerprint: snap.Fingerprint, Files: snap.Files,
-		Truncated: snap.Truncated || len(snap.Diff) > commitmsg.MaxDiffBytes, ContentSecrets: snap.ContentSecrets,
-	}
+	proposal.Message = msg
 	if err != nil {
 		// The person leaving is not a failed draft: nobody is left to read it.
 		if ctx.Err() != nil {
@@ -124,6 +122,27 @@ func (c *Controller) ProposeCommit(ctx context.Context, repoDir string) (CommitP
 		proposal.DraftFailure = commitDraftFailure(err)
 	}
 	return proposal, nil
+}
+
+// StagedCommit is ProposeCommit for a person who brings their own message: the
+// same staged set and fingerprint, with no model asked and Message empty.
+func (c *Controller) StagedCommit(ctx context.Context, repoDir string) (CommitProposal, error) {
+	repo, err := c.RepoFor(ctx, repoDir)
+	if err != nil {
+		return CommitProposal{}, err
+	}
+	snap, err := gitcommit.Staged(ctx, repo)
+	if err != nil {
+		return CommitProposal{}, err
+	}
+	return stagedProposal(snap), nil
+}
+
+func stagedProposal(snap gitcommit.Snapshot) CommitProposal {
+	return CommitProposal{
+		Fingerprint: snap.Fingerprint, Files: snap.Files, ContentSecrets: snap.ContentSecrets,
+		Truncated: snap.Truncated || len(snap.Diff) > commitmsg.MaxDiffBytes,
+	}
 }
 
 // CommitStaged records the confirmed message as one local commit of exactly the

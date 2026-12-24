@@ -537,6 +537,7 @@ type LocalShell interface {
 // a workspace write like a commit, refused typed while a turn runs.
 type Commits interface {
 	ProposeCommit(ctx context.Context, repo string) (CommitProposal, error)
+	StagedCommit(ctx context.Context, repo string) (CommitProposal, error)
 	GitRepos(ctx context.Context) (gitrepos.Result, error)
 	RepoFor(ctx context.Context, dir string) (gitcmd.Repo, error)
 	CommitStaged(ctx context.Context, req CommitRequest) (CommitResult, error)

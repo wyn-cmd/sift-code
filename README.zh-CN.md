@@ -57,10 +57,10 @@ sift-code 不仅比 Reasonix 更节省 tokens，即使缓存命中率略低，�
 curl -fsSL https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.sh | bash
 ```
 
-安装指定版本（例如 `v1.0.3`）或安装到其他目录：
+安装指定版本（例如 `v1.2.1`）或安装到其他目录：
 
 ```sh
-VERSION=v1.0.3 INSTALL_DIR=/usr/local/bin \
+VERSION=v1.2.1 INSTALL_DIR=/usr/local/bin \
   curl -fsSL https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.sh | bash
 ```
 
@@ -68,7 +68,7 @@ VERSION=v1.0.3 INSTALL_DIR=/usr/local/bin \
 
 ```sh
 # 示例：Linux amd64（可替换为 darwin/arm64、darwin/amd64 或 linux/arm64）
-curl -fsSLO https://github.com/wyn-cmd/sift-code/releases/download/v1.0.3/sift-code-linux-amd64.tar.gz
+curl -fsSLO https://github.com/wyn-cmd/sift-code/releases/download/v1.2.1/sift-code-linux-amd64.tar.gz
 tar -xzf sift-code-linux-amd64.tar.gz sift-code
 install -m 0755 sift-code ~/.local/bin/sift-code
 ```
@@ -81,10 +81,10 @@ install -m 0755 sift-code ~/.local/bin/sift-code
 irm https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.ps1 | iex
 ```
 
-安装指定版本（例如 `v1.0.3`）：
+安装指定版本（例如 `v1.2.1`）：
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.ps1))) -Version v1.0.3
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.ps1))) -Version v1.2.1
 ```
 
 > [!NOTE]

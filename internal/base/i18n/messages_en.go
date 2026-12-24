@@ -161,6 +161,7 @@ var English = Messages{
 	ResumePickerMessages:            resumePickerEN,
 	GoalMessages:                    goalEN,
 	UsageMessages:                   usageEN,
+	CommitMessages:                  commitEN,
 	SettingMessages:                 settingEN,
 	ApprovalNeededFmt:               "approval needed: %s",
 	ApprovalNeededWithSubjectFmt:    "approval needed: %s %s",

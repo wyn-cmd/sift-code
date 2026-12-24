@@ -117,9 +117,16 @@ model = "x"
 	writeFile(t, dir, ".env", "TOKEN=hunter2-plain\n")
 	git("add", "x.go", ".env")
 
+	own, err := ctrl.StagedCommit(context.Background(), "")
+	if _, drafts := prov.split(); err != nil || own.Message != "" || len(drafts) != 0 {
+		t.Fatalf("StagedCommit = %+v, %v after %d drafts; want the set and no model call", own, err, len(drafts))
+	}
 	prop, err := ctrl.ProposeCommit(context.Background(), "")
 	if err != nil {
 		t.Fatalf("ProposeCommit: %v", err)
+	}
+	if own.Fingerprint != prop.Fingerprint || !reflect.DeepEqual(own.Files, prop.Files) {
+		t.Fatalf("StagedCommit read another set: %+v, want %+v", own, prop)
 	}
 	if prop.Message != "feat(x): add x" || len(prop.Files) != 2 {
 		t.Fatalf("proposal = %+v", prop)

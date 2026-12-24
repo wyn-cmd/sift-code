@@ -100,6 +100,15 @@ func (p *pasteStore) expand(s string) string {
 	return s
 }
 
+// plain replaces each label with the pasted text alone, for words that go to a
+// person's repository rather than to the model.
+func (p *pasteStore) plain(s string) string {
+	for _, b := range p.blocks {
+		s = strings.ReplaceAll(s, b.label, b.text)
+	}
+	return s
+}
+
 // insertPaste puts pasted text in the composer, folded unless a panel is
 // taking the keys: what is typed into one is an answer, not a message.
 func (m *model) insertPaste(text string) tea.Cmd {

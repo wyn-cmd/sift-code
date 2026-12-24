@@ -38,7 +38,7 @@ func TestRevisionCanonicalizesParameterObjects(t *testing.T) {
 
 func TestMinimalTemplateHasNoAutomationOrDelegation(t *testing.T) {
 	definitions := Builtins()
-	if len(definitions) != 9 || definitions[7].ID != BuiltinOperator || definitions[8].ID != BuiltinBlackBox || definitions[0].ID != BuiltinGeneral || definitions[1].ID != BuiltinMinimal || definitions[2].ID != BuiltinSecTriage || definitions[3].ID != BuiltinNetDiag || definitions[4].ID != BuiltinSecActive || definitions[5].ID != BuiltinWebPentest || definitions[6].ID != BuiltinNetChange {
+	if len(definitions) != 10 || definitions[9].ID != "builtin:osint" || definitions[7].ID != BuiltinOperator || definitions[8].ID != BuiltinBlackBox || definitions[0].ID != BuiltinGeneral || definitions[1].ID != BuiltinMinimal || definitions[2].ID != BuiltinSecTriage || definitions[3].ID != BuiltinNetDiag || definitions[4].ID != BuiltinSecActive || definitions[5].ID != BuiltinWebPentest || definitions[6].ID != BuiltinNetChange {
 		t.Fatalf("built-in modes = %+v", definitions)
 	}
 	minimal := definitions[1]

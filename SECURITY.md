@@ -6,7 +6,7 @@
 
 | Version or branch | Security support |
 | --- | --- |
-| `main` / latest `1.x` release (`v1.0.3`) | Supported |
+| `main` / latest `1.x` release (`v1.2.1`) | Supported |
 | Previous `1.x` releases | Critical fixes only, where practical |
 | `0.x` releases | No longer supported. Upgrade to the latest `1.x` release |
 | Older releases, forks, or modified builds | Not covered unless reproducible on `main` |

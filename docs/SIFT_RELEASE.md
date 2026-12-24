@@ -13,7 +13,7 @@ How a prepared `sift-code` branch becomes a tagged GitHub release. The worked va
 | Role | Who |
 | --- | --- |
 | Maintainer & release approver | [wyn-cmd](https://github.com/wyn-cmd), the only maintainer since the fork |
-| Shipping agent | Any agent or person the maintainer asks to run these steps |
+| Shipper | Whoever the maintainer asks to run these steps |
 
 ## Preconditions
 
@@ -35,7 +35,7 @@ make check
 go test ./internal/tools/sift/... ./internal/frontend/... ./internal/base/... ./internal/ext/... ./internal/tools/builtin/ ./internal/assembly/boot/
 ```
 
-2. Commit the branch with the attribution lines the maintainer uses, push it, & open a pull request into `main` whose body follows *v0.8.0 pull request body* below.
+2. Commit the branch, push it, & open a pull request into `main` whose body follows *v0.8.0 pull request body* below.
 3. Wait for CI to pass & for the maintainer to approve. Only the maintainer merges.
 4. On the merged `main`, tag & push the release:
 
@@ -217,6 +217,36 @@ gh release create v0.8.0 --title "sift-code v0.8.0" --notes-file <file holding t
 | Blast radius | TUI composer input and history recall, i18n catalog, config retired keys, CI workflow, READMEs, and the HTML user guide. |
 | Neighbouring behaviours tested | Multi-line recall cursor tests, i18n catalog parity, config preservation and retired-key tests, `gofmt`, `go vet`, and `make test`. |
 | Why this layer | Caret capture and restore live in the TUI `model` beside `recall`, and dead packages were removed at package boundaries rather than stubbed. |
+
+## v1.2.1 release notes
+
+`v1.2.1` adds `/commit` and `/push`, a built-in `github` skill, and an OSINT and LLM red team tool suite on top of `v1.2.0`.
+
+**Changes**
+
+- Added the `/commit` slash command. It drafts a message from the staged changes and shows a review before anything is recorded. A message you type is used as written with no model call, and files that look sensitive or hold secrets default the choice to Cancel.
+- Added the `/push` slash command. It shows what would be pushed and where, and pushes once you confirm. A branch with no upstream is offered as a `git push -u` command instead.
+- Added the built-in `github` skill for commits, pull requests, CI status, and repository checks with `git` and `gh`.
+- Added `osint_lookup` (RDAP, certificate transparency, Wayback, and email posture checks for SPF, DMARC, and CAA), `subfinder_scan`, `media_metadata`, and `osint_board`, plus the `builtin:osint` composition.
+- Added `garak_scan` for probing an LLM endpoint with garak, and the `sift-code garak` and `sift-code osint` commands for setup, status, and scope.
+- Added `sift-code ffuf status` and `sift-code ffuf scope` to manage what `ffuf_fuzz` may reach.
+- Changed `osint_lookup` to follow SPF `redirect=` records and to stop on include loops.
+- Changed the `ctf-osint` and `osint-recon` skills to use the new tools and a fixed tool allow list.
+- Added `[sift.osint]` and `[sift.garak]` settings. Their scope lists live in the user config only and project files cannot change them.
+- Updated the user guide in English and Chinese, the install examples in both READMEs, and the supported version in `SECURITY.md`.
+
+**Upgrade notes**
+
+- Nothing changes until you use the new commands. `osint_lookup` with `rdap`, `ct`, or `wayback` and `garak_scan` ask before contacting a target that is not in scope.
+
+### v1.2.1 pull request body
+
+| Section | Content |
+| --- | --- |
+| Cause | Committing and pushing needed a manual detour out of the TUI, and the OSINT and LLM red team work had no tools, scope settings, or composition of its own. |
+| Blast radius | The TUI slash menu and composer, the commit controller and `serve` commit route, the skill catalog, the `internal/tools/sift` adapters, the `[sift]` config section and settings registry, the `sift-code` subcommands, the user guide, and the READMEs. Default coding sessions keep their tool surface. |
+| Neighbouring behaviours tested | Commit review with sensitive files and secret content, a typed message with no model call, push preview and the no upstream path, skill embedding and indexing, SPF redirect and loop handling, scope parsing, composition tool lists, and the i18n catalog parity tests. |
+| Why this layer | Commit and push logic sits in the controller so every frontend shares one path and the TUI only renders the review. Scope and keys stay in the user config where no project file can reach them. |
 
 ## Verification
 

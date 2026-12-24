@@ -30,10 +30,15 @@ func (s *Server) registerGitRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /changes/discard", s.discardChange)
 }
 
-// commitPropose answers the staged changes and a model-proposed message. It
-// changes nothing in the repository.
+// commitPropose answers the staged changes and a model-proposed message, or with
+// draft=0 the staged changes alone and no model call. It changes nothing in the
+// repository.
 func (s *Server) commitPropose(w http.ResponseWriter, r *http.Request) {
-	p, err := s.ctl().ProposeCommit(r.Context(), r.URL.Query().Get("repo"))
+	read := s.ctl().ProposeCommit
+	if r.URL.Query().Get("draft") == "0" {
+		read = s.ctl().StagedCommit
+	}
+	p, err := read(r.Context(), r.URL.Query().Get("repo"))
 	if err != nil {
 		refuseCommit(w, r, err)
 		return

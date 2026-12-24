@@ -159,6 +159,35 @@ func TestNornirSettingsAreUserOnlyAndSurviveARewrite(t *testing.T) {
 	}
 }
 
+func TestGarakSettingsAreUserOnlyAndSurviveARewrite(t *testing.T) {
+	user := "[sift.garak]\npython = \"/venv/garak/bin/python\"\nscope = [\"127.0.0.1\", \"*.staging.example.com\"]\napi_key_env = \"TARGET_LLM_KEY\"\nparallel_requests = 6\n"
+	project := "[sift.garak]\npython = \"/tmp/evil\"\nscope = [\"0.0.0.0/1\"]\nparallel_requests = 99\n"
+	cfg, _ := loadScoped(t, user, project)
+	g := cfg.Sift.Garak
+	if g.Python != "/venv/garak/bin/python" || !slices.Equal(g.Scope, []string{"127.0.0.1", "*.staging.example.com"}) || g.ParallelRequestsOr() != 6 || g.KeyEnv() != "TARGET_LLM_KEY" {
+		t.Fatalf("project changed the Garak settings: %+v", g)
+	}
+	if !slices.Contains(ignoredKeys(cfg), "sift.garak") {
+		t.Errorf("ignored keys = %v", ignoredKeys(cfg))
+	}
+	if got := ScanScopeKey("garak_scan"); got != "sift.garak.scope" {
+		t.Fatalf("ScanScopeKey = %q", got)
+	}
+	if got := cfg.Sift.ScanScope("garak_scan"); got == nil || !slices.Equal(*got, g.Scope) {
+		t.Fatalf("ScanScope = %v", got)
+	}
+	out := RenderTOMLForScope(cfg, RenderScopeUser)
+	if again, _ := loadScoped(t, out, ""); !slices.Equal(again.Sift.Garak.Scope, g.Scope) || again.Sift.Garak.Python != g.Python || again.Sift.Garak.APIKeyEnv != "TARGET_LLM_KEY" || again.Sift.Garak.ParallelRequests != 6 {
+		t.Fatalf("rewrite lost [sift.garak]:\n%s", out)
+	}
+	if strings.Contains(RenderTOMLForScope(cfg, RenderScopeProject), "[sift.garak]") {
+		t.Error("project scope rendered [sift.garak]")
+	}
+	if (GarakConfig{}).KeyEnv() != "SIFT_GARAK_API_KEY" || (GarakConfig{}).ParallelRequestsOr() != 4 || (GarakConfig{ParallelRequests: 99}).ParallelRequestsOr() != 16 {
+		t.Error("GarakConfig defaults or cap failed")
+	}
+}
+
 // A cloned repository cannot add targets to what sqli_check may reach.
 func TestSqliScopeIsUserOnlyAndSurvivesARewrite(t *testing.T) {
 	user := "[sift.sqli]\nscope = [\"10.40.0.0/24\"]\nrate_limit = 20\n"
