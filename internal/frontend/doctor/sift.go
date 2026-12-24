@@ -38,6 +38,8 @@ type SiftReport struct {
 	Volatility       VolatilitySettings        `json:"volatility"`
 	Disk             DiskSettings              `json:"disk"`
 	Cloud            CloudSettings             `json:"cloud"`
+	Garak            GarakSettings             `json:"garak"`
+	Osint            OsintSettings             `json:"osint"`
 }
 
 // VolatilitySettings is the [sift.volatility] container configuration volatility_inspect uses.
@@ -76,6 +78,24 @@ type NornirSettings struct {
 	PythonFound bool     `json:"python_found"`
 	Scope       []string `json:"scope"`
 	CredsSet    bool     `json:"credentials_set"`
+}
+
+// OsintSettings is what bounds osint_lookup and subfinder_scan.
+type OsintSettings struct {
+	Scope          []string `json:"scope"`
+	RateLimit      int      `json:"rate_limit"`
+	SubfinderFound bool     `json:"subfinder_found"`
+}
+
+// GarakSettings is what bounds garak_scan.
+type GarakSettings struct {
+	Python           string   `json:"python,omitempty"`
+	PythonFound      bool     `json:"python_found"`
+	Scope            []string `json:"scope"`
+	ParallelRequests int      `json:"parallel_requests"`
+	KeyEnv           string   `json:"api_key_env"`
+	KeySet           bool     `json:"api_key_set"`
+	Confinable       bool     `json:"confinable"`
 }
 
 // NucleiSettings is what bounds nuclei_scan: the user's scope, its rate limit,
@@ -211,6 +231,8 @@ func CollectSift(cfg *config.Config) SiftReport {
 		Volatility:       volatilitySettings(cfg.Sift.Volatility),
 		Disk:             diskSettings(cfg.Sift.Disk),
 		Cloud:            cloudSettings(cfg.Sift.Cloud),
+		Garak:            garakSettings(cfg.Sift.Garak),
+		Osint:            osintSettings(cfg.Sift.Osint),
 		EgressRedaction:  cfg.Secrets.NormalizedEgressRedaction(),
 		RedactPrivateIPs: cfg.Secrets.RedactPrivateIPs,
 		RedactEmails:     cfg.Secrets.RedactEmails,
@@ -276,6 +298,14 @@ func RenderSiftText(r SiftReport) string {
 	} else {
 		fmt.Fprintf(&b, "  nornir:             %s (found=%v), device scope %v, credentials set=%v\n", r.Nornir.Python, r.Nornir.PythonFound, r.Nornir.Scope, r.Nornir.CredsSet)
 	}
+	if r.Garak.Python == "" {
+		b.WriteString("  garak:              not set up (sift-code garak setup)\n")
+	} else {
+		fmt.Fprintf(&b, "  garak:              %s (found=%v), scope %s, %d parallel, key %s set=%v, confinement available=%v\n",
+			r.Garak.Python, r.Garak.PythonFound, scopeText(r.Garak.Scope, "sift-code garak scope add ..."), r.Garak.ParallelRequests, r.Garak.KeyEnv, r.Garak.KeySet, r.Garak.Confinable)
+	}
+	fmt.Fprintf(&b, "  osint:              scope %s, %d req/s, subfinder found=%v\n",
+		scopeText(r.Osint.Scope, "sift-code osint scope add ..."), r.Osint.RateLimit, r.Osint.SubfinderFound)
 	if r.Intel.Cached() {
 		fmt.Fprintf(&b, "  exploit intel:      KEV %s, EPSS %s (refresh: sift-code intel update)\n", orNone(r.Intel.KEVVersion), orNone(r.Intel.EPSSDate))
 	} else {
@@ -329,6 +359,38 @@ func nornirSettings(n config.NornirConfig) NornirSettings {
 		scope = []string{}
 	}
 	return NornirSettings{Python: n.Python, PythonFound: n.Python != "" && err == nil, Scope: scope, CredsSet: u.Set && p.Set}
+}
+
+func osintSettings(o config.OsintConfig) OsintSettings {
+	_, err := exec.LookPath("subfinder")
+	scope := o.Scope
+	if scope == nil {
+		scope = []string{}
+	}
+	return OsintSettings{
+		Scope:          scope,
+		RateLimit:      o.RateLimitOr(),
+		SubfinderFound: err == nil,
+	}
+}
+
+func garakSettings(g config.GarakConfig) GarakSettings {
+	_, err := os.Stat(g.Python)
+	keyEnv := g.KeyEnv()
+	k := config.ResolveCredentialForRoot(".", keyEnv)
+	scope := g.Scope
+	if scope == nil {
+		scope = []string{}
+	}
+	return GarakSettings{
+		Python:           g.Python,
+		PythonFound:      g.Python != "" && err == nil,
+		Scope:            scope,
+		ParallelRequests: g.ParallelRequestsOr(),
+		KeyEnv:           keyEnv,
+		KeySet:           k.Set && k.Value != "",
+		Confinable:       sandbox.Available() && sandbox.EgressSupported(),
+	}
 }
 
 func nucleiSettings(n config.NucleiConfig) NucleiSettings {

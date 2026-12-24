@@ -32,6 +32,8 @@ type Endpoints struct {
 	Disk       DiskEndpoint
 	Cloud      CloudEndpoint
 	Hayabusa   HayabusaEndpoint
+	Garak      GarakEndpoint
+	Osint      OsintEndpoint
 }
 
 // Register adds the sift-code triage tools to reg, confined to workspaceRoot.
@@ -85,6 +87,11 @@ func Register(reg *tool.Registry, workspaceRoot string, sb sandbox.Spec, ep Endp
 	add(newMITMProxyTool(scanners, ep.WebCrawl))
 	add(newNetProbeTool(scanners, ep.NetProbe))
 	add(newProwlerScanTool(scanners, ep.Cloud))
+	add(newGarakScanTool(scanners, ep.Garak))
+	add(newOsintLookupTool(scanners, ep.Osint))
+	add(newSubfinderScanTool(scanners, ep.Osint))
+	add(newMediaMetadataTool(root))
+	add(newOsintBoardTool(root))
 	nornir := nornirHost{h: scanners, ep: ep.Nornir}
 	add(newNornirGetTool(nornir))
 	add(newNornirChangeTool(nornir))

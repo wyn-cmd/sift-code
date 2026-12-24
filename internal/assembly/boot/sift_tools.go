@@ -82,6 +82,23 @@ func registerSift(reg *tool.Registry, cfg *config.Config, root string, bash sand
 			Memory:     cfg.Sift.Disk.MemoryOr(),
 			CPUs:       cfg.Sift.Disk.CPUsOr(),
 		},
+		Garak: sift.GarakEndpoint{
+			Python:           cfg.Sift.Garak.Python,
+			ParallelRequests: cfg.Sift.Garak.ParallelRequestsOr(),
+			APIKeyEnv:        cfg.Sift.Garak.KeyEnv(),
+			ListenSocket:     listenEgressSocket,
+			Scope:            func() []string { return config.LoadForEdit(roots.UserConfigPath()).Sift.Garak.Scope },
+			APIKey: func() (string, bool) {
+				r := config.ResolveCredentialForRoot(root, cfg.Sift.Garak.KeyEnv())
+				return r.Value, r.Set
+			},
+		},
+		Osint: sift.OsintEndpoint{
+			RateLimit:    cfg.Sift.Osint.RateLimitOr(),
+			ListenSocket: listenEgressSocket,
+			Scope:        func() []string { return config.LoadForEdit(roots.UserConfigPath()).Sift.Osint.Scope },
+			Resolver:     func() string { return config.LoadForEdit(roots.UserConfigPath()).Sift.NetProbe.Resolver },
+		},
 	})
 }
 

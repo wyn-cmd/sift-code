@@ -60,6 +60,12 @@ func unknownCommand(cmd string, rest []string) int {
 	if cmd == "cloud" {
 		return cloudCommand(rest, os.Stdout, os.Stderr)
 	}
+	if cmd == "garak" {
+		return garakCommand(rest, os.Stdout, os.Stderr)
+	}
+	if cmd == "osint" {
+		return osintCommand(rest, os.Stdout, os.Stderr)
+	}
 	fmt.Fprintf(os.Stderr, i18n.M.UnknownCommandFmt+"\n\n", cmd)
 	usage()
 	return 2

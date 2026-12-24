@@ -22,18 +22,18 @@ Run structured, passive-first external reconnaissance on an organisation or doma
 ### Stage 1: Seed Discovery & Ownership Attribution
 Map the legal & technical perimeter before expanding:
 - **Corporate & ASN footprint:** Identify root domains, subsidiaries, acquisitions, and ASNs.
-  - Use `net_probe` (`check: "bgp"` / `check: "rpki"`, with third-party acknowledgement) for prefix-to-AS ownership, and public RDAP/WHOIS or corporate/LEI registries (via `web_fetch` when permitted) to separate owned assets from third-party SaaS.
+  - Use `osint_lookup` (`check: "rdap"`) for domain/IP/ASN ownership, `net_probe` (`check: "bgp"` / `check: "rpki"`, with third-party acknowledgement) for prefix-to-AS routing ownership, and record confirmed root assets in `osint_board` (`action: "add_asset"`).
 - **Baseline artifacts:** If workspace files, logs, or repos are provided, run `ioc_extract` first to harvest seed domains, IPs, emails, and URLs.
 
 ### Stage 2: Passive Asset Expansion
 Expand subdomains, certificates, and historical surfaces without touching origin servers directly:
 - **DNS & DNSSEC:** `net_probe` (`check: "dns"`, `check: "dnssec"`) for NS, MX, SOA, CAA, TXT, SPF, and DMARC records. Never attempt `axfr` without explicit approval.
-- **Certificate Transparency & TLS:** Query public CT logs (e.g., `crt.sh` JSON when network is permitted) or inspect collected certificates with `cert_inspect` to harvest SANs, internal naming patterns, issuers, and expiry anomalies.
-- **Historical & web footprint:** Mine public archives (Wayback CDX API), `robots.txt`, `sitemap.xml`, and `/.well-known/` (via `web_fetch` if in scope) for forgotten endpoints, API paths, and JS bundles.
+- **Certificate Transparency & TLS:** Run `osint_lookup` (`check: "ct"`) to harvest deduplicated SANs/subdomains and issuers from `crt.sh` (or `subfinder_scan` when installed), and inspect collected certificates with `cert_inspect`.
+- **Historical & web footprint:** Run `osint_lookup` (`check: "wayback"`) for Wayback CDX URLs grouped by host and interesting extensions, plus `robots.txt`, `sitemap.xml`, and `/.well-known/` (via `web_fetch` if in scope).
 
 ### Stage 3: Email & Identity Posture
 Assess external trust boundaries without active enumeration:
-- **Email spoofability (from `net_probe` `check: "dns"`):**
+- **Email spoofability:** Run `osint_lookup` (`check: "email_posture"`) for automated recursive SPF lookup counting, DMARC alignment verdict, MTA-STS, TLS-RPT, and CAA checks (or `net_probe` `check: "dns"` for raw records):
   - **SPF:** Count DNS-lookup mechanisms (`include`, `a`, `mx`, `ptr`, `exists`, `redirect`) against the RFC 7208 10-lookup limit; flag `+all`, `?all`, overly broad CIDR blocks, and dangling/unregistered `include:` domains (supply-chain takeover risk).
   - **DMARC:** Check `p=` (`none` / `quarantine` / `reject`), `sp=`, `pct=`, and alignment (`adkim`/`aspf`). Distinguish envelope-From vs header-From spoofability.
   - **Transport & policy:** Note missing CAA, MTA-STS, or TLS-RPT where relevant.
@@ -44,7 +44,7 @@ Assess external trust boundaries without active enumeration:
 - **Dangling DNS & SaaS footprints:** Flag CNAMEs pointing to unclaimed cloud/SaaS endpoints (storage buckets, PaaS apps, CDNs) as **hypotheses** until verified; note exposed third-party SaaS integrations revealed by TXT verification records (`google-site-verification`, `atlassian`, `docusign`, `stripe`, etc.).
 
 ### Stage 5: Convergence & Evidence Board
-Correlate findings into a compact, auditable asset & risk map before reporting:
+Correlate findings into a compact, auditable asset & risk map (persist it with `osint_board` under `.sift/osint/board.json` and export Markdown via `action: "export"`):
 
 | Asset / Surface | Category | Evidence & Source | Status | Risk / Next Step |
 | --- | --- | --- | --- | --- |

@@ -21,7 +21,7 @@ Solve an Open-Source Intelligence CTF challenge systematically using verifiable 
 Read the challenge prompt and every provided file carefully:
 - Run `ioc_extract` on text/prompts to pull handles, emails, domains, URLs, IPs, and hashes.
 - Run `file_carve` on images, PDFs, and documents to check for appended data, embedded thumbnails, or hidden streams.
-- Run `exiftool <file>` (if installed) for GPS coordinates, author/creator names, software, device IDs, and timestamps.
+- Run `media_metadata` on images, PDFs, and OOXML documents (`.docx`/`.xlsx`/`.pptx`) for EXIF/GPS, timestamps, camera/software, author/producer, and incremental update indicators; fall back to `exiftool <file>` (if installed) for extended tags.
 - Note the **flag format** (e.g., `flag{...}`, coordinates precision, date format, or exact entity name required).
 
 ## 2. Pivot by Challenge Track

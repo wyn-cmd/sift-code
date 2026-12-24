@@ -24,6 +24,8 @@ type SiftConfig struct {
 	Volatility VolatilityConfig `toml:"volatility"`
 	Disk       DiskConfig       `toml:"disk"`
 	Cloud      CloudConfig      `toml:"cloud"`
+	Garak      GarakConfig      `toml:"garak"`
+	Osint      OsintConfig      `toml:"osint"`
 }
 
 // VolatilityConfig bounds volatility_inspect's isolated container runtime and
@@ -67,6 +69,74 @@ type NornirConfig struct {
 	UsernameEnv string   `toml:"username_env"`
 	PasswordEnv string   `toml:"password_env"`
 	SecretEnv   string   `toml:"secret_env"`
+}
+
+// GarakConfig bounds garak_scan. Scope lists the hosts, *.domains, addresses
+// and CIDRs a scan may reach without asking; credentials come only from the
+// named environment variable.
+type GarakConfig struct {
+	// Python is the interpreter of the venv "sift-code garak setup" builds.
+	Python           string   `toml:"python"`
+	Scope            []string `toml:"scope"`
+	APIKeyEnv        string   `toml:"api_key_env"`
+	ParallelRequests int      `toml:"parallel_requests"`
+}
+
+// OsintConfig bounds osint_lookup and subfinder_scan. Scope lists domains and
+// hosts that may be enumerated without asking. API key fields name environment
+// variables only; values are never stored in config.toml.
+type OsintConfig struct {
+	Scope                []string `toml:"scope"`
+	RateLimit            int      `toml:"rate_limit"`
+	ShodanKeyEnv         string   `toml:"shodan_key_env"`
+	CensysKeyEnv         string   `toml:"censys_key_env"`
+	GitHubTokenEnv       string   `toml:"github_token_env"`
+	SecurityTrailsKeyEnv string   `toml:"securitytrails_key_env"`
+}
+
+// RateLimitOr is passive requests per second, 10 by default and never above 100.
+func (o OsintConfig) RateLimitOr() int {
+	switch {
+	case o.RateLimit <= 0:
+		return 10
+	case o.RateLimit > 100:
+		return 100
+	}
+	return o.RateLimit
+}
+
+// KeyEnvs returns the environment variable names for optional OSINT provider API keys.
+func (o OsintConfig) KeyEnvs() (shodan, censys, github, securityTrails string) {
+	pick := func(v, def string) string {
+		if s := strings.TrimSpace(v); s != "" {
+			return s
+		}
+		return def
+	}
+	return pick(o.ShodanKeyEnv, "SIFT_SHODAN_API_KEY"),
+		pick(o.CensysKeyEnv, "SIFT_CENSYS_API_KEY"),
+		pick(o.GitHubTokenEnv, "SIFT_GITHUB_TOKEN"),
+		pick(o.SecurityTrailsKeyEnv, "SIFT_SECURITYTRAILS_API_KEY")
+}
+
+// KeyEnv names the environment variable holding the target endpoint API key,
+// SIFT_GARAK_API_KEY by default.
+func (g GarakConfig) KeyEnv() string {
+	if k := strings.TrimSpace(g.APIKeyEnv); k != "" {
+		return k
+	}
+	return "SIFT_GARAK_API_KEY"
+}
+
+// ParallelRequestsOr is concurrent probe requests, 4 by default and never above 16.
+func (g GarakConfig) ParallelRequestsOr() int {
+	switch {
+	case g.ParallelRequests <= 0:
+		return 4
+	case g.ParallelRequests > 16:
+		return 16
+	}
+	return g.ParallelRequests
 }
 
 // CredentialEnvs names the username, password and enable-secret variables.
@@ -277,7 +347,7 @@ func (e *EngagementConfig) Field(key string) *string {
 }
 
 // scanScopeSections names the [sift.*] section holding each active scanner's scope list.
-var scanScopeSections = map[string]string{"nuclei_scan": "nuclei", "nmap_scan": "nmap", "sqli_check": "sqli", "ffuf_fuzz": "ffuf", "web_crawl": "zap", "net_probe": "netprobe", "prowler_scan": "cloud"}
+var scanScopeSections = map[string]string{"nuclei_scan": "nuclei", "nmap_scan": "nmap", "sqli_check": "sqli", "ffuf_fuzz": "ffuf", "web_crawl": "zap", "net_probe": "netprobe", "prowler_scan": "cloud", "garak_scan": "garak", "osint_lookup": "osint", "subfinder_scan": "osint"}
 
 // ScanScopeKey is the settings key of an active scanner's scope list, or "" for a tool without one.
 func ScanScopeKey(scanner string) string {
@@ -304,6 +374,10 @@ func (s *SiftConfig) ScanScope(scanner string) *[]string {
 		return &s.NetProbe.Scope
 	case "prowler_scan":
 		return &s.Cloud.Scope
+	case "garak_scan":
+		return &s.Garak.Scope
+	case "osint_lookup", "subfinder_scan":
+		return &s.Osint.Scope
 	}
 	return nil
 }
@@ -357,6 +431,8 @@ func cloneSift(s SiftConfig) SiftConfig {
 	s.Zap.Scope = slices.Clone(s.Zap.Scope)
 	s.NetProbe.Scope = slices.Clone(s.NetProbe.Scope)
 	s.Cloud.Scope = slices.Clone(s.Cloud.Scope)
+	s.Garak.Scope = slices.Clone(s.Garak.Scope)
+	s.Osint.Scope = slices.Clone(s.Osint.Scope)
 	s.Nornir.Scope = slices.Clone(s.Nornir.Scope)
 	s.Engagement.Scope = slices.Clone(s.Engagement.Scope)
 	if s.SuzieQ.VerifyTLS != nil {
@@ -490,6 +566,48 @@ func renderSift(b *strings.Builder, s SiftConfig) {
 	}
 	renderDisk(b, s.Disk)
 	renderCloud(b, s.Cloud)
+	renderGarak(b, s.Garak)
+	renderOsint(b, s.Osint)
+}
+
+func renderOsint(b *strings.Builder, o OsintConfig) {
+	if reflect.DeepEqual(o, OsintConfig{}) {
+		return
+	}
+	b.WriteString("[sift.osint]   # targets osint_lookup and subfinder_scan may enumerate without asking, user/global only\n")
+	writeStringList(b, "scope", o.Scope)
+	if o.RateLimit != 0 {
+		fmt.Fprintf(b, "rate_limit = %d\n", o.RateLimit)
+	}
+	for _, kv := range [][2]string{
+		{"shodan_key_env", o.ShodanKeyEnv},
+		{"censys_key_env", o.CensysKeyEnv},
+		{"github_token_env", o.GitHubTokenEnv},
+		{"securitytrails_key_env", o.SecurityTrailsKeyEnv},
+	} {
+		if kv[1] != "" {
+			fmt.Fprintf(b, "%s = %s\n", kv[0], strconv.Quote(kv[1]))
+		}
+	}
+	b.WriteString("\n")
+}
+
+func renderGarak(b *strings.Builder, g GarakConfig) {
+	if reflect.DeepEqual(g, GarakConfig{}) {
+		return
+	}
+	b.WriteString("[sift.garak]   # targets garak_scan may reach without asking, user/global only\n")
+	if g.Python != "" {
+		fmt.Fprintf(b, "python = %s\n", strconv.Quote(g.Python))
+	}
+	if g.APIKeyEnv != "" {
+		fmt.Fprintf(b, "api_key_env = %s\n", strconv.Quote(g.APIKeyEnv))
+	}
+	if g.ParallelRequests != 0 {
+		fmt.Fprintf(b, "parallel_requests = %d\n", g.ParallelRequests)
+	}
+	writeStringList(b, "scope", g.Scope)
+	b.WriteString("\n")
 }
 
 func renderNornir(b *strings.Builder, n NornirConfig) {
@@ -573,6 +691,12 @@ func (h heldScope) narrowSift(c *Config) {
 	}
 	if !reflect.DeepEqual(c.Sift.Cloud, h.sift.Cloud) {
 		c.ignoreProject("sift.cloud", fmt.Sprintf("scope=%q image=%q", c.Sift.Cloud.Scope, c.Sift.Cloud.Image), ProjectUserOnly)
+	}
+	if !reflect.DeepEqual(c.Sift.Garak, h.sift.Garak) {
+		c.ignoreProject("sift.garak", fmt.Sprintf("scope=%q python=%q", c.Sift.Garak.Scope, c.Sift.Garak.Python), ProjectUserOnly)
+	}
+	if !reflect.DeepEqual(c.Sift.Osint, h.sift.Osint) {
+		c.ignoreProject("sift.osint", fmt.Sprintf("scope=%q rate_limit=%d", c.Sift.Osint.Scope, c.Sift.Osint.RateLimit), ProjectUserOnly)
 	}
 	c.Sift = cloneSift(h.sift)
 }
