@@ -295,7 +295,7 @@ func main() {
 		cwd, _ := os.Getwd()
 		report := runSwebench(swebenchOpts{
 			bin: *bin, subset: *subset, namespace: *namespace, model: *model,
-			profile: profile, permission: *permission, arm: arm, runID: *runID, workDir: cwd,
+			profile: profile, permission: *permission, effort: *effort, arm: arm, runID: *runID, workDir: cwd,
 			harness: *harnessPy, dataset: *dataset, maxSteps: *maxSteps,
 			timeoutSec: *timeoutSec, workers: *workers, keepImages: *keepImages,
 			network: *network, proxyURL: *proxyURL,

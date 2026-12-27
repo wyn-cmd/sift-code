@@ -60,6 +60,8 @@ type turnRuntime struct {
 
 	// watch counts rounds since this run last did something observable.
 	watch progressRun
+	// escalation is this run's one raise in reasoning depth.
+	escalation effortEscalation
 	// perseverationStrikes counts the cut-and-retry attempts this Run has spent
 	// on a detected generation loop. It lives here, not on the session, so the
 	// next user message starts fresh.

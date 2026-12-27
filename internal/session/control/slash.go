@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 
 	"reasonix/internal/base/i18n"
 	"reasonix/internal/base/textutil"
@@ -421,6 +422,10 @@ func (c *Controller) managementNotice(trimmed string) bool {
 	case "/memory":
 		args := strings.TrimSpace(strings.TrimPrefix(trimmed, fields[0]))
 		c.notice(MemoryCommandText(c, args))
+	case "/usage":
+		ctx, cancel := context.WithTimeout(context.Background(), 12*time.Second)
+		defer cancel()
+		c.notice(c.UsageNoticeText(ctx))
 	case "/peer", "/peers":
 		c.argumentCommand(fields[0], strings.TrimSpace(strings.TrimPrefix(trimmed, fields[0])))
 	case "/migrate", "/migration":

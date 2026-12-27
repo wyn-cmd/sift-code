@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -21,6 +22,7 @@ type swebenchOpts struct {
 	model      string
 	profile    string
 	permission string
+	effort     string
 	arm        ablation.Set
 	runID      string
 	workDir    string
@@ -93,6 +95,9 @@ func runSwebenchInstance(o swebenchOpts, inst swebenchInstance) (result, string)
 
 	metricsPath := "/tmp/reasonix-metrics.json"
 	args := swebenchAgentArgs(metricsPath, o.model, o.profile, o.permission, o.arm, o.maxSteps, swebenchPrompt(inst))
+	if o.effort != "" {
+		args = slices.Insert(args, len(args)-1, "--effort", o.effort)
+	}
 	agentCmd := append([]string{"exec", "-e", "REASONIX_HOME=/opt/rxhome", container},
 		testbedShell("/usr/local/bin/reasonix "+shellQuoteAll(args))...)
 

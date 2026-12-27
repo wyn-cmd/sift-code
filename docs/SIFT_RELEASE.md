@@ -248,6 +248,36 @@ gh release create v0.8.0 --title "sift-code v0.8.0" --notes-file <file holding t
 | Neighbouring behaviours tested | Commit review with sensitive files and secret content, a typed message with no model call, push preview and the no upstream path, skill embedding and indexing, SPF redirect and loop handling, scope parsing, composition tool lists, and the i18n catalog parity tests. |
 | Why this layer | Commit and push logic sits in the controller so every frontend shares one path and the TUI only renders the review. Scope and keys stay in the user config where no project file can reach them. |
 
+## v1.2.2 release notes
+
+`v1.2.2` adds opt-in adaptive effort, the `/usage` slash command, `browser_scan`, `web_inspect`, `oob_probe`, embedded `ffuf_fuzz` wordlists, and threat model tracking on top of `v1.2.1`.
+
+**Changes**
+
+- Added opt-in `[agent] adaptive_effort` in the user config. On official DeepSeek at default low effort it raises to `max` once per turn after 2 consecutive failed edits or 10 rounds without visible progress. An effort the user picked is never changed.
+- Replaced the `v1.2.0` rule that dropped to low after simple steps because alternating effort levels misses the prompt cache on DeepSeek.
+- Added per-request DeepSeek effort support and automatic output budget selection in `internal/model/anthropic`.
+- Added the `/usage` slash command and `serve` usage report route showing session requests, tokens, cache hits, cost by source, and balance.
+- Added `browser_scan` for live web targets inside a headless browser behind an egress proxy that allows only approved hosts, disables WebRTC non-proxy UDP, and refuses sensitive input.
+- Added `web_inspect` for offline GraphQL introspection, OAuth and OIDC callback audits, cookie flag and entropy checks, and JWT inspection with no network calls.
+- Added `oob_probe` as an optional out-of-band callback receiver configured under `[sift.oob]` (`listen_addr` and `public_base_url`) with random tokens and bounded redacted callback logs.
+- Added embedded wordlists for `api`, `params`, `paths`, and `subdomains` under `internal/tools/sift/wordlists/` for `ffuf_fuzz`.
+- Added `threat_model`, `threat_model_amendment`, and `test_object` records to `automated_record` and the `automated_state` view in `engagement_log`, and updated the `automated-pentest` skill guidance.
+- Updated `sift-code doctor sift`, the user guide in English and Chinese, the install examples in both READMEs, and the supported version in `SECURITY.md`.
+
+**Upgrade notes**
+
+- Nothing changes until you opt in. `adaptive_effort` stays off by default, and `oob_probe` stays disabled until `[sift.oob] listen_addr` is set in your user config.
+
+### v1.2.2 pull request body
+
+| Section | Content |
+| --- | --- |
+| Cause | Alternating effort levels broke DeepSeek prompt cache reuse, session usage had no quick slash summary, and active web testing needed a scoped browser tool, offline inspection, an optional OOB receiver, built-in wordlists, and structured threat model records. |
+| Blast radius | `internal/model/anthropic`, `internal/runtime/agent`, `internal/assembly/boot`, `/usage` in CLI, serve, and TUI, `internal/tools/sift` (`browser_scan`, `web_inspect`, `oob_probe`, `ffuf_fuzz`, `automated_*`), `[agent]` and `[sift.oob]` config, `doctor sift`, the `automated-pentest` skill, the user guide, and READMEs. |
+| Neighbouring behaviours tested | Adaptive effort escalation and cache tests, `/usage` report and TUI command tests, browser proxy launch and scan tests, `web_inspect` and `oob_probe` unit tests, automated threat model and test object tests, config and doctor tests, `gofmt`, `go vet`, and `repolint`. |
+| Why this layer | Effort escalation lives in the agent loop with cache-aware provider wiring in `internal/model/anthropic`, usage reporting is built in the controller so serve and TUI share one payload, and the new web tools and wordlists stay inside `internal/tools/sift` under the existing scope and approval gates. |
+
 ## Verification
 
 1. `gh release view v0.8.0` MUST list the seven assets: four `.tar.gz`, two `.zip`, & `SHA256SUMS`.

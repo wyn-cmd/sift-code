@@ -279,6 +279,7 @@ var English = Messages{
 	CmdModel:             "switch model",
 	CmdStatus:            "show session status",
 	CmdStats:             "show local timing statistics",
+	CmdUsage:             "show session tokens, cost breakdown, and wallet balance",
 	CmdVersion:           "show installed version",
 	CmdSetup:             "configure model connections",
 	SetupTitle:           "Configure connection",

@@ -1057,6 +1057,7 @@ type AgentConfig struct {
 	// ScreenExternalContent asks the triage model whether each external tool
 	// result tries to instruct the agent. Advisory only: a hit adds a notice.
 	ScreenExternalContent bool `toml:"screen_external_content"`
+	AdaptiveEffort        bool `toml:"adaptive_effort"` // raise DeepSeek default low effort when a turn is in trouble
 	// AdvisorModel is the stronger model the advise tool consults. Empty leaves
 	// the tool out; it never falls back, since advice from the same model is none.
 	AdvisorModel string `toml:"advisor_model"`

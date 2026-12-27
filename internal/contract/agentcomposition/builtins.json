@@ -32,7 +32,7 @@
         {"id": "pcap_inspect"}, {"id": "suricata_pcap"}, {"id": "zeek_pcap"}, {"id": "sift_tool"}, {"id": "interactive_session"},
         {"id": "semgrep_scan"}, {"id": "trivy_scan"}, {"id": "osv_scan"}, {"id": "checkov_scan"}, {"id": "yara_scan"}, {"id": "tshark_inspect"},
         {"id": "osquery_query"}, {"id": "gitleaks_scan"}, {"id": "kube_bench"}, {"id": "sigma_check"}, {"id": "iam_policy_check"}, {"id": "evtx_hunt"},
-        {"id": "ioc_extract"}, {"id": "binary_triage"}, {"id": "ghidra_inspect"}, {"id": "crypto_decode"}, {"id": "jwt_inspect"}, {"id": "searchsploit_lookup"},
+        {"id": "ioc_extract"}, {"id": "binary_triage"}, {"id": "ghidra_inspect"}, {"id": "crypto_decode"}, {"id": "jwt_inspect"}, {"id": "web_inspect"}, {"id": "searchsploit_lookup"},
         {"id": "file_carve"}, {"id": "media_metadata"}, {"id": "volatility_inspect"}, {"id": "disk_inspect"}, {"id": "plaso_timeline"}, {"id": "cert_inspect"}, {"id": "automated_record"}, {"id": "taxonomy_lookup"}, {"id": "engagement_log"}
       ]
     },
@@ -81,7 +81,7 @@
         {"id": "secret_scan"}, {"id": "log_triage"}, {"id": "config_audit"},
         {"id": "net_calc"}, {"id": "sift_tool"}, {"id": "interactive_session"},
         {"id": "semgrep_scan"}, {"id": "trivy_scan"},
-        {"id": "nuclei_scan"}, {"id": "nmap_scan"}, {"id": "sqli_check"}, {"id": "ffuf_fuzz"}, {"id": "searchsploit_lookup"}, {"id": "mitm_proxy"}, {"id": "net_probe"}, {"id": "prowler_scan"}, {"id": "garak_scan"}, {"id": "osint_lookup"}, {"id": "subfinder_scan"}, {"id": "osint_board"}, {"id": "ioc_extract"}, {"id": "cert_inspect"}, {"id": "file_carve"}, {"id": "media_metadata"}, {"id": "report_export"}, {"id": "automated_record"}, {"id": "taxonomy_lookup"}, {"id": "engagement_log"}, {"id": "engagement_request"}, {"id": "pentest_report"}
+        {"id": "nuclei_scan"}, {"id": "nmap_scan"}, {"id": "sqli_check"}, {"id": "ffuf_fuzz"}, {"id": "searchsploit_lookup"}, {"id": "mitm_proxy"}, {"id": "browser_scan"}, {"id": "net_probe"}, {"id": "prowler_scan"}, {"id": "garak_scan"}, {"id": "osint_lookup"}, {"id": "subfinder_scan"}, {"id": "osint_board"}, {"id": "ioc_extract"}, {"id": "cert_inspect"}, {"id": "file_carve"}, {"id": "media_metadata"}, {"id": "report_export"}, {"id": "oob_probe"}, {"id": "automated_record"}, {"id": "taxonomy_lookup"}, {"id": "engagement_log"}, {"id": "engagement_request"}, {"id": "pentest_report"}
       ]
     },
     "skills": {"mode":"inherit","members":[]}, "mcp": {"mode":"inherit","members":[]},
@@ -105,7 +105,7 @@
         {"id": "secret_scan"}, {"id": "log_triage"}, {"id": "config_audit"},
         {"id": "net_calc"}, {"id": "sift_tool"},
         {"id": "semgrep_scan"}, {"id": "trivy_scan"},
-        {"id": "web_crawl"}, {"id": "mitm_proxy"}, {"id": "jwt_inspect"}, {"id": "net_probe"}, {"id": "report_export"}, {"id": "automated_record"}, {"id": "taxonomy_lookup"}, {"id": "engagement_log"}, {"id": "engagement_request"}, {"id": "pentest_report"}
+        {"id": "web_crawl"}, {"id": "mitm_proxy"}, {"id": "browser_scan"}, {"id": "jwt_inspect"}, {"id": "web_inspect"}, {"id": "oob_probe"}, {"id": "net_probe"}, {"id": "report_export"}, {"id": "automated_record"}, {"id": "taxonomy_lookup"}, {"id": "engagement_log"}, {"id": "engagement_request"}, {"id": "pentest_report"}
       ]
     },
     "skills": {"mode":"inherit","members":[]}, "mcp": {"mode":"inherit","members":[]},
@@ -190,6 +190,9 @@
         {"id": "ghidra_inspect"},
         {"id": "crypto_decode"},
         {"id": "jwt_inspect"},
+        {"id": "web_inspect"},
+        {"id": "oob_probe"},
+        {"id": "browser_scan"},
         {"id": "searchsploit_lookup"},
         {"id": "file_carve"},
         {"id": "cert_inspect"},
@@ -230,9 +233,9 @@
         {"id": "kill_shell"}, {"id": "wait"}, {"id": "context_budget"},
         {"id": "recall"}, {"id": "todo_write"}, {"id": "spawn_agents"}, {"id": "read_subagent_result"},
         {"id": "complete_step"}, {"id": "update_goal"}, {"id": "web_fetch", "optional": true},
-        {"id": "blackbox_web"}, {"id": "engagement_log"},
+        {"id": "blackbox_web"}, {"id": "oob_probe"}, {"id": "browser_scan"}, {"id": "engagement_log"},
         {"id": "secret_scan"}, {"id": "log_triage"}, {"id": "config_audit"},
-        {"id": "net_calc"}, {"id": "binary_triage"}, {"id": "crypto_decode"}, {"id": "jwt_inspect"},
+        {"id": "net_calc"}, {"id": "binary_triage"}, {"id": "crypto_decode"}, {"id": "jwt_inspect"}, {"id": "web_inspect"},
         {"id": "file_carve"}, {"id": "cert_inspect"}, {"id": "sift_tool"}
       ]
     },

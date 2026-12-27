@@ -187,9 +187,14 @@ sift-code config compact-ratio auto         # 启用提前折叠估算</code></p
 <p><strong>故障开路（Fail-Open）保障。</strong>由于归档文件在发起模型调用前已写入磁盘，超时（45 秒上限）、上游错误或空响应绝不会阻塞对话：压缩会自动回退为纯归档指针与 Host progress record。折叠后的第一轮请求中，系统提示词与工具 schema 仍保持缓存命中，只有紧凑的摘要、进度记录与新用户消息为未缓存输入。</p>
 <p>90% 仍作为兼容默认值保留给现有配置与不会触发折叠的短会话；对于长工作会话，建议使用 <code>50%</code> 或 <code>70%</code>（或使用 <code>compact-ratio auto</code>，在估计长会话会超过 90% 即 1M 窗口上的 900K 时于 70% 提前折叠）。</p>
 
+<h2 id="adaptive-effort">自适应推理强度<a class="anchor" href="#adaptive-effort" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>在使用官方 DeepSeek 且推理强度为默认 <code>low</code> 时，若连续两次修改后检查仍失败，或连续 10 轮没有可见进展，此设置会将当前轮次提升到 <code>max</code>。该轮次结束前保持 <code>max</code>，下一轮次重新从 <code>low</code> 开始。你用 <code>/effort</code> 选定的强度不会被更改。默认关闭：它会增加费用，而我们的测试尚未证明它能解决更多任务。只能在用户配置文件中开启。</p>
+<div class="code-block"><span class="code-label">config.toml</span><button class="code-copy" type="button">COPY</button><pre><code>[agent]
+adaptive_effort = true   # 默认 false</code></pre></div>
+
 <h2 id="sift-settings">sift 设置<a class="anchor" href="#sift-settings" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>所有 <code>[sift.*]</code> 键只从你的用户 <code>config.toml</code> 读取。它们及其默认值列在<a href="./tools-live.html#settings">实时系统</a>和<a href="./tools-active.html#settings">主动工具</a>页面上。大多数设置会由 <code>sift-code intel update</code>、<code>nornir setup</code> 和 <code>scope</code> 子命令为你写入。</p>
-<p>主动工具另有多组用户专属设置：<code>[sift.nmap]</code>（<code>scope</code>、<code>rate_limit</code>、<code>host_network</code>）、<code>[sift.sqli]</code>（<code>scope</code>、<code>rate_limit</code>）、<code>[sift.zap]</code>（<code>scope</code>、<code>rate_limit</code>、<code>runtime</code>、<code>memory</code>）、<code>[sift.netprobe]</code>（<code>scope</code>、<code>rate_limit</code>、<code>resolver</code>、<code>host_network</code>）、<code>[sift.ffuf]</code>（<code>scope</code>、<code>rate_limit</code>）、<code>[sift.garak]</code>（<code>python</code>、<code>scope</code>、<code>api_key_env</code>、<code>parallel_requests</code>）、<code>[sift.osint]</code>（<code>scope</code>、<code>rate_limit</code>）与 <code>[sift.cloud]</code>（AWS 账号 ID 的 <code>scope</code>、<code>runtime</code>、<code>image</code>、<code>memory</code>、<code>cpus</code>、<code>region</code> 以及三个凭据变量名），详见<a href="./tools-active.html#settings">主动工具</a>页；<code>[sift.engagement]</code>（项目信息、<code>self_owned</code>、共用的 <code>scope</code> 列表、<code>max_per_target</code>、测试窗口、<code>report_template</code> 与报告品牌键 <code>report_colour</code>、<code>report_font</code>、<code>report_logo</code>、<code>report_sections</code>），详见<a href="./engagement.html#engagement-settings">授权与报告</a>页。它们都只能在你的用户配置中设置。</p>
+<p>主动工具另有多组用户专属设置：<code>[sift.nmap]</code>（<code>scope</code>、<code>rate_limit</code>、<code>host_network</code>）、<code>[sift.sqli]</code>（<code>scope</code>、<code>rate_limit</code>）、<code>[sift.zap]</code>（<code>scope</code>、<code>rate_limit</code>、<code>runtime</code>、<code>memory</code>）、<code>[sift.netprobe]</code>（<code>scope</code>、<code>rate_limit</code>、<code>resolver</code>、<code>host_network</code>）、<code>[sift.ffuf]</code>（<code>scope</code>、<code>rate_limit</code>）、<code>[sift.garak]</code>（<code>python</code>、<code>scope</code>、<code>api_key_env</code>、<code>parallel_requests</code>）、<code>[sift.osint]</code>（<code>scope</code>、<code>rate_limit</code>）、<code>[sift.oob]</code>（<code>listen_addr</code>、<code>public_base_url</code>，仅用户级）与 <code>[sift.cloud]</code>（AWS 账号 ID 的 <code>scope</code>、<code>runtime</code>、<code>image</code>、<code>memory</code>、<code>cpus</code>、<code>region</code> 以及三个凭据变量名），详见<a href="./tools-active.html#settings">主动工具</a>页；<code>[sift.engagement]</code>（项目信息、<code>self_owned</code>、共用的 <code>scope</code> 列表、<code>max_per_target</code>、测试窗口、<code>report_template</code> 与报告品牌键 <code>report_colour</code>、<code>report_font</code>、<code>report_logo</code>、<code>report_sections</code>），详见<a href="./engagement.html#engagement-settings">授权与报告</a>页。它们都只能在你的用户配置中设置。</p>
 
       </article>
       <nav class="guide-pager" aria-label="上一页 / 下一页">
@@ -209,7 +214,8 @@ sift-code config compact-ratio auto         # 启用提前折叠估算</code></p
           <li><a class="toc-h2" href="#hooks">钩子</a></li>
           <li><a class="toc-h2" href="#checkpoints">检查点与回退</a></li>
           <li><a class="toc-h2" href="#context-compaction">上下文与压缩</a></li>
-          <li><a class="toc-h2" href="#sift-settings">sift 设置</a></li>
+          <li><a class="toc-h2" href="#adaptive-effort">自适应推理强度</a></li>
+<li><a class="toc-h2" href="#sift-settings">sift 设置</a></li>
         </ul>
     </aside>
   </div>

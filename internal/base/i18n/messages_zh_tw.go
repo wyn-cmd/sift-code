@@ -272,6 +272,7 @@ var ChineseTraditional = Messages{
 	CmdModel:             "切換模型",
 	CmdStatus:            "顯示工作階段狀態",
 	CmdStats:             "顯示本機耗時統計",
+	CmdUsage:             "顯示本工作階段 token、費用明細與帳戶餘額",
 	CmdVersion:           "顯示已安裝版本",
 	CmdSetup:             "配置模型連線",
 	SetupTitle:           "設定連線",

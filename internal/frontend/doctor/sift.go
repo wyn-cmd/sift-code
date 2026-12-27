@@ -40,6 +40,14 @@ type SiftReport struct {
 	Cloud            CloudSettings             `json:"cloud"`
 	Garak            GarakSettings             `json:"garak"`
 	Osint            OsintSettings             `json:"osint"`
+	OOB              OOBSettings               `json:"oob"`
+}
+
+// OOBSettings is the opt-in out-of-band callback listener configuration.
+type OOBSettings struct {
+	ListenAddr    string `json:"listen_addr,omitempty"`
+	PublicBaseURL string `json:"public_base_url,omitempty"`
+	Enabled       bool   `json:"enabled"`
 }
 
 // VolatilitySettings is the [sift.volatility] container configuration volatility_inspect uses.
@@ -233,6 +241,7 @@ func CollectSift(cfg *config.Config) SiftReport {
 		Cloud:            cloudSettings(cfg.Sift.Cloud),
 		Garak:            garakSettings(cfg.Sift.Garak),
 		Osint:            osintSettings(cfg.Sift.Osint),
+		OOB:              OOBSettings{ListenAddr: cfg.Sift.OOB.ListenAddr, PublicBaseURL: cfg.Sift.OOB.PublicBaseURL, Enabled: strings.TrimSpace(cfg.Sift.OOB.ListenAddr) != ""},
 		EgressRedaction:  cfg.Secrets.NormalizedEgressRedaction(),
 		RedactPrivateIPs: cfg.Secrets.RedactPrivateIPs,
 		RedactEmails:     cfg.Secrets.RedactEmails,
@@ -306,6 +315,11 @@ func RenderSiftText(r SiftReport) string {
 	}
 	fmt.Fprintf(&b, "  osint:              scope %s, %d req/s, subfinder found=%v\n",
 		scopeText(r.Osint.Scope, "sift-code osint scope add ..."), r.Osint.RateLimit, r.Osint.SubfinderFound)
+	if r.OOB.Enabled {
+		fmt.Fprintf(&b, "  oob_probe:          listen %s, public_base_url %s\n", r.OOB.ListenAddr, orDefault(r.OOB.PublicBaseURL, "auto (loopback only)"))
+	} else {
+		b.WriteString("  oob_probe:          disabled (set [sift.oob] listen_addr in your user config)\n")
+	}
 	if r.Intel.Cached() {
 		fmt.Fprintf(&b, "  exploit intel:      KEV %s, EPSS %s (refresh: sift-code intel update)\n", orNone(r.Intel.KEVVersion), orNone(r.Intel.EPSSDate))
 	} else {

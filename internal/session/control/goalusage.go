@@ -20,16 +20,22 @@ type goalUsageTee struct {
 	// tally accumulates the same events for the session's usage record. This is
 	// the one layer every billable call passes through, whichever agent made it.
 	tally *usageTally
+	quote *event.QuoteContext
 }
 
 // NewGoalUsageTee wraps inner in a usage-accounting tee. Pass the returned sink
 // to both the agent/executor and the Controller (control.New detects it and
 // attaches the goal machine).
 func NewGoalUsageTee(inner event.Sink) event.Sink {
+	return NewGoalUsageTeeWithQuote(inner, nil)
+}
+
+// NewGoalUsageTeeWithQuote also prices usage events for the /usage breakdown.
+func NewGoalUsageTeeWithQuote(inner event.Sink, quote *event.QuoteContext) event.Sink {
 	if inner == nil {
 		inner = event.Discard
 	}
-	return &goalUsageTee{AuditForwarder: event.AuditForwarder{Inner: inner}, inner: inner, tally: newUsageTally()}
+	return &goalUsageTee{AuditForwarder: event.AuditForwarder{Inner: inner}, inner: inner, tally: newUsageTally(), quote: quote}
 }
 
 // Emit preserves delivery and session accounting while selecting the Goal owner.
@@ -38,6 +44,9 @@ func (t *goalUsageTee) Emit(e event.Event) {
 		return
 	}
 	if e.Kind == event.Usage && e.Usage != nil && e.UsageSource != event.UsageSourceTitle {
+		if e.CostQuote == nil && t.quote != nil {
+			e.CostQuote = event.EnsureCostQuote(e, t.quote)
+		}
 		rec := t.activeRecorder()
 		if scope, ok := event.UsageScope(e).(*goalUsageScope); ok && scope.owner == t {
 			rec = scope.recorder
@@ -63,6 +72,13 @@ func (t *goalUsageTee) CaptureUsageScope() any {
 
 // writeUsageRecord persists the session's accounting beside the transcript at
 // path. Nil-safe: a controller assembled without a tee bills nothing.
+func (t *goalUsageTee) summary(display string) UsageSummary {
+	if t == nil || t.tally == nil {
+		return UsageSummary{}
+	}
+	return t.tally.summary(display)
+}
+
 func (t *goalUsageTee) writeUsageRecord(path string) error {
 	if t == nil {
 		return nil

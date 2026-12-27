@@ -270,6 +270,7 @@ type Messages struct {
 	CmdModel             string // /model
 	CmdStatus            string // /status
 	CmdStats             string // /stats
+	CmdUsage             string // /usage
 	CmdVersion           string // /version
 	CmdSetup             string
 	SetupTitle           string

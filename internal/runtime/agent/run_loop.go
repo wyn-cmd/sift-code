@@ -561,6 +561,7 @@ func (a *Agent) handleToolRound(ctx context.Context, state *turnRuntime, step in
 	if pause := a.settleProgressRound(ctx, state, mark); pause != nil {
 		return false, pause
 	}
+	a.settleEffortEscalation(state, mark)
 	if len(unavailableContextTools) > 0 {
 		if hasVisibleFinalAnswer(text) {
 			// Keep the assistant tool call and host error paired in the transcript,

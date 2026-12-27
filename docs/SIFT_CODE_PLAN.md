@@ -604,7 +604,7 @@ Committed for `v1.0.0` (see the release plan above); none has a design review ye
 
 ### Future: DeepSeek V4.1 Flash 1214 quality plan (audited and first measured 2026-12-17)
 
-DeepSeek's 1214 release note says the API is unchanged. Its one functional claim is parallel tool calls that cut end-to-end task time at comparable output length. The scores sit in images that were not read.
+DeepSeek's 1214 release note says the API is unchanged. Its one functional claim is parallel tool calls that cut end-to-end task time at comparable output length. The scores sit in chart images, read on 2026-12-27 (candidate 3 below).
 
 The measured results below are small pilots (see the caveats); anything not listed under **Measured** is still a hypothesis.
 
@@ -618,7 +618,8 @@ The measured results below are small pilots (see the caveats); anything not list
   - Arms: control 0.90, `auto`, 0.50, 0.25. Tasks: `context-pressure`, `context-pressure-forced`, `compaction`, `longh-*`, and `benchmarks/realrepo`. The `benchmarks/compaction` CompactionBench measures what repeated folding loses.
 - **3. Effort by phase (hypothesis).**
   - The flash entry defaults to `low`. Its ladder is disabled, low, high, max. The one effort comparison in DeepSeek's note puts 1214 at low against the previous version at max, so low may already be enough for edits.
-  - Nothing switches effort inside the main loop. The no-code experiment is `planner_model = "deepseek-flash"` with `role_efforts = { planner = "high" }`: `internal/assembly/boot/roles.go` builds a separate planner when the model matches but a planner effort is set.
+  - Superseded on 2026-12-27: see **Adaptive effort** below.
+  - The no-code experiment is `planner_model = "deepseek-flash"` with `role_efforts = { planner = "high" }`: `internal/assembly/boot/roles.go` builds a separate planner when the model matches but a planner effort is set.
   - Arms: control (low), `-effort high`, planner at high with `-force-planner`.
 - **Measured (2026-12-17, `deepseek-flash` = 1214, peak hours, binary built from the prune branch).** Total spend CNY 5.13 (about US$0.7).
   - Candidate 3, effort: 8 tasks x 2 trials per arm. Control (low) and `-effort high` both solved 14/14. High cost USD 0.0316 against 0.0246 (+28%) and made 83 tool calls against 72. The suite is saturated at this difficulty, so there is no accuracy signal. Keep `low` as the default; do not adopt `high` globally.
@@ -634,6 +635,21 @@ The measured results below are small pilots (see the caveats); anything not list
   - `e2ebench` caps total tokens (`-budget`) and then skips the remaining trials without failing, so check the skipped count; two early arms lost one trial that way.
   - The 8 to 59 step spread on identical `compaction` runs is explained below (trace, 2026-12-17).
   - The SWE-bench Verified subset (needs Docker) and planner-at-high were not run.
+- **Adaptive effort (built 2026-12-27, opt-in, no gain measured).**
+  - What it does: with `[agent] adaptive_effort = true` in the user file, a turn on official DeepSeek at its default low effort moves to `max` for the rest of the turn after 2 changes in a row fail their check, or after 10 rounds with no visible progress. It moves once. An effort the user picked is never changed.
+  - It replaces the v1.2.0 rule that dropped to low after simple steps. That rule never ran on the default DeepSeek connection, which did not advertise per-request effort, and where it did run it switched prompt caches.
+  - Each effort level has its own prompt cache (live probe, prompt of about 20,000 tokens): the first request at a new level misses the whole prompt, and going back to a level already used hits. So a run must not alternate levels.
+  - DeepSeek's own 1214 charts, read by eye: DeepSWE v1.1 low 80.5, high 83.2, max 82.9; Terminal-Bench 4.1 low 47.6, high 51.3, max 61.1.
+  - Measured on SWE-bench Verified, official grader. 25 tasks not rated under 15 minutes, usable in all three arms: low, adaptive and max each graded 23 solved, with 2, 1 and 1 wrong patches (the rest were grader errors). Cost USD 0.164, 0.152, 0.266.
+  - 22 tasks rated 1 to 4 hours, with the failing tests visible: 22 of 22 in every arm. Cost USD 0.354, 0.375, 0.523. Max from the start cost 48% more than low and solved nothing extra.
+  - The raise did not fire in any of those runs, so the adaptive arm there is a second low arm. On rule-guessing puzzles it did not fire either, including runs stuck for 60 rounds: the model explored with new commands, which counts as progress, instead of changing the file and failing.
+  - The raise itself was checked end to end with the real binary against a scripted server: low for four requests, then max.
+  - Not answered: whether raising helps a run that is really failing. That needs tasks Flash fails at low; these two sets are saturated.
+- **Bash output and refusals (measured 2026-12-27 over 14 saved Flash sessions, nothing built).**
+  - Bash is 79% of tool calls and about 91% of tool output. Generic clean-up (ANSI codes, repeated lines next to each other, trailing spaces) would save well under 1%.
+  - Lowering the 32 KB output cap to 16 KB would remove 3.5% of bash bytes; 8 KB would remove 20.5% but cuts 739 of 4,505 results, and the cost of the re-reads that causes was not tested.
+  - About 25% of the bytes are lines the session had already seen, nearly all from reading and searching files. Those are the model's own choices, and hiding them risks an edit against text it can no longer see.
+  - 91 bash calls were refused or skipped in 2,770 rounds. The largest causes are deliberate safety rules, so they were left alone.
 - **Trace of the step spread (2026-12-17, 4 trials at ratio 0.90 on the 40,000-token window, CNY under 1).**
   - Trials 1 and 2 never folded and took 9 steps. Trials 3 and 4 folded 9 and 5 times and took 45 and 28 steps.
   - The tool-call order shows why: `R1 R4 R2 R5 |fold| R1 R4 R2 R5 |fold| ...`. After every fold the model restarted the chapter trail from chapter 1.

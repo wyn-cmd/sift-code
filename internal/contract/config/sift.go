@@ -26,6 +26,14 @@ type SiftConfig struct {
 	Cloud      CloudConfig      `toml:"cloud"`
 	Garak      GarakConfig      `toml:"garak"`
 	Osint      OsintConfig      `toml:"osint"`
+	OOB        OOBConfig        `toml:"oob"`
+}
+
+// OOBConfig configures the opt-in out-of-band callback listener oob_probe uses.
+// User/global only; an empty listen_addr leaves the listener off.
+type OOBConfig struct {
+	ListenAddr    string `toml:"listen_addr"`
+	PublicBaseURL string `toml:"public_base_url"`
 }
 
 // VolatilityConfig bounds volatility_inspect's isolated container runtime and
@@ -568,6 +576,21 @@ func renderSift(b *strings.Builder, s SiftConfig) {
 	renderCloud(b, s.Cloud)
 	renderGarak(b, s.Garak)
 	renderOsint(b, s.Osint)
+	renderOOB(b, s.OOB)
+}
+
+func renderOOB(b *strings.Builder, o OOBConfig) {
+	if strings.TrimSpace(o.ListenAddr) == "" && strings.TrimSpace(o.PublicBaseURL) == "" {
+		return
+	}
+	b.WriteString("[sift.oob]   # opt-in out-of-band callback listener for oob_probe, user/global only\n")
+	if o.ListenAddr != "" {
+		fmt.Fprintf(b, "listen_addr = %q\n", o.ListenAddr)
+	}
+	if o.PublicBaseURL != "" {
+		fmt.Fprintf(b, "public_base_url = %q\n", o.PublicBaseURL)
+	}
+	b.WriteString("\n")
 }
 
 func renderOsint(b *strings.Builder, o OsintConfig) {
@@ -697,6 +720,9 @@ func (h heldScope) narrowSift(c *Config) {
 	}
 	if !reflect.DeepEqual(c.Sift.Osint, h.sift.Osint) {
 		c.ignoreProject("sift.osint", fmt.Sprintf("scope=%q rate_limit=%d", c.Sift.Osint.Scope, c.Sift.Osint.RateLimit), ProjectUserOnly)
+	}
+	if c.Sift.OOB != h.sift.OOB {
+		c.ignoreProject("sift.oob", fmt.Sprintf("listen_addr=%q public_base_url=%q", c.Sift.OOB.ListenAddr, c.Sift.OOB.PublicBaseURL), ProjectUserOnly)
 	}
 	c.Sift = cloneSift(h.sift)
 }

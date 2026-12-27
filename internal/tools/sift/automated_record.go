@@ -18,7 +18,7 @@ func newAutomatedRecordTool(root string) *automatedRecordTool {
 func (*automatedRecordTool) Name() string { return "automated_record" }
 
 func (*automatedRecordTool) Description() string {
-	return "Record one structured fact in the active automated run's ledger graph. Use it to keep the run's working memory: hypotheses (open/closed; reopening a closed one needs new_evidence and reopen_reason), assets, facts, observation_negative (scope the host/path/method/actor tuple and list untested_dimensions), coverage (all five discovery_artifact fields are required), evidence (reference a ledger #seq, hash, or artifact path from this run), and findings (must cite at least one resolvable evidence reference; give proof_basis and confidence), and retest verdicts (reproduced/fixed/inconclusive require requests, responses, and a negative control). Each call returns the new ledger id; read the graph with engagement_log(view=\"automated_state\"). Only available during an acknowledged automated run."
+	return "Record one structured fact in the active automated run's ledger graph. Use it to keep the run's working memory: hypotheses (open/closed; reopening a closed one needs new_evidence and reopen_reason), assets, facts, observation_negative (scope the host/path/method/actor tuple and list untested_dimensions), coverage (all five discovery_artifact fields are required), evidence (reference a ledger #seq, hash, or artifact path from this run), findings (must cite at least one resolvable evidence reference; give proof_basis and confidence), retest verdicts (reproduced/fixed/inconclusive require requests, responses, and a negative control), threat_model (shared overview, trust_boundaries, attack_surface, severity_calibration), threat_model_amendment (after a threat_model), and test_object (identifiers the test created on the target, status created or cleaned; never secrets). Each call returns the new ledger id; read the graph with engagement_log(view=\"automated_state\"). Only available during an acknowledged automated run."
 }
 
 func (*automatedRecordTool) Schema() json.RawMessage {
@@ -26,11 +26,11 @@ func (*automatedRecordTool) Schema() json.RawMessage {
   "type": "object",
   "required": ["kind"],
   "properties": {
-    "kind": { "type": "string", "enum": ["hypothesis", "asset", "fact", "observation_negative", "coverage", "evidence", "finding", "attempt", "retest"] },
+    "kind": { "type": "string", "enum": ["hypothesis", "asset", "fact", "observation_negative", "coverage", "evidence", "finding", "attempt", "retest", "threat_model", "threat_model_amendment", "test_object"] },
     "id": { "type": "integer", "description": "Existing hypothesis id to update, close, or reopen." },
     "hypothesis": { "type": "string" },
     "direction": { "type": "string", "description": "Normalized attack direction used to detect duplicate hypotheses." },
-    "status": { "type": "string", "enum": ["open", "closed"] },
+    "status": { "type": "string", "enum": ["open", "closed", "created", "cleaned"] },
     "close_reason": { "type": "string", "description": "Required when closing a hypothesis." },
     "new_evidence": { "type": "string", "description": "Required to reopen a closed hypothesis." },
     "reopen_reason": { "type": "string", "description": "Required to reopen a closed hypothesis." },
@@ -61,7 +61,13 @@ func (*automatedRecordTool) Schema() json.RawMessage {
     "verdict": { "type": "string", "enum": ["reproduced", "fixed", "inconclusive"] },
     "requests": { "type": "array", "items": { "type": "string" }, "description": "Retest request citations." },
     "responses": { "type": "array", "items": { "type": "string" }, "description": "Retest response citations." },
-    "controls": { "type": "array", "items": { "type": "string" }, "description": "Required negative-control citations for a retest." }
+    "controls": { "type": "array", "items": { "type": "string" }, "description": "Required negative-control citations for a retest." },
+    "overview": { "type": "string", "description": "threat_model: who the attacker is and what they are attacking." },
+    "trust_boundaries": { "type": "string", "description": "threat_model: trust boundaries crossed (network, auth, tenant, admin, data)." },
+    "attack_surface": { "type": "string", "description": "threat_model: hosts, endpoints, roles, and flows in scope." },
+    "severity_calibration": { "type": "string", "description": "threat_model: what counts as critical/high/medium/low for this target." },
+    "object_type": { "type": "string", "description": "test_object: account, record, file, role, key, or tenant." },
+    "identifiers": { "type": "array", "items": { "type": "string" }, "description": "test_object: target-issued identifiers only (ids, emails, numbered names); never secrets." }
   }
 }`)
 }

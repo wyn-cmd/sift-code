@@ -20,10 +20,23 @@ func TestCollectAndRenderSiftReport(t *testing.T) {
 		t.Fatalf("expected non-empty tool lists: %+v", rep)
 	}
 	text := RenderSiftText(rep)
-	for _, want := range []string{"sift-code security & network diagnostics", "egress_redaction:   always", "sqli scope:", "wyn-cmd triage CLIs", "system security & network CLIs"} {
+	for _, want := range []string{"sift-code security & network diagnostics", "egress_redaction:   always", "sqli scope:", "wyn-cmd triage CLIs", "system security & network CLIs", "oob_probe:          disabled"} {
 		if !strings.Contains(text, want) {
 			t.Errorf("RenderSiftText missing %q:\n%s", want, text)
 		}
+	}
+}
+
+func TestSiftReportShowsConfiguredOOBListener(t *testing.T) {
+	cfg := config.Default()
+	cfg.Sift.OOB = config.OOBConfig{ListenAddr: "127.0.0.1:9000", PublicBaseURL: "https://oob.example"}
+	rep := CollectSift(cfg)
+	if !rep.OOB.Enabled || rep.OOB.ListenAddr != "127.0.0.1:9000" || rep.OOB.PublicBaseURL != "https://oob.example" {
+		t.Fatalf("OOB report = %+v", rep.OOB)
+	}
+	text := RenderSiftText(rep)
+	if !strings.Contains(text, "oob_probe:          listen 127.0.0.1:9000, public_base_url https://oob.example") {
+		t.Fatalf("OOB render missing configured listener:\n%s", text)
 	}
 }
 

@@ -101,6 +101,7 @@ func New(cfg provider.Config) (provider.Provider, error) {
 	if err != nil {
 		return nil, err
 	}
+	supportedEfforts, _ := cfg.Extra["supported_efforts"].([]string)
 	vision, _ := cfg.Extra["vision"].(bool)
 	// DeepSeek's Anthropic-compatible endpoint documents image source blocks, so
 	// the constraint is the model's rather than the endpoint's. Defense in depth,
@@ -110,7 +111,8 @@ func New(cfg provider.Config) (provider.Provider, error) {
 	headers, _ := cfg.Extra["headers"].(map[string]string)
 	authHeader, _ := cfg.Extra["auth_header"].(bool)
 	maxOutputTokens, _ := cfg.Extra["max_output_tokens"].(int)
-	if maxOutputTokens <= 0 {
+	autoMaxTokens := maxOutputTokens <= 0
+	if autoMaxTokens {
 		// Messages requires max_tokens. 0 = automatic; negative also falls back
 		// because the wire field is mandatory.
 		reasoningOn := officialDeepSeek &&
@@ -144,6 +146,7 @@ func New(cfg provider.Config) (provider.Provider, error) {
 		deepseek:         speaksDeepSeekContract(root, cfg.Extra),
 		thinking:         thinking,
 		effort:           effort,
+		perRequest:       requestDepths{efforts: deepSeekRequestEfforts(cfg.Model, supportedEfforts), autoBudget: autoMaxTokens},
 		vision:           vision,
 		mimo:             provider.IsMiMoEndpoint(root),
 		webSearch:        webSearch,
@@ -167,9 +170,10 @@ type client struct {
 	deepseek         bool   // official DeepSeek Anthropic endpoint: unsigned reasoning replay + automatic cache
 	thinking         string // resolved wire mode: adaptive (Anthropic contract) | enabled | disabled | "" = off
 	effort           string // output_config.effort: low|medium|high|xhigh|max; "" = provider default
-	vision           bool   // model accepts image input — embed attached images as base64 image blocks
-	mimo             bool   // true for MiMo — upgrades legacy tuple schemas to Draft 2020-12
-	webSearch        bool   // enable server-side web_search tool (DeepSeek Anthropic API)
+	perRequest       requestDepths
+	vision           bool // model accepts image input, embed attached images as base64 image blocks
+	mimo             bool // true for MiMo, upgrades legacy tuple schemas to Draft 2020-12
+	webSearch        bool // enable server-side web_search tool (DeepSeek Anthropic API)
 	headers          requestHeaders
 	authHeader       bool // send Authorization: Bearer instead of Anthropic's x-api-key header
 	defaultMaxTokens int
@@ -333,10 +337,7 @@ func (c *client) buildRequest(_ context.Context, req provider.Request) anthReque
 
 	maxTokens := req.MaxTokens
 	if maxTokens <= 0 {
-		maxTokens = c.defaultMaxTokens
-		if maxTokens <= 0 {
-			maxTokens = defaultMaxTokens
-		}
+		maxTokens = c.requestOutputBudget(req)
 	}
 	r := anthRequest{
 		Model:     c.model,

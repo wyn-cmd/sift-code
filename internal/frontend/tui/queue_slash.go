@@ -74,6 +74,14 @@ func (m *model) queueSlash(display string) (tea.Cmd, bool) {
 			}
 			return slashDoneMsg{level: "info", text: formatTimingStats(t)}
 		}
+	case "/usage":
+		run = func() tea.Msg {
+			r, err := m.client.UsageReport(m.ctx)
+			if err != nil {
+				return slashDoneMsg{level: "error", text: "usage: " + err.Error()}
+			}
+			return slashDoneMsg{level: "info", text: formatUsageReport(r)}
+		}
 	case "/commit":
 		run = m.commitRun(rest)
 	case "/push":

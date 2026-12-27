@@ -85,6 +85,11 @@ func renderAgentDelegation(b *strings.Builder, c *Config) {
 	} else {
 		b.WriteString("# screen_external_content = true   # triage flags external results that address the agent\n")
 	}
+	if c.Agent.AdaptiveEffort {
+		b.WriteString("adaptive_effort = true   # raise DeepSeek from its default low effort to max while a turn is in trouble; user file only\n")
+	} else {
+		b.WriteString("# adaptive_effort = true   # raise DeepSeek from its default low effort to max while a turn is in trouble; user file only\n")
+	}
 	if c.Agent.GoalTokenBudget > 0 {
 		fmt.Fprintf(b, "goal_token_budget = %d   # what a /goal loop may spend before it stops\n", c.Agent.GoalTokenBudget)
 	} else {

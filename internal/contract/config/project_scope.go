@@ -49,6 +49,8 @@ type heldScope struct {
 	// mcpResources decides whether a server's resources are readable by the model.
 	mcpResources bool
 	presentFiles bool
+	// adaptiveEffort spends more on a hard turn, so a checkout cannot set it.
+	adaptiveEffort bool
 	// webSearchBackends and searxngURL decide where the user's queries go, so
 	// only the user file names them.
 	webSearchBackends []string
@@ -103,6 +105,7 @@ func holdUserScope(c *Config) heldScope {
 		mods:           c.Mods,
 		mcpResources:   c.Tools.MCPResources,
 		presentFiles:   c.Tools.PresentFiles,
+		adaptiveEffort: c.Agent.AdaptiveEffort,
 
 		webSearchBackends: slices.Clone(c.Tools.WebSearchBackends),
 		searxngURL:        c.Tools.SearxngURL,
@@ -217,6 +220,10 @@ func (h heldScope) narrow(c *Config, r Roots, root string, projectMeta toml.Meta
 	if c.Tools.PresentFiles != h.presentFiles {
 		c.ignoreProject("tools.present_files", fmt.Sprintf("%t", c.Tools.PresentFiles), ProjectUserOnly)
 		c.Tools.PresentFiles = h.presentFiles
+	}
+	if c.Agent.AdaptiveEffort != h.adaptiveEffort {
+		c.ignoreProject("agent.adaptive_effort", fmt.Sprintf("%t", c.Agent.AdaptiveEffort), ProjectUserOnly)
+		c.Agent.AdaptiveEffort = h.adaptiveEffort
 	}
 	c.keepUserSearchBackends(h)
 	if c.Tools.VideoURLPassthrough != h.videoURLPass {

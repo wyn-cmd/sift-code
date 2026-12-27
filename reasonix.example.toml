@@ -61,6 +61,7 @@ temperature       = 0.0
 # plan_mode_read_only_commands = ["gh issue view"]   # legacy compatibility only; Plan bash uses Permissions
 compact_ratio       = 0.90  # legacy default; 0.70 balanced; 0.50 recommended for saving
 # compact_mode      = "auto"  # estimate early fold at 70% for long sessions; permission-mode auto enables it automatically
+# adaptive_effort   = true    # user file only: raise DeepSeek from its default low effort to max while a turn is in trouble; costs more
 # planner_model = "deepseek-pro"   # optional: enable two-model collaboration
 # subagent_model = "deepseek-pro"   # optional default for runAs=subagent skills
 # subagent_models = { review = "deepseek-pro", security_review = "deepseek-pro" }   # per-skill overrides

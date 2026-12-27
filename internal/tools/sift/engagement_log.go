@@ -93,7 +93,7 @@ func (t *engagementLogTool) Schema() json.RawMessage {
 	return json.RawMessage(`{
   "type": "object",
   "properties": {
-    "kind": { "type": "string", "enum": ["tool", "auth", "artifact", "note", "automated", "step", "attempt", "hypothesis", "asset", "fact", "observation_negative", "coverage", "evidence", "finding", "retest"], "description": "Only entries of this kind." },
+    "kind": { "type": "string", "enum": ["tool", "auth", "artifact", "note", "automated", "step", "attempt", "hypothesis", "asset", "fact", "observation_negative", "coverage", "evidence", "finding", "retest", "threat_model", "threat_model_amendment", "test_object"], "description": "Only entries of this kind." },
     "tool": { "type": "string", "description": "Only entries for this tool." },
     "run_id": { "type": "string", "description": "Only entries for this automated run." },
     "view": { "type": "string", "enum": ["automated_state"], "description": "automated_state: projected hypothesis board, dead ends, coverage gaps, findings/evidence hashes, and remaining budgets (defaults to the latest run when run_id is omitted)." },

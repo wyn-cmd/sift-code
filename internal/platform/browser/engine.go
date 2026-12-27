@@ -25,11 +25,13 @@ const (
 )
 
 // LaunchSpec is what one browser process starts with. ProfileDir is its own:
-// a browser never runs on the person's everyday profile.
+// a browser never runs on the person's everyday profile. Proxy, when set, is
+// the HTTP(S) proxy URL every page request must go through.
 type LaunchSpec struct {
 	Executable string
 	ProfileDir string
 	Headless   bool
+	Proxy      string
 }
 
 // usePipe is false where a child cannot inherit descriptors 3 and 4. The port
@@ -67,6 +69,9 @@ func launchArgs(spec LaunchSpec) []string {
 	}
 	if spec.Headless {
 		args = append(args, "--headless=new")
+	}
+	if proxy := strings.TrimSpace(spec.Proxy); proxy != "" {
+		args = append(args, "--proxy-server="+proxy, "--proxy-bypass-list=<-loopback>", "--force-webrtc-ip-handling-policy=disable_non_proxied_udp")
 	}
 	if usePipe {
 		args = append(args, "--remote-debugging-pipe")

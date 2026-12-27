@@ -15,80 +15,92 @@ const automatedDataMax = 4096
 
 // AutomatedData is the structured payload stored on automated-mode graph entries.
 type AutomatedData struct {
-	HypothesisID       int      `json:"hypothesis_id,omitempty"`
-	Hypothesis         string   `json:"hypothesis,omitempty"`
-	Direction          string   `json:"direction,omitempty"`
-	Status             string   `json:"status,omitempty"`
-	CloseReason        string   `json:"close_reason,omitempty"`
-	NewEvidence        string   `json:"new_evidence,omitempty"`
-	ReopenReason       string   `json:"reopen_reason,omitempty"`
-	Summary            string   `json:"summary,omitempty"`
-	Detail             string   `json:"detail,omitempty"`
-	AssetType          string   `json:"asset_type,omitempty"`
-	AssetKey           string   `json:"asset_key,omitempty"`
-	Evidence           []string `json:"evidence,omitempty"`
-	EvidenceHashes     []string `json:"evidence_hashes,omitempty"`
-	Ref                string   `json:"ref,omitempty"`
-	Host               string   `json:"host,omitempty"`
-	Path               string   `json:"path,omitempty"`
-	Method             string   `json:"method,omitempty"`
-	Actor              string   `json:"actor,omitempty"`
-	StatusCode         int      `json:"status_code,omitempty"`
-	Outcome            string   `json:"outcome,omitempty"`
-	UntestedDimensions []string `json:"untested_dimensions,omitempty"`
-	Surface            string   `json:"surface,omitempty"`
-	RiskArea           string   `json:"risk_area,omitempty"`
-	Vector             string   `json:"vector,omitempty"`
-	WordlistRun        string   `json:"wordlist_run,omitempty"`
-	NestedPaths        string   `json:"nested_paths,omitempty"`
-	ParametersTested   string   `json:"parameters_tested,omitempty"`
-	MethodMatrix       string   `json:"method_matrix,omitempty"`
-	StaticDocsJS       string   `json:"static_docs_js_reviewed,omitempty"`
-	ProofBasis         string   `json:"proof_basis,omitempty"`
-	Confidence         string   `json:"confidence,omitempty"`
-	Verdict            string   `json:"verdict,omitempty"`
-	Requests           []string `json:"requests,omitempty"`
-	Responses          []string `json:"responses,omitempty"`
-	Controls           []string `json:"controls,omitempty"`
+	HypothesisID        int      `json:"hypothesis_id,omitempty"`
+	Hypothesis          string   `json:"hypothesis,omitempty"`
+	Direction           string   `json:"direction,omitempty"`
+	Status              string   `json:"status,omitempty"`
+	CloseReason         string   `json:"close_reason,omitempty"`
+	NewEvidence         string   `json:"new_evidence,omitempty"`
+	ReopenReason        string   `json:"reopen_reason,omitempty"`
+	Summary             string   `json:"summary,omitempty"`
+	Detail              string   `json:"detail,omitempty"`
+	AssetType           string   `json:"asset_type,omitempty"`
+	AssetKey            string   `json:"asset_key,omitempty"`
+	Evidence            []string `json:"evidence,omitempty"`
+	EvidenceHashes      []string `json:"evidence_hashes,omitempty"`
+	Ref                 string   `json:"ref,omitempty"`
+	Host                string   `json:"host,omitempty"`
+	Path                string   `json:"path,omitempty"`
+	Method              string   `json:"method,omitempty"`
+	Actor               string   `json:"actor,omitempty"`
+	StatusCode          int      `json:"status_code,omitempty"`
+	Outcome             string   `json:"outcome,omitempty"`
+	UntestedDimensions  []string `json:"untested_dimensions,omitempty"`
+	Surface             string   `json:"surface,omitempty"`
+	RiskArea            string   `json:"risk_area,omitempty"`
+	Vector              string   `json:"vector,omitempty"`
+	WordlistRun         string   `json:"wordlist_run,omitempty"`
+	NestedPaths         string   `json:"nested_paths,omitempty"`
+	ParametersTested    string   `json:"parameters_tested,omitempty"`
+	MethodMatrix        string   `json:"method_matrix,omitempty"`
+	StaticDocsJS        string   `json:"static_docs_js_reviewed,omitempty"`
+	ProofBasis          string   `json:"proof_basis,omitempty"`
+	Confidence          string   `json:"confidence,omitempty"`
+	Verdict             string   `json:"verdict,omitempty"`
+	Requests            []string `json:"requests,omitempty"`
+	Responses           []string `json:"responses,omitempty"`
+	Controls            []string `json:"controls,omitempty"`
+	Overview            string   `json:"overview,omitempty"`
+	TrustBoundaries     string   `json:"trust_boundaries,omitempty"`
+	AttackSurface       string   `json:"attack_surface,omitempty"`
+	SeverityCalibration string   `json:"severity_calibration,omitempty"`
+	ObjectType          string   `json:"object_type,omitempty"`
+	Identifiers         []string `json:"identifiers,omitempty"`
 }
 
 // AutomatedWriteArgs is the input accepted by automated_record.
 type AutomatedWriteArgs struct {
-	ID                 int      `json:"id"`
-	Hypothesis         string   `json:"hypothesis"`
-	Direction          string   `json:"direction"`
-	Status             string   `json:"status"`
-	CloseReason        string   `json:"close_reason"`
-	NewEvidence        string   `json:"new_evidence"`
-	ReopenReason       string   `json:"reopen_reason"`
-	Subject            string   `json:"subject"`
-	Summary            string   `json:"summary"`
-	Detail             string   `json:"detail"`
-	AssetType          string   `json:"asset_type"`
-	AssetKey           string   `json:"asset_key"`
-	Evidence           []string `json:"evidence"`
-	Ref                string   `json:"ref"`
-	Host               string   `json:"host"`
-	Path               string   `json:"path"`
-	Method             string   `json:"method"`
-	Actor              string   `json:"actor"`
-	StatusCode         int      `json:"status_code"`
-	Outcome            string   `json:"outcome"`
-	UntestedDimensions []string `json:"untested_dimensions"`
-	Surface            string   `json:"surface"`
-	RiskArea           string   `json:"risk_area"`
-	Vector             string   `json:"vector"`
-	WordlistRun        string   `json:"wordlist_run"`
-	NestedPaths        string   `json:"nested_paths"`
-	ParametersTested   string   `json:"parameters_tested"`
-	MethodMatrix       string   `json:"method_matrix"`
-	StaticDocsJS       string   `json:"static_docs_js_reviewed"`
-	ProofBasis         string   `json:"proof_basis"`
-	Confidence         string   `json:"confidence"`
-	Verdict            string   `json:"verdict"`
-	Requests           []string `json:"requests"`
-	Responses          []string `json:"responses"`
-	Controls           []string `json:"controls"`
+	ID                  int      `json:"id"`
+	Hypothesis          string   `json:"hypothesis"`
+	Direction           string   `json:"direction"`
+	Status              string   `json:"status"`
+	CloseReason         string   `json:"close_reason"`
+	NewEvidence         string   `json:"new_evidence"`
+	ReopenReason        string   `json:"reopen_reason"`
+	Subject             string   `json:"subject"`
+	Summary             string   `json:"summary"`
+	Detail              string   `json:"detail"`
+	AssetType           string   `json:"asset_type"`
+	AssetKey            string   `json:"asset_key"`
+	Evidence            []string `json:"evidence"`
+	Ref                 string   `json:"ref"`
+	Host                string   `json:"host"`
+	Path                string   `json:"path"`
+	Method              string   `json:"method"`
+	Actor               string   `json:"actor"`
+	StatusCode          int      `json:"status_code"`
+	Outcome             string   `json:"outcome"`
+	UntestedDimensions  []string `json:"untested_dimensions"`
+	Surface             string   `json:"surface"`
+	RiskArea            string   `json:"risk_area"`
+	Vector              string   `json:"vector"`
+	WordlistRun         string   `json:"wordlist_run"`
+	NestedPaths         string   `json:"nested_paths"`
+	ParametersTested    string   `json:"parameters_tested"`
+	MethodMatrix        string   `json:"method_matrix"`
+	StaticDocsJS        string   `json:"static_docs_js_reviewed"`
+	ProofBasis          string   `json:"proof_basis"`
+	Confidence          string   `json:"confidence"`
+	Verdict             string   `json:"verdict"`
+	Requests            []string `json:"requests"`
+	Responses           []string `json:"responses"`
+	Controls            []string `json:"controls"`
+	Overview            string   `json:"overview"`
+	TrustBoundaries     string   `json:"trust_boundaries"`
+	AttackSurface       string   `json:"attack_surface"`
+	SeverityCalibration string   `json:"severity_calibration"`
+	ObjectType          string   `json:"object_type"`
+	Identifiers         []string `json:"identifiers"`
 }
 
 func decodeAutomatedData(raw string) (AutomatedData, error) {
@@ -149,6 +161,12 @@ func RecordAutomatedStructured(root string, call tool.AutomatedCall, kind string
 		data, summary, err = validateStructuredAttempt(args)
 	case LedgerRetest:
 		data, summary, err = validateRetest(args)
+	case LedgerThreatModel:
+		data, summary, err = validateThreatModel(args)
+	case LedgerThreatModelAmend:
+		data, summary, err = validateThreatModelAmendment(runEntries, args)
+	case LedgerTestObject:
+		data, summary, err = validateTestObject(args)
 	default:
 		err = fmt.Errorf("unknown kind %q", kind)
 	}
@@ -480,6 +498,82 @@ func validateRetest(args AutomatedWriteArgs) (AutomatedData, string, error) {
 		Detail:  oneLine(args.Detail, ledgerNoteMax), Ref: oneLine(args.Ref, 160),
 	}
 	return d, "retest " + verdict + ": " + oneLine(firstNonEmpty(d.Summary, d.Ref, "finding"), 120), nil
+}
+
+func validateThreatModel(args AutomatedWriteArgs) (AutomatedData, string, error) {
+	sections := map[string]string{
+		"overview": args.Overview, "trust_boundaries": args.TrustBoundaries,
+		"attack_surface": args.AttackSurface, "severity_calibration": args.SeverityCalibration,
+	}
+	missing := make([]string, 0, len(sections))
+	for name, val := range sections {
+		if strings.TrimSpace(val) == "" {
+			missing = append(missing, name)
+		}
+	}
+	if len(missing) > 0 {
+		return AutomatedData{}, "", fmt.Errorf("threat_model requires overview, trust_boundaries, attack_surface, and severity_calibration; missing: %s", strings.Join(sortedStrings(missing), ", "))
+	}
+	d := AutomatedData{
+		Summary:  oneLine(firstNonEmpty(args.Summary, args.Subject, "shared threat model"), 200),
+		Overview: oneLine(args.Overview, 900), TrustBoundaries: oneLine(args.TrustBoundaries, 900),
+		AttackSurface: oneLine(args.AttackSurface, 900), SeverityCalibration: oneLine(args.SeverityCalibration, 900),
+	}
+	return d, "threat_model: " + d.Summary, nil
+}
+
+func validateThreatModelAmendment(runEntries []LedgerEntry, args AutomatedWriteArgs) (AutomatedData, string, error) {
+	detail := strings.TrimSpace(firstNonEmpty(args.Detail, args.Summary))
+	if detail == "" {
+		return AutomatedData{}, "", errors.New("threat_model_amendment requires detail")
+	}
+	hasModel := false
+	for _, e := range runEntries {
+		if e.Kind == LedgerThreatModel {
+			hasModel = true
+			break
+		}
+	}
+	if !hasModel {
+		return AutomatedData{}, "", errors.New("threat_model_amendment requires a threat_model record in this run first")
+	}
+	d := AutomatedData{
+		Summary: oneLine(firstNonEmpty(args.Summary, args.Subject, "amendment"), 200),
+		Detail:  oneLine(detail, ledgerNoteMax),
+	}
+	return d, "threat_model amendment: " + d.Summary, nil
+}
+
+func validateTestObject(args AutomatedWriteArgs) (AutomatedData, string, error) {
+	identifiers := cleanStrings(args.Identifiers, 20, 200)
+	if len(identifiers) == 0 {
+		return AutomatedData{}, "", errors.New("test_object requires at least one identifier issued by the target (id, email, filename, or numbered name)")
+	}
+	for i, id := range identifiers {
+		if len(id) < 3 {
+			return AutomatedData{}, "", fmt.Errorf("test_object identifier[%d] is shorter than 3 characters", i)
+		}
+		if !strings.ContainsAny(id, "0123456789@") {
+			return AutomatedData{}, "", fmt.Errorf("test_object identifier[%d] %q looks like a table, route, or role word; register only target-issued identifiers (ids, emails, numbered names)", i, id)
+		}
+	}
+	status := strings.ToLower(strings.TrimSpace(args.Status))
+	if status == "" {
+		status = "created"
+	}
+	if status != "created" && status != "cleaned" {
+		return AutomatedData{}, "", errors.New("test_object status must be created or cleaned")
+	}
+	objType := strings.ToLower(strings.TrimSpace(firstNonEmpty(args.ObjectType, "object")))
+	d := AutomatedData{
+		Identifiers: identifiers, ObjectType: oneLine(objType, 80), Status: status,
+		Summary: oneLine(firstNonEmpty(args.Summary, args.Subject), ledgerNoteMax),
+		Detail:  oneLine(args.Detail, ledgerNoteMax),
+	}
+	if d.Summary == "" {
+		d.Summary = strings.Join(identifiers, ", ")
+	}
+	return d, "test_object " + status + " (" + d.ObjectType + "): " + oneLine(d.Summary, 100), nil
 }
 
 func validateStructuredAttempt(args AutomatedWriteArgs) (AutomatedData, string, error) {
