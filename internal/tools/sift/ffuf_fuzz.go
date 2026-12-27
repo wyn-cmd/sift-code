@@ -36,14 +36,7 @@ var (
 
 var ffufCodeListPattern = regexp.MustCompile(`^[0-9]+(,[0-9]+)*$`)
 
-var ffufDefaultWordlist = strings.Join([]string{
-	"admin", "api", "api/v1", "api/v2", "assets", "backup", "backups", "config",
-	"config.php", "dashboard", "debug", "dev", "docs", "download", "env", ".env",
-	".git/HEAD", "graphql", "health", "index.php", "info.php", "internal", "login",
-	"logout", "metrics", "openapi.json", "phpinfo.php", "register", "robots.txt",
-	"secret", "server-status", "sitemap.xml", "static", "status", "swagger.json",
-	"test", "upload", "uploads", "user", "users", "v1", "v2", "wp-login.php",
-}, "\n") + "\n"
+var ffufDefaultWordlist = wordlistPaths
 
 // FfufEndpoint is what ffuf_fuzz reads from the user's own settings.
 type FfufEndpoint struct {
@@ -64,7 +57,7 @@ func newFfufFuzzTool(h scannerHost, ep FfufEndpoint) *ffufFuzzTool {
 
 func (t *ffufFuzzTool) Name() string { return "ffuf_fuzz" }
 func (t *ffufFuzzTool) Description() string {
-	return "Fuzz directories, files, parameters, or virtual hosts on one live HTTP(S) target with ffuf, confined to the approved target and rate-limited. Sends real traffic: a target outside the user's scan scope asks a person for approval. Place FUZZ in target (e.g. https://app.example/FUZZ or https://app.example/?id=FUZZ); if omitted, /FUZZ is appended to a path-only URL. Pass a workspace-relative wordlist or omit wordlist to use a built-in starter path list. For authenticated fuzzing use request_file (workspace HTTP request holding Host, Cookie/Authorization, headers & body; sensitive values are never echoed) or pass headers/cookies/body directly. JSON results are saved under .sift/scans/."
+	return "Fuzz directories, files, parameters, or virtual hosts on one live HTTP(S) target with ffuf, confined to the approved target and rate-limited. Sends real traffic: a target outside the user's scan scope asks a person for approval. Place FUZZ in target (e.g. https://app.example/FUZZ or https://app.example/?id=FUZZ); if omitted, /FUZZ is appended to a path-only URL. Pass a workspace-relative wordlist or a built-in preset (paths, api, params, subdomains); omit wordlist to use the built-in paths list. For authenticated fuzzing use request_file (workspace HTTP request holding Host, Cookie/Authorization, headers & body; sensitive values are never echoed) or pass headers/cookies/body directly. JSON results are saved under .sift/scans/."
 }
 func (t *ffufFuzzTool) ReadOnly() bool { return false }
 func (t *ffufFuzzTool) Schema() json.RawMessage {
@@ -73,7 +66,7 @@ func (t *ffufFuzzTool) Schema() json.RawMessage {
   "properties": {
     "target": { "type": "string", "description": "One http(s) URL, typically containing FUZZ (e.g. http://target/FUZZ). If FUZZ is absent, /FUZZ is appended to a path-only URL. Optional when request_file is set." },
     "request_file": { "type": "string", "description": "Workspace-relative raw HTTP request file providing the target, method, headers, Cookie/Authorization & body; sensitive values are redacted from output and saved results." },
-    "wordlist": { "type": "string", "description": "Optional workspace-relative wordlist file. Omit to use a small built-in common-paths list." },
+    "wordlist": { "type": "string", "description": "Optional workspace-relative wordlist file, or a built-in preset: paths, api, params, subdomains (default paths)." },
     "method": { "type": "string", "enum": ["GET","POST","HEAD","PUT","PATCH","DELETE","OPTIONS"], "description": "HTTP method (default GET, or POST when a body is set)." },
     "headers": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Extra HTTP request headers (for example Authorization or X-API-Key)." },
     "cookies": { "type": "string", "description": "Raw Cookie header value for authenticated fuzzing." },
@@ -347,24 +340,34 @@ func (t *ffufFuzzTool) resolveWordlist(rel string) (string, func(), error) {
 	rel = strings.TrimSpace(rel)
 	if rel != "" {
 		safe, err := t.h.confine(rel, "")
-		if err != nil {
-			return "", noop, fmt.Errorf("%q: %w", rel, err)
-		}
-		abs := filepath.Join(t.h.root, safe)
-		info, err := os.Stat(abs)
-		if err != nil || !info.Mode().IsRegular() {
+		if err == nil {
+			abs := filepath.Join(t.h.root, safe)
+			info, serr := os.Stat(abs)
+			if serr == nil && info.Mode().IsRegular() {
+				return abs, noop, nil
+			}
+			if data, ok := builtinWordlist(strings.ToLower(rel)); ok {
+				return writeFfufWordlist(data)
+			}
 			return "", noop, fmt.Errorf("%w: wordlist %q is not a regular file", ErrFfufRejected, rel)
 		}
-		return abs, noop, nil
+		if data, ok := builtinWordlist(strings.ToLower(rel)); ok {
+			return writeFfufWordlist(data)
+		}
+		return "", noop, fmt.Errorf("%q: %w", rel, err)
 	}
+	return writeFfufWordlist(ffufDefaultWordlist)
+}
+
+func writeFfufWordlist(data string) (string, func(), error) {
 	f, err := os.CreateTemp("", "sift-ffuf-wl-*.txt")
 	if err != nil {
-		return "", noop, err
+		return "", func() {}, err
 	}
-	if _, err := f.WriteString(ffufDefaultWordlist); err != nil {
+	if _, err := f.WriteString(data); err != nil {
 		f.Close()
 		os.Remove(f.Name())
-		return "", noop, err
+		return "", func() {}, err
 	}
 	f.Close()
 	return f.Name(), func() { os.Remove(f.Name()) }, nil

@@ -67,6 +67,8 @@ func automatedAdversarialReviewEntries(runEntries []LedgerEntry) AutomatedReview
 			reviewAutomatedCoverage(e, add)
 		case LedgerObservationNegative:
 			reviewAutomatedObservation(e, add)
+		case LedgerTestObject:
+			reviewAutomatedTestObject(e, add)
 		}
 	}
 	reviewAutomatedHypothesisRetries(runEntries, add)
@@ -143,6 +145,14 @@ func reviewAutomatedObservation(e LedgerEntry, add func(string, string)) {
 		return
 	}
 	add("unclosed_coverage", fmt.Sprintf("observation #%d leaves untested dimensions: %s", e.Seq, strings.Join(d.UntestedDimensions, "; ")))
+}
+
+func reviewAutomatedTestObject(e LedgerEntry, add func(string, string)) {
+	d, err := decodeAutomatedData(e.Data)
+	if err != nil || !strings.EqualFold(strings.TrimSpace(d.Status), "created") {
+		return
+	}
+	add("test_object_uncleaned", fmt.Sprintf("test_object #%d was created and has no matching cleaned record: %s", e.Seq, strings.Join(d.Identifiers, ", ")))
 }
 
 func reviewAutomatedHypothesisRetries(runEntries []LedgerEntry, add func(string, string)) {

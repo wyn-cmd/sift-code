@@ -79,6 +79,9 @@ const (
 	LedgerEvidence            = "evidence"
 	LedgerFinding             = "finding"
 	LedgerRetest              = "retest"
+	LedgerThreatModel         = "threat_model"
+	LedgerThreatModelAmend    = "threat_model_amendment"
+	LedgerTestObject          = "test_object"
 )
 
 const ledgerNoteMax = 500

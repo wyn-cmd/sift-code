@@ -99,6 +99,15 @@ func registerSift(reg *tool.Registry, cfg *config.Config, root string, bash sand
 			Scope:        func() []string { return config.LoadForEdit(roots.UserConfigPath()).Sift.Osint.Scope },
 			Resolver:     func() string { return config.LoadForEdit(roots.UserConfigPath()).Sift.NetProbe.Resolver },
 		},
+		OOB: sift.OOBEndpoint{Config: func() sift.OOBConfig {
+			o := config.LoadForEdit(roots.UserConfigPath()).Sift.OOB
+			return sift.OOBConfig{ListenAddr: o.ListenAddr, PublicBaseURL: o.PublicBaseURL}
+		}},
+		Browser: sift.BrowserEndpoint{
+			Scope:      func() []string { return config.LoadForEdit(roots.UserConfigPath()).Sift.Zap.Scope },
+			Executable: cfg.Browser.Executable,
+			RateLimit:  cfg.Sift.Zap.RateLimitOr(),
+		},
 	})
 }
 

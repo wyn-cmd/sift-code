@@ -444,8 +444,14 @@ func New(opts Options) *Controller {
 	}
 	usageTee, ok := sink.(*goalUsageTee)
 	if !ok {
-		usageTee = NewGoalUsageTee(sink).(*goalUsageTee)
+		if opts.QuoteContext == nil {
+			usageTee = NewGoalUsageTee(sink).(*goalUsageTee)
+		} else {
+			usageTee = NewGoalUsageTeeWithQuote(sink, opts.QuoteContext).(*goalUsageTee)
+		}
 		sink = usageTee
+	} else if usageTee.quote == nil {
+		usageTee.quote = opts.QuoteContext
 	}
 	pluginCtx := opts.PluginCtx
 	if pluginCtx == nil {

@@ -52,6 +52,8 @@ type automatedState struct {
 	observations, coverages, assets      []*LedgerEntry
 	facts, evidences, findings, attempts []*LedgerEntry
 	retests                              []*LedgerEntry
+	threatModels, threatAmendments       []*LedgerEntry
+	testObjects                          []*LedgerEntry
 }
 
 func collectAutomatedState(runEntries []LedgerEntry) *automatedState {
@@ -82,6 +84,12 @@ func collectAutomatedState(runEntries []LedgerEntry) *automatedState {
 			st.attempts = append(st.attempts, e)
 		case LedgerRetest:
 			st.retests = append(st.retests, e)
+		case LedgerThreatModel:
+			st.threatModels = append(st.threatModels, e)
+		case LedgerThreatModelAmend:
+			st.threatAmendments = append(st.threatAmendments, e)
+		case LedgerTestObject:
+			st.testObjects = append(st.testObjects, e)
 		}
 	}
 	if st.spend.Steps == 0 {
@@ -138,6 +146,8 @@ func renderAutomatedState(entries []LedgerEntry, check LedgerCheck, runID string
 	st := collectAutomatedState(runEntries)
 	var b strings.Builder
 	renderAutomatedHeader(&b, runID, check, st)
+	renderAutomatedThreatModel(&b, st)
+	renderAutomatedTestObjects(&b, st)
 	renderAutomatedHypotheses(&b, st)
 	renderAutomatedFindings(&b, st)
 	renderAutomatedEvidence(&b, st)
@@ -180,6 +190,41 @@ func renderAutomatedHeader(b *strings.Builder, runID string, check LedgerCheck, 
 		fmt.Fprintf(b, "integrity: intact; %s\n", check.KeyState())
 	} else {
 		fmt.Fprintf(b, "integrity: BROKEN at entry %d: %s. Do not rely on entries from there on.\n", check.BrokenAt, check.Problem)
+	}
+}
+
+func renderAutomatedThreatModel(b *strings.Builder, st *automatedState) {
+	b.WriteString("\nthreat model:\n")
+	if len(st.threatModels) == 0 {
+		b.WriteString("- none\n")
+	} else {
+		e := st.threatModels[len(st.threatModels)-1]
+		d, _ := decodeAutomatedData(e.Data)
+		fmt.Fprintf(b, "- #%d %s\n", e.Seq, firstNonEmpty(d.Summary, "shared threat model"))
+		fmt.Fprintf(b, "  overview: %s\n", d.Overview)
+		fmt.Fprintf(b, "  trust_boundaries: %s\n", d.TrustBoundaries)
+		fmt.Fprintf(b, "  attack_surface: %s\n", d.AttackSurface)
+		fmt.Fprintf(b, "  severity_calibration: %s\n", d.SeverityCalibration)
+	}
+	for _, e := range st.threatAmendments {
+		d, _ := decodeAutomatedData(e.Data)
+		fmt.Fprintf(b, "- amendment #%d: %s - %s\n", e.Seq, d.Summary, d.Detail)
+	}
+}
+
+func renderAutomatedTestObjects(b *strings.Builder, st *automatedState) {
+	fmt.Fprintf(b, "\ntest objects created on target: %d\n", len(st.testObjects))
+	if len(st.testObjects) == 0 {
+		b.WriteString("- none\n")
+		return
+	}
+	for _, e := range st.testObjects {
+		d, _ := decodeAutomatedData(e.Data)
+		fmt.Fprintf(b, "- #%d [%s] %s: %s (type=%s)", e.Seq, firstNonEmpty(d.Status, "created"), strings.Join(d.Identifiers, ", "), d.Summary, firstNonEmpty(d.ObjectType, "object"))
+		if d.Detail != "" {
+			b.WriteString(" - " + d.Detail)
+		}
+		b.WriteString("\n")
 	}
 }
 

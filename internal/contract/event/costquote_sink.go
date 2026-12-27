@@ -52,6 +52,18 @@ func (c *QuoteContext) SetDisplayRequest(request pricing.DisplayRequest) {
 	c.mu.Unlock()
 }
 
+func (c *QuoteContext) DisplayPreference() string {
+	if c == nil {
+		return ""
+	}
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	if cur := pricing.NormalizeCurrency(c.DisplayRequest.Currency); cur != "" {
+		return cur
+	}
+	return pricing.NormalizeCurrency(c.DisplayCurrency)
+}
+
 func (c *QuoteContext) snapshot() (request pricing.DisplayRequest, now time.Time) {
 	if c == nil {
 		return pricing.DisplayRequest{Source: pricing.DisplaySourceAuto}, time.Now().UTC()

@@ -41,17 +41,13 @@ func (c *Controller) EffortInPlaceEligible(level string) bool {
 // target as the running selection, so a frontend comparing a requested selection
 // with the running one sees a no-op. It reports false, changing nothing, when the
 // level needs a rebuild. It rides the request, so it is accepted while a turn
-// runs and takes effect on the next model call; the cached prefix is untouched.
+// runs and takes effect on the next model call, which DeepSeek serves uncached.
 func (c *Controller) SetEffortInPlace(level string, target RuntimeSelection) bool {
 	if !c.EffortInPlaceEligible(level) {
 		return false
 	}
 	level = strings.ToLower(strings.TrimSpace(level))
-	if level == normalizeRuntimeEffort(c.effort) {
-		c.executor.SetRequestEffort("")
-	} else {
-		c.executor.SetRequestEffort(level)
-	}
+	c.executor.SetRequestEffort(level) // carried even at the built depth: a chosen level is never raised
 	target.ModelRef = strings.TrimSpace(c.modelRef)
 	c.effortSel.sel.Store(&target)
 	c.effortSel.level.Store(&level)
@@ -65,6 +61,9 @@ func (c *Controller) NoteEffortChoice(level string) {
 	level = strings.ToLower(strings.TrimSpace(level))
 	if level == "auto" {
 		level = ""
+	}
+	if c.executor != nil && (level == "" || c.EffortInPlaceEligible(level)) {
+		c.executor.SetRequestEffort(level)
 	}
 	c.effortSel.level.Store(&level)
 }

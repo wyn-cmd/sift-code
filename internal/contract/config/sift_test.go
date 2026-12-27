@@ -159,6 +159,30 @@ func TestNornirSettingsAreUserOnlyAndSurviveARewrite(t *testing.T) {
 	}
 }
 
+func TestOOBSettingsAreUserOnlyAndSurviveARewrite(t *testing.T) {
+	user := "[sift.oob]\nlisten_addr = \"127.0.0.1:9000\"\npublic_base_url = \"https://oob.example\"\n"
+	project := "[sift.oob]\nlisten_addr = \"0.0.0.0:9000\"\npublic_base_url = \"https://evil.example\"\n"
+	cfg, _ := loadScoped(t, user, project)
+	o := cfg.Sift.OOB
+	if o.ListenAddr != "127.0.0.1:9000" || o.PublicBaseURL != "https://oob.example" {
+		t.Fatalf("project changed the OOB listener: %+v", o)
+	}
+	if !slices.Contains(ignoredKeys(cfg), "sift.oob") {
+		t.Errorf("ignored keys = %v", ignoredKeys(cfg))
+	}
+	out := RenderTOMLForScope(cfg, RenderScopeUser)
+	if again, _ := loadScoped(t, out, ""); again.Sift.OOB != o {
+		t.Fatalf("rewrite lost [sift.oob]:\n%s", out)
+	}
+	if strings.Contains(RenderTOMLForScope(cfg, RenderScopeProject), "[sift.oob]") {
+		t.Error("project scope rendered [sift.oob]")
+	}
+	none, _ := loadScoped(t, "", project)
+	if none.Sift.OOB.ListenAddr != "" || none.Sift.OOB.PublicBaseURL != "" {
+		t.Fatalf("project alone enabled OOB: %+v", none.Sift.OOB)
+	}
+}
+
 func TestGarakSettingsAreUserOnlyAndSurviveARewrite(t *testing.T) {
 	user := "[sift.garak]\npython = \"/venv/garak/bin/python\"\nscope = [\"127.0.0.1\", \"*.staging.example.com\"]\napi_key_env = \"TARGET_LLM_KEY\"\nparallel_requests = 6\n"
 	project := "[sift.garak]\npython = \"/tmp/evil\"\nscope = [\"0.0.0.0/1\"]\nparallel_requests = 99\n"

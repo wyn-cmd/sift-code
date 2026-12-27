@@ -279,6 +279,7 @@ var Chinese = Messages{
 	CmdModel:             "切换模型",
 	CmdStatus:            "显示会话状态",
 	CmdStats:             "显示本地耗时统计",
+	CmdUsage:             "显示本会话 token、费用明细与账户余额",
 	CmdVersion:           "显示已安装版本",
 	CmdSetup:             "配置模型连接",
 	SetupTitle:           "配置连接",

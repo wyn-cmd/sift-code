@@ -237,7 +237,7 @@ func (b *builder) load() error {
 	b.trace = newTraceExporter(cfg, b.root, opts.Version, b.stderr)
 	quoted, quoteContext := quotedSink(cfg, opts, b.trace)
 	b.quoteContext = quoteContext
-	b.sink = control.NewGoalUsageTee(event.Coalesce(quoted, event.DefaultStreamDeltaWindow))
+	b.sink = control.NewGoalUsageTeeWithQuote(event.Coalesce(quoted, event.DefaultStreamDeltaWindow), quoteContext)
 	// Tag a shell result whose whole output is a diff, once, before the
 	// extension hub captures the sink — every emitter shares this one.
 	b.sink = event.MarkEmbeddedDiffs(b.sink, cfg.EmbeddedDiffDetectionEnabled())
@@ -522,6 +522,7 @@ func (b *builder) executor() *agent.Agent {
 		ModelRef:       b.model.ref,
 		TriageProvider: triageProv, TriageModelRef: triageRef, TriagePricing: triagePrice,
 		CompactSummarizer:       compactSummarizer,
+		EscalatedEffort:         escalatedEffort(cfg, entry),
 		ScreenExternalContent:   cfg.Agent.ScreenExternalContent,
 		EgressRedactor:          b.egressRedactor(),
 		MaxPerseverationRetries: perseverationRetries(cfg, entry),

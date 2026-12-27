@@ -34,6 +34,8 @@ type Endpoints struct {
 	Hayabusa   HayabusaEndpoint
 	Garak      GarakEndpoint
 	Osint      OsintEndpoint
+	OOB        OOBEndpoint
+	Browser    BrowserEndpoint
 }
 
 // Register adds the sift-code triage tools to reg, confined to workspaceRoot.
@@ -99,6 +101,9 @@ func Register(reg *tool.Registry, workspaceRoot string, sb sandbox.Spec, ep Endp
 	add(newDiskInspectTool(root, ep.Disk))
 	add(newPlasoTimelineTool(root, ep.Disk))
 	add(newBlackboxWebTool(root))
+	add(newWebInspectTool(root))
+	add(newOOBProbeTool(root, ep.OOB))
+	add(newBrowserScanTool(scanners, ep.Browser))
 	reg.Add(newEngagementLogTool(root))
 	reg.Add(newAutomatedRecordTool(root))
 	reg.Add(newAutomatedTaxonomyTool())
