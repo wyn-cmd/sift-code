@@ -15,8 +15,10 @@ import (
 func registerSift(reg *tool.Registry, cfg *config.Config, root string, bash sandbox.Spec, roots config.Roots) {
 	sift.UseLedgerKeyDir(root, roots.EngagementDir())
 	ghidraCacheDir := ""
+	zwordCacheDir := ""
 	if base := roots.CacheDir(); base != "" {
 		ghidraCacheDir = filepath.Join(base, "ghidra")
+		zwordCacheDir = filepath.Join(base, "zword")
 	}
 	sq, nr := cfg.Sift.SuzieQ, cfg.Sift.Nornir
 	userEnv, passEnv, secretEnv := nr.CredentialEnvs()
@@ -68,6 +70,7 @@ func registerSift(reg *tool.Registry, cfg *config.Config, root string, bash sand
 		OSV:      sift.OSVEndpoint{CacheDir: sift.ResolveOSVCacheDir(sandbox.EffectiveGetenv(cfg.Tools.Shell.Env))},
 		Hayabusa: sift.HayabusaEndpoint{RulesDir: sift.ResolveHayabusaRulesDir(sandbox.EffectiveGetenv(cfg.Tools.Shell.Env))},
 		Ghidra:   sift.GhidraEndpoint{Getenv: sandbox.EffectiveGetenv(cfg.Tools.Shell.Env), CacheDir: ghidraCacheDir},
+		Zword:    sift.ZwordEndpoint{Getenv: sandbox.EffectiveGetenv(cfg.Tools.Shell.Env), CacheDir: zwordCacheDir},
 		Volatility: sift.VolatilityEndpoint{
 			Runtime:    cfg.Sift.Volatility.Runtime,
 			Image:      cfg.Sift.Volatility.Image,

@@ -16,6 +16,7 @@ import (
 type Endpoints struct {
 	SuzieQ     SuzieQEndpoint
 	Ghidra     GhidraEndpoint
+	Zword      ZwordEndpoint
 	Batfish    BatfishEndpoint
 	Nuclei     NucleiEndpoint
 	Engagement EngagementEndpoint
@@ -72,6 +73,7 @@ func Register(reg *tool.Registry, workspaceRoot string, sb sandbox.Spec, ep Endp
 	add(newIOCExtractTool(root, ep.Intel))
 	add(newBinaryTriageTool(root))
 	add(newGhidraInspectTool(scanners, ep.Ghidra))
+	add(newZwordInspectTool(scanners, ep.Zword))
 	add(newCryptoDecodeTool(root))
 	add(newJWTInspectTool(root))
 	add(newFileCarveTool(root))

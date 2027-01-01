@@ -31,18 +31,21 @@
 
 ## Efficiency benchmark
 
-**Tested with DeepSeek V4.1 Flash 1214 on 17 December 2026** (`sift-code 1.0.4` vs `Reasonix v2.61.0` on the same 24-prompt Go ledger feature and cleanup workload)
+**Tested on `sift-code 1.2.0` with DeepSeek Flash (`deepseek/deepseek-flash`) on 22 December 2026** (`sift-code 1.2.0` vs `Reasonix v2.61.0` on the same 15-prompt Go ledger feature and cleanup workload across 2 independent projects per variant, 65M combined token cap; 30/30 `go test ./...` passes on both).
 
-| Metric | sift-code 1.0.4 | Reasonix v2.61.0 | Saving |
+| Metric | sift-code 1.2.0 | Reasonix v2.61.0 | Saving |
 |---|---:|---:|---:|
-| Prompt tokens | 41,457,825 | 46,232,936 | **−10.3%** |
-| Total tokens | 42,305,736 | 47,078,617 | **−10.1%** |
-| Cache-hit rate | 94.92% | 95.42% | −0.50 pp |
-| Total cost | **$0.936831** | **$0.957222** | **−2.1%** |
+| Prompt tokens | 29,109,378 | 34,858,470 | **−16.49%** |
+| Completion tokens | 492,608 | 513,421 | **−4.05%** |
+| Total tokens | 29,601,986 | 35,371,891 | **−16.31%** |
+| Cache-hit rate | 99.16% | 99.34% | −0.18 pp |
+| Steps | 181 | 200 | **−9.50%** |
+| Tool calls | 335 | 380 | **−11.84%** |
+| Total cost | **$0.419039** | **$0.446267** | **−6.10%** |
 
-sift-code is not only more token-efficient than Reasonix, it is **cheaper to run even with a slightly lower cache-hit rate**. Better token optimisations send 10% fewer tokens for the same work, more than offsetting the 0.50 pp cache-hit difference.
+These results were measured on **`sift-code 1.2.0`** (before the follow-up `v1.2.0` compact exact-match receipt and `multi_edit` promotion fixes), widening savings over the **`sift-code 1.0.4`** baseline (17 December 2026: −10.14% total tokens, −2.13% cost, −0.50 pp cache-hit gap). Even with a 0.18 pp lower cache-hit rate, cutting 16.49% of prompt tokens and 4.05% of output tokens reduced total cost by **6.10%**.
 
-See [docs/guide/benchmarks.html](./docs/guide/benchmarks.html) for the full methodology and results.
+See [docs/guide/benchmarks.html](./docs/guide/benchmarks.html) for the full methodology and comparison with `1.0.4`, and [docs/articles/benchmarks/index.html](./docs/articles/benchmarks/index.html) for the per-project breakdown and follow-up A/B test.
 
 ## Install
 
@@ -56,10 +59,10 @@ Installs the latest release to `~/.local/bin/sift-code`, verifies it against `SH
 curl -fsSL https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.sh | bash
 ```
 
-Install a specific release (e.g. `v1.2.2`) or into another directory:
+Install a specific release (e.g. `v1.2.3`) or into another directory:
 
 ```sh
-VERSION=v1.2.2 INSTALL_DIR=/usr/local/bin \
+VERSION=v1.2.3 INSTALL_DIR=/usr/local/bin \
   curl -fsSL https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.sh | bash
 ```
 
@@ -67,7 +70,7 @@ Or install manually from [GitHub Releases](https://github.com/wyn-cmd/sift-code/
 
 ```sh
 # Example: Linux amd64 (swap linux/amd64 for darwin/arm64, darwin/amd64, or linux/arm64)
-curl -fsSLO https://github.com/wyn-cmd/sift-code/releases/download/v1.2.2/sift-code-linux-amd64.tar.gz
+curl -fsSLO https://github.com/wyn-cmd/sift-code/releases/download/v1.2.3/sift-code-linux-amd64.tar.gz
 tar -xzf sift-code-linux-amd64.tar.gz sift-code
 install -m 0755 sift-code ~/.local/bin/sift-code
 ```
@@ -80,10 +83,10 @@ Installs `sift-code.exe` to `%LOCALAPPDATA%\sift-code`, verifies `SHA256SUMS`, &
 irm https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.ps1 | iex
 ```
 
-Install a specific release (e.g. `v1.2.2`):
+Install a specific release (e.g. `v1.2.3`):
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.ps1))) -Version v1.2.2
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.ps1))) -Version v1.2.3
 ```
 
 > [!NOTE]

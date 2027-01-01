@@ -140,8 +140,8 @@ func RunForeground(ctx context.Context, req Request) Result {
 		CommandPreview:  req.CommandPreview,
 	})
 	out := Result{
-		Combined:   collector.combinedString(),
-		OutputTail: collector.tailString(),
+		Combined:   cleanShellOutput(collector.combinedString()),
+		OutputTail: cleanShellOutput(collector.tailString()),
 		Started:    processStarted(cmd, err),
 		Tracked:    tracked,
 		Cmd:        cmd,

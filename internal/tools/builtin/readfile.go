@@ -116,7 +116,7 @@ func (r readFile) refuse(rp ResolvedPath) error {
 	return err
 }
 
-const readFileDedupMinBytes = 2048
+const readFileDedupMinBytes = 512
 
 func (r readFile) wrapDedup(ctx context.Context, path, displayPath string, force bool, emit func(io.Reader, int, int) (string, error)) func(io.Reader, int, int) (string, error) {
 	if r.views == nil || force || tool.IsNested(ctx) {

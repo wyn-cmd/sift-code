@@ -137,7 +137,10 @@ func TestEffectRoleSettingsShareProviderToolSurface(t *testing.T) {
 	if names["connect_tool_source"] {
 		t.Fatal("connect_tool_source must not appear on the provider-visible surface")
 	}
-	if names["task"] || names["grep"] {
+	if !names["grep"] {
+		t.Fatal("unified surface must expose grep")
+	}
+	if names["task"] || names["glob"] {
 		t.Fatal("optional tools must not be top-level; use use_capability")
 	}
 }

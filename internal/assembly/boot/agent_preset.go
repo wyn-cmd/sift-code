@@ -52,6 +52,7 @@ func CoreProviderToolNames() []string {
 		"kill_shell",
 		"wait",
 		"read_file",
+		"grep",
 		"edit_file",
 		"multi_edit",
 		"write_file",
