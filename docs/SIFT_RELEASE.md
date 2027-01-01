@@ -278,6 +278,32 @@ gh release create v0.8.0 --title "sift-code v0.8.0" --notes-file <file holding t
 | Neighbouring behaviours tested | Adaptive effort escalation and cache tests, `/usage` report and TUI command tests, browser proxy launch and scan tests, `web_inspect` and `oob_probe` unit tests, automated threat model and test object tests, config and doctor tests, `gofmt`, `go vet`, and `repolint`. |
 | Why this layer | Effort escalation lives in the agent loop with cache-aware provider wiring in `internal/model/anthropic`, usage reporting is built in the controller so serve and TUI share one payload, and the new web tools and wordlists stay inside `internal/tools/sift` under the existing scope and approval gates. |
 
+## v1.2.3 release notes
+
+`v1.2.3` adds offline binary analysis through `zword_inspect`, exposes `grep` on the core tool surface, tightens `read_file` deduplication, strips noisy terminal escapes from shell output, and refreshes both READMEs with the `sift-code 1.2.0` DeepSeek Flash cost benchmark.
+
+**Changes**
+
+- Added `zword_inspect` for fast offline read-only reverse engineering through the `zword` CLI (`ZWORD_BIN` or `PATH`) with persistent store caching under the cache directory and sandboxed execution across `overview`, `find_function`, `function_at`, `decompile`, `callers`, `callees`, `xrefs`, `caller_args`, `find_string`, `search_bytes`, `diff`, and `emulate`.
+- Added `zword_inspect` to the `sec-triage` and `operator` compositions.
+- Promoted `grep` into `CoreProviderToolNames()` so sessions can search files directly without `use_capability`, and updated the boot, effect, and tool contract surface tests.
+- Added line-level truncated SHA-256 deduplication in `FileViews` (capped at 4000 lines per file) and lowered `readFileDedupMinBytes` from 2048 to 512 bytes so repeated overlapping reads stay compact while mismatches drop stale entries.
+- Added `cleanShellOutput` in `internal/tools/shellrun` to strip ANSI CSI and OSC escape sequences and collapse bare carriage-return progress overwrites while keeping CRLF line endings intact.
+- Updated the efficiency benchmark section in both `README.md` and `README.zh-CN.md` with the `sift-code 1.2.0` vs `Reasonix v2.61.0` results from 22 December 2026 (−16.31% total tokens and −6.10% cost on DeepSeek Flash), bumped install examples and `SECURITY.md` to `v1.2.3`, and updated the landing page version banners.
+
+**Upgrade notes**
+
+- Existing configs keep working with no changes. `zword_inspect` only activates when `zword` is installed and available via `ZWORD_BIN` or `PATH`.
+
+### v1.2.3 pull request body
+
+| Section | Content |
+| --- | --- |
+| Cause | Binary triage needed a faster offline alternative to headless Ghidra, `grep` required an extra `use_capability` hop, overlapping `read_file` calls and ANSI/CR shell progress output inflated prompt tokens, and both READMEs still showed the `1.0.4` benchmark numbers. |
+| Blast radius | `internal/tools/sift` (`zword_inspect`), `internal/assembly/boot`, `internal/contract/agentcomposition/builtins.json`, `internal/tools/builtin` (`fileviews.go` and `readfile.go`), `internal/tools/shellrun`, `README.md`, `README.zh-CN.md`, `SECURITY.md`, `docs/index.html`, `docs/zh-CN/index.html`, and `docs/SIFT_RELEASE.md`. |
+| Neighbouring behaviours tested | `zword_inspect` unit and effect tests, `fileviews` line-dedup tests, `shellrun` output-cleaning tests, boot/effect/tool-contract surface tests, `gofmt`, and `go vet`. |
+| Why this layer | Sandboxed `zword_inspect` sits with the other reverse-engineering adapters in `internal/tools/sift`, `grep` joins `CoreProviderToolNames()`, line-level dedup lives beside range dedup in `FileViews`, and output stripping runs inside `shellrun.RunForeground` so every caller benefits. |
+
 ## Verification
 
 1. `gh release view v0.8.0` MUST list the seven assets: four `.tar.gz`, two `.zip`, & `SHA256SUMS`.

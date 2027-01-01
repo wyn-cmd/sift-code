@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 
@@ -25,10 +26,18 @@ var ErrFileNotFullySeen = fmt.Errorf("%w: not read in full", ErrFileChangedSince
 // it so a whole-file overwrite cannot discard a change made since. A nil
 // *FileViews records and checks nothing.
 type FileViews struct {
-	mu       sync.Mutex
-	seen     map[string]fileView
-	rendered map[renderedKey]renderedEntry
+	mu            sync.Mutex
+	seen          map[string]fileView
+	rendered      map[renderedKey]renderedEntry
+	renderedLines map[string]renderedLineSet
 }
+
+type renderedLineSet struct {
+	epoch  uint64
+	hashes map[int][8]byte
+}
+
+const maxDedupLines = 4000
 
 type renderedKey struct {
 	path   string
@@ -63,24 +72,42 @@ func (v *FileViews) saw(path, content string) {
 	clean := filepath.Clean(path)
 	h := sha256.Sum256([]byte(content))
 	if prev, ok := v.seen[clean]; ok && prev.content != h {
-		for k := range v.rendered {
-			if k.path == clean {
-				delete(v.rendered, k)
-			}
-		}
+		v.dropRenderedLocked(clean)
 	}
 	v.seen[clean] = fileView{content: h, complete: true}
 }
 
+func (v *FileViews) dropRenderedLocked(clean string) {
+	for k := range v.rendered {
+		if k.path == clean {
+			delete(v.rendered, k)
+		}
+	}
+	delete(v.renderedLines, clean)
+}
+
 // CheckAndRecordRendered reports whether the exact rendered output for
-// (path, offset, limit) was already returned to the model in the same context
-// epoch, recording the new hash otherwise.
+// (path, offset, limit), or every numbered line it covers, was already
+// returned to the model in the same context epoch, recording the new hashes
+// otherwise.
 func (v *FileViews) CheckAndRecordRendered(path string, offset, limit int, epoch uint64, output string) bool {
 	if v == nil {
 		return false
 	}
-	key := renderedKey{path: filepath.Clean(path), offset: offset, limit: limit}
+	clean := filepath.Clean(path)
+	key := renderedKey{path: clean, offset: offset, limit: limit}
 	h := sha256.Sum256([]byte(output))
+	v.mu.Lock()
+	if v.rendered == nil {
+		v.rendered = map[renderedKey]renderedEntry{}
+	}
+	if prev, ok := v.rendered[key]; ok && prev.epoch == epoch && prev.hash == h {
+		v.mu.Unlock()
+		return true
+	}
+	v.mu.Unlock()
+
+	parsed, okLines := parseRenderedLineHashes(output)
 	v.mu.Lock()
 	defer v.mu.Unlock()
 	if v.rendered == nil {
@@ -89,8 +116,79 @@ func (v *FileViews) CheckAndRecordRendered(path string, offset, limit int, epoch
 	if prev, ok := v.rendered[key]; ok && prev.epoch == epoch && prev.hash == h {
 		return true
 	}
+	if okLines && len(parsed) > 0 {
+		if v.renderedLines == nil {
+			v.renderedLines = map[string]renderedLineSet{}
+		}
+		existing, ok := v.renderedLines[clean]
+		if ok && existing.epoch == epoch {
+			allMatch, anyMismatch := matchRenderedLines(existing.hashes, parsed)
+			if allMatch {
+				v.rendered[key] = renderedEntry{epoch: epoch, hash: h}
+				return true
+			}
+			if anyMismatch {
+				// File changed on disk outside our write tools: drop stale
+				// line and range entries for this path.
+				v.dropRenderedLocked(clean)
+				existing = renderedLineSet{epoch: epoch, hashes: make(map[int][8]byte, len(parsed))}
+			}
+		} else {
+			existing = renderedLineSet{epoch: epoch, hashes: make(map[int][8]byte, len(parsed))}
+		}
+		if len(existing.hashes)+len(parsed) <= maxDedupLines {
+			for lineNo, lh := range parsed {
+				existing.hashes[lineNo] = lh
+			}
+			v.renderedLines[clean] = existing
+		}
+	}
 	v.rendered[key] = renderedEntry{epoch: epoch, hash: h}
 	return false
+}
+
+func matchRenderedLines(existing, parsed map[int][8]byte) (allMatch, anyMismatch bool) {
+	allMatch = true
+	for lineNo, lh := range parsed {
+		prevHash, has := existing[lineNo]
+		if !has {
+			allMatch = false
+			continue
+		}
+		if prevHash != lh {
+			return false, true
+		}
+	}
+	return allMatch, false
+}
+
+// parseRenderedLineHashes extracts 1-based line numbers and truncated SHA-256
+// hashes from read_file's numbered output. Returns ok=false if the output is
+// empty, exceeds maxDedupLines, or does not contain valid numbered lines.
+func parseRenderedLineHashes(output string) (map[int][8]byte, bool) {
+	lines := strings.Split(output, "\n")
+	hashes := make(map[int][8]byte, min(len(lines), maxDedupLines))
+	for _, raw := range lines {
+		if raw == "" || strings.HasPrefix(raw, "[more lines below;") {
+			break
+		}
+		arrow := strings.Index(raw, "→")
+		if arrow <= 0 {
+			return nil, false
+		}
+		lineNo, err := strconv.Atoi(strings.TrimLeft(raw[:arrow], " "))
+		if err != nil || lineNo <= 0 || len(hashes) >= maxDedupLines {
+			return nil, false
+		}
+		sum := sha256.Sum256([]byte(raw[arrow+len("→"):]))
+		var h8 [8]byte
+		copy(h8[:], sum[:8])
+		hashes[lineNo] = h8
+	}
+	if len(hashes) == 0 {
+		return nil, false
+	}
+	return hashes, true
 }
 
 func (v *FileViews) sawPartial(path string) {

@@ -1,11 +1,11 @@
 {
   "builtin:general": "90d6a645648f1767371fedc2c01a487428dc847417c77bddd82a365520a65dfb",
   "builtin:minimal": "b25962a98543abdb021332dcb2216d66a59ad90a3395c3d2f7d9cc30186a7a5b",
-  "builtin:sec-triage": "61b09bcb305a9c6e741aecc94363e571050bce624d1342f75c4b0a08cd8accca",
+  "builtin:sec-triage": "c81cb9f6de4622cb2da7062a1e34cd465501d9981ca5d5a1994aca2d104127ad",
   "builtin:net-diag": "767e1b2bc9afbb5bce6636865664566fdbc00f87a013fb521dcb3aa705bba6b6",
   "builtin:sec-active": "a51aec01bf406e653ac9218b5a8c11e650f56d3392d6a1a3c7422306745820f3",
   "builtin:net-change": "f8baf025434c1d77140c33b0416f40832131163372502e7e27bb59959d10905d",
-  "builtin:operator": "cad0a65685ba49990b859f8510fc525cd2f02e70c797175447914074a4edea34",
+  "builtin:operator": "ed5eb6bbf4bbcc2b2aeebfd4c2aa8cb746af72660fad2f8346e1dbf882b405bf",
   "builtin:web-pentest": "c692ca45f460e214b8ce395a0d6f3d21b1e323fed1bce572477cf4104160b7f3",
   "builtin:black-box": "a88f4b20ab6435feb71b47ad9627eb854bc0207b345b325f6250e2ae24ade797",
   "builtin:osint": "0d108c07e202dfddbc38eb6d63025d70fe21b6c6328d26ca903a5a2d4c73ce12"

@@ -2510,7 +2510,7 @@ command = "reasonix-missing-mockmcp"
 		"connect_tool_source", "web_fetch", "task", "read_only_task", "read_only_skill", "run_skill", "read_skill", "install_skill", "install_source",
 		"explore", "research", "review", "security_review",
 		"lsp_definition", "lsp_references", "lsp_hover", "lsp_diagnostics",
-		"code_index", "glob", "grep", "ls", "move_file", "multi_edit",
+		"code_index", "glob", "ls", "move_file",
 		"docs", "history", "list_sessions", "read_session", "memory", "remember", "forget", "slash_command",
 	} {
 		if requestHasTool(req, forbidden) {
@@ -2554,10 +2554,10 @@ model = "x"
 		want string
 	}{
 		{
-			name: "grep",
-			id:   "tool:grep",
-			args: map[string]any{"pattern": "needle_token_ucap", "path": "."},
-			want: "needle_token_ucap",
+			name: "glob",
+			id:   "tool:glob",
+			args: map[string]any{"pattern": "*.go"},
+			want: "a.go",
 		},
 		{
 			name: "ls",

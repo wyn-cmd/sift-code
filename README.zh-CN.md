@@ -34,16 +34,21 @@
 
 ## 效率基准测试
 
-**使用 DeepSeek V4.1 Flash 1214 于 2026 年 12 月 17 日测试**（`sift-code 1.0.4` 对比 `Reasonix v2.61.0`，相同 24 个 Go 记账项目功能与清理提示词工作负载）
+**基于 `sift-code 1.2.0`，使用 DeepSeek Flash（`deepseek/deepseek-flash`）于 2026 年 12 月 22 日测试**（`sift-code 1.2.0` 对比 `Reasonix v2.61.0`，相同的 15 个 Go 记账项目功能与清理提示词，每个版本 2 个独立项目，总 token 上限 65M；两个版本均 30/30 通过 `go test ./...`）。
 
-| 指标 | sift-code 1.0.4 | Reasonix v2.61.0 | 节省 |
+| 指标 | sift-code 1.2.0 | Reasonix v2.61.0 | 节省 |
 |---|---:|---:|---:|
-| 提示词 tokens | 41,457,825 | 46,232,936 | **−10.3%** |
-| 总 tokens | 42,305,736 | 47,078,617 | **−10.1%** |
-| 缓存命中率 | 94.92% | 95.42% | −0.50 个百分点 |
-| 总成本 | **$0.936831** | **$0.957222** | **−2.1%** |
+| 提示词 tokens | 29,109,378 | 34,858,470 | **−16.49%** |
+| 补全 tokens | 492,608 | 513,421 | **−4.05%** |
+| 总 tokens | 29,601,986 | 35,371,891 | **−16.31%** |
+| 缓存命中率 | 99.16% | 99.34% | −0.18 个百分点 |
+| 步骤数 | 181 | 200 | **−9.50%** |
+| 工具调用数 | 335 | 380 | **−11.84%** |
+| 总成本 | **$0.419039** | **$0.446267** | **−6.10%** |
 
-sift-code 不仅比 Reasonix 更节省 tokens，即使缓存命中率略低，实际使用成本也更便宜。更好的 token 优化让相同工作减少约 10% 的 tokens，足以抵消 0.50 个百分点的缓存命中差距。完整方法与结果见 [docs/guide/benchmarks.html](./docs/guide/benchmarks.html)。
+以上数据测于 **`sift-code 1.2.0`**（在 `v1.2.0` 后续的精简精确匹配回执与 `multi_edit` 提升修复之前），相比 **`sift-code 1.0.4`** 基线（2026 年 12 月 17 日：总 tokens −10.14%、成本 −2.13%、缓存命中率差距 −0.50 个百分点）进一步扩大了优势。即使缓存命中率低 0.18 个百分点，提示词 tokens 减少 16.49%、输出 tokens 减少 4.05%，仍使总成本下降 **6.10%**。
+
+完整方法与 `1.0.4` 对比见 [docs/zh-CN/guide/benchmarks.html](./docs/zh-CN/guide/benchmarks.html)，单项目拆分与后续回执 A/B 测试见 [docs/articles/benchmarks/index.html](./docs/articles/benchmarks/index.html)（英文）。
 
 ## 安装
 
@@ -57,10 +62,10 @@ sift-code 不仅比 Reasonix 更节省 tokens，即使缓存命中率略低，�
 curl -fsSL https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.sh | bash
 ```
 
-安装指定版本（例如 `v1.2.2`）或安装到其他目录：
+安装指定版本（例如 `v1.2.3`）或安装到其他目录：
 
 ```sh
-VERSION=v1.2.2 INSTALL_DIR=/usr/local/bin \
+VERSION=v1.2.3 INSTALL_DIR=/usr/local/bin \
   curl -fsSL https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.sh | bash
 ```
 
@@ -68,7 +73,7 @@ VERSION=v1.2.2 INSTALL_DIR=/usr/local/bin \
 
 ```sh
 # 示例：Linux amd64（可替换为 darwin/arm64、darwin/amd64 或 linux/arm64）
-curl -fsSLO https://github.com/wyn-cmd/sift-code/releases/download/v1.2.2/sift-code-linux-amd64.tar.gz
+curl -fsSLO https://github.com/wyn-cmd/sift-code/releases/download/v1.2.3/sift-code-linux-amd64.tar.gz
 tar -xzf sift-code-linux-amd64.tar.gz sift-code
 install -m 0755 sift-code ~/.local/bin/sift-code
 ```
@@ -81,10 +86,10 @@ install -m 0755 sift-code ~/.local/bin/sift-code
 irm https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.ps1 | iex
 ```
 
-安装指定版本（例如 `v1.2.2`）：
+安装指定版本（例如 `v1.2.3`）：
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.ps1))) -Version v1.2.2
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/wyn-cmd/sift-code/main/scripts/install.ps1))) -Version v1.2.3
 ```
 
 > [!NOTE]
